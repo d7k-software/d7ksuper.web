@@ -217,6 +217,14 @@ const router = new Router({
             ),
         },
         {
+          path: "/system/system_mferror",
+          name: "system_mferror",
+          component: () =>
+            import(
+              /*webpackChunkName:"system_mferror"*/ "./views/system/system_mferror.vue"
+            ),
+        },
+        {
           path: "/system/system_profile",
           name: "system_profile",
           component: () =>

@@ -10,9 +10,18 @@
           type="filled"
           icon-pack="feather"
           icon="icon-plus"
-          @click="popupAdd = true"
-          >Yeni Müşteri Ekle</vs-button
-        >
+          @click="addNew()"
+          >Yeni Müşteri Ekle
+        </vs-button>
+        <vs-button
+          style="margin-left: 5px; float: right"
+          color="success"
+          type="filled"
+          icon-pack="feather"
+          icon="icon-list"
+          @click="getData()"
+          >Listele
+        </vs-button>
         <vx-card class="mt-base">
           <DxDataGrid
             :data-source="customers"
@@ -30,7 +39,6 @@
             }"
           >
             <DxFilterRow :visible="true" />
-            <DxSelection mode="multiple" />
             <DxFilterPanel :visible="true" />
             <DxFilterBuilderPopup :position="filterBuilderPopupPosition" />
             <DxHeaderFilter :visible="true" />
@@ -99,28 +107,18 @@
                     type="filled"
                     icon-pack="feather"
                     icon="icon-users"
-                    @click="
-                      () => {
-                        selectedCustomer = data.data;
-                        getUsers();
-                      }
-                    "
+                    @click="getUsers(data.data)"
                   ></vs-button>
                 </vx-tooltip>
                 <vx-tooltip text="Firmalar">
                   <vs-button
                     style="margin-left: 5px"
                     radius
-                    color="warning"
+                    color="blue"
                     type="filled"
                     icon-pack="feather"
                     icon="icon-list"
-                    @click="
-                      () => {
-                        selectedCustomer = data.data;
-                        getCompany();
-                      }
-                    "
+                    @click="getCompany(data.data)"
                   ></vs-button>
                 </vx-tooltip>
                 <vx-tooltip text="Modül Bazlı Ayarlar">
@@ -131,28 +129,18 @@
                     type="filled"
                     icon-pack="feather"
                     icon="icon-settings"
-                    @click="
-                      () => {
-                        selectedCustomer = data.data;
-                        getSettings();
-                      }
-                    "
+                    @click="getSettings(data.data)"
                   ></vs-button>
                 </vx-tooltip>
                 <vx-tooltip text="Düzenle">
                   <vs-button
                     style="margin-left: 5px"
                     radius
-                    color="primary"
+                    color="success"
                     type="filled"
                     icon-pack="feather"
                     icon="icon-edit"
-                    @click="
-                      () => {
-                        popupActivo = true;
-                        selectedCustomer = data.data;
-                      }
-                    "
+                    @click="duzenle(data.data)"
                   ></vs-button>
                 </vx-tooltip>
                 <vx-tooltip text="Sil">
@@ -163,13 +151,7 @@
                     type="filled"
                     icon-pack="feather"
                     icon="icon-delete"
-                    @click="
-                      () => {
-                        //popupActivo = true;
-                        selectedCustomer = data.data;
-                        deleteCustomer();
-                      }
-                    "
+                    @click="deleteCustomer(data.data)"
                   ></vs-button>
                 </vx-tooltip>
               </div>
@@ -187,33 +169,18 @@
       </div>
     </div>
     <vs-popup
+      fullscreen
       class="holamundo"
       title="Müşteri Düzenle"
-      height="500px"
+      height="80vh"
       :active.sync="popupActivo"
     >
-      <vs-input
-        style="width: 100%"
-        label="Müşteri Kodu"
-        v-model="selectedCustomer.customerCode"
-      />
-      <vs-input
-        style="width: 100%"
-        label="Müşteri Adı"
-        v-model="selectedCustomer.caption"
-      />
-      <vs-input
-        style="width: 100%"
-        label="Bakım Ücreti"
-        type="number"
-        v-model="selectedCustomer.bakimUcreti"
-      />
-      <div class="vx-row w-full" style="margin-top: 2%">
-        <div class="vx-col w-full">
-          <p>Başlangıç Tarihi</p>
+      <div class="vx-row mb-6">
+        <div class="vx-col w-full lg:w-6/12">
+          <label>Başlangıç Tarihi</label>
 
           <datepicker
-            style="margin-top: 10px; margin-left: 10px; margin-bottom: 10px"
+            v-if="selectedCustomer"
             v-model="selectedCustomer.baslangicTarihi"
             :format="format"
             :language="languages.tr"
@@ -221,13 +188,10 @@
             weekStart="0"
           ></datepicker>
         </div>
-      </div>
-
-      <div class="vx-row w-full" style="margin-top: 2%">
-        <div class="vx-col w-full">
-          <p>Bakım Tarihi</p>
+        <div class="vx-col w-full lg:w-6/12">
+          <label>Bakım Tarihi</label>
           <datepicker
-            style="margin-top: 10px; margin-left: 10px; margin-bottom: 10px"
+            v-if="selectedCustomer"
             v-model="selectedCustomer.bakimTarihi"
             :format="format"
             :language="languages.tr"
@@ -236,70 +200,108 @@
           ></datepicker>
         </div>
       </div>
-
-      <vs-button
-        style="width: 100%; margin-top: 10px"
-        color="success"
-        type="border"
-        @click="updateCustomer()"
-        >Güncelle</vs-button
-      >
+      <div class="vx-row">
+        <div class="vx-col w-full">
+          <vs-input
+            style="width: 100%"
+            label="Müşteri Kodu"
+            v-if="selectedCustomer"
+            v-model="selectedCustomer.customerCode"
+          />
+        </div>
+      </div>
+      <div class="vx-row">
+        <div class="vx-col w-full">
+          <vs-input
+            style="width: 100%"
+            label="Müşteri Adı"
+            v-if="selectedCustomer"
+            v-model="selectedCustomer.caption"
+          />
+        </div>
+      </div>
+      <div class="vx-row">
+        <div class="vx-col w-full">
+          <vs-input
+            style="width: 100%"
+            label="Bakım Ücreti"
+            type="number"
+            v-if="selectedCustomer"
+            v-model="selectedCustomer.bakimUcreti"
+          />
+        </div>
+      </div>
+      <div class="vx-row mt-5">
+        <div class="vx-col w-full">
+          <vs-button class="w-full" color="success" @click="updateCustomer()">
+            Güncelle
+          </vs-button>
+        </div>
+      </div>
     </vs-popup>
     <vs-popup
+      fullscreen
       class="holamundo"
       title="Yeni Müşteri Ekle"
-      height="500px"
+      height="80vh"
       :active.sync="popupAdd"
     >
-      <vs-input
-        style="width: 100%"
-        label="Müşteri Kodu"
-        v-model="requestCustomer.customerCode"
-      />
-      <vs-input
-        style="width: 100%"
-        label="Müşteri Adı"
-        v-model="requestCustomer.caption"
-      />
-      <vs-input
-        style="width: 100%"
-        label="Bakım Ücreti"
-        type="number"
-        v-model="requestCustomer.bakimUcreti"
-      />
-      <div class="vx-row w-full" style="margin-top: 2%">
-        <div class="vx-col w-full">
-          <p>Başlangıç Tarihi</p>
+      <div class="vx-row mb-6">
+        <div class="vx-col w-full lg:w-6/12">
+          <label>Başlangıç Tarihi</label>
           <datepicker
             monday-first
-            style="margin-top: 10px; margin-left: 10px; margin-bottom: 10px"
             v-model="requestCustomer.baslangicTarihi"
             :language="languages.tr"
             :format="format"
           ></datepicker>
         </div>
-      </div>
-
-      <div class="vx-row w-full" style="margin-top: 2%">
-        <div class="vx-col w-full">
-          <p>Bakım Tarihi</p>
+        <div class="vx-col w-full lg:w-6/12">
+          <label>Bakım Tarihi</label>
           <datepicker
             monday-first
-            style="margin-top: 10px; margin-left: 10px; margin-bottom: 10px"
             v-model="requestCustomer.bakimTarihi"
             :language="languages.tr"
             :format="format"
           ></datepicker>
         </div>
       </div>
+      <div class="vx-row">
+        <div class="vx-col w-full">
+          <vs-input
+            class="w-full"
+            label="Müşteri Kodu"
+            v-model="requestCustomer.customerCode"
+          />
+        </div>
+      </div>
+      <div class="vx-row">
+        <div class="vx-col w-full">
+          <vs-input
+            class="w-full"
+            label="Müşteri Adı"
+            v-model="requestCustomer.caption"
+          />
+        </div>
+      </div>
+      <div class="vx-row">
+        <div class="vx-col w-full">
+          <vs-input
+            label="Bakım Ücreti"
+            class="w-full"
+            type="number"
+            v-model="requestCustomer.bakimUcreti"
+          />
+        </div>
+      </div>
 
-      <vs-button
-        style="width: 100%; margin-top: 10px"
-        color="success"
-        type="border"
-        @click="addCustomer()"
-        >Kaydet</vs-button
-      >
+      <div class="vx-row mt-6">
+        <div class="vx-col w-full">
+          <vs-button class="w-full" color="success" @click="addCustomer()">
+            Kaydet
+          </vs-button>
+        </div>
+      </div>
     </vs-popup>
   </div>
 </template>
@@ -331,7 +333,7 @@ import * as lang from "vuejs-datepicker/src/locale";
 export default {
   data() {
     return {
-      selectedCustomer: [],
+      selectedCustomer: null,
       today: new Date(),
       languages: lang,
       format: "dd/MM/yyyy",
@@ -360,6 +362,7 @@ export default {
     };
   },
   components: {
+    DxToolbar,
     DxDataGrid,
     DxColumn,
     DxGrouping,
@@ -373,7 +376,6 @@ export default {
     DxFilterBuilderPopup,
     DxScrolling,
     Datepicker,
-
     moment,
     lang,
     locale,
@@ -385,6 +387,21 @@ export default {
     };
   },
   methods: {
+    async addNew() {
+      this.requestCustomer = {
+        caption: "",
+        customerCode: "",
+        bakimTarihi: "",
+        baslangicTarihi: "",
+        bakimUcreti: "",
+      };
+      this.popupAdd = true;
+    },
+    duzenle(satir) {
+      this.selectedCustomer = null;
+      this.popupActivo = true;
+      this.selectedCustomer = satir;
+    },
     onRowPrepared(e) {
       if (e.rowType !== "data") return;
 
@@ -411,39 +428,57 @@ export default {
       return moment(bakimTarihi).format("DD/MM/YYYY");
     },
     async getData() {
-      this.customers = await services.get("Customer/GetCustomers", this);
+      this.$vs.loading();
 
-      var dt = new Date(this.customers[0].bakimTarihi);
-      var dt2 = new Date(this.today);
-      var fark = Math.abs(dt - dt2);
-      this.sonuc = Math.ceil(fark / (1000 * 60 * 60 * 24));
+      try {
+        this.customers = await services.get("Customer/GetCustomers", this);
+
+        if (this.customers.length > 0 && this.customers[0].bakimTarihi) {
+          const dt = new Date(this.customers[0].bakimTarihi);
+          const today = new Date();
+          const fark = Math.abs(dt - today);
+          this.sonuc = Math.ceil(fark / (1000 * 60 * 60 * 24));
+        } else {
+          this.sonuc = null; // veya 0 ya da ""
+        }
+      } catch (err) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Veri alınırken hata oluştu",
+          color: "danger",
+        });
+        console.error("getData error:", err);
+      } finally {
+        this.$vs.loading.close();
+      }
     },
-    async getCompany() {
+    async getCompany(satir) {
       this.$router.push({
         name: "system_company",
         params: {
-          customerId: this.selectedCustomer.id,
+          customerId: satir.id,
         },
       });
     },
-    async getSettings() {
+    async getSettings(satir) {
       this.$router.push({
         name: "system_componentSettings",
         params: {
-          customerId: this.selectedCustomer.id,
+          customerId: satir.id,
         },
       });
     },
-    async getUsers() {
+    async getUsers(satir) {
       this.$router.push({
         name: "system_users",
         params: {
-          customerId: this.selectedCustomer.id,
+          customerId: satir.id,
         },
       });
     },
 
     async updateCustomer() {
+      this.$vs.loading();
       await services.post(
         "Customer/UpdateCustomer",
         this.selectedCustomer,
@@ -451,8 +486,11 @@ export default {
       );
       notify("Müşteri Güncellendi", "success", 1500);
       this.popupActivo = false;
+      this.getData();
+      this.$vs.loading.close();
     },
     async addCustomer() {
+      this.$vs.loading();
       await services.post("Customer/AddCustomer", this.requestCustomer, this);
       notify("Müşteri Eklendi", "success", 1500);
       this.popupAdd = false;
@@ -462,12 +500,10 @@ export default {
       this.requestCustomer.baslangicTarihi = "";
       this.requestCustomer.bakimUcreti = "";
       this.getData();
+      this.$vs.loading.close();
     },
-    async deleteCustomer() {
-      await services.get(
-        "Customer/DeleteCustomer/" + this.selectedCustomer.id,
-        this
-      );
+    async deleteCustomer(satir) {
+      await services.get("Customer/DeleteCustomer/" + satir.id, this);
       notify("Müşteri Silindi", "success", 1500);
       this.getData();
     },
@@ -497,7 +533,3 @@ export default {
   },
 };
 </script>
-
-<style lang="scss">
-@import "@/assets/scss/vuexy/pages/profile.scss";
-</style>

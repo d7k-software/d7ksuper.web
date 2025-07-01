@@ -564,6 +564,12 @@ export default {
         slug: "/system/system_exLogs",
         icon: "XIcon",
       };
+      var sub_menu_itemsLog7 = {
+        url: "/system/system_mferror",
+        name: "MF ERROR",
+        slug: "/system/system_mferror",
+        icon: "XIcon",
+      };
 
       menu_addedBecoca.items.push(sub_menu_itemsLog1);
       menu_addedBecoca.items.push(sub_menu_itemsLog2);
@@ -571,6 +577,7 @@ export default {
       menu_addedBecoca.items.push(sub_menu_itemsLog4);
       menu_addedBecoca.items.push(sub_menu_itemsLog5);
       menu_addedBecoca.items.push(sub_menu_itemsLog6);
+      menu_addedBecoca.items.push(sub_menu_itemsLog7);
       returnedMenu.push(menu_addedBecoca);
 
       var menu_addedRoles = {
