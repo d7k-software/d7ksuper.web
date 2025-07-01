@@ -207,7 +207,7 @@ export default {
             .post("Com/RunMacroAsUser", req)
             .then(async (response0) => {
               var response = JSON.parse(response0.data.data);
-              if (response.result == true) {
+              if (response.succeeded == true) {
                 this.$vs.loading.close();
                 await this.macroSend();
                 this.$vs.notify({
@@ -280,7 +280,7 @@ export default {
         .post("Com/RunMacroAsUser", req)
         .then(async (response0) => {
           var response = JSON.parse(response0.data.data);
-          if (response.result == true) {
+          if (response.succeeded == true) {
             this.logSatir = this.formatLog(response.data);
             this.$vs.loading.close();
             this.$vs.notify({
