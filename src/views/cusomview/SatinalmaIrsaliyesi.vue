@@ -2,7 +2,7 @@
   <div>
     <!-- butonlar grup -->
     <div class="vx-row">
-      <div class="vx-col w-full lg:w-2/12">
+      <div class="vx-col w-full lg:w-2/12 mt-5">
         <div class="vx-row">
           <div
             class="vx-col w-full lg:w-6/12"
@@ -57,8 +57,8 @@
         </div>
       </div>
 
-      <div class="vx-col w-full lg:w-3/12">
-        <div class="vx-row" style>
+      <div class="vx-col w-full lg:w-3/12 mt-5">
+        <div class="vx-row">
           <div
             class="vx-col w-full lg:w-3/12"
             style="padding-left: 3px; padding-right: 3px"
@@ -95,7 +95,7 @@
               color="success"
               class="lg:w-full"
               style="height: 83px; padding: 0"
-              @click="kaydet"
+              @click="kaydet()"
             >
               <feather-icon icon="SaveIcon"></feather-icon>
               <br />Kaydet
@@ -120,70 +120,27 @@
       <div class="vx-col w-full lg:w-7/12">
         <div class="vx-row">
           <div class="vx-col w-full lg:w-2/12">
-            <label>Evrak No</label>
-
             <vs-input
               disabled
+              label="Evrak No"
               class="w-full"
-              style="width: 100% !important"
+              size="small"
               v-model="STOK29E.EVRAKNO"
             />
           </div>
 
-          <div class="vx-col w-full lg:w-2/12">
-            <div class="vx-col w-full">
-              <label>Tarih</label>
-              <DxDateBox
-                placeholder="Tarih"
-                :value="bugun"
-                type="date"
-                v-model="STOK29E.TARIH"
-                :format="kriterDateFormat"
-              />
-            </div>
-
-            <div class="vx-col w-full">
-              <label>Depolar</label>
-              <vs-select
-                :options="AMBCODEler"
-                autocomplete
-                class="selectExample"
-                label
-                v-model="STOK29E.AMBCODE"
-                width="100%"
-              >
-                <vs-select-item
-                  :key="index"
-                  :value="item.KOD"
-                  :text="item.AD"
-                  v-for="(item, index) in AMBCODEler"
-                />
-              </vs-select>
-              <div
-                class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
-              >
-                <span class="span-text-validation">.</span>
-              </div>
-            </div>
-          </div>
-          <div class="vx-col w-full lg:w-2/12">
-            <div class="vx-col w-full">
-              <label>İrsaliye Sıra No</label>
-              <vs-input
-                placeholder="İrsaliye Sıra No"
-                class="w-full"
-                v-model="STOK29E.OREVRAKSN"
-              />
-            </div>
-            <label>İrsaliye Seri No</label>
-            <vs-input
-              placeholder="İrsaliye Seri No"
-              class="w-full"
-              v-model="STOK29E.XIRSALIYENO"
+          <div class="vx-col w-full lg:w-3/12">
+            <small>Tarih</small>
+            <DxDateBox
+              placeholder="Tarih"
+              :value="bugun"
+              type="date"
+              v-model="STOK29E.TARIH"
+              :format="kriterDateFormat"
             />
           </div>
-          <div class="vx-col w-full lg:w-6/12">
-            <label>Tedarikçi Seçiniz</label>
+          <div class="vx-col w-full lg:w-7/12">
+            <small>Tedarikçi Seçiniz</small>
             <v-select
               label="AD"
               :filterable="false"
@@ -202,81 +159,111 @@
             </v-select>
           </div>
         </div>
+        <div class="vx-row">
+          <div class="vx-col w-full lg:w-6/12">
+            <small>Depolar</small>
+            <vs-select
+              :options="AMBCODEler"
+              autocomplete
+              class="w-full"
+              v-model="STOK29E.AMBCODE"
+            >
+              <vs-select-item
+                :key="index"
+                :value="item.KOD"
+                :text="item.AD"
+                v-for="(item, index) in AMBCODEler"
+              />
+            </vs-select>
+          </div>
+          <div class="vx-col w-full lg:w-3/12">
+            <small>İrsaliye Sıra No</small>
+            <vs-input
+              placeholder="İrsaliye Sıra No"
+              class="w-full"
+              v-model="STOK29E.OREVRAKSN"
+            />
+          </div>
+          <div class="vx-col w-full lg:w-3/12">
+            <small>İrsaliye Seri No</small>
+            <vs-input
+              placeholder="İrsaliye Seri No"
+              class="w-full"
+              v-model="STOK29E.XIRSALIYENO"
+            />
+          </div>
+        </div>
       </div>
     </div>
 
-    <!-- <vs-divider />
-
-    <vs-divider />-->
-    <div class="vx-row w-full" style="width: 100%; margin: 0px">
-      <DxDataGrid
-        id="gridContainer"
-        :data-source="dataSource"
-        :show-borders="true"
-        :remote-operations="false"
-        column-resizing-mode="widget"
-        :column-min-width="50"
-        :selected-row-keys="selectedItemKeys"
-        @selection-changed="selectionChanged"
-        @context-menu-preparing="onContextMenuPreparing"
-      >
-        <!-- <DxSummary>
-                <DxTotalItem column="TUTAR" summary-type="sum" />
-        </DxSummary>-->
-        <DxEditing
-          :allow-updating="true"
-          :allow-adding="false"
-          :allow-deleting="true"
-          mode="cell"
-        />
-        <DxPaging :enabled="false" />
-        <DxColumn data-field="ID" caption="ID" :visible="false" />
-        <DxColumn
-          :width="100"
-          data-field="SIPARISNO"
-          caption="Sipariş No"
-          :allow-editing="false"
-        ></DxColumn>
-        <DxColumn
-          :width="120"
-          data-field="KOD"
-          caption="Stok Kodu"
-          :allow-editing="false"
-          :visible="true"
-        ></DxColumn>
-
-        <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" />
-        <DxColumn
-          data-field="SERINO"
-          :width="130"
-          caption="Seri No"
-          :allow-editing="false"
-        />
-        <DxColumn
-          :width="120"
-          data-field="SF_MIKTAR"
-          caption="Miktar"
-          alignment="right"
-          format="#,##0.###"
-          data-type="number"
-        ></DxColumn>
-
-        <DxColumn
-          :width="60"
-          data-field="SF_SF_UNIT"
-          caption="Birim"
-          :allow-editing="false"
-        ></DxColumn>
-        <DxSummary>
-          <DxTotalItem
-            column="SF_MIKTAR"
-            value-format="#,##0.000"
-            summary-type="sum"
-            display-format="{0}"
-            alignment="right"
+    <div class="vx-row mt-2">
+      <div class="vx-col w-full">
+        <DxDataGrid
+          id="gridContainer"
+          :data-source="dataSource"
+          :show-borders="true"
+          :remote-operations="false"
+          column-resizing-mode="widget"
+          :column-min-width="50"
+          :selected-row-keys="selectedItemKeys"
+          @selection-changed="selectionChanged"
+          @context-menu-preparing="onContextMenuPreparing"
+        >
+          <DxEditing
+            :allow-updating="true"
+            :allow-adding="false"
+            :allow-deleting="true"
+            mode="cell"
           />
-        </DxSummary>
-      </DxDataGrid>
+          <DxPaging :enabled="false" />
+          <DxColumn data-field="ID" caption="ID" :visible="false" />
+          <DxColumn
+            :width="100"
+            data-field="SIPARISNO"
+            caption="Sipariş No"
+            :allow-editing="false"
+          ></DxColumn>
+          <DxColumn
+            :width="120"
+            data-field="KOD"
+            caption="Stok Kodu"
+            :allow-editing="false"
+            :visible="true"
+          ></DxColumn>
+
+          <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" />
+          <DxColumn
+            data-field="SERINO"
+            :width="130"
+            caption="Seri No"
+            :allow-editing="false"
+          />
+          <DxColumn
+            :width="120"
+            data-field="SF_MIKTAR"
+            caption="Miktar"
+            alignment="right"
+            format="#,##0.###"
+            data-type="number"
+          ></DxColumn>
+
+          <DxColumn
+            :width="60"
+            data-field="SF_SF_UNIT"
+            caption="Birim"
+            :allow-editing="false"
+          ></DxColumn>
+          <DxSummary>
+            <DxTotalItem
+              column="SF_MIKTAR"
+              value-format="#,##0.000"
+              summary-type="sum"
+              display-format="{0}"
+              alignment="right"
+            />
+          </DxSummary>
+        </DxDataGrid>
+      </div>
     </div>
     <vs-popup
       class="holamundo"
@@ -576,6 +563,51 @@ export default {
       this.EkranTemizle();
     },
     async kaydet() {
+      if (this.STOK29E.TARIH == "" || this.STOK29E.TARIH == null) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Tarih Alanı Boş Olamaz...!",
+          position: "top-center",
+          color: "danger",
+        });
+        return;
+      }
+      if (this.STOK29E.AMBCODE == "" || this.STOK29E.AMBCODE == null) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Depo Seçimi Boş Olamaz...!",
+          position: "top-center",
+          color: "danger",
+        });
+        return;
+      }
+      if (this.STOK29E.XIRSALIYENO == "" || this.STOK29E.XIRSALIYENO == null) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "İrsaliye Alanları Boş Olamaz...!",
+          position: "top-center",
+          color: "danger",
+        });
+        return;
+      }
+      if (this.STOK29E.OREVRAKSN == "" || this.STOK29E.OREVRAKSN == null) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "İrsaliye Alanları Boş Olamaz...!",
+          position: "top-center",
+          color: "danger",
+        });
+        return;
+      }
+      if (this.secilenMusteri == "" || this.secilenMusteri == null) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Tedarikçi Seçimi Boş Olamaz...!",
+          position: "top-center",
+          color: "danger",
+        });
+        return;
+      }
       var satirdata = this.dataSource.store()._array;
       const req = [];
       satirdata.forEach((or) => {
@@ -621,6 +653,7 @@ export default {
               position: "top-center",
             });
             this.EkranTemizle();
+            this.EvrakYukle(response.data, "");
             this.$vs.loading.close();
           } else {
             this.$vs.loading.close();
@@ -920,12 +953,29 @@ export default {
     emitter.on("EvragiYukleSTOK29", function (evrakno) {
       self.EvrakYukle(evrakno, "");
     });
+    emitter.on("EvragaEkleSTOK29", function (satirlar) {
+      console.log(satirlar);
+      if (satirlar.length > 0) {
+        for (var i = 0; i < satirlar.length; i++) {
+          self.dataSource
+            .store()
+            .insert({
+              KOD: satirlar[i].KOD,
+              AD: satirlar[i].AD,
+              SF_MIKTAR: satirlar[i].BAKIYE_MIKTAR,
+              SF_SF_UNIT: satirlar[i].SF_SF_UNIT,
+              CH_KODU_AD: satirlar[i].MUSTERIKODU_AD,
+              SIPARTNO: satirlar[i].ARTNO,
+              SIPARISNO: satirlar[i].EVRAKNO,
+              SERINO: "",
+            })
+            .then(() => self.dataSource.reload());
+        }
+      }
+    });
   },
 };
 </script>
-<style lang="scss">
-@import "@/assets/scss/vuexy/pages/profile.scss";
-</style>
 
 <style scoped>
 .options {

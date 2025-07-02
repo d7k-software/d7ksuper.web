@@ -4,22 +4,42 @@
     <div class="vx-row">
       <!-- COL 2 -->
       <div class="vx-col w-full">
-        <vs-radio color="success" v-model="acikkapali" vs-value="A" style="width: 70px">Açık</vs-radio>
-        <vs-radio color="danger" v-model="acikkapali" vs-value="K" style="width: 80px">Kapalı</vs-radio>
-        <vs-radio color="dark" v-model="acikkapali" vs-value="T" style="width: 70px">Tümü</vs-radio>
+        <vs-radio
+          color="success"
+          v-model="acikkapali"
+          vs-value="A"
+          style="width: 70px"
+          >Açık</vs-radio
+        >
+        <vs-radio
+          color="danger"
+          v-model="acikkapali"
+          vs-value="K"
+          style="width: 80px"
+          >Kapalı</vs-radio
+        >
+        <vs-radio
+          color="dark"
+          v-model="acikkapali"
+          vs-value="T"
+          style="width: 70px"
+          >Tümü</vs-radio
+        >
 
         <vs-button
           style="margin-left: 5px; float: right; margin-top: -12px !important"
           width="100%"
           @click="ListeleClick()"
-        >LİSTELE</vs-button>
+          >LİSTELE</vs-button
+        >
 
         <vs-button
           color="orange"
           style="margin-left: 5px; float: right; margin-top: -12px !important"
           width="100%"
           @click="AtamakIcinSecim()"
-        >SATINALMA İÇİN SEÇ</vs-button>
+          >SATINALMA İÇİN SEÇ</vs-button
+        >
       </div>
       <!-- COL 2 -->
     </div>
@@ -94,7 +114,7 @@ import {
   DxColumnChooser,
   DxPager,
   DxPaging,
-  DxScrolling
+  DxScrolling,
 } from "devextreme-vue/data-grid";
 import notify from "devextreme/ui/notify";
 import { DxPopup } from "devextreme-vue/popup";
@@ -135,7 +155,7 @@ export default {
     DxColumnChooser,
     DxPager,
     DxPaging,
-    DxScrolling
+    DxScrolling,
   },
   data() {
     return {
@@ -147,7 +167,7 @@ export default {
           caption: "ID",
           dataField: "ID",
           dataType: "string",
-          visible: false
+          visible: false,
         },
         {
           visibleIndex: 1,
@@ -155,7 +175,7 @@ export default {
           dataField: "EVRAKNO",
           dataType: "string",
           visible: true,
-          width: "100px"
+          width: "100px",
         },
         {
           visibleIndex: 2,
@@ -163,7 +183,7 @@ export default {
           dataField: "ARTNO",
           dataType: "string",
           visible: false,
-          width: "100px"
+          width: "100px",
         },
         {
           visibleIndex: 2,
@@ -171,14 +191,14 @@ export default {
           dataField: "MUSTERIKODU",
           dataType: "string",
           visible: false,
-          width: "100px"
+          width: "100px",
         },
         {
           visibleIndex: 3,
           caption: "Tedarikçi Adı",
           dataField: "MUSTERIKODU_AD",
           dataType: "string",
-          visible: true
+          visible: true,
         },
         {
           visibleIndex: 4,
@@ -186,7 +206,7 @@ export default {
           dataField: "KOD",
           dataType: "string",
           visible: false,
-          width: "100px"
+          width: "100px",
         },
         {
           visibleIndex: 4,
@@ -194,14 +214,14 @@ export default {
           dataField: "KOD2",
           dataType: "string",
           visible: true,
-          width: "100px"
+          width: "100px",
         },
         {
           visibleIndex: 5,
           caption: "Stok Adı",
           dataField: "AD",
           dataType: "string",
-          visible: true
+          visible: true,
         },
         {
           visibleIndex: 6,
@@ -210,7 +230,7 @@ export default {
           format: "#,##0.000",
           dataType: "number",
           visible: true,
-          width: "80px"
+          width: "80px",
         },
         {
           visibleIndex: 7,
@@ -219,7 +239,7 @@ export default {
           format: "#,##0.000",
           dataType: "number",
           visible: true,
-          width: "80px"
+          width: "80px",
         },
         {
           visibleIndex: 8,
@@ -228,7 +248,7 @@ export default {
           format: "#,##0.000",
           dataType: "number",
           visible: true,
-          width: "80px"
+          width: "80px",
         },
         {
           visibleIndex: 9,
@@ -236,14 +256,14 @@ export default {
           dataField: "SF_SF_UNIT",
           dataType: "string",
           visible: true,
-          width: "60px"
-        }
+          width: "60px",
+        },
       ],
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       }),
       acikkapali: "A",
       dataSub: null,
@@ -265,7 +285,7 @@ export default {
         of: window,
         at: "top",
         my: "top",
-        offset: { y: 10 }
+        offset: { y: 10 },
       },
       firmaTipleri: null,
       ulkeler: null,
@@ -293,7 +313,7 @@ export default {
         muhasebeCode: "",
         odemeTuru: {},
         paraBirimi: {},
-        veritipi: ""
+        veritipi: "",
       },
       popupActivo: false,
       popupAdd: false,
@@ -304,7 +324,7 @@ export default {
       aktifPopupVeriler: [],
       aktifPopupAc: false,
       selectedRowKeys: [],
-      secilililer: []
+      secilililer: [],
     };
   },
 
@@ -315,12 +335,12 @@ export default {
       exportDataGrid({
         component: e.component,
         worksheet: worksheet,
-        autoFilterEnabled: true
-      }).then(function() {
-        workbook.xlsx.writeBuffer().then(function(buffer) {
+        autoFilterEnabled: true,
+      }).then(function () {
+        workbook.xlsx.writeBuffer().then(function (buffer) {
           saveAs(
             new Blob([buffer], {
-              type: "application/octet-stream"
+              type: "application/octet-stream",
             }),
             "DataGrid.xlsx"
           );
@@ -339,13 +359,20 @@ export default {
     },
     async AtamakIcinSecim() {
       var satirdata = this.secilililer;
-      emitter.emit("EvragaEkleSTOK29", satirdata);
-      emitter.emit("SayfaDegis", 0);
+
+      // emitter.emit("EvragaEkleSTOK29", satirdata);
+      // emitter.emit("SayfaDegis", 0);
+      this.$store
+        .dispatch("platformSettingsStore/tabFind", "Satınalmaİrsaliyesi")
+        .then((tabIndex) => {
+          emitter.emit("EvragaEkleSTOK29", satirdata);
+          emitter.emit("SayfaDegis", tabIndex);
+        });
     },
     async saveLayout(state) {
-      state.columns.forEach(element => {
+      state.columns.forEach((element) => {
         var column_custom_ref = this.columns.filter(
-          x => x.dataField == element.dataField
+          (x) => x.dataField == element.dataField
         )[0];
         if (column_custom_ref.cellTemplate != null)
           element.cellTemplate = column_custom_ref.cellTemplate;
@@ -362,7 +389,7 @@ export default {
       var request = {
         userId: "0",
         componentKey: compId,
-        settingText: JSON.stringify(state.columns)
+        settingText: JSON.stringify(state.columns),
       };
       var response = await this.$http.post(
         "v1/UserSetting/AddSettingByComponent",
@@ -382,7 +409,7 @@ export default {
       }
       this.kriterler1 = {
         metin1: orgu,
-        queryKey: "SatinalmaIrsaliyesiStok46eSiparisBilgileriniGetirListele"
+        queryKey: "SatinalmaIrsaliyesiStok46eSiparisBilgileriniGetirListele",
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -391,8 +418,8 @@ export default {
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: JSON.parse(response.data.data.dataJson),
-          key: "ID"
-        })
+          key: "ID",
+        }),
       });
 
       // this.dataSource.store( data = JSON.parse(response.data.data.dataJson));
@@ -406,11 +433,11 @@ export default {
       if (columsData != "") {
         this.columns = eval(columsData);
       }
-    }
+    },
   },
   created() {
     this.initTable();
-  }
+  },
 };
 </script>
 <style lang="scss">
@@ -469,8 +496,3 @@ export default {
   display: block;
 }
 </style>
-
-
-
-
-
