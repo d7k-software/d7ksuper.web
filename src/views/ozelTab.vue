@@ -49,24 +49,28 @@
                   ></vs-icon>
 
                   <vs-dropdown-menu style="width: 220px">
-                    <vs-dropdown-item @click="EvrakGoruntule('')"
-                      >Önceki Evrakları Görüntüle</vs-dropdown-item
-                    >
+                    <vs-dropdown-item @click="dokumanYukle(tab.icon)">
+                      Dökümanlar
+                    </vs-dropdown-item>
+                    <vs-dropdown-item @click="EvrakGoruntule('')">
+                      Önceki Evrakları Görüntüle
+                    </vs-dropdown-item>
                     <vs-divider style="margin: 0; padding: 0" />
-                    <vs-dropdown-item @click="EvrakYazdir(tab.icon)"
-                      >Form ve Komutlar</vs-dropdown-item
-                    >
+                    <vs-dropdown-item @click="EvrakYazdir(tab.icon)">
+                      Form ve Komutlar
+                    </vs-dropdown-item>
                     <vs-divider style="margin: 0; padding: 0" />
 
-                    <vs-dropdown-item @click="GridAyarlariniTemizle(tab.icon)"
-                      >Grid Ayarlarını Temizle</vs-dropdown-item
-                    >
+                    <vs-dropdown-item @click="GridAyarlariniTemizle(tab.icon)">
+                      Grid Ayarlarını Temizle
+                    </vs-dropdown-item>
 
                     <vs-dropdown-item
                       @click="DinamikTabloDuzenle(tab.icon)"
                       v-if="oturumSahibi.isDemo == true"
-                      >Tablo Ayarları Düzenle</vs-dropdown-item
                     >
+                      Tablo Ayarları Düzenle
+                    </vs-dropdown-item>
                   </vs-dropdown-menu>
                 </vs-dropdown>
 
@@ -188,6 +192,26 @@
             </div>
           </div>
         </vs-popup>
+        <vs-popup
+          fullscreen
+          title="Evrak Dökümanları"
+          style="background-color: #626262"
+          :active.sync="documentPopup"
+        >
+          <div class="vx-row">
+            <div class="vx-col w-full">
+              <evrak-document
+                :evrakNo="documentEvrak"
+                :componentName="documentComponent"
+                v-if="
+                  documentEvrak != '' &&
+                  documentComponent != '' &&
+                  documentPopup == true
+                "
+              />
+            </div>
+          </div>
+        </vs-popup>
       </div>
     </a>
     <grup-kodlari-duzenle
@@ -198,7 +222,6 @@
   </li>
 </template>
 <script>
-import { defaults } from "chart.js";
 import etiket from "../components/etiket";
 import EtiketSecmePopup from "../views/etiketSecmePopup.vue";
 import StokKoduDetay from "../views/ui-elements/StokKoduDetay.vue";
@@ -217,11 +240,13 @@ import "vue-json-pretty/lib/styles.css";
 import AceEditor from "vue2-ace-editor";
 import "brace/theme/xcode";
 import "brace/theme/monokai";
+import EvrakDocument from "./cusomview/pageComponent/EvrakDocument.vue";
 // Bu satırı ekleyin
 var emitter = require("tiny-emitter/instance");
 export default {
   name: "wizard-step",
   components: {
+    EvrakDocument,
     EtiketSecmePopup,
     StokKoduDetay,
     AlisHareketleriDetay,
@@ -269,6 +294,9 @@ export default {
     themeSelect: "monokai",
     oturumSahibi: "",
     dinamicModel: "",
+    documentPopup: false,
+    documentEvrak: "",
+    documentComponent: "",
   }),
 
   created() {
@@ -303,6 +331,9 @@ export default {
     emitter.on("SatisHareketleriDetayAc", function (data) {
       self.satisHareketleriPopup = data;
     });
+    emitter.on("EvrakDocumentNo", function (evrakNo) {
+      self.documentEvrak = evrakNo;
+    });
 
     var uData = JSON.parse(localStorage.getItem("UserData"));
     this.oturumSahibi = uData;
@@ -319,6 +350,41 @@ export default {
   },
 
   methods: {
+    async dokumanYukle(component) {
+      // Bu yöntemi eklemek istediğin zaman önce alttaki console.log kısmını aç sonra component adını alttaki listeye ekle ardından
+      // o componentin sayfasına git ve EvrakYukle metodunun sonuna alttaki emitter ile başlayan kısmı yapıştır ve oradaki evrakno yu yaz.
+      // Birde o sayfadaki Evrak temizle methoduna git ve temizleme kısmına da ekle... IcSatinAlmaTalebi sayfasında aratıp örnek görebilirsin... Sayfada emitter yoksa örnek sayfadan bakabilirsin. import kısmına
+
+      // console.log("component", component);
+      //  emitter.emit("EvrakDocumentNo", this.STOK46E.EVRAKNO);
+      if (!this.documentEvrak) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Evrak Seçimi Boş Olamaz..! ",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+
+      const componentList = [
+        "IcSatinAlmaTalebi",
+        "SatinalmaSiparisi",
+        "SatinalmaTeklif",
+        "SatinalmaIrsaliyesi",
+      ]; // hangi component'ler açılsın?
+      if (!componentList.includes(component)) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Bu Sayfada Dokuman Yetkisi Bulunamıyor..!",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+      this.documentComponent = component;
+      this.documentPopup = true;
+    },
     async DinamikTabloDuzenle(componentKey) {
       this.userSettingJson = "";
       this.sendComponentKey = "";

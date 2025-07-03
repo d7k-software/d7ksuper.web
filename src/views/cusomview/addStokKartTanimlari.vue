@@ -1254,7 +1254,7 @@ export default {
           );
 
           // Başarılı yanıt
-          console.log("Yükleme başarılı:", response.data);
+          //console.log("Yükleme başarılı:", response.data);
 
           this.stokEkstra.resim = response.data.url + "?t=" + Date.now();
           this.$vs.loading.close();
@@ -1924,7 +1924,7 @@ export default {
 
     /* aksiyon içerisindeki düzenle butonu */
     async stokDuzenle(deger) {
-      console.log(deger);
+      // console.log(deger);
       this.nerden = "DUZENLE";
       this.stokKoduDisable = true;
       this.stoklar.ID = deger.data.ID;
@@ -1950,7 +1950,7 @@ export default {
       this.stokEkstra.minimumSipMiktari = deger.data.MINIMUMSIPMIKTARI;
       this.stokEkstra.kdv = deger.data.KDV;
       this.stokEkstra.resim = deger.data.PICTURE;
-      console.log(this.stokEkstra.resim);
+      // console.log(this.stokEkstra.resim);
       // this.stokEkstra.L1 = deger.data.L1;
       // this.stokEkstra.L2 = deger.data.L2;
       // this.stokEkstra.L3 = deger.data.L3;

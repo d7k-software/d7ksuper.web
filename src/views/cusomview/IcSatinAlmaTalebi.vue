@@ -822,7 +822,7 @@ export default {
           KOD_STOK00_AD: "",
           SF_MIKTAR: "",
           RTALEPEDILENTESTARIH: "",
-          SATISSIPNO :"",
+          SATISSIPNO: "",
           SF_SF_UNIT: "",
           NOTE0: "",
         },
@@ -1185,7 +1185,7 @@ export default {
           KOD_STOK00_AD: or.KOD_STOK00_AD,
           SF_MIKTAR: or.SF_MIKTAR,
           RTALEPEDILENTESTARIH: this.formatDate(or.RTALEPEDILENTESTARIH),
-          SATISSIPNO : or.SATISSIPNO,
+          SATISSIPNO: or.SATISSIPNO,
           SF_SF_UNIT: or.SF_SF_UNIT,
           NOTE0: or.NOTE0,
         };
@@ -1339,7 +1339,7 @@ export default {
       this.grupKodlar.GK_1 = "";
       this.grupKodlar.GK_2 = "";
       this.grupKodlar.GK_3 = "";
-
+      emitter.emit("EvrakDocumentNo", this.STOK47E.EVRAKNO);
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
@@ -1511,6 +1511,7 @@ export default {
 
       this.$vs.loading.close();
       yaziciServisi.evrakSec(this.STOK47E.EVRAKNO, this.comp.key, this.$http);
+      emitter.emit("EvrakDocumentNo", this.STOK47E.EVRAKNO);
     },
     disabledStartDate(date) {
       const today = new Date();
@@ -1539,7 +1540,7 @@ export default {
           KOD_STOK00_AD: or.AD,
           SF_MIKTAR: 0,
           RTALEPEDILENTESTARIH: this.formatDate(newDate),
-          SATISSIPNO:"",
+          SATISSIPNO: "",
           SF_SF_UNIT: or.IUNIT,
           NOTE0: "",
           ORT_GUN: or.ORT_GUN,
@@ -1568,6 +1569,7 @@ export default {
     emitter.on("EvragiYukleSTOK47", function (evrakno) {
       self.EvrakYukle(evrakno, "");
     });
+    emitter.emit("EvrakDocumentNo", this.STOK47E.EVRAKNO);
   },
 };
 </script>

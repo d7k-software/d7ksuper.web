@@ -735,6 +735,7 @@ export default {
           key: "ID",
         }),
       });
+      emitter.emit("EvrakDocumentNo", this.STOK29E.EVRAKNO);
     },
     async IlkEvrakaGit() {
       this.EvrakYukle("", "ilkevrak");
@@ -874,6 +875,7 @@ export default {
             .insert(or)
             .then(() => this.dataSource.reload());
         });
+        emitter.emit("EvrakDocumentNo", this.STOK29E.EVRAKNO);
         // evrakNo, evrakSorgu, satirSorgu, evrakEtiket, satirEtiket, kontrol
         // ilk Sıra Evrak No, İkinci EvrakSorgusu, 3. Satırlar Sorgusu, 4.Evrak Etiket,5.Satır Etiket, 6. auto (aktif/pasif)
         etiketServisi.evrakSec(

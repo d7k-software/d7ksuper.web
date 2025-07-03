@@ -1971,6 +1971,7 @@ export default {
           key: "ID",
         }),
       });
+      emitter.emit("EvrakDocumentNo", this.STOK46E.EVRAKNO);
     },
     async IlkEvrakaGit() {
       this.EvrakYukle("", "ilkevrak");
@@ -2146,6 +2147,7 @@ export default {
             });
           });
       }
+      emitter.emit("EvrakDocumentNo", this.STOK46E.EVRAKNO);
       yaziciServisi.evrakSec(this.STOK46E.EVRAKNO, this.comp.key, this.$http);
     },
 
