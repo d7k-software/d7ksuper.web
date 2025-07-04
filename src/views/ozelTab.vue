@@ -372,6 +372,7 @@ export default {
         "SatinalmaSiparisi",
         "SatinalmaTeklif",
         "SatinalmaIrsaliyesi",
+        "ProjeTanimlari",
       ]; // hangi component'ler açılsın?
       if (!componentList.includes(component)) {
         this.$vs.notify({

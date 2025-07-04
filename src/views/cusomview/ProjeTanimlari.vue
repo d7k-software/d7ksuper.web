@@ -306,6 +306,7 @@ import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
 import DxDateBox from "devextreme-vue/date-box";
 import moment from "moment";
+var emitter = require("tiny-emitter/instance");
 export default {
   props: ["url", "comp"],
   components: {
@@ -497,6 +498,7 @@ export default {
       this.PRJ00.ACIKLAMA = "";
       this.PRJ00.EVRAKNO = "";
       this.PRJ00.TARIH = "";
+      emitter.emit("EvrakDocumentNo", this.PRJ00.EVRAKNO);
     },
 
     async ilkEvrakaGit() {
@@ -520,6 +522,7 @@ export default {
       this.evrakYukle(evrakno, "birsonraki");
     },
     async evrakYukle(evrakno, islem) {
+      this.$vs.loading();
       if (islem == "sonevrak") {
         this.kriterler1 = {
           metin1: "PRJ00",
@@ -610,6 +613,7 @@ export default {
             });
           });
       }
+      emitter.emit("EvrakDocumentNo", this.PRJ00.EVRAKNO);
     },
   },
   created() {},
