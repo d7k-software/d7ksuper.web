@@ -322,6 +322,18 @@
                 cssClass="ColumnsColor"
               />
               <DxColumn
+                data-field="CHPROJENO"
+                caption="Proje"
+                :width="200"
+                cssClass="ColumnsAutomatic"
+              >
+                <DxLookup
+                  :data-source="projeler"
+                  value-expr="EVRAKNO"
+                  display-expr="ACIKLAMA"
+                />
+              </DxColumn>
+              <DxColumn
                 :width="120"
                 :fixed="true"
                 fixedPosition="right"
@@ -862,6 +874,7 @@ export default {
       chKods: [],
       selectChkod: null,
       chKodPop: false,
+      projeler: [],
     };
   },
   watch: {
@@ -874,6 +887,7 @@ export default {
   },
   created() {
     this.getParaBirimleri();
+    this.getProjeler();
     //   this.initTable();
     var self = this;
     emitter.on("SatinalmaTeklif", function (evrakno) {
@@ -881,6 +895,17 @@ export default {
     });
   },
   methods: {
+    async getProjeler() {
+      this.kriterler1 = {
+        queryKey: "ProjeTanimlariGetirAktifler" /* Proje sorgu getir sorgusu */,
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((res) => {
+          this.projeler = JSON.parse(res.data.data.dataJson);
+          loading(false);
+        });
+    },
     async chKodSec() {
       var satirlar = this.dataSource.store()._array;
       if (satirlar.length == 0) {
@@ -1061,6 +1086,7 @@ export default {
           CH_KODU: "",
           CH_AD: "",
           STOK47T_ARTNO: or.ARTNO,
+          CHPROJENO: or.CHPROJENO,
         });
       }
 
@@ -1231,6 +1257,7 @@ export default {
               GK_4_AD: satirlar[i].GK_4_AD,
               GK_5_AD: satirlar[i].GK_5_AD,
               ORT_GUN: satirlar[i].ORT_GUN,
+              CHPROJENO: "",
             };
             list.push(satir);
           }
@@ -1273,6 +1300,7 @@ export default {
           PRICEUNIT: or.PRICEUNIT,
           ACIKKAPALI: or.ACIKKAPALI,
           AD: or.AD,
+          CHPROJENO: or.CHPROJENO,
         };
         req.push(reqItem);
       });
@@ -1618,6 +1646,7 @@ export default {
           CH_KODU: "",
           CH_AD: "",
           STOK47T_ARTNO: "",
+          CHPROJENO: "",
         });
       }
 

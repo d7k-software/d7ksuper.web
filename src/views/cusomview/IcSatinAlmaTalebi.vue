@@ -464,6 +464,19 @@
             caption="Satış Sipariş Numarası"
             :allow-editing="true"
           />
+
+          <DxColumn
+            data-field="PROJENO"
+            caption="Proje"
+            :width="200"
+            cssClass="ColumnsAutomatic"
+          >
+            <DxLookup
+              :data-source="projeler"
+              value-expr="EVRAKNO"
+              display-expr="ACIKLAMA"
+            />
+          </DxColumn>
           <!-- :editor-options="dateEditorOptions" -->
           <DxColumn
             :width="120"
@@ -795,6 +808,7 @@ export default {
         }),
       }),
       pageSizes: [20, 50, 100, 500],
+      projeler: [],
       /* */
       STOK47E: {
         EVRAKNO: "" /* TALEP NO */,
@@ -876,6 +890,17 @@ export default {
     },
   },
   methods: {
+    async getProjeler() {
+      this.kriterler1 = {
+        queryKey: "ProjeTanimlariGetirAktifler" /* Proje sorgu getir sorgusu */,
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((res) => {
+          this.projeler = JSON.parse(res.data.data.dataJson);
+          loading(false);
+        });
+    },
     //Tarih önceki günleri engelleme
     onEditorPreparing(e) {
       if (
@@ -1188,6 +1213,7 @@ export default {
           SATISSIPNO: or.SATISSIPNO,
           SF_SF_UNIT: or.SF_SF_UNIT,
           NOTE0: or.NOTE0,
+          CHPROJENO: or.PROJENO,
         };
         req.push(reqItem);
       });
@@ -1565,6 +1591,7 @@ export default {
     this.getGrupkod2(null);
     this.getGrupkod3(null);
     this.getGrupkod4(null);
+    this.getProjeler();
     var self = this;
     emitter.on("EvragiYukleSTOK47", function (evrakno) {
       self.EvrakYukle(evrakno, "");

@@ -469,6 +469,18 @@
             :allow-editing="false"
           ></DxColumn>
           <DxColumn
+            data-field="CHPROJENO"
+            caption="Proje"
+            :width="200"
+            cssClass="ColumnsAutomatic"
+          >
+            <DxLookup
+              :data-source="projeler"
+              value-expr="EVRAKNO"
+              display-expr="ACIKLAMA"
+            />
+          </DxColumn>
+          <DxColumn
             :width="80"
             :fixed="true"
             caption="İşlemler"
@@ -1189,6 +1201,7 @@ export default {
       }),
       Image: "",
       popupImage: false,
+      projeler: [],
     };
   },
   watch: {
@@ -1200,6 +1213,17 @@ export default {
     },
   },
   methods: {
+    async getProjeler() {
+      this.kriterler1 = {
+        queryKey: "ProjeTanimlariGetirAktifler" /* Proje sorgu getir sorgusu */,
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((res) => {
+          this.projeler = JSON.parse(res.data.data.dataJson);
+          loading(false);
+        });
+    },
     async gunlukKurlariGetir() {
       var tarih = moment(new Date()).format("YYYY/MM/DD");
       var kriterler1 = {
@@ -1337,6 +1361,7 @@ export default {
           OR_KDVDAHILTUTAR: kdvli,
           REFTEXT01: or.EVRAKNO,
           REFTEXT02: or.TRNUM,
+          CHPROJENO: or.CHPROJENO,
         });
 
         if (i === satirlar.length - 1) {
@@ -1488,6 +1513,7 @@ export default {
               GK_3_AD: satirlar[i].GK_3_AD,
               GK_4_AD: satirlar[i].GK_4_AD,
               GK_5_AD: satirlar[i].GK_5_AD,
+              CHPROJENO: "",
             };
             list.push(satir);
           }
@@ -1565,6 +1591,7 @@ export default {
           KDV_ORANI: s.KDV,
           OR_KDVTUT_EFEKTIF: 0,
           OR_KDVDAHILTUTAR: 0,
+          CHPROJENO: s.CHPROJENO,
         });
       });
       this.dataSource.reload();
@@ -1809,6 +1836,7 @@ export default {
           ID: or.ID,
           REFTEXT01: or.REFTEXT01,
           REFTEXT02: or.REFTEXT02,
+          CHPROJENO: or.CHPROJENO,
         };
         req.push(reqItem);
       });
@@ -2209,6 +2237,7 @@ export default {
     this.getParaBirimleri();
     this.getPersoneller();
     this.gunlukKurlariGetir();
+    this.getProjeler();
     var self = this;
     emitter.on("EvragiYukleSTOK46", function (evrakno) {
       self.EvrakYukle(evrakno, "");

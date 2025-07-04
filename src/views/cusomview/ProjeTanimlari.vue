@@ -139,17 +139,17 @@
               disabled
             />
           </div>
-          <div class="vx-col w-full lg:w-7/12">
+          <div class="vx-col w-full lg:w-6/12">
             <div class="w-full">
               <vs-input
                 v-model="PRJ00.ACIKLAMA"
-                label="Proje Açıklama"
+                label="Proje Adı"
                 class="w-full"
                 autocomplete="nope"
               />
             </div>
           </div>
-          <div class="vx-col w-full lg:w-3/12">
+          <div class="vx-col w-full lg:w-2/12">
             <div class="w-full">
               <label> Tarih</label>
               <DxDateBox
@@ -157,6 +157,15 @@
                 v-model="PRJ00.TARIH"
                 style="height: 41px"
               />
+            </div>
+          </div>
+          <div class="vx-col w-full lg:w-2/12">
+            <div class="w-full">
+              <label> Durum</label>
+              <vs-select class="w-full" v-model="PRJ00.DURUM" autocomplete>
+                <vs-select-item value="1" text="Aktif" />
+                <vs-select-item value="0" text="Pasif" />
+              </vs-select>
             </div>
           </div>
         </div>
@@ -174,6 +183,7 @@
           :allow-column-reordering="true"
           :allow-column-resizing="true"
           :remote-operations="false"
+          height="67vh"
         >
           <DxPager
             :show-page-size-selector="true"
@@ -213,6 +223,12 @@
           <DxColumn
             data-field="ACIKLAMA"
             caption="Proje Açıklama"
+            alignment="left"
+            :allow-editing="false"
+          />
+          <DxColumn
+            data-field="DURUM"
+            caption="Proje Durumu"
             alignment="left"
             :allow-editing="false"
           />
@@ -341,7 +357,8 @@ export default {
       PRJ00: {
         EVRAKNO: "",
         ACIKLAMA: "",
-        TARIH: "",
+        TARIH: new Date(),
+        DURUM: 1,
       },
       silPopup: false,
       oncekievrakno: "",
@@ -434,9 +451,15 @@ export default {
         notify("Tarih Boş Olamaz!", "error", 2222);
         return;
       }
+      console.log(this.PRJ00);
+      if (this.PRJ00.DURUM == "" || this.PRJ00.DURUM == null) {
+        notify("Durum Boş Olamaz!", "error", 2222);
+        return;
+      }
       var jsonmodel = {
         EVRAKNO: this.PRJ00.EVRAKNO,
         ACIKLAMA: this.PRJ00.ACIKLAMA,
+        DURUM: this.PRJ00.DURUM,
         TARIH: moment(this.PRJ00.TARIH).format("DD/MM/YYYY"),
       };
       var jsonconvert = JSON.stringify(jsonmodel);
@@ -497,7 +520,8 @@ export default {
       });
       this.PRJ00.ACIKLAMA = "";
       this.PRJ00.EVRAKNO = "";
-      this.PRJ00.TARIH = "";
+      this.PRJ00.TARIH = new Date();
+      this.PRJ00.DURUM = 1;
       emitter.emit("EvrakDocumentNo", this.PRJ00.EVRAKNO);
     },
 
@@ -601,6 +625,7 @@ export default {
 
               this.PRJ00.ACIKLAMA = evrak[0].ACIKLAMA;
               this.PRJ00.TARIH = evrak[0].TARIH;
+              this.PRJ00.DURUM = evrak[0].DURUM;
             }
           })
           .catch((error) => {
