@@ -1039,6 +1039,10 @@
       v-if="type == 0 && comp.key == 'BolmeEtiketlemeUts'"
       :comp="comp"
     />
+    <proje-tanimlari
+      v-if="type == 0 && comp.key == 'ProjeTanimlari'"
+      :comp="comp"
+    />
 
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle
@@ -1172,6 +1176,10 @@ export default {
   components: {
     // D7K Sayfaları
 
+    "proje-tanimlari": () =>
+      import(
+        /*webpackChunkName:"ProjeTanimlari"*/ "../cusomview/ProjeTanimlari.vue"
+      ),
     "satislarin-dibb-tuketimi": () =>
       import(
         /*webpackChunkName:"SatislarinDIBBTuketimi"*/ "../cusomview/SatislarinDIBBTuketimi.vue"
