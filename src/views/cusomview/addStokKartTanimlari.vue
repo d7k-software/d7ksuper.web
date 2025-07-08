@@ -2117,7 +2117,6 @@ export default {
       const response = await this.$http.get(
         `v1/UserSetting/GetSettingByComponentKey?componentKey=${this.comp.key}`
       );
-      //console.log("cagri2 : ", response.data.data.settingText);
       const json = response.data.data.settingText;
       if (!json) return null;
 
