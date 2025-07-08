@@ -154,15 +154,27 @@
               :remote-operations="false"
               column-resizing-mode="widget"
               :column-min-width="100"
-              :row-alternation-enabled="false"
-              :allow-column-reordering="true"
-              :allow-column-resizing="true"
-              :word-wrap-enabled="true"
-              :show-row-lines="true"
-              @context-menu-preparing="onContextMenuPreparing"
+
+                        :row-alternation-enabled="false"
+          :allow-column-reordering="true"
+          :allow-column-resizing="true"
+          :word-wrap-enabled="true"
+          :show-row-lines="true"
               @editorPreparing="onEditorPreparing"
               style="z-index: 999 !important"
-            >
+              height="75vh"
+  :columns="columns"
+  @option-changed="onOptionChanged"
+          :selected-row-keys="selectedItemKeys"
+          @selection-changed="selectionChanged" 
+          @context-menu-preparing="onContextMenuPreparing">
+
+                              <DxStateStoring
+    :enabled="true"
+    type="custom"
+    :custom-load="loadLayout"
+    :custom-save="saveLayout"
+  />
               <!-- <DxStateStoring
               :enabled="true"
               type="custom"
@@ -895,6 +907,44 @@ export default {
     });
   },
   methods: {
+
+       async onOptionChanged(e) {
+      const keysToTrack = [
+        "columns", "grouping", "sorting", "paging", "filterValue",
+        "columnChooser", "columnFixing"
+      ];
+
+      if (keysToTrack.includes(e.name)) {
+        // DevExtreme grid objesine erişip state al:
+        const grid = e.component;
+        const state = grid.state();
+        await this.saveLayout(state);
+      }
+    },
+    async saveLayout(state) {
+      const json = JSON.stringify(state);
+      var user = JSON.parse(localStorage.getItem("UserData"));
+
+      const request = {
+        userId: user.id,
+        componentKey: this.comp.key,
+        settingText: json
+      };
+
+      await this.$http.post("v1/UserSetting/AddSettingByComponent", request);
+    },
+    async loadLayout() {
+      console.log("cagri1")
+      const response = await this.$http.get(
+        `v1/UserSetting/GetSettingByComponentKey?componentKey=${this.comp.key}`
+      );
+      console.log("cagri2 : ", response.data.data.settingText)
+      const json = response.data.data.settingText;
+      if (!json) return null;
+
+      const parsedState = JSON.parse(json);
+      return parsedState;
+    },
     async getProjeler() {
       this.kriterler1 = {
         queryKey: "ProjeTanimlariGetirAktifler" /* Proje sorgu getir sorgusu */,
@@ -1718,74 +1768,7 @@ export default {
     },
 
     //
-    async saveLayout(state) {
-      state.columns.forEach((element) => {
-        var column_custom_ref = this.columns.filter(
-          (x) => x.dataField == element.dataField
-        )[0];
-        if (column_custom_ref.cellTemplate != null)
-          element.cellTemplate = column_custom_ref.cellTemplate;
-        if (column_custom_ref.format != null)
-          element.format = column_custom_ref.format;
-        if (column_custom_ref.minWidth != null)
-          element.minWidth = column_custom_ref.minWidth;
-        if (column_custom_ref.maxWidth != null)
-          element.maxWidth = column_custom_ref.maxWidth;
-        if (column_custom_ref.caption != null)
-          element.caption = column_custom_ref.caption;
-      });
 
-      for (var i = 0; i < this.columns.length; i++) {
-        if (this.columns[i].allowEditing != undefined) {
-          var satir = state.columns.filter(
-            (s) => s.dataField == this.columns[i].dataField
-          );
-
-          if (satir != null) {
-            satir[0].allowEditing = this.columns[i].allowEditing;
-          }
-        }
-        if (this.columns[i].cssClass != undefined) {
-          var satircss = state.columns.filter(
-            (s) => s.dataField == this.columns[i].dataField
-          );
-
-          if (satircss != null) {
-            satircss[0].cssClass = this.columns[i].cssClass;
-          }
-        }
-        if (this.columns[i].groupCellTemplate != undefined) {
-          var satircss = state.columns.filter(
-            (s) => s.dataField == this.columns[i].dataField
-          );
-
-          if (satircss != null) {
-            satircss[0].groupCellTemplate = this.columns[i].groupCellTemplate;
-          }
-        }
-        if (this.columns[i].dataType == "number") {
-          var ss = state.columns.filter(
-            (s) => s.dataField == this.columns[i].dataField
-          );
-
-          if (ss != null) {
-            ss[0].summaryType = "sum";
-          }
-        }
-      }
-      var compKey = this.comp.key;
-      var user = JSON.parse(localStorage.getItem("UserData"));
-      var userId = user.id;
-      var request = {
-        userId: userId,
-        componentKey: compKey,
-        settingText: JSON.stringify(state.columns),
-      };
-      var response = await this.$http.post(
-        "v1/UserSetting/AddSettingByComponent",
-        request
-      );
-    },
     async initTable() {
       try {
         var settings = await this.$http.get(

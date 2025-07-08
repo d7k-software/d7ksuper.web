@@ -217,11 +217,15 @@
           :show-row-lines="true"
           :show-borders="true"
           :column-auto-width="true"
-          :word-wrap-enabled="false"
-          :row-alternation-enabled="true"
           :allow-column-reordering="true"
           :allow-column-resizing="true"
           :remote-operations="false"
+
+          column-resizing-mode="widget"
+          :column-min-width="50"
+          :row-alternation-enabled="false"
+          :word-wrap-enabled="true"
+
           :columns="columns"
           @context-menu-preparing="onContextMenuPreparing"
           height="58vh"

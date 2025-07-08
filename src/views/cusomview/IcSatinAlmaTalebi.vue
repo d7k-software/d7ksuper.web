@@ -381,9 +381,20 @@
           :allow-column-resizing="true"
           :word-wrap-enabled="true"
           :show-row-lines="true"
-          @context-menu-preparing="onContextMenuPreparing"
           @editorPreparing="onEditorPreparing"
-        >
+  height="75vh"
+  :columns="columns"
+  @option-changed="onOptionChanged"
+          :selected-row-keys="selectedItemKeys"
+          @selection-changed="selectionChanged" 
+          @context-menu-preparing="onContextMenuPreparing">
+
+                  <DxStateStoring
+    :enabled="true"
+    type="custom"
+    :custom-load="loadLayout"
+    :custom-save="saveLayout"
+  />
           <DxEditing
             :allow-updating="true"
             :allow-adding="false"
@@ -890,6 +901,44 @@ export default {
     },
   },
   methods: {
+
+    async onOptionChanged(e) {
+      const keysToTrack = [
+        "columns", "grouping", "sorting", "paging", "filterValue",
+        "columnChooser", "columnFixing"
+      ];
+
+      if (keysToTrack.includes(e.name)) {
+        // DevExtreme grid objesine erişip state al:
+        const grid = e.component;
+        const state = grid.state();
+        await this.saveLayout(state);
+      }
+    },
+    async saveLayout(state) {
+      const json = JSON.stringify(state);
+      var user = JSON.parse(localStorage.getItem("UserData"));
+
+      const request = {
+        userId: user.id,
+        componentKey: this.comp.key,
+        settingText: json
+      };
+
+      await this.$http.post("v1/UserSetting/AddSettingByComponent", request);
+    },
+    async loadLayout() {
+      console.log("cagri1")
+      const response = await this.$http.get(
+        `v1/UserSetting/GetSettingByComponentKey?componentKey=${this.comp.key}`
+      );
+      console.log("cagri2 : ", response.data.data.settingText)
+      const json = response.data.data.settingText;
+      if (!json) return null;
+
+      const parsedState = JSON.parse(json);
+      return parsedState;
+    },
     async getProjeler() {
       this.kriterler1 = {
         queryKey: "ProjeTanimlariGetirAktifler" /* Proje sorgu getir sorgusu */,

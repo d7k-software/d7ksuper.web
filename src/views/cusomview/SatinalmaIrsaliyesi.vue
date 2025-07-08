@@ -109,9 +109,30 @@
 
     <div class="vx-row mt-2">
       <div class="vx-col w-full">
-        <DxDataGrid id="gridContainer" :data-source="dataSource" :show-borders="true" :remote-operations="false"
-          column-resizing-mode="widget" :column-min-width="50" :selected-row-keys="selectedItemKeys"
-          @selection-changed="selectionChanged" @context-menu-preparing="onContextMenuPreparing">
+        <DxDataGrid id="gridContainer" :data-source="dataSource" 
+        :show-borders="true" 
+        :remote-operations="false"
+          column-resizing-mode="widget" 
+          :column-min-width="50" 
+            :row-alternation-enabled="false"
+  :allow-column-reordering="true"
+  :allow-column-resizing="true"
+  :word-wrap-enabled="true"
+  height="75vh"
+  :columns="columns"
+  @option-changed="onOptionChanged"
+          :selected-row-keys="selectedItemKeys"
+          @selection-changed="selectionChanged" 
+          @context-menu-preparing="onContextMenuPreparing">
+
+          <DxStateStoring
+    :enabled="true"
+    type="custom"
+    :custom-load="loadLayout"
+    :custom-save="saveLayout"
+  />
+
+  <DxColumnFixing :enabled="true" />
           <DxEditing :allow-updating="true" :allow-adding="false" :allow-deleting="true" mode="cell" />
           <DxPaging :enabled="false" />
           <DxColumn data-field="ID" caption="ID" :visible="false" />
@@ -496,7 +517,44 @@ export default {
   },
 
   methods: {
-    /* === dataGridBorc için state kaydet / yükle === */
+
+    async onOptionChanged(e) {
+      const keysToTrack = [
+        "columns", "grouping", "sorting", "paging", "filterValue",
+        "columnChooser", "columnFixing"
+      ];
+
+      if (keysToTrack.includes(e.name)) {
+        // DevExtreme grid objesine erişip state al:
+        const grid = e.component;
+        const state = grid.state();
+        await this.saveLayout(state);
+      }
+    },
+    async saveLayout(state) {
+      const json = JSON.stringify(state);
+      var user = JSON.parse(localStorage.getItem("UserData"));
+
+      const request = {
+        userId: user.id,
+        componentKey: this.comp.key,
+        settingText: json
+      };
+
+      await this.$http.post("v1/UserSetting/AddSettingByComponent", request);
+    },
+    async loadLayout() {
+      console.log("cagri1")
+      const response = await this.$http.get(
+        `v1/UserSetting/GetSettingByComponentKey?componentKey=${this.comp.key}`
+      );
+      console.log("cagri2 : ", response.data.data.settingText)
+      const json = response.data.data.settingText;
+      if (!json) return null;
+
+      const parsedState = JSON.parse(json);
+      return parsedState;
+    },
     async onOptionChangedBorc(e) {
       const track = [
         "columns", "grouping", "sorting", "paging",
@@ -964,6 +1022,7 @@ export default {
         );
 
         var degerT = JSON.parse(response.data.data.dataJson);
+        console.log("degerT : ",degerT)
         degerT.forEach((or) => {
           this.dataSource
             .store()
