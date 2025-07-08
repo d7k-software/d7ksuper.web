@@ -41,7 +41,6 @@
         <DxDataGrid
           :data-source="dataSource"
           width="100%"
-          :word-wrap-enabled="false"
           :remote-operations="false"
           column-resizing-mode="widget"
           :column-min-width="50"
@@ -54,7 +53,24 @@
           :column-auto-width="true"
           @exporting="onExporting"
           height="650px"
-        >
+
+          
+
+          :word-wrap-enabled="true"
+          @editorPreparing="onEditorPreparing"
+  @option-changed="onOptionChanged"
+          :selected-row-keys="selectedItemKeys"
+          @selection-changed="selectionChanged" 
+          @cell-prepared="onCellPrepared" 
+          @context-menu-preparing="onContextMenuPreparing">
+
+                  <DxStateStoring
+    :enabled="true"
+    type="custom"
+    :custom-load="loadLayout"
+    :custom-save="saveLayout"
+  />
+
           <DxPaging :page-size="50" />
 
           <DxPager
@@ -170,6 +186,12 @@ export default {
         {
           caption: "Talep No",
           dataField: "EVRAKNO",
+          dataType: "string",
+          visible: true,
+        },
+                {
+          caption: "Durum",
+          dataField: "DURUM",
           dataType: "string",
           visible: true,
         },
@@ -310,6 +332,66 @@ export default {
   },
 
   methods: {
+
+    onCellPrepared(e) {
+    // Sadece veri satırları ve DURUM sütunu
+    if (e.rowType !== 'data' || e.column.dataField !== 'DURUM') return;
+
+    const first = (e.value || '').charAt(0);   // 0 / 1 / 2 / 3
+
+    // Renk tablosu
+    const palette = {
+      '0': '#9E9E9E',   // gri
+      '1': '#FF9800',   // portakal
+      '2': '#4CAF50',   // yeşil
+      '3': '#2196F3',   // mavi
+    };
+
+    const color = palette[first];
+    if (color) {
+      e.cellElement.style.backgroundColor = color;
+      e.cellElement.style.color = '#fff';      // yazı kontrastı
+      e.cellElement.style.fontWeight = '600';  // opsiyonel
+    }
+  },
+
+        async onOptionChanged(e) {
+      const keysToTrack = [
+        "columns", "grouping", "sorting", "paging", "filterValue",
+        "columnChooser", "columnFixing"
+      ];
+
+      if (keysToTrack.includes(e.name)) {
+        // DevExtreme grid objesine erişip state al:
+        const grid = e.component;
+        const state = grid.state();
+        await this.saveLayout(state);
+      }
+    },
+    async saveLayout(state) {
+      const json = JSON.stringify(state);
+      var user = JSON.parse(localStorage.getItem("UserData"));
+
+      const request = {
+        userId: user.id,
+        componentKey: this.comp.key,
+        settingText: json
+      };
+
+      await this.$http.post("v1/UserSetting/AddSettingByComponent", request);
+    },
+    async loadLayout() {
+      console.log("cagri1")
+      const response = await this.$http.get(
+        `v1/UserSetting/GetSettingByComponentKey?componentKey=${this.comp.key}`
+      );
+      console.log("cagri2 : ", response.data.data.settingText)
+      const json = response.data.data.settingText;
+      if (!json) return null;
+
+      const parsedState = JSON.parse(json);
+      return parsedState;
+    },
     onExporting(e) {
       const workbook = new ExcelJS.Workbook();
       const worksheet = workbook.addWorksheet("Data");
