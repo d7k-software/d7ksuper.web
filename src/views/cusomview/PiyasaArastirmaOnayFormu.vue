@@ -51,6 +51,17 @@
                             </vs-button>
                         </div>
                     </template>
+                    <template #template2="{ data }">
+                        <div v-if="data.data.ONAYSUNUM === 0" class="flex flex-wrap" style="float: left">
+                            <vs-button color="primary" style="padding: 0.1rem 1rem !important; width: 80px;"
+                                @click="onayaGonder(data)">
+                                <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-send" />
+                                Gönder
+                            </vs-button>
+                        </div>
+
+                        <!-- ONAYSUNUM ≠ 0 ise hücre boş kalsın -->
+                    </template>
                 </DxDataGrid>
             </div>
         </div>
@@ -164,7 +175,7 @@
                             </vs-td>
                         </vs-tr>
 
-                        <vs-tr class="bg-gray-100">
+                        <vs-tr class="bg-gray-100" v-if="selectedRow && selectedRow.ONAYSUNUM !== 0">
                             <vs-td></vs-td>
                             <vs-td colspan="3" class="text-right pr-2">Tedarikçi seçin</vs-td>
 
@@ -291,6 +302,12 @@ export default {
                     dataField: "ID",
                     visible: false
                 },
+                {
+                    visibleIndex: 0,
+                    caption: "ONAY SUNUM",
+                    dataField: "ONAYSUNUM",
+                    visible: false
+                },
 
                 {
                     visibleIndex: 1,
@@ -354,6 +371,17 @@ export default {
                     fixedPosition: "right",
                     cellTemplate: "template1",
                     width: "90px"
+                },
+                {
+                    visibleIndex: 9,
+                    dataField: "ACTION_CARIKART2",
+                    caption: "İşlem",
+                    dataType: "string",
+                    visible: true,
+                    fixed: true,
+                    fixedPosition: "right",
+                    cellTemplate: "template2",
+                    width: "90px"
                 }
             ],
             detaySatirlar: [],
@@ -404,11 +432,66 @@ export default {
 
     },
     methods: {
-        chooseTedarikci(kod) {
-            if (!kod) return   // güvenlik
-            console.log('Seçilen TEDARIKCIKODU:', kod)
-            // burada onay / kaydetme / API çağrısı yapabilirsiniz
-            // ör. this.$emit('tedarikciSecildi', kod)
+        async chooseTedarikci(kod) {
+            if (!kod) return
+
+            var userData = JSON.parse(localStorage.getItem("UserData"));
+            console.log(userData.email);
+
+
+            this.$vs.loading();
+            var jsonmodel = {
+                EVRAKNO: this.selectedRow.EVRAKNO,
+                KOD: kod,
+                USERMAIL: userData.email,
+            };
+            var jsonconvert = JSON.stringify(jsonmodel);
+
+            var request = {
+                FunctionName: "d7kRun",
+                MacroName: "D7KSUP007",
+                JsonParams: jsonconvert,
+                MacroKey: "STOK47_OnayUpdate",
+            };
+
+            await this.$http
+                .post("Com/RunMacroWithAuth", request)
+                .then((response0) => {
+                    var response = JSON.parse(response0.data.data);
+                    if (response.result == true) {
+                        this.$vs.notify({
+                            title: "Başarılı",
+                            text: "İşlem Başarılı.",
+                            color: "success",
+                            position: "top-center",
+                        });
+                        this.popupDetay = false;
+                        this.ListeleClick();
+                        this.$vs.loading.close();
+                    } else {
+                        this.$vs.loading.close();
+                        this.$vs.notify({
+                            title: "Hata",
+                            text:
+                                "İşlem Hatalı Lütfen Tekrar Deneyiniz !!" + response.message,
+                            color: "danger",
+                            position: "top-center",
+                        });
+
+                        return;
+                    }
+                })
+                .catch((response) => {
+                    this.$vs.loading.close();
+                    this.$vs.notify({
+                        title: "Hata",
+                        text: "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
+                        color: "danger",
+                        position: "top-center",
+                    });
+                });
+
+
         },
         isBest(row, col) {
             let min = Infinity, minIdx = null
@@ -533,6 +616,68 @@ export default {
             this.$vs.loading.close();
         },
 
+
+
+        async onayaGonder(data) {
+            this.selectedRow = data.data;
+
+            this.$vs.dialog({
+                type: 'confirm',
+                color: 'primary',
+                title: 'Onaya Gönder',
+                text: `Bu talebi onaya göndermek istediğinize emin misiniz?\nTalep No: ${this.selectedRow.EVRAKNO}`,
+                acceptText: 'Evet, Gönder',
+                cancelText: 'Vazgeç',
+                accept: async () => {
+                    console.log("girdi");
+                    this.$vs.loading();
+
+                    const jsonmodel = {
+                        EVRAKNO: this.selectedRow.EVRAKNO,
+                    };
+                    const jsonconvert = JSON.stringify(jsonmodel);
+
+                    const request = {
+                        FunctionName: "d7kRun",
+                        MacroName: "D7KSUP007",
+                        JsonParams: jsonconvert,
+                        MacroKey: "STOK47_OnayGonderUpdate",
+                    };
+
+                    try {
+                        const response0 = await this.$http.post("Com/RunMacroWithAuth", request);
+                        const response = JSON.parse(response0.data.data);
+
+                        if (response.result === true) {
+                            this.$vs.notify({
+                                title: "Başarılı",
+                                text: "İşlem Başarılı.",
+                                color: "success",
+                                position: "top-center",
+                            });
+                            this.ListeleClick();
+                        } else {
+                            this.$vs.notify({
+                                title: "Hata",
+                                text: "İşlem Hatalı: " + response.message,
+                                color: "danger",
+                                position: "top-center",
+                            });
+                        }
+                    } catch (err) {
+                        this.$vs.notify({
+                            title: "Hata",
+                            text: "Sunucu hatası: " + err.message,
+                            color: "danger",
+                            position: "top-center",
+                        });
+                    }
+
+                    this.$vs.loading.close();
+                }
+            });
+        },
+
         async detayGit(data) {
 
             this.popupDetay = true;
@@ -570,13 +715,7 @@ export default {
             await this.$nextTick();   // grid veriyi işlesin
             this.prepareTedarikciHeaders();
 
-            console.log(this.tedarikciCols.map(c => c.header));
 
-            // İlk satırdaki teklif değer(ler)i
-            console.log(this.detaySatirlar[0]['TEDARIKCI1_TEKLIF_FIYAT']);
-
-            console.log('örnek satır', this.detaySatirlar[0])
-            console.log('bestIdxByRow', this.bestIdxByRow)
 
             // var sonUcAlimParametresi = this.selectedRow.EVRAKNO;
             // var sonUcTeklifParametresi = this.selectedRow.EVRAKNO;

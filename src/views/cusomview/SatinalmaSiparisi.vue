@@ -412,7 +412,7 @@
             <DxExport :enabled="true" :allow-export-selected-data="true" />
             <DxColumn :width="120" data-field="EVRAKNO" caption="Evrak No" :allow-editing="false" />
 
-            <DxColumn :width="80" data-field="GENEL_ACIKKAPALI" caption="Durum" />
+            <DxColumn :width="120" data-field="CHPROJEAD" caption="Proje" />
             <DxColumn :width="120" data-field="KOD" caption="Stok Kodu" :allow-editing="false" />
 
             <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" />
@@ -426,12 +426,14 @@
               data-type="number" />
 
             <DxColumn :width="90" data-field="PRICEUNIT" caption="Birim" />
-            <DxColumn :width="140" data-field="RTESTARIH" caption="Teslim Tarihi" data-type="date" format="yyyy/MM/dd"
+            <DxColumn :width="140" data-field="RTESTARIH" caption="Teslim Tarihi" data-type="date" format="dd/MM/yyyy"
               :allow-editing="true" :visible="true" />
 
             <DxColumn :width="200" data-field="ACIKLAMA" caption="Açıklama" />
 
             <DxColumn :width="120" data-field="STOK47T_ARTNO" caption="Talep No" />
+            
+            <DxColumn :visible="false" :width="120" data-field="TEDARIKCI" caption="Tercih Edilen Tedarikçi" />
           </DxDataGrid>
         </div>
       </div>
