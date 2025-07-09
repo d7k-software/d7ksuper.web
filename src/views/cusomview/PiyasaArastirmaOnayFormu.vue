@@ -716,33 +716,6 @@ export default {
             this.prepareTedarikciHeaders();
 
 
-
-            // var sonUcAlimParametresi = this.selectedRow.EVRAKNO;
-            // var sonUcTeklifParametresi = this.selectedRow.EVRAKNO;
-
-            // this.kriterler1 = {
-            //     metin1: sonUcAlimParametresi,
-            //     queryKey: "STOK47_Son3AlimGetir"
-            // };
-            // var ucAlimResponse = await this.$http.post(
-            //     "v1/Dynamic/GetQueryReplaceData",
-            //     this.kriterler1
-            // );
-
-            // this.kriterler1 = {
-            //     metin1: sonUcTeklifParametresi,
-            //     queryKey: "STOK47_TeklifGetir"
-            // };
-            // var ucTeklifResponse = await this.$http.post(
-            //     "v1/Dynamic/GetQueryReplaceData",
-            //     this.kriterler1
-            // );
-
-            // this.sonAlimlar = JSON.parse(ucAlimResponse.data.data.dataJson);
-            // this.sonTeklifler = JSON.parse(ucTeklifResponse.data.data.dataJson);
-
-
-
         },
 
     }

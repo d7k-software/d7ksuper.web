@@ -4,83 +4,32 @@
     <div class="vx-row">
       <!-- COL 2 -->
       <div class="vx-col w-full">
-        <vs-radio
-          color="success"
-          v-model="acikkapali"
-          vs-value="A"
-          style="width: 70px"
-          >Açık</vs-radio
-        >
-        <vs-radio
-          color="danger"
-          v-model="acikkapali"
-          vs-value="K"
-          style="width: 80px"
-          >Kapalı</vs-radio
-        >
-        <vs-radio
-          color="dark"
-          v-model="acikkapali"
-          vs-value="T"
-          style="width: 70px"
-          >Tümü</vs-radio
-        >
+        <vs-radio color="success" v-model="acikkapali" vs-value="A" style="width: 70px">Açık</vs-radio>
+        <vs-radio color="danger" v-model="acikkapali" vs-value="K" style="width: 80px">Kapalı</vs-radio>
+        <vs-radio color="dark" v-model="acikkapali" vs-value="T" style="width: 70px">Tümü</vs-radio>
 
-        <vs-button
-          style="margin-left: 5px; float: right; margin-top: -12px !important"
-          width="100%"
-          @click="ListeleClick()"
-          >LİSTELE</vs-button
-        >
+        <vs-button style="margin-left: 5px; float: right; margin-top: -12px !important" width="100%"
+          @click="ListeleClick()">LİSTELE</vs-button>
       </div>
     </div>
     <!-- COL 2 -->
     <div class="vx-row" style="margin-top: 15px">
       <!-- COL 2 -->
       <div class="vx-col w-full">
-        <DxDataGrid
-          :data-source="dataSource"
-          width="100%"
-          :remote-operations="false"
-          column-resizing-mode="widget"
-          :column-min-width="50"
-          :columns="columns"
-          :show-borders="true"
-          :show-row-lines="true"
-          :row-alternation-enabled="true"
-          :allow-column-reordering="true"
-          :allow-column-resizing="true"
-          :column-auto-width="true"
-          @exporting="onExporting"
-          height="650px"
-
-          
-
-          :word-wrap-enabled="true"
-          @editorPreparing="onEditorPreparing"
-  @option-changed="onOptionChanged"
-          :selected-row-keys="selectedItemKeys"
-          @selection-changed="selectionChanged" 
-          @cell-prepared="onCellPrepared" 
+        <DxDataGrid :data-source="dataSource" width="100%" :remote-operations="false" column-resizing-mode="widget"
+          :column-min-width="50" :columns="columns" :show-borders="true" :show-row-lines="true"
+          :row-alternation-enabled="true" :allow-column-reordering="true" :allow-column-resizing="true"
+          :column-auto-width="true" @exporting="onExporting" height="650px" :word-wrap-enabled="true"
+          @editorPreparing="onEditorPreparing" @option-changed="onOptionChanged" :selected-row-keys="selectedItemKeys"
+          @selection-changed="selectionChanged" @cell-prepared="onCellPrepared"
           @context-menu-preparing="onContextMenuPreparing">
 
-                  <DxStateStoring
-    :enabled="true"
-    type="custom"
-    :custom-load="loadLayout"
-    :custom-save="saveLayout"
-  />
+          <DxStateStoring :enabled="true" type="custom" :custom-load="loadLayout" :custom-save="saveLayout" />
 
           <DxPaging :page-size="50" />
 
-          <DxPager
-            :visible="true"
-            :allowed-page-sizes="pageSizes"
-            display-mode="full"
-            :show-page-size-selector="true"
-            :show-info="true"
-            :show-navigation-buttons="true"
-          />
+          <DxPager :visible="true" :allowed-page-sizes="pageSizes" display-mode="full" :show-page-size-selector="true"
+            :show-info="true" :show-navigation-buttons="true" />
           <DxColumnFixing :enabled="true" />
 
           <DxColumnChooser :enabled="true" />
@@ -93,20 +42,12 @@
 
           <template #cariKartTemplate="{ data }">
             <div class="flex flex-wrap">
-              <vs-button
-                color="warning"
-                @click="siparisiAc(data)"
-                style="
+              <vs-button color="warning" @click="siparisiAc(data)" style="
                   padding: 0.15rem 2rem !important;
                   padding-left: 0px !important;
                   width: 40px;
-                "
-              >
-                <vs-avatar
-                  style="height: 100%"
-                  icon-pack="feather"
-                  icon="icon-edit"
-                />
+                ">
+                <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-edit" />
               </vs-button>
             </div>
           </template>
@@ -189,7 +130,7 @@ export default {
           dataType: "string",
           visible: true,
         },
-                {
+        {
           caption: "Durum",
           dataField: "DURUM",
           dataType: "string",
@@ -334,28 +275,33 @@ export default {
   methods: {
 
     onCellPrepared(e) {
-    // Sadece veri satırları ve DURUM sütunu
-    if (e.rowType !== 'data' || e.column.dataField !== 'DURUM') return;
+      // Sadece veri satırları ve DURUM sütunu
+      if (e.rowType !== 'data' || e.column.dataField !== 'DURUM') return;
 
-    const first = (e.value || '').charAt(0);   // 0 / 1 / 2 / 3
+      const first = (e.value || '').charAt(0);   // 0 / 1 / 2 / 3
 
-    // Renk tablosu
-    const palette = {
-      '0': '#9E9E9E',   // gri
-      '1': '#FF9800',   // portakal
-      '2': '#4CAF50',   // yeşil
-      '3': '#2196F3',   // mavi
-    };
+      // Renk tablosu
+      const palette = {
+        '0': '#9E9E9E',   // gri
+        '1': '#FF9800',   // portakal
+        '2': '#4CAF50',   // yeşil
+        '3': '#2196F3',   // mavi
+        '4': '#455A64',   // mat çelik mavisi (Kurumsal, ciddi)
+        '5': '#6D4C41',   // mat kahverengi (Toprak tonunda, ciddi)
+        '6': '#607D8B',   // mat mavi-gri (Modern, profesyonel)
+        '7': '#546E7A'    // mat koyu çelik mavisi (Kurumsal, sakin)
+      };
 
-    const color = palette[first];
-    if (color) {
-      e.cellElement.style.backgroundColor = color;
-      e.cellElement.style.color = '#fff';      // yazı kontrastı
-      e.cellElement.style.fontWeight = '600';  // opsiyonel
-    }
-  },
 
-        async onOptionChanged(e) {
+      const color = palette[first];
+      if (color) {
+        e.cellElement.style.backgroundColor = color;
+        e.cellElement.style.color = '#fff';      // yazı kontrastı
+        e.cellElement.style.fontWeight = '600';  // opsiyonel
+      }
+    },
+
+    async onOptionChanged(e) {
       const keysToTrack = [
         "columns", "grouping", "sorting", "paging", "filterValue",
         "columnChooser", "columnFixing"
