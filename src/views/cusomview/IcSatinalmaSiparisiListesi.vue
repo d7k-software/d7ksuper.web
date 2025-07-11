@@ -130,6 +130,13 @@ export default {
           dataType: "string",
           visible: true,
         },
+
+        {
+          caption: "Proje",
+          dataField: "PROJEACIKLAMA",
+          dataType: "string",
+          visible: true,
+        },
         {
           caption: "Durum",
           dataField: "DURUM",
@@ -194,6 +201,8 @@ export default {
           dataType: "string",
           visible: true,
         },
+
+
 
         {
           dataField: "ACTION_CARIKART",

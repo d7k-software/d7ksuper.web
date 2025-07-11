@@ -336,10 +336,13 @@
             <DxEditing :allow-updating="false" :allow-adding="false" :allow-deleting="false" mode="cell" />
             <DxSelection mode="multiple" :allowSelectAll="true" :width="40" />
             <DxColumn data-field="EVRAKNO" caption="Evrak No" :allow-editing="false" />
+                        <DxColumn data-field="PROJEACIKLAMA" caption="Proje" :allow-editing="false" />
+
             <DxColumn :width="120" data-field="TARIH" caption="Tarih" data-type="date" format="dd/MM/yyyy"
               :visible="true" />
             <DxColumn data-field="GK_1_AD" caption="Grup Kodu 1" :allow-editing="false" />
             <DxColumn data-field="BOLUM" caption="Bölüm" :allow-editing="false" />
+
             <DxColumn data-field="TALEP_EDEN" caption="Talep Eden" :width="120" :allow-editing="false" />
 
             <DxColumn data-field="KOD" caption="Kod" :allow-editing="false" />

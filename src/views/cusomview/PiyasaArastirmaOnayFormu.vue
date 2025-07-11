@@ -87,10 +87,10 @@
                                 </span>
 
                                 <!-- 2) Alt bar: Birim | Toplam (eşit 2 sütun) -->
-                                <div class="grid grid-cols-2 w-full text-[10px] text-gray-500
-             border-t mt-1 pt-1">
+                                <div class="grid grid-cols-3 w-full text-[10px] text-gray-500 border-t mt-1 pt-1">
                                     <span class="text-center">Birim</span>
                                     <span class="text-center">Toplam</span>
+                                    <span class="text-center">Not</span>
                                 </div>
                             </div>
                         </vs-th>
@@ -120,32 +120,38 @@
                             </vs-td>
 
                             <!-- 🆕 4 tedarikçi kolonu -->
-                            <vs-td v-for="col in tedarikciCols" :key="'td' + col.idx" :style="{ width: col.width }"
-                                class="whitespace-nowrap px-1">
-
-                                <!-- hücre içindeki mini-grid -->
+                            <vs-td v-for="col in tedarikciCols" :key="'td' + col.idx + '-' + row.ID"
+                                :style="{ width: col.width }" class="whitespace-nowrap px-1">
+                                <!-- Eğer fiyat varsa üçlü grid -->
                                 <div v-if="row[col.fiyatKey] != null"
-                                    class="grid grid-cols-2 gap-x-1 text-right leading-tight">
-
-                                    <!-- ① Birim fiyat: hiç renk yok -->
-                                    <span>
+                                    class="grid grid-cols-3 gap-x-1 leading-tight items-center min-w-0">
+                                    <!-- Birim fiyat -->
+                                    <span class="text-center">
                                         {{ row[col.fiyatKey] }} {{ row[col.pbKey] }}
                                     </span>
 
-                                    <!-- ② Toplam: sadece burada renklendiriyoruz -->
-                                    <span :style="isBest(row, col) ? {
-                                        background: '#d1fadf',
-                                        color: '#065f46',
-                                        fontWeight: 600,
-                                        padding: '0 3px',
-                                        borderRadius: '3px'
-                                    } : {}">
-                                        {{ (row[col.fiyatKey] * row.SF_MIKTAR).toLocaleString('tr-TR', {
-                                            maximumFractionDigits: 2
-                                        }) }}
+                                    <!-- Toplam -->
+                                    <span :style="isBest(row, col)
+                                        ? {
+                                            background: '#d1fadf',
+                                            color: '#065f46',
+                                            fontWeight: '600',
+                                            padding: '0 3px',
+                                            borderRadius: '3px'
+                                        }
+                                        : {}
+                                        " class="text-center">
+                                        {{
+                                            (row[col.fiyatKey] * row.SF_MIKTAR).toLocaleString('tr-TR', {
+                                                maximumFractionDigits: 2
+                                            })
+                                        }}
                                         {{ row[col.pbKey] }}
                                     </span>
 
+                                    <!-- NOT1 edit alanı -->
+                                    <vs-input v-model="row[col.notKey]" placeholder="" size="small"
+                                        class="text-xs px-0 w-full min-w-0 " style="color: #2563eb;" />
                                 </div>
 
                                 <!-- fiyat yoksa tire -->
@@ -184,12 +190,18 @@
                                 class="text-center">
                                 <vs-button size="small" color="primary" :disabled="!col.tedarikciKodu"
                                     @click="chooseTedarikci(col.tedarikciKodu)">
-                                    Seç
+                                    Onay
                                 </vs-button>
                             </vs-td>
                         </vs-tr>
                     </template>
                 </vs-table>
+            </div>
+
+            <div class="vx-row mt-4">
+                <div class="vx-col w-full text-right pr-4">
+                    <vs-button color="success" @click="saveNotes">Notları Kaydet</vs-button>
+                </div>
             </div>
         </vs-popup>
 
@@ -273,10 +285,10 @@ export default {
     data() {
         return {
             tedarikciCols: [
-                { idx: 1, width: '180px', header: '', kodKey: '', fiyatKey: '', pbKey: '' },
-                { idx: 2, width: '180px', header: '', kodKey: '', fiyatKey: '', pbKey: '' },
-                { idx: 3, width: '180px', header: '', kodKey: '', fiyatKey: '', pbKey: '' },
-                { idx: 4, width: '180px', header: '', kodKey: '', fiyatKey: '', pbKey: '' },
+                { idx: 1, width: '200px', header: '', kodKey: '', fiyatKey: '', pbKey: '', notKey: '', evrakKey: '', satirKey: '' },
+                { idx: 2, width: '200px', header: '', kodKey: '', fiyatKey: '', pbKey: '', notKey: '', evrakKey: '', satirKey: '' },
+                { idx: 3, width: '200px', header: '', kodKey: '', fiyatKey: '', pbKey: '', notKey: '', evrakKey: '', satirKey: '' },
+                { idx: 4, width: '200px', header: '', kodKey: '', fiyatKey: '', pbKey: '', notKey: '', evrakKey: '', satirKey: '' }
             ],
             dataSource: new DataSource({
                 store: new ArrayStore({
@@ -506,21 +518,91 @@ export default {
         },
         prepareTedarikciHeaders() {
             for (const col of this.tedarikciCols) {
-                const base = `TEDARIKCI${col.idx}_TEKLIF_`
-                const adiKey = base + 'TEDARIKCIADI'
-                const kodKey = base + 'TEDARIKCIKODU'
-                const fiyatKey = base + 'FIYAT'
-                const pbKey = base + 'PARABIRIMI'
+                const base = `TEDARIKCI${col.idx}_TEKLIF_`;
+                this.$set(col, 'kodKey', base + 'TEDARIKCIKODU');
+                this.$set(col, 'fiyatKey', base + 'FIYAT');
+                this.$set(col, 'pbKey', base + 'PARABIRIMI');
+                this.$set(col, 'notKey', base + 'NOT1');
+                this.$set(col, 'evrakKey', base + 'EVRAKNO');
+                this.$set(col, 'satirKey', base + 'SATIRNO');
+                const adiKey = base + 'TEDARIKCIADI';
+                const firstRow = this.detaySatirlar.find(r => r[adiKey] && r[adiKey].trim());
+                this.$set(col, 'header', firstRow ? firstRow[adiKey] : `Tedarikçi ${col.idx}`);
 
-                const firstRow = this.detaySatirlar.find(
-                    r => r[adiKey] && r[adiKey].trim()
-                )
+                        /*–– 2) Kod (buton aktif/pasif) ––*/
+        const rowWithKod = this.detaySatirlar.find(r => r[col.kodKey]);
+        this.$set(col, 'tedarikciKodu', rowWithKod ? rowWithKod[col.kodKey] : null);
+            }
+        },
 
-                this.$set(col, 'header', firstRow ? firstRow[adiKey] : `Tedarikçi ${col.idx}`)
-                this.$set(col, 'tedarikciKodu', firstRow ? firstRow[kodKey] : null)
-                this.$set(col, 'kodKey', kodKey)
-                this.$set(col, 'fiyatKey', fiyatKey)
-                this.$set(col, 'pbKey', pbKey)
+        async saveNotes() {
+            try {
+
+                const notes = [];
+                this.detaySatirlar.forEach(row => {
+                    this.tedarikciCols.forEach(col => {
+                        // yalnızca ilgili tedarikçi gerçekten varsa (evrak/satır numarası doluysa) push’la
+                        if (row[col.evrakKey]) {
+                            const noteText = row[col.notKey];
+                            notes.push({
+                                TEKLIF_EVRAKNO: row[col.evrakKey],
+                                TEKLIF_SATIRNO: row[col.satirKey],
+                                TEDARIKCIKODU: row[col.kodKey],
+                                NOT1: noteText ? noteText.trim() : ''   // boş string → not silinsin
+                            });
+                        }
+                    })
+                })
+
+                const hasFilledNote = notes.some(n => n.NOT1 && n.NOT1.trim() !== '');
+
+                if (!hasFilledNote) {          // hiçbir satırda dolu not yoksa
+                    this.$vs.notify({
+                        title: 'Uyarı',
+                        text: 'Lütfen Geçerli bir Not giriniz.',
+                        color: 'warning',
+                        position: 'top-center'
+                    });
+                } else {
+                    this.$vs.loading();
+                    var gDat = {
+                        TalepNo: this.selectedRow.EVRAKNO,
+                        Satirlar: notes
+                    };
+
+                    console.log(gDat);
+
+                    // Sunucuya gönder – kendi API’nıza uyarlayın
+                    const request = {
+                        FunctionName: 'd7kRun',
+                        MacroName: 'D7KSUP007',
+                        JsonParams: JSON.stringify(gDat),
+                        MacroKey: 'STOK47_TeklifNotGuncelle'
+                    };
+                    await this.$http.post('Com/RunMacroWithAuth', request);
+
+                    this.$vs.notify({
+                        title: 'Başarılı',
+                        text: 'Notlar kaydedildi.',
+                        color: 'success',
+                        position: 'top-center'
+                    });
+                    this.popupDetay = false;
+                    this.$vs.loading.close();
+                    this.ListeleClick();
+
+                };
+
+
+            } catch (err) {
+                this.$vs.notify({
+                    title: 'Hata',
+                    text: 'Notlar kaydedilemedi: ' + err.message,
+                    color: 'danger',
+                    position: 'top-center'
+                });
+            } finally {
+
             }
         },
         selectionChanged(e) { this.selectedItemKeys = e.selectedRowKeys; },
