@@ -720,7 +720,6 @@ export default {
       } else if (islem == "") {
         this.ZU_MALZTAL10E.EVRAKNO = ("          " + evrakno).substr(-10);
       }
-
       if (evrakno != "" && this.ZU_MALZTAL10E.EVRAKNO == "") {
         this.ZU_MALZTAL10E.EVRAKNO = evrakno;
       }
@@ -1012,7 +1011,9 @@ export default {
                   title: "Başarılı",
                   text: "İşlem Başarılı",
                 });
+                var response = JSON.parse(response.data.data);
                 this.ekranTemizle();
+                this.evrakYukle(response.data, "");
               }
             } else {
               console.log(response);
