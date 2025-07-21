@@ -16,12 +16,18 @@
           <vx-card no-shadow>
             <!-- Img Row -->
             <div class="flex flex-wrap items-center mb-base">
-              <vs-avatar size="70px" class="mr-4 mb-4" :src="profileInfo.profileImgUrl" />
+              <vs-avatar
+                size="70px"
+                class="mr-4 mb-4"
+                :src="profileInfo.profileImgUrl"
+              />
               <div>
                 <vs-button
                   class="mr-4 sm:mb-0 mb-2"
                   @click="addImagePopup = true"
-                >Profil Resmi Yükle</vs-button>
+                >
+                  Profil Resmi Yükle
+                </vs-button>
               </div>
             </div>
 
@@ -43,7 +49,11 @@
               v-model="profileInfo.email"
             ></vs-input>
             <br />
-            <vs-input class="w-full" label-placeholder="Görev Tanımı" v-model="profileInfo.title"></vs-input>
+            <vs-input
+              class="w-full"
+              label-placeholder="Görev Tanımı"
+              v-model="profileInfo.title"
+            ></vs-input>
             <vs-input
               class="w-full my-base"
               label-placeholder="Telefon Numarası"
@@ -51,16 +61,21 @@
               v-mask="'##########'"
               v-model="profileInfo.phoneNumber"
             ></vs-input>
-            <vs-checkbox v-model="profileInfo.smsVerification">Sms Doğrulama</vs-checkbox>
+            <vs-checkbox v-model="profileInfo.smsVerification">
+              Sms Doğrulama
+            </vs-checkbox>
 
             <!-- Save & Reset Button -->
             <div class="flex flex-wrap items-center justify-end">
-              <vs-button class="ml-auto mt-2" @click="updateProfile()">Değişikliği Kaydet</vs-button>
+              <vs-button class="ml-auto mt-2" @click="updateProfile()">
+                Değişikliği Kaydet
+              </vs-button>
             </div>
           </vx-card>
         </div>
       </vs-tab>
       <vs-tab
+        v-if="d7kVeriTutma == true"
         icon-pack="feather"
         icon="icon-info"
         :label="!isSmallerScreen ? 'Erp Kullanıcı Tanımlama' : ''"
@@ -87,7 +102,9 @@
 
             <!-- Save & Reset Button -->
             <div class="flex flex-wrap items-center justify-end">
-              <vs-button class="ml-auto mt-2" @click="updateErpUserIdentity()">Güncelle</vs-button>
+              <vs-button class="ml-auto mt-2" @click="updateErpUserIdentity()">
+                Güncelle
+              </vs-button>
             </div>
           </vx-card>
         </div>
@@ -120,7 +137,9 @@
 
             <!-- Save & Reset Button -->
             <div class="flex flex-wrap items-center justify-end">
-              <vs-button class="ml-auto mt-2" @click="changePassword()">Değişikliği Kaydet</vs-button>
+              <vs-button class="ml-auto mt-2" @click="changePassword()"
+                >Değişikliği Kaydet</vs-button
+              >
             </div>
           </vx-card>
         </div>
@@ -156,7 +175,11 @@
 
             <!-- Save & Reset Button -->
             <div class="flex flex-wrap items-center justify-end mt-base">
-              <vs-button class="ml-auto mt-2" @click="updateNotificationAccess()">Değişikliği Kaydet</vs-button>
+              <vs-button
+                class="ml-auto mt-2"
+                @click="updateNotificationAccess()"
+                >Değişikliği Kaydet</vs-button
+              >
             </div>
           </vx-card>
         </div>
@@ -193,7 +216,12 @@
                     :allow-deleting="true"
                     mode="popup"
                   >
-                    <DxPopup :show-title="true" :width="800" :height="600" title="Mail Tanımlama" />
+                    <DxPopup
+                      :show-title="true"
+                      :width="800"
+                      :height="600"
+                      title="Mail Tanımlama"
+                    />
                     <DxForm>
                       <DxItem :col-count="2" :col-span="2" item-type="group">
                         <DxItem data-field="email">
@@ -218,12 +246,24 @@
                     </DxForm>
                   </DxEditing>
                   <DxColumn data-field="email" caption="Email Adresi" />
-                  <DxColumn data-field="password" caption="Parola" :visible="false" />
-                  <DxColumn data-field="port" caption="Port" data-type="number" />
+                  <DxColumn
+                    data-field="password"
+                    caption="Parola"
+                    :visible="false"
+                  />
+                  <DxColumn
+                    data-field="port"
+                    caption="Port"
+                    data-type="number"
+                  />
                   <DxColumn data-field="host" caption="Host" />
                   <DxColumn data-field="displayname" caption="Firma Adı" />
 
-                  <DxColumn data-field="bcc" caption="BCC Olacak mı ?" :visible="false">
+                  <DxColumn
+                    data-field="bcc"
+                    caption="BCC Olacak mı ?"
+                    :visible="false"
+                  >
                     <DxLookup
                       :data-source="simpleProducts"
                       value-expr="selection"
@@ -242,10 +282,16 @@
                   <DxColumnChooser :enabled="true" />
                   <DxGroupPanel :visible="true" />
                   <DxGrouping :auto-expand-all="true" />
-                  <DxExport :enabled="true" :allow-export-selected-data="true" />
+                  <DxExport
+                    :enabled="true"
+                    :allow-export-selected-data="true"
+                  />
 
                   <DxGroupPanel :visible="true" />
-                  <DxSearchPanel :visible="true" :highlight-case-sensitive="true" />
+                  <DxSearchPanel
+                    :visible="true"
+                    :highlight-case-sensitive="true"
+                  />
                   <DxGrouping :auto-expand-all="true" />
                 </DxDataGrid>
               </div>
@@ -286,7 +332,12 @@
                     :allow-deleting="false"
                     mode="popup"
                   >
-                    <DxPopup :show-title="true" :width="800" :height="600" title="Ekstra Tanımlar" />
+                    <DxPopup
+                      :show-title="true"
+                      :width="800"
+                      :height="600"
+                      title="Ekstra Tanımlar"
+                    />
                     <DxForm>
                       <DxItem :col-count="2" :col-span="2" item-type="group">
                         <DxItem data-field="ekstraId">
@@ -323,10 +374,22 @@
                     </div>
                   </template>
 
-                  <DxColumn data-field="value" caption="Değer" :visible="false" />
+                  <DxColumn
+                    data-field="value"
+                    caption="Değer"
+                    :visible="false"
+                  />
 
-                  <DxColumn data-field="ekstraId" caption="Ekstra Tanımlar" :visible="false">
-                    <DxLookup :data-source="ekstras" value-expr="id" display-expr="ekstraName" />
+                  <DxColumn
+                    data-field="ekstraId"
+                    caption="Ekstra Tanımlar"
+                    :visible="false"
+                  >
+                    <DxLookup
+                      :data-source="ekstras"
+                      value-expr="id"
+                      display-expr="ekstraName"
+                    />
                   </DxColumn>
                   <DxFilterRow :visible="true" />
                   <DxFilterPanel :visible="true" />
@@ -340,10 +403,16 @@
                   <DxColumnChooser :enabled="true" />
                   <DxGroupPanel :visible="true" />
                   <DxGrouping :auto-expand-all="true" />
-                  <DxExport :enabled="true" :allow-export-selected-data="true" />
+                  <DxExport
+                    :enabled="true"
+                    :allow-export-selected-data="true"
+                  />
 
                   <DxGroupPanel :visible="true" />
-                  <DxSearchPanel :visible="true" :highlight-case-sensitive="true" />
+                  <DxSearchPanel
+                    :visible="true"
+                    :highlight-case-sensitive="true"
+                  />
                   <DxGrouping :auto-expand-all="true" />
                 </DxDataGrid>
               </div>
@@ -352,17 +421,22 @@
         </div>
       </vs-tab>
     </vs-tabs>
-    <vs-popup class="holamundo" title="Uyarı" height="auto" :active.sync="showWarning">
+    <vs-popup
+      class="holamundo"
+      title="Uyarı"
+      height="auto"
+      :active.sync="showWarning"
+    >
       <span>
-        Sms doğrulama işlemi yapmak için telefon numarası girilmek
-        zorundadır.
+        Sms doğrulama işlemi yapmak için telefon numarası girilmek zorundadır.
       </span>
       <vs-button
         style="width: 100%; margin-top: 10px"
         color="success"
         type="border"
         @click="warning()"
-      >Tamam</vs-button>
+        >Tamam</vs-button
+      >
     </vs-popup>
     <vs-popup class="holamundo" title="Resim Ekle" :active.sync="addImagePopup">
       <input type="file" @change="handleFileChange" />
@@ -372,7 +446,8 @@
         type="filled"
         color="success"
         @click="addProfileImageUpload()"
-      >Resim Ekle</vs-button>
+        >Resim Ekle</vs-button
+      >
     </vs-popup>
   </section>
 </template>
@@ -409,7 +484,7 @@ import {
   DxRequiredRule,
   DxEmailRule,
   DxPatternRule,
-  DxAsyncRule
+  DxAsyncRule,
 } from "devextreme-vue/data-grid";
 export default {
   components: {
@@ -443,7 +518,7 @@ export default {
     DxAsyncRule,
     notify,
     DxSwitch,
-    DxSelectBox
+    DxSelectBox,
   },
   data() {
     return {
@@ -458,7 +533,7 @@ export default {
         email: "",
         currentPassword: "",
         newPassword: "",
-        tryPassword: ""
+        tryPassword: "",
       },
       simpleProducts: [{ selection: "Hayır" }, { selection: "Evet" }],
       dataSource: [],
@@ -469,19 +544,21 @@ export default {
         host: "",
         port: "",
         bcc: "",
-        displayName: ""
+        displayName: "",
       },
       userEkstraRequest: {
         userId: 0,
         ekstraId: 0,
-        value: ""
-      }
+        value: "",
+      },
+
+      d7kVeriTutma: false,
     };
   },
   computed: {
     isSmallerScreen() {
       return this.$store.state.windowWidth < 768;
-    }
+    },
   },
   mounted() {
     var user = JSON.parse(localStorage.getItem("UserData"));
@@ -494,32 +571,52 @@ export default {
     this.getEmailTanim();
     this.getEkstras();
     this.getUserEkstras();
+    this.dataTutma();
   },
   methods: {
-    async editRecordUser(e) {
-      let editRecordRequest = {
-        id: e.data.id,
-        userId: this.userEkstraRequest.userId,
-        value: e.data.value
-      };
+    async dataTutma() {
+      var comp = localStorage.getItem("secilenFirmaKeyi");
       this.$http
-        .post("v1/User/UpdateUserEkstra", editRecordRequest)
-        .then(response => {
-          this.$vs.notify({
-            title: "Başarılı",
-            text: " Tanımlama başarılı.",
-            color: "success",
-            position: "top-center"
-          });
-          this.getUserEkstras();
-          this.$vs.loading.close();
+        .get("v1/User/SelectedCompanyData?compKey=" + comp)
+        .then((response) => {
+          if (response.status == 200) {
+            this.d7kVeriTutma = response.data.data;
+          }
         })
-        .catch(error => {
+        .catch((error) => {
+          this.$vs.loading.close();
           this.$vs.notify({
             title: "Hata",
             text: error.response.data,
             color: "danger",
-            position: "top-center"
+            position: "top-center",
+          });
+        });
+    },
+    async editRecordUser(e) {
+      let editRecordRequest = {
+        id: e.data.id,
+        userId: this.userEkstraRequest.userId,
+        value: e.data.value,
+      };
+      this.$http
+        .post("v1/User/UpdateUserEkstra", editRecordRequest)
+        .then((response) => {
+          this.$vs.notify({
+            title: "Başarılı",
+            text: " Tanımlama başarılı.",
+            color: "success",
+            position: "top-center",
+          });
+          this.getUserEkstras();
+          this.$vs.loading.close();
+        })
+        .catch((error) => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
           });
           this.getUserEkstras();
           this.$vs.loading.close();
@@ -531,13 +628,13 @@ export default {
 
       this.$http
         .post("v1/User/AddUserEkstra", this.userEkstraRequest)
-        .then(response => {
+        .then((response) => {
           if (response.data.succeeded == true) {
             this.$vs.notify({
               title: "Başarılı",
               text: " Tanımlama başarılı.",
               color: "success",
-              position: "top-center"
+              position: "top-center",
             });
             this.getUserEkstras();
             this.$vs.loading.close();
@@ -547,17 +644,17 @@ export default {
               title: "Başarılı",
               text: response.data.message,
               color: "success",
-              position: "top-center"
+              position: "top-center",
             });
             this.getUserEkstras();
           }
         })
-        .catch(error => {
+        .catch((error) => {
           this.$vs.notify({
             title: "Hata",
             text: error.response.data,
             color: "danger",
-            position: "top-center"
+            position: "top-center",
           });
           this.getUserEkstras();
           this.$vs.loading.close();
@@ -585,7 +682,7 @@ export default {
       } else {
         var response = await this.$http
           .post("v1/User/UserProfileEdit", this.profileInfo, this)
-          .then(responseData => {
+          .then((responseData) => {
             notify("Güncelleme başarılı.", "success", 1500);
             this.getProfile();
             const uData = JSON.parse(localStorage.getItem("UserData"));
@@ -623,10 +720,10 @@ export default {
       this.changePasswordReq.email = this.profileInfo.email;
       var responseChange = await this.$http
         .post("v1/Account/ChangePassword", this.changePasswordReq, this)
-        .then(response => {
+        .then((response) => {
           notify(response.data.message, "success", 1500);
         })
-        .catch(error => {
+        .catch((error) => {
           notify(
             "Bilinmeyen bir hata oluştu.Lütfen tekrar deneyiniz.",
             "success",
@@ -643,7 +740,7 @@ export default {
     },
     async updateNotificationAccess() {
       const userNoti = {
-        UserNotificationSettingItems: this.notificationAccess
+        UserNotificationSettingItems: this.notificationAccess,
       };
       var response = await this.$http.post(
         "v1/User/UserNotificationByIdUpdate",
@@ -662,10 +759,10 @@ export default {
       this.$http
         .post("v1/User/AddImageProfilePhotoAsync", formData, {
           headers: {
-            "Content-Type": "multipart/form-data"
-          }
+            "Content-Type": "multipart/form-data",
+          },
         })
-        .then(response => {
+        .then((response) => {
           if (response.data.message == "Dosya Türü Resim Olmalı") {
             notify(response.data.message, "error", 2000);
             this.addImagePopup = false;
@@ -689,21 +786,21 @@ export default {
       this.$vs.loading();
       this.$http
         .delete("EmailTanimlama/Delete?id=" + e.data.id)
-        .then(response => {
+        .then((response) => {
           this.$vs.notify({
             title: "Başarılı",
             text: "Email silindi.",
             color: "success",
-            position: "top-center"
+            position: "top-center",
           });
           this.getEmailTanim();
         })
-        .catch(error => {
+        .catch((error) => {
           this.$vs.notify({
             title: "Hata",
             text: error.response.data,
             color: "danger",
-            position: "top-center"
+            position: "top-center",
           });
           this.getEmailTanim();
         });
@@ -724,22 +821,22 @@ export default {
 
       this.$http
         .post("EmailTanimlama/Create", this.emailTanimRequest)
-        .then(response => {
+        .then((response) => {
           this.$vs.notify({
             title: "Başarılı",
             text: "Mail Tanımlama başarılı.",
             color: "success",
-            position: "top-center"
+            position: "top-center",
           });
           this.getEmailTanim();
           this.$vs.loading.close();
         })
-        .catch(error => {
+        .catch((error) => {
           this.$vs.notify({
             title: "Hata",
             text: error.response.data,
             color: "danger",
-            position: "top-center"
+            position: "top-center",
           });
           this.getEmailTanim();
           this.$vs.loading.close();
@@ -758,7 +855,7 @@ export default {
             title: "Hata",
             text: response.data,
             color: "danger",
-            position: "top-center"
+            position: "top-center",
           });
         }
         this.$vs.loading.close();
@@ -768,11 +865,11 @@ export default {
           title: "Hata",
           text: "Bir sorun oluştu lütfen daha sonra tekrar deneyiniz.",
           color: "danger",
-          position: "top-center"
+          position: "top-center",
         });
       }
-    }
-  }
+    },
+  },
 };
 </script>
 

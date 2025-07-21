@@ -558,8 +558,7 @@
             ></DxColumn>
             <template #pictureTemplate="{ data }">
               <div class="row">
-                <div class="vx-col w-full">
-                  <!-- :src="data.data.PICTURE" -->
+                <div class="vx-col w-full d-flex justify-content-center">
                   <img
                     :src="getImageUrl(data.data.PICTURE)"
                     style="height: 50px; float: center"

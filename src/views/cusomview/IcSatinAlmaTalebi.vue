@@ -382,19 +382,17 @@
           :word-wrap-enabled="true"
           :show-row-lines="true"
           @editorPreparing="onEditorPreparing"
-  height="75vh"
-  :columns="columns"
-  @option-changed="onOptionChanged"
-          :selected-row-keys="selectedItemKeys"
-          @selection-changed="selectionChanged" 
-          @context-menu-preparing="onContextMenuPreparing">
-
-                  <DxStateStoring
-    :enabled="true"
-    type="custom"
-    :custom-load="loadLayout"
-    :custom-save="saveLayout"
-  />
+          height="75vh"
+          :columns="columns"
+          @option-changed="onOptionChanged"
+          @context-menu-preparing="onContextMenuPreparing"
+        >
+          <DxStateStoring
+            :enabled="true"
+            type="custom"
+            :custom-load="loadLayout"
+            :custom-save="saveLayout"
+          />
           <DxEditing
             :allow-updating="true"
             :allow-adding="false"
@@ -598,7 +596,7 @@
             ></DxColumn>
             <template #pictureTemplate="{ data }">
               <div class="row">
-                <div class="vx-col w-full">
+                <div class="vx-col w-full d-flex justify-content-center">
                   <!-- :src="data.data.PICTURE" -->
                   <img
                     :src="getImageUrl(data.data.PICTURE)"
@@ -874,8 +872,6 @@ export default {
       languages: lang,
       secilenPersonel: null,
       secilenUrun: null,
-
-      selectedItemKeys: [],
       urunsearchInput: "",
       rowCount: 0,
       selectedRows: [],
@@ -890,6 +886,7 @@ export default {
       dateEditorOptions: {
         min: today,
       },
+      columns: [],
     };
   },
   watch: {
@@ -901,11 +898,15 @@ export default {
     },
   },
   methods: {
-
     async onOptionChanged(e) {
       const keysToTrack = [
-        "columns", "grouping", "sorting", "paging", "filterValue",
-        "columnChooser", "columnFixing"
+        "columns",
+        "grouping",
+        "sorting",
+        "paging",
+        "filterValue",
+        "columnChooser",
+        "columnFixing",
       ];
 
       if (keysToTrack.includes(e.name)) {
@@ -922,13 +923,12 @@ export default {
       const request = {
         userId: user.id,
         componentKey: this.comp.key,
-        settingText: json
+        settingText: json,
       };
 
       await this.$http.post("v1/UserSetting/AddSettingByComponent", request);
     },
     async loadLayout() {
-      console.log("cagri1")
       const response = await this.$http.get(
         `v1/UserSetting/GetSettingByComponentKey?componentKey=${this.comp.key}`
       );
