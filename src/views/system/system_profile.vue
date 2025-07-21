@@ -75,7 +75,7 @@
         </div>
       </vs-tab>
       <vs-tab
-        v-if="d7kVeriTutma == true"
+        :disabled="d7kVeriTutma"
         icon-pack="feather"
         icon="icon-info"
         :label="!isSmallerScreen ? 'Erp Kullanıcı Tanımlama' : ''"

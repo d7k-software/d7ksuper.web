@@ -63,10 +63,10 @@
                   <DxItem data-field="title">
                     <DxRequiredRule />
                   </DxItem>
-                  <DxItem data-field="erpUserName">
+                  <DxItem data-field="erpUserName" :visible="!d7kVeriTutma">
                     <DxRequiredRule />
                   </DxItem>
-                  <DxItem data-field="erpPassword">
+                  <DxItem data-field="erpPassword" :visible="!d7kVeriTutma">
                     <DxRequiredRule />
                   </DxItem>
                 </DxItem>
@@ -97,8 +97,16 @@
 
             <DxColumn data-field="title" caption="Ünvan" />
             <DxColumn data-field="phoneNumber" caption="Telefon" />
-            <DxColumn data-field="erpUserName" caption="ERP Username" />
-            <DxColumn data-field="erpPassword" caption="ERP Pass" />
+            <DxColumn
+              data-field="erpUserName"
+              caption="ERP Username"
+              :visible="!d7kVeriTutma"
+            />
+            <DxColumn
+              data-field="erpPassword"
+              caption="ERP Pass"
+              :visible="!d7kVeriTutma"
+            />
 
             <DxColumn data-field="isActive" caption="Aktif" :width="100" />
             <DxColumn
@@ -234,6 +242,7 @@ export default {
         offset: { y: 10 },
       },
       control: false,
+      d7kVeriTutma: false,
     };
   },
   metaInfo() {
@@ -244,8 +253,28 @@ export default {
   async created() {
     await this.InitUsers();
     await this.InitRoles();
+    await this.dataTutma();
   },
   methods: {
+    async dataTutma() {
+      var comp = localStorage.getItem("secilenFirmaKeyi");
+      this.$http
+        .get("v1/User/SelectedCompanyData?compKey=" + comp)
+        .then((response) => {
+          if (response.status == 200) {
+            this.d7kVeriTutma = response.data.data;
+          }
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
+          });
+        });
+    },
     async newRecordBefore(e) {
       this.$vs.loading();
       if (!this.control) {
