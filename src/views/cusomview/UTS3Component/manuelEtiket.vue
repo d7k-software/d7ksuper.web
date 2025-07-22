@@ -1611,6 +1611,46 @@ export default {
               if (response.result == true) {
                 this.$vs.loading.close();
                 //
+
+                this.tableModel.ORAN_11 = "";
+                this.tableModel.ORAN_12 = "";
+                this.tableModel.ORAN_13 = "";
+                this.tableModel.ORAN_14 = "";
+                this.tableModel.ORAN_21 = "";
+                this.tableModel.ORAN_22 = "";
+                this.tableModel.ORAN_23 = "";
+                this.tableModel.ORAN_24 = "";
+                this.tableModel.ORAN_31 = "";
+                this.tableModel.ORAN_32 = "";
+                this.tableModel.ORAN_33 = "";
+                this.tableModel.ORAN_34 = "";
+
+                this.tableModel.HMAD_11 = "";
+                this.tableModel.HMAD_12 = "";
+                this.tableModel.HMAD_13 = "";
+                this.tableModel.HMAD_14 = "";
+                this.tableModel.HMAD_21 = "";
+                this.tableModel.HMAD_22 = "";
+                this.tableModel.HMAD_23 = "";
+                this.tableModel.HMAD_24 = "";
+                this.tableModel.HMAD_31 = "";
+                this.tableModel.HMAD_32 = "";
+                this.tableModel.HMAD_33 = "";
+                this.tableModel.HMAD_34 = "";
+
+                this.tableModel.HM_11 = "";
+                this.tableModel.HM_12 = "";
+                this.tableModel.HM_13 = "";
+                this.tableModel.HM_14 = "";
+                this.tableModel.HM_21 = "";
+                this.tableModel.HM_22 = "";
+                this.tableModel.HM_23 = "";
+                this.tableModel.HM_24 = "";
+                this.tableModel.HM_31 = "";
+                this.tableModel.HM_32 = "";
+                this.tableModel.HM_33 = "";
+                this.tableModel.HM_34 = "";
+                //
                 this.tableModel.ORAN_11 = response.data.ORAN_11;
                 this.tableModel.ORAN_12 = response.data.ORAN_12;
                 this.tableModel.ORAN_13 = response.data.ORAN_13;

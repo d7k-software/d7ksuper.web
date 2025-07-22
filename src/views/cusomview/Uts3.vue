@@ -1362,8 +1362,8 @@
 
     <vs-popup
       style="z-index: 60 !important; background-color: #2c2c2c"
-      class="holamundo"
-      title="İş Emirler"
+      class="fullscreen"
+      title="İş Emirleri"
       :active.sync="mpsNoPopup"
     >
       <div class="vx-row mb-2">
@@ -1556,6 +1556,8 @@ export default {
         { key: "Crc", label: "CRC" },
         { key: "BsDate", label: "Başlangıç Tarihi" },
         { key: "BtDate", label: "Bitiş Tarihi" },
+        { key: "Lokma", label: "Lokma" },
+        { key: "Plaka", label: "Plaka" },
         { key: "actions", label: "İşlem" },
       ],
       mpsNoPopup: false,

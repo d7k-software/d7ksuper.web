@@ -193,15 +193,16 @@ export default {
           "https://apps.apple.com/tr/app/d7ksuper/id1528409473?l=tr";
     } else {
     }
-    console.log("girdim");
-    var customerJson = await this.$http.get("v1/User/GetUserInfo");
-
-    this.customer = customerJson.data;
-    this.$store.commit("signalRStore/setCustomerDesc", this.customer);
-    if (this.$route.name == "finansHome") {
-      this.paraBirimiGoster = true;
-    } else {
-      this.paraBirimiGoster = false;
+    var token = localStorage.getItem("UserToken");
+    if (token != null) {
+      var customerJson = await this.$http.get("v1/User/GetUserInfo");
+      this.customer = customerJson.data;
+      this.$store.commit("signalRStore/setCustomerDesc", this.customer);
+      if (this.$route.name == "finansHome") {
+        this.paraBirimiGoster = true;
+      } else {
+        this.paraBirimiGoster = false;
+      }
     }
   },
   async created() {
