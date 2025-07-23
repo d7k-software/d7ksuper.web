@@ -31,7 +31,6 @@
     "firebase": "^7.13.2",
     "highcharts-vue": "^1.4.0",
     "html2canvas": "^1.4.1",
-    "html2pdf": "^0.0.11",
     "js-base64": "^3.7.7",
     "jsbarcode": "^3.11.5",
     "jspdf": "^2.5.2",
