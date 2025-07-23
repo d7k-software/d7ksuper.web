@@ -23,6 +23,8 @@ jobs:
 
       - name: Build Vue project
         run: yarn run build
+        env:
+          NODE_OPTIONS: --openssl-legacy-provider
 
       - name: Deploy to all IIS folders (preserve web.config)
         run: |
