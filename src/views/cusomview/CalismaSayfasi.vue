@@ -75,10 +75,8 @@ import vSelect from "vue-select";
 import UretimHareketleri from "./pageComponent/UretimHareketleri.vue";
 import { Base64 } from "js-base64";
 import axios from "axios";
-import html2pdf from "html2pdf.js";
 export default {
   components: {
-    html2pdf,
     DxDataGrid,
     axios,
     DxColumn,
