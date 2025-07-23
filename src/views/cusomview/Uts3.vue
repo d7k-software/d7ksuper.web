@@ -3080,6 +3080,7 @@ export default {
 
       if (this.EVRAK.DEVAM == "1" && this.EVRAK.VRDDEVAM == "0") {
         //// Operator Kontrol Alanı
+
         var degerler = {
           ANA_OPRT: 0,
           KESIM_OPRT: 0,
@@ -3134,7 +3135,7 @@ export default {
         } else if (this.MPS2.MPSNO != "") {
           var oprtSayi = await this.operatorSayilariGetir(
             this.EVRAK.TEZGAH,
-            this.MPS1.MPSNO
+            this.MPS2.MPSNO
           );
           if (oprtSayi.length > 0) {
             var optSay = oprtSayi[0];
