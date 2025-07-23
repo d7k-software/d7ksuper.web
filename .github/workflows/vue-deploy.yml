@@ -19,10 +19,10 @@ jobs:
           node-version: 18
 
       - name: Install dependencies
-        run: npm install
+        run: yarn install
 
       - name: Build Vue project
-        run: npm run build
+        run: yarn run build
 
       - name: Deploy to all IIS folders (preserve web.config)
         run: |
