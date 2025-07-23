@@ -3080,7 +3080,6 @@ export default {
 
       if (this.EVRAK.DEVAM == "1" && this.EVRAK.VRDDEVAM == "0") {
         //// Operator Kontrol Alanı
-
         var degerler = {
           ANA_OPRT: 0,
           KESIM_OPRT: 0,

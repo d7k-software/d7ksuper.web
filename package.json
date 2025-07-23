@@ -91,7 +91,7 @@
     "vue2-simple-calendar": "^1.0.8",
     "vuedraggable": "^2.24.3",
     "vuejs-datepicker": "^1.5.4",
-    "vuesax": "https://github.com/jd-0001/vuesax.git",
+    "vuesax": "jd-0001/vuesax",
     "vuex": "^3.1.1",
     "xlsx": "^0.18.5",
     "xml-js": "^1.6.11",
