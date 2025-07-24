@@ -56,6 +56,7 @@
             <vs-select-item :value="2" text="UCCODE" />
             <vs-select-item :value="3" text="BATMACRO" />
             <vs-select-item :value="4" text="OFFMACRO" />
+            <vs-select-item :value="5" text="MACRODINLEME" />
           </vs-select>
         </div>
 
@@ -193,6 +194,7 @@
                 <span v-if="data.data.runType == 2">Uc Code</span>
                 <span v-if="data.data.runType == 3">Bat Macro</span>
                 <span v-if="data.data.runType == 4">Off Macro</span>
+                <span v-if="data.data.runType == 5">Macro Dinleme</span>
               </div>
             </template>
 
@@ -366,6 +368,7 @@
               <vs-select-item :value="2" text="UCCODE" />
               <vs-select-item :value="3" text="BATMACRO" />
               <vs-select-item :value="4" text="OFFMACRO" />
+              <vs-select-item :value="5" text="MACRODINLEME" />
             </vs-select>
           </div>
         </div>
@@ -520,6 +523,7 @@
               <vs-select-item :value="2" text="UCCODE" />
               <vs-select-item :value="3" text="BATMACRO" />
               <vs-select-item :value="4" text="OFFMACRO" />
+              <vs-select-item :value="5" text="MACRODINLEME" />
             </vs-select>
           </div>
         </div>
