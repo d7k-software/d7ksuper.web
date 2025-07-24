@@ -32,7 +32,8 @@ jobs:
             "C:\Hosting\dev-panel.d7ksuper.com",
             "C:\Hosting\panel.d7ksuper.com",
             "C:\Hosting\panel.faraero.com.tr",
-            "C:\Hosting\panel.farhym.com"
+            "C:\Hosting\panel.farhym.com",
+            "C:\Hosting\panel.plastenltd.com"
           )
 
           foreach ($dest in $folders) {

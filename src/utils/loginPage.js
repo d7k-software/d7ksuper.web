@@ -51,7 +51,7 @@ const domainList = [
   },
   {
     name: "Plasten",
-    path: "panel.plasten.com",
+    path: "panel.plastenltd.com",
     localPath: "/plastenLogin",
     loginPage: "/pages/plastenLogin",
     component: () =>
