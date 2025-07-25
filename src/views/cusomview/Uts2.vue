@@ -2273,11 +2273,73 @@ export default {
       }
     },
     async uretimGiris() {
-      console.log(this.requestModel);
-      var satirlar = this.dataSource.store()._array;
-      this.uretimMakine = this.requestModel;
-      this.uretimMps = satirlar[0];
-      this.activeTabIndex = 7;
+      if (this.requestModel.TEZGAHKOD == "") {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Tezgah Boş Olamaz..!",
+          color: "danger",
+          position: "top-center",
+          time: 4000,
+        });
+        return;
+      }
+      if (
+        this.requestModel.DURUM !== "OB" &&
+        this.requestModel.DURUM !== "VB"
+      ) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Tezgah Çalışır Durumda Olmalı..!",
+          color: "danger",
+          position: "top-center",
+          time: 4000,
+        });
+        return;
+      }
+      this.$vs.loading();
+      var jsonmodel = {
+        TEZGAH: this.requestModel.TEZGAHKOD,
+      };
+
+      var jsonconvert = JSON.stringify(jsonmodel);
+      var request = {
+        FunctionName: "d7kRun",
+        MacroName: "PLS-082",
+        JsonParams: jsonconvert,
+        MacroKey: "Uts2UretimYapKontroller",
+      };
+      await this.$http
+        .post("Com/RunMacroWithAuth", request)
+        .then(async (response0) => {
+          this.$vs.loading.close();
+          var response = JSON.parse(response0.data.data);
+          if (response.result == true) {
+            var satirlar = this.dataSource.store()._array;
+            this.uretimMakine = this.requestModel;
+            this.uretimMps = satirlar[0];
+            this.activeTabIndex = 7;
+          } else {
+            this.$vs.loading.close();
+            this.$vs.notify({
+              title: "Hata",
+              text:
+                "İşlem Hatalı Lütfen Tekrar Deneyiniz !!" + response.message,
+              color: "danger",
+              position: "top-center",
+              time: 6000,
+            });
+            return;
+          }
+        })
+        .catch((response) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
+            color: "danger",
+            position: "top-center",
+          });
+        });
     },
     // Form 1 Üretim Şekli
     async formSearch() {
