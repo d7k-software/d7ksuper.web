@@ -254,13 +254,19 @@ export default {
     },
   },
   async created() {
-    var customerJson = await this.$http.get("v1/User/GetUserInfo");
-    this.customer = customerJson.data;
-    this.$store.commit("signalRStore/setCustomerDesc", this.customer);
-    if (this.$route.name == "finansHome") {
-      this.paraBirimiGoster = true;
-    } else {
-      this.paraBirimiGoster = false;
+    var user = JSON.parse(localStorage.getItem("UserData"));
+    if (user.email != "becoca_25@hotmail.com") {
+      var token = localStorage.getItem("UserToken");
+      if (token != null) {
+        var customerJson = await this.$http.get("v1/User/GetUserInfo");
+        this.customer = customerJson.data;
+        this.$store.commit("signalRStore/setCustomerDesc", this.customer);
+        if (this.$route.name == "finansHome") {
+          this.paraBirimiGoster = true;
+        } else {
+          this.paraBirimiGoster = false;
+        }
+      }
     }
   },
   mounted() {
