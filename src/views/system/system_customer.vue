@@ -37,7 +37,7 @@
               allowExportSelectedData: true,
               fileName: 'MusteriListesi',
             }"
-            @row-prepared="onRowPrepared"
+            height="72vh"
           >
             <DxFilterRow :visible="true" />
             <DxFilterPanel :visible="true" />
@@ -97,7 +97,7 @@
               :fixed="true"
               fixedPosition="right"
               cell-template="settingTemplate"
-              :width="230"
+              :width="280"
             />
             <template #settingTemplate="{ data }">
               <div class="flex flex-wrap">
@@ -132,6 +132,17 @@
                     icon-pack="feather"
                     icon="icon-settings"
                     @click="getSettings(data.data)"
+                  ></vs-button>
+                </vx-tooltip>
+                <vx-tooltip text="Partner">
+                  <vs-button
+                    style="margin-left: 5px"
+                    radius
+                    color="dark"
+                    type="filled"
+                    icon-pack="feather"
+                    icon="icon-share-2"
+                    @click="getCustPartner(data.data)"
                   ></vs-button>
                 </vx-tooltip>
                 <vx-tooltip text="Düzenle">
@@ -321,6 +332,41 @@
         </div>
       </div>
     </vs-popup>
+    <vs-popup
+      class="holamundo"
+      title="Müşteri Partner Ekle"
+      :active.sync="popupPartner"
+    >
+      <div class="vx-row mt-6">
+        <div class="vx-col w-full">
+          <vs-input
+            class="w-full"
+            label="Müşteri Partner Adı"
+            v-model="partnerModel.name"
+          />
+        </div>
+      </div>
+      <div class="vx-row mt-6">
+        <div class="vx-col w-full">
+          <vs-textarea
+            class="w-full"
+            label="Partner Açıklama"
+            v-model="partnerModel.description"
+          />
+        </div>
+      </div>
+      <div class="vx-row mt-6">
+        <div class="vx-col w-full">
+          <vs-button
+            class="w-full"
+            color="success"
+            @click="addUpdateCustPartner()"
+          >
+            Kaydet
+          </vs-button>
+        </div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -340,22 +386,32 @@ import {
   DxFilterBuilderPopup,
   DxScrolling,
 } from "devextreme-vue/data-grid";
-import notify from "devextreme/ui/notify";
-import services from "../../adminServices";
-import Datepicker from "vuejs-datepicker";
 import axios from "axios";
 import moment from "moment";
-import { locale, loadMessages } from "devextreme/localization";
-import * as lang from "vuejs-datepicker/src/locale";
-
 export default {
+  components: {
+    axios,
+    DxToolbar,
+    DxDataGrid,
+    DxColumn,
+    DxGrouping,
+    DxGroupPanel,
+    DxPager,
+    DxPaging,
+    DxSearchPanel,
+    DxHeaderFilter,
+    DxFilterRow,
+    DxFilterPanel,
+    DxFilterBuilderPopup,
+    DxScrolling,
+    moment,
+  },
   data() {
     return {
       selectedCustomer: null,
       today: new Date(),
-      languages: lang,
       format: "dd/MM/yyyy",
-      customers: [],
+      customers: null,
       isNavOpen: false,
       newsData: [],
       wasSidebarOpen: null,
@@ -377,29 +433,16 @@ export default {
       popupActivo: false,
       popupAdd: false,
       sonuc: [],
+      popupPartner: false,
+      partnerModel: {
+        id: null,
+        customerId: null,
+        name: "",
+        description: "",
+      },
     };
   },
-  components: {
-    axios,
-    DxToolbar,
-    DxDataGrid,
-    DxColumn,
-    DxGrouping,
-    DxGroupPanel,
-    DxPager,
-    DxPaging,
-    DxSearchPanel,
-    DxHeaderFilter,
-    DxFilterRow,
-    DxFilterPanel,
-    DxFilterBuilderPopup,
-    DxScrolling,
-    Datepicker,
-    moment,
-    lang,
-    locale,
-    loadMessages,
-  },
+
   metaInfo() {
     return {
       title: "Home",
@@ -482,14 +525,7 @@ export default {
           });
         });
     },
-    onRowPrepared(e) {
-      if (e.rowType !== "data") return;
 
-      // Aktif olmayan müşteriler için farklı renk
-      if (!e.data.isActive) {
-        e.rowElement.style.backgroundColor = "#ffebee"; // açık kırmızı
-      }
-    },
     async getUsers(satir) {
       this.$router.push({
         name: "system_users",
@@ -500,6 +536,7 @@ export default {
     },
     async getData() {
       this.$vs.loading();
+
       var token = localStorage.getItem("UserToken");
 
       this.$vs.loading();
@@ -510,10 +547,11 @@ export default {
             ApiKey: "2120C63E-E82C-42C6-B222-820601C50647",
           },
         })
-        .then(async (response) => {
+        .then((response) => {
           this.$vs.loading.close();
           if (response.status == 200) {
-            this.customers = response.data.data;
+            var satirlar = response.data.data;
+            this.customers = satirlar;
           }
         })
         .catch((error) => {
@@ -681,6 +719,116 @@ export default {
         },
       });
     },
+    async getCustPartner(satir) {
+      var token = localStorage.getItem("UserToken");
+
+      this.$vs.loading();
+      await this.$http
+        .get(
+          `https://adminapi.d7ksuper.com/api/Customer/GetCustomerPartner?Id=${satir.id}`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              ApiKey: "2120C63E-E82C-42C6-B222-820601C50647",
+            },
+          }
+        )
+        .then(async (response) => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            this.partnerModel.customerId = satir.id;
+            this.partnerModel.id = response.data.data.id;
+            this.partnerModel.name = response.data.data.name;
+            this.partnerModel.description = response.data.data.description;
+            this.popupPartner = true;
+          }
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center",
+          });
+        });
+    },
+    async addUpdateCustPartner() {
+      if (
+        this.partnerModel.description == "" ||
+        this.partnerModel.description == null
+      ) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Açıklama Boş olamaz..",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+      if (this.partnerModel.name == "" || this.partnerModel.name == null) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Partner Adı Boş olamaz..",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+      if (
+        this.partnerModel.customerId == "" ||
+        this.partnerModel.customerId == null
+      ) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Müşteri Bilgisi Boş olamaz..",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+      this.$vs.loading();
+      var token = localStorage.getItem("UserToken");
+      await axios
+        .post(
+          "https://adminapi.d7ksuper.com/api/" +
+            "Customer/AddUpdateCustomerPartner",
+          this.partnerModel,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              ApiKey: "2120C63E-E82C-42C6-B222-820601C50647",
+            },
+          }
+        )
+        .then((response) => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            this.$vs.notify({
+              color: "success",
+              title: "Başarılı",
+              text: "Müşteri Partneri Eklendi..",
+              position: "top-right",
+            });
+            this.popupPartner = false;
+            this.partnerModel = {
+              id: null,
+              customerId: null,
+              name: "",
+              description: "",
+            };
+          }
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center",
+          });
+        });
+    },
   },
   mounted() {
     const uData = JSON.parse(localStorage.getItem("UserData"));
@@ -694,15 +842,12 @@ export default {
         $this.$vs.loading.close();
         return;
     }
-    this.wasSidebarOpen = this.$store.state.reduceButton;
-    this.$store.commit("TOGGLE_REDUCE_BUTTON", true);
+    //this.wasSidebarOpen = this.$store.state.reduceButton;
+    //this.$store.commit("TOGGLE_REDUCE_BUTTON", true);
     this.getData();
   },
-  beforeDestroy() {
-    if (!this.wasSidebarOpen) this.$store.commit("TOGGLE_REDUCE_BUTTON", false);
-  },
-  created() {
-    locale("tr");
-  },
+  // beforeDestroy() {
+  //   if (!this.wasSidebarOpen) this.$store.commit("TOGGLE_REDUCE_BUTTON", false);
+  // },
 };
 </script>
