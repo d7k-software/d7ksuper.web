@@ -89,6 +89,18 @@ function LoadingRemoving() {
 axios.interceptors.response.use(null, async (error) => {
   if (error.response.status == 401) {
     localStorage.removeItem("UserToken");
+    localStorage.removeItem("SignalRToken");
+    localStorage.removeItem("UserData");
+    localStorage.removeItem("UserMenu");
+    localStorage.removeItem("RoleSetting");
+    localStorage.removeItem("secilenFirmaKeyi");
+    localStorage.removeItem("isAgent");
+    localStorage.removeItem("D7kB2bMenus");
+    localStorage.removeItem("selectedPlatform");
+    localStorage.removeItem("NotifiToken");
+    localStorage.removeItem("miniAuth");
+    localStorage.removeItem("WebOzelAnasayfa");
+    localStorage.removeItem("D7kExtractMenus");
     router.push({
       name: "pages/login",
     });
