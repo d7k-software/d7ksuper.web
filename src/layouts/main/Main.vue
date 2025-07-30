@@ -508,11 +508,25 @@ export default {
         slug: "/system/system_tasks",
         icon: "KeyIcon",
       };
+      var sub_menu_items_tasks2 = {
+        url: "/system/system_packet",
+        name: "PAKETLER",
+        slug: "/system/system_packet",
+        icon: "PackageIcon",
+      };
+      var sub_menu_items_tasks3 = {
+        url: "/system/system_lisans",
+        name: "LİSANS YÖNETİMİ",
+        slug: "/system/system_lisans",
+        icon: "Share2Icon",
+      };
 
       menu_addedCustomer.items.push(sub_menu_itemsCustomer1);
       menu_addedCustomer.items.push(sub_menu_itemsCustomer2);
       menu_addedCustomer.items.push(sub_menu_itemsCustomer3);
       menu_addedCustomer.items.push(sub_menu_items_tasks);
+      menu_addedCustomer.items.push(sub_menu_items_tasks2);
+      menu_addedCustomer.items.push(sub_menu_items_tasks3);
       returnedMenu.push(menu_addedCustomer);
 
       // ESKİ ROL İŞLEMLERİ

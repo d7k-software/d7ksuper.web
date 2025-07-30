@@ -1,6 +1,5 @@
 <template>
-  <div id="profile-page">
-    <!-- COL AREA -->
+  <div>
     <div class="vx-row">
       <!-- COL 2 -->
       <div class="vx-col w-full">
@@ -525,7 +524,6 @@ export default {
           });
         });
     },
-
     async getUsers(satir) {
       this.$router.push({
         name: "system_users",
@@ -644,7 +642,7 @@ export default {
         )
         .then((response) => {
           this.$vs.loading.close();
-          if (response.status == 200) {
+          if (response.data.succeeded == true) {
             this.$vs.notify({
               color: "success",
               title: "Başarılı",
@@ -661,6 +659,13 @@ export default {
               oturumSiniri: false,
             };
             this.getData();
+          } else {
+            this.$vs.notify({
+              title: "Hata",
+              text: response.data.message,
+              color: "red",
+              position: "top-center",
+            });
           }
         })
         .catch((error) => {
@@ -803,7 +808,7 @@ export default {
         )
         .then((response) => {
           this.$vs.loading.close();
-          if (response.status == 200) {
+          if (response.data.succeeded == true) {
             this.$vs.notify({
               color: "success",
               title: "Başarılı",
@@ -817,6 +822,13 @@ export default {
               name: "",
               description: "",
             };
+          } else {
+            this.$vs.notify({
+              title: "Hata",
+              text: response.data.message,
+              color: "red",
+              position: "top-center",
+            });
           }
         })
         .catch((error) => {

@@ -161,6 +161,22 @@ const router = new Router({
             ),
         },
         {
+          path: "/system/system_packet",
+          name: "system_packet",
+          component: () =>
+            import(
+              /*webpackChunkName:"system_packet"*/ "./views/system/system_packet.vue"
+            ),
+        },
+        {
+          path: "/system/system_lisans",
+          name: "system_lisans",
+          component: () =>
+            import(
+              /*webpackChunkName:"system_lisans"*/ "./views/system/system_lisans.vue"
+            ),
+        },
+        {
           path: "/system/company/:customerId",
           name: "system_company",
           component: () =>
