@@ -329,6 +329,14 @@ const router = new Router({
             ),
         },
         {
+          path: "/system/system_activity",
+          name: "system_activity",
+          component: () =>
+            import(
+              /*webpackChunkName:"system_activity"*/ "./views/system/system_activity.vue"
+            ),
+        },
+        {
           path: "/system/system_modulview",
           name: "system_modulview",
           component: () =>

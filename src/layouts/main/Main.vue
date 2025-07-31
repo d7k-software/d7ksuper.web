@@ -520,6 +520,12 @@ export default {
         slug: "/system/system_lisans",
         icon: "Share2Icon",
       };
+      var sub_menu_items_tasks4 = {
+        url: "/system/system_activity",
+        name: "AKTİF OTURUMLAR",
+        slug: "/system/system_activity",
+        icon: "ActivityIcon",
+      };
 
       menu_addedCustomer.items.push(sub_menu_itemsCustomer1);
       menu_addedCustomer.items.push(sub_menu_itemsCustomer2);
@@ -527,6 +533,7 @@ export default {
       menu_addedCustomer.items.push(sub_menu_items_tasks);
       menu_addedCustomer.items.push(sub_menu_items_tasks2);
       menu_addedCustomer.items.push(sub_menu_items_tasks3);
+      menu_addedCustomer.items.push(sub_menu_items_tasks4);
       returnedMenu.push(menu_addedCustomer);
 
       // ESKİ ROL İŞLEMLERİ

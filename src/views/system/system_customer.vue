@@ -51,21 +51,34 @@
             />
             <DxPaging :page-size="100" />
 
-            <DxColumn data-field="id" caption="Id" :width="80" />
+            <DxColumn data-field="id" caption="Id" :width="60" />
+            <DxColumn
+              :width="120"
+              data-field="logoUrl"
+              caption="Logo URL"
+              cell-template="urlTemp"
+            />
+
+            <template #urlTemp="{ data }">
+              <div class="text-center">
+                <img :src="data.data.logoUrl" alt="Logo" class="h-8" />
+              </div>
+            </template>
             <DxColumn
               data-field="customerCode"
               caption="Müşteri Kodu"
               :width="130"
             />
-            <DxColumn data-field="caption" caption="Müşteri Adı" :width="180" />
+            <DxColumn data-field="caption" caption="Müşteri Adı" :width="150" />
+            <DxColumn data-field="partnerName" caption="Partner Adı" />
 
             <DxColumn data-field="description" caption="Açıklama" />
-            <DxColumn data-field="logoUrl" caption="Logo URL" />
+
             <DxColumn
               data-field="isActive"
               caption="Aktif"
               cell-template="activeTemplate"
-              :width="120"
+              :width="100"
             />
 
             <template #activeTemplate="{ data }">
@@ -80,7 +93,7 @@
               data-field="oturumSiniri"
               caption="Oturum Sınırı"
               cell-template="sinirTemplate"
-              :width="140"
+              :width="135"
             />
             <template #sinirTemplate="{ data }">
               <div>
@@ -815,6 +828,7 @@ export default {
               text: "Müşteri Partneri Eklendi..",
               position: "top-right",
             });
+            this.getData();
             this.popupPartner = false;
             this.partnerModel = {
               id: null,

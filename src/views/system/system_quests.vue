@@ -640,6 +640,7 @@ export default {
         { id: 20, text: "Sorgu Çalıştır" },
         { id: 21, text: "Logları Temizle Günlük" },
         { id: 22, text: "Sorgu Çalıştır Data Yoksa Uyarı Maili Gönder" },
+        { id: 23, text: "Hareketler Log Temizle(Son 30 Hariç)" },
       ],
       specialTypes: [
         { id: 0, text: "Tekrar Eden" },
