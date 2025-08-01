@@ -75,7 +75,7 @@
                   class="mr-2 text-primary"
                 ></feather-icon>
                 <span class="text-sm"
-                  >{{ packet.maxKullaniciSayisi }} Kullanıcı</span
+                  >{{ packet.kullaniciSayisi }} Kullanıcı</span
                 >
               </div>
               <div class="flex items-center mb-3" v-if="packet.destekVarMi">
@@ -227,7 +227,7 @@
             label="Max Kullanıcı Sayısı"
             type="number"
             v-if="selectedPacket"
-            v-model="selectedPacket.maxKullaniciSayisi"
+            v-model="selectedPacket.kullaniciSayisi"
           />
         </div>
         <div class="vx-col w-full lg:w-6/12 pl-3">
@@ -320,7 +320,7 @@
             label="Max Kullanıcı Sayısı"
             class="w-full"
             type="number"
-            v-model="requestPacket.maxKullaniciSayisi"
+            v-model="requestPacket.kullaniciSayisi"
           />
         </div>
         <div class="vx-col w-full lg:w-6/12 pl-3">
@@ -350,7 +350,6 @@
 </template>
 
 <script>
-import notify from "devextreme/ui/notify";
 import axios from "axios";
 import { locale, loadMessages } from "devextreme/localization";
 
@@ -366,7 +365,7 @@ export default {
         aylikFiyat: 0,
         yillikFiyat: 0,
         paraBirimi: "TL",
-        maxKullaniciSayisi: 1,
+        kullaniciSayisi: 1,
         destekVarMi: false,
         taslakUserId: 1,
       },
@@ -393,7 +392,7 @@ export default {
         aylikFiyat: 0,
         yillikFiyat: 0,
         paraBirimi: "TL",
-        maxKullaniciSayisi: 1,
+        kullaniciSayisi: 1,
         destekVarMi: false,
         taslakUserId: 1,
       };
@@ -496,7 +495,7 @@ export default {
         return;
       }
 
-      if (this.selectedPacket.maxKullaniciSayisi <= 0) {
+      if (this.selectedPacket.kullaniciSayisi <= 0) {
         this.$vs.notify({
           title: "Uyarı",
           text: "Maksimum kullanıcı sayısı 1 veya daha fazla olmalıdır.",
@@ -611,7 +610,7 @@ export default {
         return;
       }
 
-      if (this.requestPacket.maxKullaniciSayisi <= 0) {
+      if (this.requestPacket.kullaniciSayisi <= 0) {
         this.$vs.notify({
           title: "Uyarı",
           text: "Maksimum kullanıcı sayısı 1 veya daha fazla olmalıdır.",
@@ -660,7 +659,7 @@ export default {
               aylikFiyat: 0,
               yillikFiyat: 0,
               paraBirimi: "TL",
-              maxKullaniciSayisi: 1,
+              kullaniciSayisi: 1,
               destekVarMi: false,
               taslakUserId: 1,
             };
@@ -749,15 +748,7 @@ export default {
         this.$vs.loading.close();
         return;
     }
-    this.wasSidebarOpen = this.$store.state.reduceButton;
-    this.$store.commit("TOGGLE_REDUCE_BUTTON", true);
     this.getData();
-  },
-  beforeDestroy() {
-    if (!this.wasSidebarOpen) this.$store.commit("TOGGLE_REDUCE_BUTTON", false);
-  },
-  created() {
-    locale("tr");
   },
 };
 </script>
