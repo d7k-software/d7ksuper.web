@@ -11,7 +11,7 @@
       </template>
     </vx-input-group>
 
-    <vs-popup class="holamundo" title="Evraklar" :active.sync="evraklarPopup">
+    <vs-popup class="holamundo" title="Evraklar" :active.sync="evraklarPopup" style="z-index: 100 !important">
       <div class="vx-row">
         <div class="vx-col w-full">
           <DxDataGrid
@@ -36,6 +36,7 @@
             <DxExport :enabled="true" :allow-export-selected-data="true" />
             <DxPaging :enabled="true" />
             <DxColumnFixing :enabled="true" />
+            <DxFilterPanel :visible="false" style="z-index: 10 !important" />
             <DxColumnChooser :enabled="true" />
             <DxHeaderFilter :visible="true" />
             <DxFilterRow :visible="true" />

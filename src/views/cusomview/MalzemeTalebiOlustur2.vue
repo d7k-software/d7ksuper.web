@@ -6,92 +6,51 @@
           <div class="vx-col w-full lg:w-3/12">
             <div class="vx-row">
               <div class="vx-col w-full sm:w-6/12 pr-2">
-                <vs-button
-                  color="orange"
-                  icon="icon-chevrons-left"
-                  icon-pack="feather"
-                  class="w-full"
-                  @click="ilkEvrakaGit"
-                ></vs-button>
+                <vs-button color="orange" icon="icon-chevrons-left" icon-pack="feather" class="w-full"
+                  @click="ilkEvrakaGit"></vs-button>
               </div>
               <div class="vx-col w-full lg:w-6/12 pl-2">
-                <vs-button
-                  color="orange"
-                  icon="icon-chevrons-right"
-                  icon-pack="feather"
-                  class="w-full"
-                  @click="sonEvrakaGit"
-                ></vs-button>
+                <vs-button color="orange" icon="icon-chevrons-right" icon-pack="feather" class="w-full"
+                  @click="sonEvrakaGit"></vs-button>
               </div>
             </div>
             <div class="vx-row mt-2">
               <div class="vx-col w-full lg:w-6/12 pr-2">
-                <vs-button
-                  color="#ff7c00"
-                  icon="icon-chevron-left"
-                  icon-pack="feather"
-                  class="w-full"
-                  @click="birOncekiEvrakaGit"
-                ></vs-button>
+                <vs-button color="#ff7c00" icon="icon-chevron-left" icon-pack="feather" class="w-full"
+                  @click="birOncekiEvrakaGit"></vs-button>
               </div>
               <div class="vx-col w-full lg:w-6/12 pl-2">
-                <vs-button
-                  color="#ff7c00"
-                  icon="icon-chevron-right"
-                  icon-pack="feather"
-                  class="w-full"
-                  @click="birSonrakiEvrakaGit"
-                ></vs-button>
+                <vs-button color="#ff7c00" icon="icon-chevron-right" icon-pack="feather" class="w-full"
+                  @click="birSonrakiEvrakaGit"></vs-button>
               </div>
             </div>
           </div>
           <div class="vx-col w-full lg:w-9/12">
             <div class="vx-row">
               <div class="vx-col w-full lg:w-3/12 pr-2 pl-2">
-                <vs-button
-                  color="success"
-                  class="w-full"
-                  size="small"
-                  style="height: 83px; padding: 2px"
-                  @click="ekranTemizle()"
-                >
+                <vs-button color="success" class="w-full" size="small" style="height: 83px; padding: 2px"
+                  @click="ekranTemizle()">
                   <feather-icon icon="PlusCircleIcon"></feather-icon>
                   <br />Yeni Evrak
                 </vs-button>
               </div>
               <div class="vx-col w-full lg:w-3/12 pr-2 pl-2">
-                <vs-button
-                  color="warning"
-                  class="w-full"
-                  size="small"
-                  style="height: 83px; padding: 2px"
-                  @click="satirEkle()"
-                >
+                <vs-button color="warning" class="w-full" size="small" style="height: 83px; padding: 2px"
+                  @click="satirEkle()">
                   <feather-icon icon="PlusIcon"></feather-icon>
                   <br />Ürün Ekle
                 </vs-button>
               </div>
               <div class="vx-col w-full lg:w-3/12 pr-2 pl-2">
-                <vs-button
-                  color="success"
-                  class="w-full"
-                  size="small"
-                  style="height: 83px; padding: 2px"
-                  @click="talepOlustur()"
-                >
+                <vs-button color="success" class="w-full" size="small" style="height: 83px; padding: 2px"
+                  @click="talepOlustur()">
                   <feather-icon icon="SaveIcon"></feather-icon>
                   <br />Kaydet
                 </vs-button>
               </div>
               <div class="vx-col w-full lg:w-3/12 pr-2 pl-2">
-                <vs-button
-                  :disabled="ZU_MALZTAL10E.EVRAKNO == ''"
-                  color="danger"
-                  class="w-full"
-                  size="small"
-                  style="height: 83px; padding: 2px"
-                  @click="evrakSil()"
-                >
+                <vs-button :disabled="ZU_MALZTAL10E.EVRAKNO == ''" color="danger" class="w-full" size="small"
+                  style="height: 83px; padding: 2px" @click="evrakSil()">
                   <feather-icon icon="TrashIcon"></feather-icon>
                   <br />Sil
                 </vs-button>
@@ -104,18 +63,12 @@
       <div class="vx-col w-full lg:w-9/12">
         <div class="vx-row">
           <div class="vx-col w-full lg:w-2/12">
-            <evraklari-Ac
-              :evrakNo="ZU_MALZTAL10E.EVRAKNO"
-              :module="'ZU_MALZTAL10E'"
-            ></evraklari-Ac>
+            <evraklari-Ac :evrakNo="ZU_MALZTAL10E.EVRAKNO" :module="'ZU_MALZTAL10E'"></evraklari-Ac>
           </div>
 
           <div class="vx-col w-full lg:w-4/12">
             <label>İş Emri Barkodu Okut</label>
-            <vx-input-group
-              class="mb-base"
-              prependClasses="border border-solid border-grey border-r-0"
-            >
+            <vx-input-group class="mb-base" prependClasses="border border-solid border-grey border-r-0">
               <template slot="prepend">
                 <div class="prepend-text">
                   <a class="flex items-center text-sm">
@@ -123,87 +76,40 @@
                   </a>
                 </div>
               </template>
-              <vs-input
-                placeholder="Barkod"
-                v-model="barcodeCode"
-                @input="barcodeCikis()"
-                icon-no-border
-                class="w-full"
-              />
+              <vs-input placeholder="Barkod" v-model="barcodeCode" @input="barcodeCikis()" icon-no-border
+                class="w-full" />
             </vx-input-group>
           </div>
 
           <div class="vx-col w-full lg:w-3/12">
             <label style="color: red">Veren Depo</label>
-            <vs-select
-              autocomplete
-              class="w-full"
-              v-model="ZU_MALZTAL10E.VERENDEPO"
-            >
-              <vs-select-item
-                :key="index"
-                :value="item.KOD"
-                :text="item.KOD + ' - ' + item.AD"
-                v-for="(item, index) in verenDepolar"
-              />
+            <vs-select autocomplete class="w-full" v-model="ZU_MALZTAL10E.VERENDEPO">
+              <vs-select-item :key="index" :value="item.KOD" :text="item.KOD + ' - ' + item.AD"
+                v-for="(item, index) in verenDepolar" />
             </vs-select>
           </div>
           <div class="vx-col w-full lg:w-3/12">
             <label style="color: red">Alan Depo</label>
-            <vs-select
-              autocomplete
-              class="w-full"
-              v-model="ZU_MALZTAL10E.ALANDEPO"
-            >
-              <vs-select-item
-                :key="index"
-                :value="item.KOD"
-                :text="item.KOD + ' - ' + item.AD"
-                v-for="(item, index) in alanDepolar"
-              />
+            <vs-select autocomplete class="w-full" v-model="ZU_MALZTAL10E.ALANDEPO">
+              <vs-select-item :key="index" :value="item.KOD" :text="item.KOD + ' - ' + item.AD"
+                v-for="(item, index) in alanDepolar" />
             </vs-select>
           </div>
         </div>
         <div class="vx-row" style="margin-top: -25px">
           <div class="vx-col w-full lg:w-2/12">
-            <vs-input
-              v-model="ZU_MALZTAL10E.TARIHSAAT"
-              class="w-full"
-              autocomplete="nope"
-              label="Tarih"
-              disabled
-            />
+            <vs-input v-model="ZU_MALZTAL10E.TARIHSAAT" class="w-full" autocomplete="nope" label="Tarih" disabled />
           </div>
           <div class="vx-col w-full lg:w-3/12">
-            <vs-input
-              v-model="ZU_MALZTAL10E.OKUTULAN"
-              class="w-full"
-              label="Okutulan İş Emirleri"
-              disabled
-            />
+            <vs-input v-model="ZU_MALZTAL10E.OKUTULAN" class="w-full" label="Okutulan İş Emirleri" disabled />
           </div>
           <div class="vx-col w-full lg:w-4/12">
-            <vs-input
-              v-model="ZU_MALZTAL10E.ACIKLAMA"
-              class="w-full"
-              autocomplete="nope"
-              label="Açıklama"
-            />
+            <vs-input v-model="ZU_MALZTAL10E.ACIKLAMA" class="w-full" autocomplete="nope" label="Açıklama" />
           </div>
           <div class="vx-col w-full lg:w-3/12">
-            <vs-select
-              class="w-full"
-              autocomplete
-              label="Proje"
-              v-model="ZU_MALZTAL10E.CHPROJENO"
-              :options="projeler"
-            >
-              <vs-select-item
-                :key="index"
-                :value="item.EVRAKNO"
-                :text="item.ACIKLAMA"
-                v-for="(item, index) in projeler"
-              />
+            <vs-select class="w-full" autocomplete label="Proje" v-model="ZU_MALZTAL10E.CHPROJENO" :options="projeler">
+              <vs-select-item :key="index" :value="item.EVRAKNO" :text="item.ACIKLAMA"
+                v-for="(item, index) in projeler" />
             </vs-select>
           </div>
         </div>
@@ -212,33 +118,12 @@
 
     <div class="vx-row mt-5">
       <div class="vx-col w-full">
-        <DxDataGrid
-          :data-source="dataSource"
-          :show-row-lines="true"
-          :show-borders="true"
-          :column-auto-width="true"
-          :allow-column-reordering="true"
-          :allow-column-resizing="true"
-          :remote-operations="false"
-          column-resizing-mode="widget"
-          :column-min-width="50"
-          :row-alternation-enabled="false"
-          :word-wrap-enabled="true"
-          :columns="columns"
-          @context-menu-preparing="onContextMenuPreparing"
-          height="58vh"
-        >
-          <DxStateStoring
-            :enabled="true"
-            type="custom"
-            storage-key="storage"
-            :customSave="saveLayout"
-          />
-          <DxPager
-            :show-page-size-selector="true"
-            :allowed-page-sizes="pageSizes"
-            :show-info="true"
-          />
+        <DxDataGrid :data-source="dataSource" :show-row-lines="true" :show-borders="true" :column-auto-width="true"
+          :allow-column-reordering="true" :allow-column-resizing="true" :remote-operations="false"
+          column-resizing-mode="widget" :column-min-width="50" :row-alternation-enabled="false"
+          :word-wrap-enabled="true" :columns="columns" @context-menu-preparing="onContextMenuPreparing" height="58vh">
+          <DxStateStoring :enabled="true" type="custom" storage-key="storage" :customSave="saveLayout" />
+          <DxPager :show-page-size-selector="true" :allowed-page-sizes="pageSizes" :show-info="true" />
           <DxExport :enabled="false" :allow-export-selected-data="true" />
           <DxPaging :enabled="true" />
           <DxColumnFixing :enabled="false" />
@@ -246,25 +131,15 @@
           <DxHeaderFilter :visible="false" />
           <DxFilterRow :visible="false" />
           <DxFilterPanel :visible="false" />
-          <DxEditing
-            :allow-updating="true"
-            :allow-adding="false"
-            mode="cell"
-            :allow-deleting="false"
-            :use-icons="true"
-          />
+          <DxEditing :allow-updating="true" :allow-adding="false" mode="cell" :allow-deleting="false"
+            :use-icons="true" />
           <DxGroupPanel :visible="false" />
           <DxGrouping :auto-expand-all="false" />
 
           <template #acikkapaliTemplate="{ data }">
             <div class="vx-row w-full" style="padding: 0px; margin: 0px">
               <div class="w-full" style="padding: 0px; margin: 0px">
-                <vs-select
-                  style="padding: 0px; margin: 0px"
-                  autocomplete
-                  class="w-full"
-                  v-model="data.data.ACIKKAPALI"
-                >
+                <vs-select style="padding: 0px; margin: 0px" autocomplete class="w-full" v-model="data.data.ACIKKAPALI">
                   <vs-select-item :value="'A'" text="A" />
                   <vs-select-item :value="'K'" text="K" />
                 </vs-select>
@@ -274,20 +149,9 @@
 
           <template #duzenleSatir="{ data }">
             <div class="vx-row" style="margin: auto; width: 120px; float: left">
-              <vx-tooltip
-                text="iptal"
-                style="margin-left: 5px; margin-right: 5px"
-              >
-                <vs-button
-                  radius
-                  size="small"
-                  alignment="cener"
-                  color="danger"
-                  @click="satirSil(data.data)"
-                  type="filled"
-                  icon-pack="feather"
-                  icon="icon-trash"
-                ></vs-button>
+              <vx-tooltip text="iptal" style="margin-left: 5px; margin-right: 5px">
+                <vs-button radius size="small" alignment="cener" color="danger" @click="satirSil(data.data)"
+                  type="filled" icon-pack="feather" icon="icon-trash"></vs-button>
               </vx-tooltip>
             </div>
           </template>
@@ -295,22 +159,12 @@
       </div>
     </div>
 
-    <vs-popup
-      style="z-index: 10 !important"
-      class="holamundo"
-      title="Stok Kartı Seçim Ekranı"
-      :active.sync="popupAdd"
-    >
+    <vs-popup style="z-index: 9 !important" class="holamundo" title="Stok Kartı Seçim Ekranı" :active.sync="popupAdd">
       <div class="vx-row mt-3">
         <div class="vx-col w-full lg:w-6/12"></div>
 
         <div class="vx-col w-full lg:w-6/12">
-          <vs-button
-            color="success"
-            icon-pack="feather"
-            class="w-full"
-            @click="popupUrunGoster"
-            >Ekle
+          <vs-button color="success" icon-pack="feather" class="w-full" @click="popupUrunGoster">Ekle
           </vs-button>
         </div>
       </div>
@@ -321,124 +175,52 @@
       </div>
       <div class="vx-row mt-3">
         <div class="vx-col w-full">
-          <DxDataGrid
-            id="gridContainer"
-            :data-source="urunler"
-            :show-borders="true"
-            :show-row-lines="true"
-            :remote-operations="false"
-            :column-min-width="80"
-            :row-alternation-enabled="true"
-            :allow-column-resizing="true"
-            :column-auto-width="true"
-            column-resizing-mode="widget"
-            @selection-changed="onSelectionChanged"
-            height="65vh"
-          >
-            <DxEditing
-              :allow-updating="false"
-              :allow-adding="false"
-              :allow-deleting="false"
-              mode="cell"
-            />
+          <DxDataGrid id="gridContainer" :data-source="urunler" :show-borders="true" :show-row-lines="true"
+            :remote-operations="false" :column-min-width="80" :row-alternation-enabled="true"
+            :allow-column-resizing="true" :column-auto-width="true" column-resizing-mode="widget"
+            @selection-changed="onSelectionChanged" height="65vh">
+            <DxEditing :allow-updating="false" :allow-adding="false" :allow-deleting="false" mode="cell" />
             <DxSelection mode="multiple" :allowSelectAll="true" :width="40" />
             <DxPaging :enabled="true" />
             <DxHeaderFilter :visible="false" />
             <DxFilterRow :visible="true" />
-            <DxPager
-              :show-page-size-selector="true"
-              :allowed-page-sizes="pageSizes"
-              :show-info="true"
-            />
+            <DxPager :show-page-size-selector="true" :allowed-page-sizes="pageSizes" :show-info="true" />
             <DxColumn data-field="ID" caption="ID" :visible="false" />
 
             <DxColumnFixing :enabled="true" />
-            <DxColumn
-              :width="80"
-              data-field="PICTURE"
-              caption="Resim"
-              :allow-editing="false"
-              cellTemplate="pictureTemplate"
-              :visible="true"
-            ></DxColumn>
+            <DxColumn :width="80" data-field="PICTURE" caption="Resim" :allow-editing="false"
+              cellTemplate="pictureTemplate" :visible="true"></DxColumn>
             <template #pictureTemplate="{ data }">
               <div class="row">
                 <div class="vx-col w-full d-flex justify-content-center">
-                  <img
-                    :src="getImageUrl(data.data.PICTURE)"
-                    style="height: 50px"
-                    @error="setDefaultIcon"
-                    @click="viewImage(data.data.PICTURE)"
-                  />
+                  <img :src="getImageUrl(data.data.PICTURE)" style="height: 50px" @error="setDefaultIcon"
+                    @click="viewImage(data.data.PICTURE)" />
                 </div>
               </div>
             </template>
 
-            <DxColumn
-              cssClass="ColumnsColor"
-              :width="110"
-              data-field="KOD"
-              caption="Kod"
-              alignment="right"
-            ></DxColumn>
+            <DxColumn cssClass="ColumnsColor" :width="110" data-field="KOD" caption="Kod" alignment="right"></DxColumn>
 
-            <DxColumn
-              :width="200"
-              data-field="AD"
-              caption="Ad"
-              :allow-editing="false"
-            />
+            <DxColumn :width="200" data-field="AD" caption="Ad" :allow-editing="false" />
             <DxColumn data-field="AD2" caption="Ad2" :allow-editing="false" />
-            <DxColumn
-              :width="90"
-              data-field="IUNIT"
-              :allow-editing="false"
-              caption="Birim"
-            ></DxColumn>
+            <DxColumn :width="90" data-field="IUNIT" :allow-editing="false" caption="Birim"></DxColumn>
+            <DxColumn data-field="ST_MIKTAR" caption="Stok" data-type="number" :allow-editing="false" width="90"
+              format="#,##0.###" alignment="right" :allow-filtering="true" />
 
-            <DxColumn
-              :width="90"
-              data-field="GK_4_AD"
-              :allow-editing="false"
-              caption="GK4"
-            ></DxColumn>
-            <DxColumn
-              :width="90"
-              data-field="GK_1_AD"
-              :allow-editing="false"
-              caption="GK1"
-            ></DxColumn>
-            <DxColumn
-              :width="90"
-              data-field="GK_2_AD"
-              :allow-editing="false"
-              caption="GK2"
-            ></DxColumn>
-            <DxColumn
-              :width="90"
-              data-field="GK_3_AD"
-              :allow-editing="false"
-              caption="GK3"
-            ></DxColumn>
+            <DxColumn :width="90" data-field="GK_1_AD" :allow-editing="false" caption="GK1"></DxColumn>
+            <DxColumn :width="90" data-field="GK_2_AD" :allow-editing="false" caption="GK2"></DxColumn>
+            <DxColumn :width="90" data-field="GK_3_AD" :allow-editing="false" caption="GK3"></DxColumn>
+            <DxColumn :width="90" data-field="GK_4_AD" :allow-editing="false" caption="GK4"></DxColumn>
           </DxDataGrid>
         </div>
       </div>
     </vs-popup>
-    <vs-popup
-      style="z-index: 100 !important"
-      class="holamundo"
-      title="Ürün Resmi"
-      height="auto"
-      :active.sync="popupImage"
-    >
+    <vs-popup style="z-index: 100 !important" class="holamundo" title="Ürün Resmi" height="auto"
+      :active.sync="popupImage">
       <div class="vx-row">
         <div class="vx-col sm:w-3/12 w-full"></div>
         <div class="vx-col sm:w-6/12 w-full flex justify-center">
-          <img
-            :src="getImageUrl(Image)"
-            @error="setDefaultIcon"
-            style="height: auto; max-height: 600px"
-          />
+          <img :src="getImageUrl(Image)" @error="setDefaultIcon" style="height: auto; max-height: 600px" />
         </div>
         <div class="vx-col sm:w-3/12 w-full"></div>
       </div>
@@ -703,6 +485,7 @@ export default {
               GK_3_AD: satirlar[i].GK_3_AD,
               GK_4_AD: satirlar[i].GK_4_AD,
               GK_5_AD: satirlar[i].GK_5_AD,
+              ST_MIKTAR: satirlar[i].ST_MIKTAR,
               ORT_GUN: satirlar[i].ORT_GUN,
             };
             list.push(satir);
@@ -824,13 +607,13 @@ export default {
       try {
         var settings = await this.$http.get(
           "v1/UserSetting/GetSettingByComponentKey?componentKey=" +
-            this.comp.key
+          this.comp.key
         );
         var columsData = settings.data.data.settingText;
         if (columsData != "") {
           this.columns = eval(columsData);
         }
-      } catch (error) {}
+      } catch (error) { }
     },
     async saveLayout(state) {
       state.columns.forEach((element) => {
@@ -1450,7 +1233,9 @@ export default {
 .ColumnsAutomatic {
   background-color: #ecf2ff !important;
 }
+
 .preserve-whitespace {
   white-space: pre;
 }
+
 </style>
