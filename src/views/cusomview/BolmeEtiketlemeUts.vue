@@ -4,7 +4,7 @@
       <div class="vx-col w-full lg:w-3/12"></div>
       <div class="vx-col w-full lg:w-5/12"></div>
       <div class="vx-col w-full lg:w-4/12">
-        <label>Barkod Okutma ( Depo Seçimi Zorunlu )</label>
+        <label>Barkod Okutma </label>
         <vx-input-group
           class="mb-base"
           prependClasses="border border-solid border-grey border-r-0"

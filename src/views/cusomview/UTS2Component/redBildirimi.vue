@@ -112,17 +112,27 @@
 
       <div class="vx-row mt-1"></div>
     </div>
-    <div class="vx-col w-full lg:w-4/12">
+    <div class="vx-col w-full lg:w-3/12">
       <div class="vx-row mt-1">
         <div class="vx-col w-full">
-          <vs-button class="w-full" color="success" @click="kaydet()">
+          <vs-button
+            class="w-full"
+            color="success"
+            @click="kaydet()"
+            style="height: 80px"
+          >
             Kaydet
           </vs-button>
         </div>
       </div>
-      <div class="vx-row mt-1">
+      <div class="vx-row mt-5">
         <div class="vx-col w-full">
-          <vs-button class="w-full" color="danger" @click="clearPage()">
+          <vs-button
+            class="w-full"
+            color="danger"
+            @click="clearPage()"
+            style="height: 80px"
+          >
             Temizle
           </vs-button>
         </div>
@@ -266,6 +276,16 @@ export default {
   created() {
     this.tezgahSearch();
     this.operatorSearch();
+
+    this.selectedKod = "";
+    this.selectedAd = "";
+    this.selectedDepoMik = 0;
+    this.selectedSeri = "";
+    this.barcode = "";
+    this.selectedTezgah = null;
+    this.selectedOperator = null;
+    this.selectedHatakod = null;
+    this.retMiktar = 0;
   },
   computed: {},
   watch: {},
@@ -295,6 +315,7 @@ export default {
               this.selectedKod = satir.KOD;
               this.selectedDepo = satir.DEPO;
               this.selectedDepoMik = satir.MIKTAR;
+              this.selectedSeri = satir.SERINO;
             } else {
               this.$vs.notify({
                 title: "Uyarı",
@@ -321,7 +342,6 @@ export default {
       this.prodPopup = false;
     },
     async hataKoduAc(satir) {
-      console.log(satir);
       this.turlerPopup = false;
 
       this.kriterler1 = {
@@ -346,7 +366,132 @@ export default {
           this.turlerPopup = true;
         });
     },
-    async kaydet() {},
+    async kaydet() {
+      if (!this.selectedTezgah) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Tezgah seçimi zorunlu..!",
+          color: "danger",
+          position: "top-center",
+          time: 4000,
+        });
+        return;
+      }
+
+      if (!this.selectedSeri) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Seri numarası seçimi zorunlu..!",
+          color: "danger",
+          position: "top-center",
+          time: 4000,
+        });
+        return;
+      }
+
+      if (this.retMiktar == null || this.retMiktar <= 0) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Miktar girişi zorunlu..!",
+          color: "danger",
+          position: "top-center",
+          time: 4000,
+        });
+        return;
+      }
+
+      if (
+        this.retMiktar > 0 &&
+        (!this.selectedHatakod || !this.selectedHatakod.KOD)
+      ) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Hata kodu seçimi zorunlu..!",
+          color: "danger",
+          position: "top-center",
+          time: 4000,
+        });
+        return;
+      }
+
+      if (!this.selectedOperator) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Operatör seçimi zorunlu..!",
+          color: "danger",
+          position: "top-center",
+          time: 4000,
+        });
+        return;
+      }
+
+      this.$vs.dialog({
+        type: "confirm",
+        color: "success",
+        title: `Red Bildirimi`,
+        text: "Red Bildirimi Yapmak İstediğinizden Eminmisiniz ?",
+        acceptText: "Evet",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          this.$vs.loading();
+          var jsonmodel = {
+            TEZGAH: this.selectedTezgah,
+            SERINO: this.selectedSeri,
+            MIKTAR: parseInt(this.retMiktar),
+            HATAKOD: this.selectedHatakod.KOD,
+            OPERATOR: this.selectedOperator,
+          };
+
+          console.log(jsonmodel);
+
+          var jsonconvert = JSON.stringify(jsonmodel);
+          var request = {
+            FunctionName: "d7kRun",
+            MacroName: "PLS-082",
+            JsonParams: jsonconvert,
+            MacroKey: "Uts2RetBildir",
+          };
+          await this.$http
+            .post("Com/RunMacroWithAuth", request)
+            .then(async (response0) => {
+              this.$vs.loading.close();
+              var response = JSON.parse(response0.data.data);
+              if (response.result == true) {
+                this.$vs.notify({
+                  title: "Başarılı",
+                  text: "İşlem Başarılı",
+                  color: "success",
+                  position: "top-center",
+                });
+                this.clearPage();
+                // this.$emit("some-event");
+              } else {
+                this.$vs.loading.close();
+                this.$vs.notify({
+                  title: "Hata",
+                  text:
+                    "İşlem Hatalı Lütfen Tekrar Deneyiniz !!" +
+                    response.message,
+                  color: "danger",
+                  position: "top-center",
+                  time: 6000,
+                });
+                return;
+              }
+            })
+            .catch((response) => {
+              this.$vs.loading.close();
+              this.$vs.notify({
+                title: "Hata",
+                text:
+                  "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
+                color: "danger",
+                position: "top-center",
+              });
+            });
+        },
+      });
+    },
     async tezgahSearch() {
       this.kriterler1 = {
         queryKey: "Uts2TumTezgahList",

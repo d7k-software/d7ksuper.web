@@ -25,6 +25,33 @@
           </vx-input-group>
         </div>
       </div>
+      <div class="vx-row mt-4">
+        <div class="vx-col w-full lg:w-8/12">
+          <label for="">Yeni Plaka</label>
+
+          <v-select
+            :filterable="false"
+            :options="plakaList"
+            v-model="newPlaka"
+            style="width: 100% !important"
+            :getOptionLabel="(plakaList) => plakaList.AD"
+            @search="plakaOnSearch"
+          >
+            <template slot="no-options">Plaka ara..</template>
+            <template slot="option" slot-scope="option">
+              <div class="d-center">
+                {{ option["KOD"] }} - {{ option["AD"] }}
+              </div>
+            </template>
+            <template slot="selected-option" slot-scope="option">
+              <div class="selected d-center">
+                {{ option["KOD"] }} - {{ option["AD"] }}
+              </div>
+            </template>
+          </v-select>
+        </div>
+      </div>
+      <hr />
       <div class="vx-row mt-1">
         <div class="vx-col w-full lg:w-8/12">
           <small for="">Ürün Kodu</small>
@@ -69,12 +96,8 @@
           ></vs-input>
         </div>
       </div>
-      <div class="vx-row mt-1">
-        <div class="vx-col w-full lg:w-8/12">
-          <small for="">Yeni Plaka</small>
-        </div>
-      </div>
-      <div class="vx-row mt-1">
+
+      <div class="vx-row mt-4">
         <div class="vx-col w-full lg:w-8/12">
           <small for="">1 Plakadan Çıkan Miktar</small>
           <vs-input
@@ -278,19 +301,24 @@ export default {
       }),
 
       pageSizes: [10, 20, 40, 50],
+      plakaList: [],
       selectedKod: "",
       selectedAd: "",
       selectedDepo: "",
       selectedLotno: "",
       selectedAsama: "",
+      selectedSeriNo: "",
       barcode: "",
+      newPlaka: null,
       selectedPlakaMik: 0,
       plakaCikanMiktar: 0,
       bolmeMiktar: 0,
       prodPopup: false,
     };
   },
-  created() {},
+  created() {
+    this.clearPage();
+  },
   computed: {},
   watch: {},
   methods: {
@@ -303,6 +331,7 @@ export default {
       this.selectedAsama = "";
       this.selectedLotno = "";
       this.selectedPlakaMik = 0;
+      this.selectedSeriNo = "";
 
       this.$vs.loading();
       this.kriterler1 = {
@@ -323,8 +352,11 @@ export default {
               this.selectedAsama = satir.ASAMA;
               this.selectedLotno = satir.LOTNO;
               this.selectedPlakaMik = satir.MIKTAR;
+              this.selectedSeriNo = satir.SERINO;
             }
             this.barcode = "";
+            this.clearPage();
+            this.$emit("some-event");
           }
         })
         .catch((error) => {
@@ -338,13 +370,101 @@ export default {
         });
     },
     async plakaSend() {
+      this.$vs.dialog({
+        type: "confirm",
+        color: "success",
+        title: `Plaka Bölme`,
+        text: "Plaka Bölme Yapmak İstediğinizden Eminmisiniz ?",
+        acceptText: "Evet",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          this.$vs.loading();
+          var jsonmodel = {
+            SERINO: this.selectedSeriNo,
+            PLKOD: this.selectedKod,
+            YENIPLKOD: this.newPlaka.KOD,
+            CIKANMIK: parseInt(this.plakaCikanMiktar),
+            BOLMIK: parseInt(this.bolmeMiktar),
+          };
+
+          var jsonconvert = JSON.stringify(jsonmodel);
+          var request = {
+            FunctionName: "d7kRun",
+            MacroName: "PLS-082",
+            JsonParams: jsonconvert,
+            MacroKey: "Uts2PlakaBol",
+          };
+          await this.$http
+            .post("Com/RunMacroWithAuth", request)
+            .then(async (response0) => {
+              this.$vs.loading.close();
+              var response = JSON.parse(response0.data.data);
+              if (response.result == true) {
+                this.$vs.notify({
+                  title: "Başarılı",
+                  text: "İşlem Başarılı",
+                  color: "success",
+                  position: "top-center",
+                });
+                this.clearPage();
+              } else {
+                this.$vs.loading.close();
+                this.$vs.dialog({
+                  title: "Hata",
+                  text:
+                    "İşlem Hatalı Lütfen Tekrar Deneyiniz !!" +
+                    response.message,
+                  color: "danger",
+                  position: "top-center",
+                  acceptText: "Tamam",
+                  time: 6000,
+                });
+                return;
+              }
+            })
+            .catch((response) => {
+              this.$vs.loading.close();
+              this.$vs.notify({
+                title: "Hata",
+                text:
+                  "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
+                color: "danger",
+                position: "top-center",
+              });
+            });
+        },
+      });
+    },
+
+    plakaOnSearch(search, loading) {
+      if (search.length >= 4) {
+        loading(true);
+        this.plakaSearch(loading, search, this);
+      }
+    },
+    plakaSearch(loading, search, vm) {
+      this.kriterler1 = {
+        metin1: search,
+        queryKey: "Uts2PlakaBolPlakaList",
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((res) => {
+          vm.plakaList = JSON.parse(res.data.data.dataJson);
+
+          loading(false);
+        });
+    },
+    clearPage() {
       this.selectedKod = "";
       this.selectedAd = "";
       this.selectedDepo = "";
+      this.newPlaka = null;
       this.barcode = "";
       this.selectedPlakaMik = 0;
       this.plakaCikanMiktar = 0;
       this.bolmeMiktar = 0;
+      this.selectedSeriNo = "";
     },
   },
 };

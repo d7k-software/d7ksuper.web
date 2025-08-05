@@ -1369,6 +1369,54 @@
           </div>
         </div>
       </b-tab>
+      <b-tab title="Etiket Bölme" title-link-class="disabled-tab">
+        <div class="vx-row mt-2">
+          <div class="vx-col w-full lg:w-1/12">
+            <vs-button
+              block
+              @click="backButton()"
+              color="dark"
+              class="w-full"
+              size="small"
+              icon-pack="feather"
+              icon="icon-arrow-left"
+            >
+              Geri
+            </vs-button>
+          </div>
+        </div>
+        <div class="vx-row mt-2" v-if="bolmeEtiket">
+          <div class="vx-col w-full">
+            <etiket-bolme @some-event="backButton" :makine="bolmeEtiket" />
+          </div>
+        </div>
+      </b-tab>
+      <b-tab title="Etiket" title-link-class="disabled-tab">
+        <div class="vx-row mt-2">
+          <div class="vx-col w-full lg:w-1/12">
+            <vs-button
+              block
+              @click="backButton()"
+              color="dark"
+              class="w-full"
+              size="small"
+              icon-pack="feather"
+              icon="icon-arrow-left"
+            >
+              Geri
+            </vs-button>
+          </div>
+        </div>
+        <div class="vx-row mt-2" v-if="kucukEtiketTezgah">
+          <div class="vx-col w-full">
+            <kucuk-etiket
+              @some-event="backButton"
+              :makine="kucukEtiketTezgah"
+              :mps="kucukEtiketMps"
+            />
+          </div>
+        </div>
+      </b-tab>
     </b-tabs>
     <vs-popup title="Malzeme Transfer" :active.sync="malzemePopup">
       <div class="vx-row mt-2 mb-6">
@@ -1518,7 +1566,24 @@
             >Red Bildirimi Dep. Depoya Transfer
           </vs-button>
         </div>
-        <div class="vx-col w-full lg:w-2/12"></div>
+        <div class="vx-col w-full lg:w-2/12">
+          <vs-button
+            style="height: 60px"
+            color="danger"
+            class="w-full"
+            @click="etiketBolmeMethod()"
+            >Etiket Bölme
+          </vs-button>
+        </div>
+        <div class="vx-col w-full lg:w-2/12">
+          <vs-button
+            style="height: 60px"
+            color="danger"
+            class="w-full"
+            @click="kucukEtiketYazdir()"
+            >Küçük Etiket Yazdır
+          </vs-button>
+        </div>
       </div>
     </vs-popup>
   </div>
@@ -1568,8 +1633,12 @@ import urunAgaci from "./UTS2Component/urunAgaci.vue";
 import plakaBolme from "./UTS2Component/plakaBolme.vue";
 import redBildirimi from "./UTS2Component/redBildirimi.vue";
 import uretimBildirimi from "./UTS2Component/uretimBildirimi.vue";
+import kucukEtiket from "./UTS2Component/kucukEtiket.vue";
+import etiketBolme from "./UTS2Component/etiketBolme.vue";
 export default {
   components: {
+    etiketBolme,
+    kucukEtiket,
     uretimBildirimi,
     redBildirimi,
     plakaBolme,
@@ -1750,6 +1819,11 @@ export default {
       //
       uretimMakine: null,
       uretimMps: null,
+      //
+      bolmeEtiket: null,
+      //
+      kucukEtiketTezgah: null,
+      kucukEtiketMps: null,
     };
   },
   created() {
@@ -1778,6 +1852,25 @@ export default {
       }
     },
     async malzemeTransferSend() {
+      if (this.malzemeForm.seriNo == "" || this.malzemeForm.seriNo == null) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Seri No Boş Olamaz..!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+      var satirlar = this.dataSource.store()._array;
+      if (satirlar.length == 0) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Mps Boş Olamaz..!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
       this.$vs.dialog({
         type: "confirm",
         color: "danger",
@@ -1787,8 +1880,56 @@ export default {
         cancelText: "Vazgeç",
         accept: async () => {
           this.$vs.loading();
+          var jsonmodel = {
+            TEZGAH: this.requestModel.TEZGAHKOD,
+            MPSNO: satirlar[0].EVRAKNO,
+            SERINO: this.malzemeForm.seriNo,
+          };
 
-          console.log(this.malzemeForm);
+          var jsonconvert = JSON.stringify(jsonmodel);
+          var request = {
+            FunctionName: "d7kRun",
+            MacroName: "PLS-082",
+            JsonParams: jsonconvert,
+            MacroKey: "Uts2MlzTransfer",
+          };
+          await this.$http
+            .post("Com/RunMacroWithAuth", request)
+            .then(async (response0) => {
+              this.$vs.loading.close();
+              var response = JSON.parse(response0.data.data);
+              if (response.result == true) {
+                this.$vs.notify({
+                  title: "Başarılı",
+                  text: "İşlem Başarılı",
+                  color: "success",
+                  position: "top-center",
+                });
+                this.malzemePopup = false;
+              } else {
+                this.$vs.loading.close();
+                this.$vs.notify({
+                  title: "Hata",
+                  text:
+                    "İşlem Hatalı Lütfen Tekrar Deneyiniz !!" +
+                    response.message,
+                  color: "danger",
+                  position: "top-center",
+                  time: 6000,
+                });
+                return;
+              }
+            })
+            .catch((response) => {
+              this.$vs.loading.close();
+              this.$vs.notify({
+                title: "Hata",
+                text:
+                  "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
+                color: "danger",
+                position: "top-center",
+              });
+            });
 
           this.$vs.loading.close();
         },
@@ -1933,7 +2074,6 @@ export default {
               data: satirlar,
             }),
           });
-          console.log(satirlar);
           this.tabIndex = 0;
           this.jobsPopup = true;
           this.jobSource.reload();
@@ -1984,7 +2124,6 @@ export default {
         });
     },
     async selectJob(satir) {
-      console.log(satir);
       await this.operasyonKontrol(satir.MPSNO, this.requestModel.TEZGAHKOD);
       this.jobsPopup = false;
     },
@@ -2340,6 +2479,50 @@ export default {
             position: "top-center",
           });
         });
+    },
+    async etiketBolmeMethod() {
+      this.bolmeEtiket = this.requestModel;
+      this.digerPopup = false;
+      this.activeTabIndex = 8;
+    },
+    async kucukEtiketYazdir() {
+      if (this.requestModel.TEZGAHKOD == "") {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Tezgah Boş Olamaz...!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+      if (
+        this.requestModel.DURUM !== "OB" &&
+        this.requestModel.DURUM !== "VB"
+      ) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Tezgah Çalışır Durumda Olmalı..!",
+          color: "danger",
+          position: "top-center",
+          time: 4000,
+        });
+        return;
+      }
+
+      var satirlar = this.dataSource.store()._array;
+      if (satirlar.length == 0) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Mps Boş Olamaz...!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+      this.kucukEtiketTezgah = this.requestModel;
+      this.kucukEtiketMps = satirlar[0];
+      this.digerPopup = false;
+      this.activeTabIndex = 9;
     },
     // Form 1 Üretim Şekli
     async formSearch() {
@@ -2836,6 +3019,9 @@ export default {
       this.urunAgaciMps = null;
       this.uretimMakine = null;
       this.uretimMps = null;
+      this.bolmeEtiket = null;
+      this.kucukEtiketTezgah = null;
+      this.kucukEtiketMps = null;
     },
     // VARDIYA BASLANGIC
     async vardiyaBaslatBitir() {

@@ -7,7 +7,7 @@
             <!-- Sol Alan -->
             <div class="vx-col w-full lg:w-6/12">
               <div class="vx-row">
-                <div class="vx-col w-full lg:w-4/12">
+                <div class="vx-col w-full lg:w-3/12">
                   <small>Kutu Sayısı</small>
                   <vs-input
                     :disabled="tezgahStatu"
@@ -17,9 +17,9 @@
                   />
                 </div>
                 <div class="vx-col w-full lg:w-1/12 d-center mt-5">
-                  <h3 class="mt-3">X</h3>
+                  <h3 class="mt-3 ml-4">X</h3>
                 </div>
-                <div class="vx-col w-full lg:w-7/12">
+                <div class="vx-col w-full lg:w-3/12">
                   <small>Kutu İçi Miktar</small>
                   <vs-input
                     v-model="form.kutuIciMiktar"
@@ -27,11 +27,29 @@
                     class="w-full"
                   />
                 </div>
+                <div class="vx-col w-full lg:w-2/12 d-center mt-5"></div>
+                <div class="vx-col w-full lg:w-3/12">
+                  <small>Ret Miktar</small>
+                  <vs-input
+                    v-model="form.retMiktar"
+                    type="number"
+                    class="w-full"
+                  />
+                </div>
               </div>
-
-              <div class="vx-row mt-3">
-                <div class="vx-col w-full lg:w-4/12">
-                  <small>Adres</small>
+              <hr />
+              <div class="vx-row">
+                <div class="vx-col w-full lg:w-3/12 mt-5">
+                  <vs-button
+                    color="primary"
+                    class="w-full"
+                    @click="adresleriTemizle()"
+                  >
+                    Temizle
+                  </vs-button>
+                </div>
+                <div class="vx-col w-full lg:w-3/12">
+                  <small>Adres 1</small>
 
                   <vs-select
                     class="w-full"
@@ -47,8 +65,8 @@
                     />
                   </vs-select>
                 </div>
-                <div class="vx-col w-full lg:w-4/12">
-                  <small>Adres</small>
+                <div class="vx-col w-full lg:w-3/12">
+                  <small>Adres 2</small>
                   <vs-select
                     class="w-full"
                     autocomplete
@@ -63,8 +81,8 @@
                     />
                   </vs-select>
                 </div>
-                <div class="vx-col w-full lg:w-4/12">
-                  <small>Adres</small>
+                <div class="vx-col w-full lg:w-3/12">
+                  <small>Adres 3</small>
                   <vs-select
                     class="w-full"
                     autocomplete
@@ -80,39 +98,37 @@
                   </vs-select>
                 </div>
               </div>
-              <div class="vx-row mt-2">
-                <div class="vx-col w-full">
-                  <vs-button color="primary" class="w-full"
-                    >Seçilen Adresi Getir</vs-button
-                  >
-                </div>
-              </div>
             </div>
 
             <!-- Sağ Alan -->
             <div class="vx-col w-full lg:w-6/12">
               <div class="vx-row">
-                <div class="vx-col w-full lg:w-3/12">
-                  <small>Ret Miktar</small>
-                  <vs-input
-                    v-model="form.retMiktar"
-                    type="number"
-                    class="w-full"
-                  />
-                </div>
-                <div class="vx-col w-full lg:w-5/12 mt-6">
-                  <h4 class="mt-3" style="color: red">
-                    Hata Kod: {{ form.hataKod }}
-                  </h4>
-                </div>
-                <div class="vx-col w-full lg:w-4/12 mt-6">
-                  <vs-button
-                    color="danger"
-                    class="w-full"
-                    @click="hataKodlariGetir()"
-                  >
-                    Hata Seçimi
-                  </vs-button>
+                <div class="vx-col w-full">
+                  <div class="vx-row">
+                    <h5 class="mt-1 ml-4" style="color: red">
+                      <b> Hata:</b> {{ form.hataKod }} - {{ form.hataAd }}
+                    </h5>
+                  </div>
+                  <div class="vx-row">
+                    <div class="vx-col w-full lg:w-6/12 mt-6">
+                      <vs-button
+                        color="success"
+                        class="w-full"
+                        @click="hataTemizle()"
+                      >
+                        Hata Temizle
+                      </vs-button>
+                    </div>
+                    <div class="vx-col w-full lg:w-6/12 mt-6">
+                      <vs-button
+                        color="danger"
+                        class="w-full"
+                        @click="hataKodlariGetir()"
+                      >
+                        Hata Seç
+                      </vs-button>
+                    </div>
+                  </div>
                 </div>
               </div>
               <div class="vx-row mt-3">
@@ -144,13 +160,49 @@
                 :data-source="dataSource"
                 :show-borders="true"
                 :column-auto-width="true"
+                :show-row-lines="true"
                 height="50vh"
               >
                 <DxColumn data-field="KOD" caption="Kod" />
                 <DxColumn data-field="AD" caption="Ad" />
                 <DxColumn data-field="ASAMA" caption="Aşama" />
-                <DxColumn data-field="ADRES" caption="Adres" />
-                <DxColumn data-field="MIKTAR" caption="Miktar" />
+                <DxColumn
+                  data-field="ADRES"
+                  caption="Adres"
+                  cell-template="duzenleList"
+                />
+
+                <template #duzenleList="{ data }">
+                  <div class="vx-row">
+                    <div class="vx-col w-full">
+                      {{ data.data.L1 }} {{ data.data.L2 }}
+                      {{ data.data.L3 }}
+                    </div>
+                  </div>
+                </template>
+
+                <DxColumn data-field="MIK" caption="Miktar" />
+                <DxColumn
+                  width="120px"
+                  caption="işlemler"
+                  :allow-editing="false"
+                  cell-template="islem"
+                  fixedPosition="left"
+                />
+
+                <template #islem="{ data }">
+                  <div class="vx-row" style="margin: auto">
+                    <vx-tooltip text="Adres Seç">
+                      <vs-button
+                        style="padding: 5px"
+                        color="danger"
+                        @click="adresSec(data.data)"
+                      >
+                        Adres Seç
+                      </vs-button>
+                    </vx-tooltip>
+                  </div>
+                </template>
               </DxDataGrid>
             </div>
           </div>
@@ -163,7 +215,9 @@
               </vs-button>
             </div>
             <div class="vx-col w-full lg:w-3/12">
-              <vs-button color="danger" class="w-full">Çıkış</vs-button>
+              <vs-button color="danger" class="w-full" @click="cikis()">
+                Çıkış
+              </vs-button>
             </div>
           </div>
         </b-tab>
@@ -227,6 +281,7 @@ export default {
         adres3: null,
         musteri: null,
         hataKod: "",
+        hataAd: "",
       },
       tezgahStatu: false,
       adresListesi: [],
@@ -249,6 +304,7 @@ export default {
     this.adresGetir2();
     this.adresGetir3();
     this.musteriGetir();
+    this.stokList();
   },
   methods: {
     async onayla() {
@@ -262,16 +318,20 @@ export default {
         });
         return;
       }
-      if (this.form.kutuIciMiktar == 0 || this.form.kutuIciMiktar == null) {
+      if (
+        (!this.form.kutuIciMiktar || this.form.kutuIciMiktar == 0) &&
+        (!this.form.retMiktar || this.form.retMiktar == 0)
+      ) {
         this.$vs.notify({
           title: "Hata",
-          text: "Kutu İçi Miktar Zorunlu..!",
+          text: "Miktar Zorunlu..!",
           color: "danger",
           position: "top-center",
           time: 4000,
         });
         return;
       }
+
       if (
         (this.form.retMiktar > 0 && this.form.hataKod == "") ||
         this.form.hataKod == null
@@ -285,65 +345,85 @@ export default {
         });
         return;
       }
-      this.$vs.loading();
-      var jsonmodel = {
-        TEZGAH: this.makine.TEZGAHKOD,
-        MPSNO: this.mps.EVRAKNO,
-        KUTUMIK: this.form.kutuSayisi,
-        KUTUICIMIK: this.form.kutuIciMiktar,
-        FIREMIK: this.form.retMiktar,
-        HATAKOD: this.form.hataKod,
-        FIRMA: this.form.musteri,
-        L1: this.form.adres1,
-        L2: this.form.adres2,
-        L3: this.form.adres3,
-      };
+      this.$vs.dialog({
+        type: "confirm",
+        color: "success",
+        title: `Üretim Bildirimi`,
+        text: "Üretim Bildirimi Yapmak İstediğinizden Eminmisiniz ?",
+        acceptText: "Evet",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          this.$vs.loading();
+          var jsonmodel = {
+            TEZGAH: this.makine.TEZGAHKOD,
+            MPSNO: this.mps.EVRAKNO,
+            KUTUMIK: this.form.kutuSayisi,
+            KUTUICIMIK: this.form.kutuIciMiktar,
+            FIREMIK: this.form.retMiktar,
+            HATAKOD: this.form.hataKod,
+            FIRMA: this.form.musteri,
+            L1: this.form.adres1,
+            L2: this.form.adres2,
+            L3: this.form.adres3,
+          };
 
-      var jsonconvert = JSON.stringify(jsonmodel);
-      var request = {
-        FunctionName: "d7kRun",
-        MacroName: "PLS-082",
-        JsonParams: jsonconvert,
-        MacroKey: "Uts2UretimYap",
-      };
-      await this.$http
-        .post("Com/RunMacroWithAuth", request)
-        .then(async (response0) => {
-          this.$vs.loading.close();
-          var response = JSON.parse(response0.data.data);
-          if (response.result == true) {
-            this.form = {
-              kutuSayisi: 1,
-              kutuIciMiktar: 0,
-              retMiktar: 0,
-              adres1: null,
-              adres2: null,
-              adres3: null,
-              musteri: null,
-              hataKod: "",
-            };
-          } else {
-            this.$vs.loading.close();
-            this.$vs.notify({
-              title: "Hata",
-              text:
-                "İşlem Hatalı Lütfen Tekrar Deneyiniz !!" + response.message,
-              color: "danger",
-              position: "top-center",
-              time: 6000,
+          var jsonconvert = JSON.stringify(jsonmodel);
+          var request = {
+            FunctionName: "d7kRun",
+            MacroName: "PLS-082",
+            JsonParams: jsonconvert,
+            MacroKey: "Uts2UretimYap",
+          };
+          await this.$http
+            .post("Com/RunMacroWithAuth", request)
+            .then(async (response0) => {
+              this.$vs.loading.close();
+              var response = JSON.parse(response0.data.data);
+              if (response.result == true) {
+                this.form = {
+                  kutuSayisi: 1,
+                  kutuIciMiktar: 0,
+                  retMiktar: 0,
+                  adres1: null,
+                  adres2: null,
+                  adres3: null,
+                  musteri: null,
+                  hataKod: "",
+                  hataAd: "",
+                };
+                this.$vs.notify({
+                  title: "Başarılı",
+                  text: "İşlem Başarılı",
+                  color: "success",
+                  position: "top-center",
+                });
+                this.$emit("some-event");
+              } else {
+                this.$vs.loading.close();
+                this.$vs.notify({
+                  title: "Hata",
+                  text:
+                    "İşlem Hatalı Lütfen Tekrar Deneyiniz !!" +
+                    response.message,
+                  color: "danger",
+                  position: "top-center",
+                  time: 6000,
+                });
+                return;
+              }
+            })
+            .catch((response) => {
+              this.$vs.loading.close();
+              this.$vs.notify({
+                title: "Hata",
+                text:
+                  "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
+                color: "danger",
+                position: "top-center",
+              });
             });
-            return;
-          }
-        })
-        .catch((response) => {
-          this.$vs.loading.close();
-          this.$vs.notify({
-            title: "Hata",
-            text: "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
-            color: "danger",
-            position: "top-center",
-          });
-        });
+        },
+      });
     },
     async musteriGetir() {
       this.kriterler1 = {
@@ -385,9 +465,26 @@ export default {
           this.adresListesi = JSON.parse(res.data.data.dataJson);
         });
     },
+    async stokList() {
+      this.kriterler1 = {
+        metin1: this.makine.TEZGAHKOD,
+        metin2: this.mps.EVRAKNO,
+        queryKey: "Uts2UrtYapStokList",
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((res) => {
+          this.dataSource = JSON.parse(res.data.data.dataJson);
+        });
+    },
     async hataSec(row) {
       this.form.hataKod = row.KOD;
+      this.form.hataAd = row.AD;
       this.prodPopup = false;
+    },
+    async hataTemizle() {
+      this.form.hataAd = "";
+      this.form.hataKod = "";
     },
     async hataKoduAc(satir) {
       this.turlerPopup = false;
@@ -413,6 +510,19 @@ export default {
           this.grupTurleri = JSON.parse(res.data.data.dataJson);
           this.turlerPopup = true;
         });
+    },
+    async adresleriTemizle() {
+      this.form.adres1 = null;
+      this.form.adres2 = null;
+      this.form.adres3 = null;
+    },
+    async adresSec(satir) {
+      this.form.adres1 = satir.L1;
+      this.form.adres2 = satir.L2;
+      this.form.adres3 = satir.L3;
+    },
+    async cikis() {
+      this.$emit("some-event");
     },
   },
 };
