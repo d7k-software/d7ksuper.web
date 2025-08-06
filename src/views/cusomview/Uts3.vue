@@ -4911,7 +4911,7 @@ export default {
 
     //Diger Butonlar Methodları
     async cagriAndon() {
-      let url = "http://trmsrv:8080/Cagri/CagriIn";
+      let url = "http://appsrv:8080/Cagri/CagriIn";
 
       // Şimdi yeni sekmede aç
       window.open(url, "_blank");
