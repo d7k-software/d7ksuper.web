@@ -52,8 +52,8 @@ jobs:
              # 📧 Mail gönderme
           $apiKey = "secretkey-dev-api-d7ksuper-qf8mdkxdc34"
           $emailApiUrl = "https://yukle.d7ksuper.com/api/email/send"
-          $emailSubject = "Panel Güncelleme Başarılı"
-          $emailBody = "Vue.js projesi başarıyla tüm IIS panellerine deploy edildi."
+          $emailSubject = "Panel Guncelleme Basarili"
+          $emailBody = "Vue.js projesi basariyla tum IIS panellerine deploy edildi."
 
           $jsonBody = @{
             subject = $emailSubject
