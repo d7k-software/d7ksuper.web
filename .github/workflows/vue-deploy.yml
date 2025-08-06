@@ -9,26 +9,76 @@ jobs:
   build-and-deploy:
     runs-on: [self-hosted, windows]
 
-    steps: 
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+
+      - name: Install dependencies
+        run: yarn install
+
+      - name: Build Vue project
+        run: yarn run build
+        env:
+          NODE_OPTIONS: --openssl-legacy-provider
+
       - name: Deploy to all IIS folders (preserve web.config)
         run: |
- 
-             # 📧 Mail gönderme
-          $apiKey = "secretkey-dev-api-d7ksuper-qf8mdkxdc34"
-          $emailApiUrl = "https://yukle.d7ksuper.com/api/email/send"
-          $emailSubject = "Panel Guncelleme Basarili"
-          $emailBody = "Vue.js projesi basariyla tum IIS panellerine deploy edildi."
+          $folders = @(
+            "C:\Hosting\dev-panel.d7ksuper.com",
+            "C:\Hosting\panel.d7ksuper.com",
+            "C:\Hosting\panel.faraero.com.tr",
+            "C:\Hosting\panel.farhym.com",
+            "C:\Hosting\panel.plastenltd.com"
+          )
 
-          $jsonBody = @{
-            subject = $emailSubject
-            body    = $emailBody
-          } | ConvertTo-Json -Compress
+          foreach ($dest in $folders) {
+            if (!(Test-Path $dest)) {
+              New-Item -ItemType Directory -Path $dest -Force
+            }
 
-          $response = Invoke-RestMethod -Uri $emailApiUrl `
-            -Method POST `
-            -Headers @{ "x-api-key" = $apiKey; "Content-Type" = "application/json" } `
-            -Body $jsonBody
+            # Remove all files except web.config
+            Get-ChildItem $dest -Exclude "web.config" | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
 
-          Write-Host "📨 Mail gönderildi."
+            # Copy dist content
+            Copy-Item "$env:GITHUB_WORKSPACE\dist\*" $dest -Recurse -Force
 
+            Write-Host "Deployed to $dest (web.config preserved)"
+          }
+        shell: powershell
+
+      - name: Send email notification
+        if: success()
+        run: |
+          try {
+            $apiKey = "secretkey-dev-api-d7ksuper-qf8mdkxdc34"
+            $emailApiUrl = "https://yukle.d7ksuper.com/api/email/send"
+            $emailSubject = "Panel guncellendi"
+            $emailBody = "Panel projeleri guncellendi.."
+
+            $jsonBody = "{`"subject`":`"$emailSubject`",`"body`":`"$emailBody`"}"
+
+            $response = Invoke-RestMethod -Uri $emailApiUrl `
+              -Method POST `
+              -Headers @{ "x-api-key" = $apiKey; "Content-Type" = "application/json" } `
+              -Body $jsonBody
+
+            Write-Host "Mail sent: $($response | ConvertTo-Json -Compress)"
+          }
+          catch {
+            Write-Host "Mail could not be sent!"
+            Write-Host "Error type: $($_.Exception.GetType().FullName)"
+            Write-Host "Error message: $($_.Exception.Message)"
+            if ($_.Exception.Response -ne $null) {
+                $reader = New-Object System.IO.StreamReader($_.Exception.Response.GetResponseStream())
+                $reader.BaseStream.Position = 0
+                $reader.DiscardBufferedData()
+                $responseBody = $reader.ReadToEnd()
+                Write-Host "API Response Body: $responseBody"
+            }
+          }
         shell: powershell
