@@ -1,5 +1,136 @@
 <template>
-    <div>
-        mct
-    </div>
+  <DxDataGrid :data-source="rows" :columns="columns" :show-borders="true" :column-auto-width="false"
+    :row-alternation-enabled="true" :allow-column-resizing="true" :word-wrap-enabled="true" height="65vh" column-resizing-mode="widget"
+    :on-cell-prepared="onCellPrepared">
+    <DxFilterRow :visible="true" />
+    <DxHeaderFilter :visible="true" /> <!-- başlıkta liste filtre -->
+    <DxFilterPanel :visible="true" />
+    <DxPager :show-page-size-selector="true" :show-info="true" />
+    <!-- ✦✦ KOLON SEÇİCİ (drag-and-drop + arama) -->
+    <DxColumnChooser :enabled="true" :allow-search="true" mode="dragAndDrop" />
+
+    <!-- ✦✦ EXCEL’E AKTAR -->
+    <DxExport :enabled="true" :allow-export-selected-data="false" />
+
+    <DxStateStoring :enabled="true" type="custom" />
+  </DxDataGrid>
 </template>
+
+<script>
+import DxDataGrid, { DxFilterRow, DxPager, DxHeaderFilter, DxFilterPanel, DxColumnChooser, DxExport } from 'devextreme-vue/data-grid'
+import axios from '@/axios'
+
+export default {
+  components: { DxDataGrid, DxFilterRow, DxPager, DxHeaderFilter, DxFilterPanel, DxColumnChooser, DxExport },
+
+  data() {
+    return { rows: [], columns: [] }
+  },
+
+  computed: {
+    baseColumns() {
+      return [
+        { dataField: 'KOD', caption: 'Stok Kodu', dataType: 'string', width: 150 },
+        { dataField: 'AD', caption: 'Stok Adı', dataType: 'string', width: 350 },
+        {
+          dataField: 'TOPLAM_STOK', caption: 'Toplam', dataType: 'number', width: 100,
+          format: { type: 'fixedPoint', precision: 0 }
+        }
+      ]
+    }
+  },
+
+  async mounted() { await this.loadData() },
+
+  /* --------------------------- METHODS --------------------------- */
+  methods: {
+
+    onCellPrepared(e) {
+      if (e.rowType !== 'data') return              // sadece veri satırı
+      if (typeof e.value !== 'number') return       // sayısal değilse geç
+
+      /* Stok > 0 ise kalın yaz */
+      if (e.value > 0) {
+        e.cellElement.style.fontWeight = 'bold'
+      }
+    },
+    async loadData() {
+      try {
+        /* 1) Sorguları paralel çek */
+        const [pivotResp, depoResp] = await Promise.all([
+          this.$http.post('v1/Dynamic/GetQueryReplaceData', { queryKey: 'StokRaporuPivot' }),
+          this.$http.post('v1/Dynamic/GetQueryReplaceData', { queryKey: 'DepotListJson' })
+        ])
+
+        /* ---------- PIVOT ---------- */
+        const pivotRows = JSON.parse(pivotResp.data.data.dataJson || '[]')
+
+        /* ---------- DEPO ---------- */
+        /* 1. katman: string → obje veya dizi */
+        let depoLayer = JSON.parse(depoResp.data.data.dataJson || '[]')
+
+        /* Backend bazen [{ dataJson:"[...]"}] diye tek elemanlı dizi döndürüyor */
+        if (Array.isArray(depoLayer) && depoLayer.length && depoLayer[0].dataJson) {
+          depoLayer = JSON.parse(depoLayer[0].dataJson)   // gerçek depo dizisi
+        }
+
+        /* Artık depoLayer kesin dizi */
+        const depoList = depoLayer
+          .filter(d => d && typeof d.KOD === 'string' && d.KOD.trim() !== '')
+          .map(d => ({ KOD: d.KOD.trim(), AD: (d.AD || '').trim() }))
+
+        /* ---------- Harita & Grid ---------- */
+        const nameMap = Object.fromEntries(depoList.map(d => [d.KOD, d.AD]))
+
+        this.columns = [
+          ...this.baseColumns,
+          ...this.buildDepotColumns(pivotRows, nameMap)
+        ]
+        this.rows = pivotRows
+      } catch (err) {
+        console.error('loadData hatası:', err)
+        if (this.$notify && this.$notify.error) {
+          this.$notify.error('Veriler alınırken hata oluştu, lütfen tekrar deneyin.')
+        }
+      }
+    },
+
+
+    /* Depo kolonları (başlık = depo adı) */
+    buildDepotColumns(rows, nameMap = {}) {
+      if (!rows.length) return []
+
+      const keys = Object.keys(rows[0]).filter(k => k.startsWith('D'))
+        .sort((a, b) => {
+          const na = +a.slice(1), nb = +b.slice(1)
+          return (isNaN(na) || isNaN(nb)) ? a.localeCompare(b) : na - nb
+        })
+
+      return keys.map(k => {
+        const kod = k.slice(1).trim()
+        const ad = nameMap[kod] || kod   // adı yoksa kodu göster
+        const dynWidth = Math.max(ad.length * 8 + 24, 80)
+        return {
+          dataField: k,
+          caption: ad,
+          dataType: 'number',
+          minWidth: 60,       // daraltma sınırı
+          width: dynWidth, // ilk yüklemede genişlik
+          format: { type: 'fixedPoint', precision: 0 },
+          headerCellTemplate(container) {
+            container.innerHTML =
+              `<div style="text-align:center;font-weight:bold">${ad}</div>`
+          }
+        }
+      })
+    }
+  } /* ←—————— DİKKAT: Burada methods kapanır, fazladan } yok */
+}
+</script>
+
+<style>
+.dx-datagrid-headers .dx-datagrid-text-content {
+  white-space: normal;
+  line-height: 1.15;
+}
+</style>
