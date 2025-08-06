@@ -34,7 +34,8 @@ export default {
         { dataField: 'AD', caption: 'Stok Adı', dataType: 'string', width: 350 },
         {
           dataField: 'TOPLAM_STOK', caption: 'Toplam', dataType: 'number', width: 100,
-          format: { type: 'fixedPoint', precision: 0 }
+                    format: "#,##0.####",
+          alignment: "right"
         }
       ]
     }
