@@ -396,6 +396,7 @@
     <satinalma-teklif v-if="type == 0 && comp.key == 'SatinalmaTeklif'" :comp="comp" />
     <satinalma-teklif-listesi v-if="type == 0 && comp.key == 'SatinalmaTeklifListesi'" :comp="comp" />
     <piyasa-arastirma-onay v-if="type == 0 && comp.key == 'PiyasaArastirmaOnayFormu'" :comp="comp" />
+    <stok-raporu-pivot v-if="type == 0 && comp.key == 'StokRaporuPivot'" :comp="comp" />
     <vakum-is-emri v-if="type == 0 && comp.key == 'VakumIsEmriOlusturma'" :comp="comp" />
     <cari-hesap-fisi v-if="type == 0 && comp.key == 'CariHesapFisi'" :comp="comp" />
     <bolme-etiketleme-uts v-if="type == 0 && comp.key == 'BolmeEtiketlemeUts'" :comp="comp" />
@@ -563,6 +564,10 @@ export default {
     "piyasa-arastirma-onay": () =>
       import(
         /*webpackChunkName:"PiyasaArastirmaOnayFormu"*/ "../cusomview/PiyasaArastirmaOnayFormu.vue"
+      ),
+    "stok-raporu-pivot": () =>
+      import(
+        /*webpackChunkName:"StokRaporuPivot"*/ "../cusomview/StokRaporuPivot.vue"
       ),
     "scada-aktarim": () =>
       import(
