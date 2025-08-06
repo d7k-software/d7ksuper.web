@@ -49,4 +49,22 @@ jobs:
 
             Write-Host "✅ Deployed to $dest (web.config korundu)"
           }
+             # 📧 Mail gönderme
+          $apiKey = "secretkey-dev-api-d7ksuper-qf8mdkxdc34"
+          $emailApiUrl = "https://yukle.d7ksuper.com/api/email/send"
+          $emailSubject = "Panel Güncelleme Başarılı"
+          $emailBody = "Vue.js projesi başarıyla tüm IIS panellerine deploy edildi."
+
+          $jsonBody = @{
+            subject = $emailSubject
+            body    = $emailBody
+          } | ConvertTo-Json -Compress
+
+          $response = Invoke-RestMethod -Uri $emailApiUrl `
+            -Method POST `
+            -Headers @{ "x-api-key" = $apiKey; "Content-Type" = "application/json" } `
+            -Body $jsonBody
+
+          Write-Host "📨 Mail gönderildi."
+
         shell: powershell

@@ -188,6 +188,7 @@ import {
   isLocalhost,
   allPlatforms,
 } from "../../utils/checkPlatform";
+import { startHub, session } from "@/utils/signalR";
 export default {
   components: {
     ItemGridView: () => import("./components/ItemGridView.vue"),
@@ -240,6 +241,7 @@ export default {
           PlatformId: this.platformId,
         })
         .then((data) => {
+          startHub(session).catch(() => {});
           this.$store.commit(
             "signalRStore/setMiniAuth",
             data.data.data.miniJWToken
@@ -262,6 +264,7 @@ export default {
           } else {
             if (this.email == "becoca_25@hotmail.com") {
               localStorage.setItem("UserToken", data.data.data.jwToken);
+
               localStorage.removeItem("UserMenu");
               var userData = {
                 email: data.data.data.email,

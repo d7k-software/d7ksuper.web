@@ -64,6 +64,7 @@
 </template>
 
 <script>
+import { stopHub, session } from "@/utils/signalR";
 export default {
   data() {
     return {
@@ -81,6 +82,7 @@ export default {
         "v1/User/TokenRemoveWeb?regToken=" + localStorage.getItem("NotifiToken")
       );
       this.logoutResponse = responseLogout.data.succeeded;
+      await stopHub(session).catch(() => {});
       localStorage.removeItem("UserToken");
       localStorage.removeItem("SignalRToken");
       localStorage.removeItem("UserData");
@@ -94,6 +96,8 @@ export default {
       localStorage.removeItem("miniAuth");
       localStorage.removeItem("WebOzelAnasayfa");
       localStorage.removeItem("D7kExtractMenus");
+      localStorage.removeItem("deviceId");
+      localStorage.clear();
 
       this.$router.push("/pages/login").catch(() => {});
       this.$store.dispatch("signalRStore/resetState");
