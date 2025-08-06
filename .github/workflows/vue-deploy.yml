@@ -9,10 +9,7 @@ jobs:
   build-and-deploy:
     runs-on: [self-hosted, windows]
 
-    steps:
-    
-     
-
+    steps: 
       - name: Deploy to all IIS folders (preserve web.config)
         run: |
  
