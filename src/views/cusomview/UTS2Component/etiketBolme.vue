@@ -140,16 +140,7 @@
                   >Böl
                 </vs-button>
               </div>
-              <div class="vx-col w-full lg:w-6/12">
-                <!-- <vs-button
-                  style="width: 60px; padding: 4px"
-                  color="warning"
-                  icon-pack="feather"
-                  icon="icon-refresh-ccw"
-                  @click="lotDegistir(data.data)"
-                  >Lot
-                </vs-button> -->
-              </div>
+              <div class="vx-col w-full lg:w-6/12"></div>
             </div>
           </template>
         </DxDataGrid>
@@ -233,46 +224,6 @@
         </div>
       </div>
     </vs-popup>
-    <vs-popup
-      class="holamundo"
-      title="Bölme Etiketleme"
-      height="auto"
-      :active.sync="popupLotnumber"
-    >
-      <div class="vx-row" style="margin-top: 20px">
-        <div class="vx-col w-full">
-          <vs-select
-            label="Yeni Lot Numarası"
-            class="w-full"
-            v-model="newLotNo"
-          >
-            <vs-select-item
-              :key="index"
-              :value="item.LOTNUMBER"
-              :text="
-                item.LOTNUMBER + ' - ' + item.TARIH + ' - ' + item.MUSTERIAD
-              "
-              v-for="(item, index) in lotnumaralari"
-            />
-          </vs-select>
-        </div>
-      </div>
-
-      <div class="vx-row" style="margin-top: 20px">
-        <div class="vx-col w-full lg:w-8/12"></div>
-        <div class="vx-col w-full lg:w-4/12">
-          <vs-button
-            class="w-full"
-            style="float: right"
-            color="danger"
-            icon-pack="feather"
-            icon="icon-scissors"
-            @click="lotDegisData()"
-            >Lot Numarası Değiştir
-          </vs-button>
-        </div>
-      </div>
-    </vs-popup>
   </div>
 </template>
 <script>
@@ -321,7 +272,50 @@ import { DxPopup } from "devextreme-vue/popup";
 import { DxScrollView } from "devextreme-vue/scroll-view";
 import * as lang from "vuejs-datepicker/src/locale";
 import etiketServisi from "../../../etiketServisi.js";
-var emitter = require("tiny-emitter/instance");
+import { Base64 } from "js-base64";
+import axios from "axios";
+function etiketReplace(etiket, satir) {
+  // Burada etiket.labelData veya etiketin içindeki template stringi alınacak
+  let template = etiket.labelData + ""; // veya istediğin property
+
+  // Aynı şekilde AD bölme
+  let urunAd1 = satir.AD ? satir.AD.substring(0, 30) : "";
+  let urunAd2 = satir.AD && satir.AD.length > 30 ? satir.AD.substring(30) : "";
+
+  const replaceMap = {
+    "@EvrakNo": satir.EVRAKNO != null ? satir.EVRAKNO : "",
+    "@TARIH": satir.TARIH != null ? satir.TARIH : "",
+    "@UrunKod": satir.KOD != null ? satir.KOD : "",
+    "@UrunAd1": urunAd1,
+    "@UrunAd2": urunAd2,
+    "@Birim": satir.BR != null ? satir.BR : "",
+    "@SeriNo": satir.SERINO != null ? satir.SERINO : "",
+    "@LotNo": satir.LOTNUMBER != null ? satir.LOTNUMBER : "",
+    "@AsamaKod": satir.ASAMA != null ? satir.ASAMA : "",
+    "@Miktar": satir.SF_MIKTAR != null ? satir.SF_MIKTAR : "",
+    "@MpsNo": satir.MPSNO != null ? satir.MPSNO : "",
+    "@Operator": satir.OPERATOR != null ? satir.OPERATOR : "",
+    "@SonrakiOpr": satir.SONRAKI_ASAMA != null ? satir.SONRAKI_ASAMA : "",
+    "@RefBarcodeValue": satir.SERINO != null ? satir.SERINO : "",
+    "@KaliteOnay": "",
+    "@IzNo": satir.MPSNO != null ? satir.MPSNO : "",
+    "@Tarih": satir.TARIH != null ? satir.TARIH : "",
+    "@ParcaAdi": satir.AD != null ? satir.AD : "",
+    "@ParcaNo": satir.MKOD != null ? satir.MKOD : "",
+    "@Musteri": satir.FIRMA != null ? satir.FIRMA : "",
+    "@ParcaKod": satir.MKOD != null ? satir.MKOD : "",
+    "@REV": satir.ZGS != null ? satir.ZGS : "",
+    "@QMiktar": satir.SF_MIKTAR != null ? satir.SF_MIKTAR : "",
+    "@FRMTARIH":
+      satir.TARIH != null ? moment(satir.TARIH).format("DDMMYYYY") : "", //gunayyıl
+  };
+
+  let result = template;
+  for (const key in replaceMap) {
+    result = result.replace(new RegExp(key, "g"), replaceMap[key]);
+  }
+  return result;
+}
 export default {
   components: {
     DxGroupItem,
@@ -366,6 +360,7 @@ export default {
     DxSummary,
     DxTotalItem,
     DatePicker,
+    axios,
   },
   data() {
     return {
@@ -408,17 +403,7 @@ export default {
       return this.toplamMiktar;
     },
   },
-  created() {
-    etiketServisi.evrakSec(
-      "",
-      "GetStok25E",
-      "GetStok25T",
-      "",
-      "GetStok25T",
-      "pasif",
-      ""
-    );
-  },
+  created() {},
 
   methods: {
     async detayGit(data) {
@@ -428,135 +413,8 @@ export default {
       this.popupDetail = true;
       this.newLotNo = data.NEWLOTNUMBER;
     },
-    async lotDegistir(data) {
-      this.seciliSatir = data;
-      this.lotnumaralari = [];
-      this.kriterler1 = {
-        metin1: data.KOD,
-        queryKey: "BolmeEtiketlemeWebLotlariGetir",
-      };
-      await this.$http
-        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then((response) => {
-          this.$vs.loading.close();
-          if (response.status == 200) {
-            this.lotnumaralari = JSON.parse(response.data.data.dataJson);
-            if (this.lotnumaralari.length == 0) {
-              this.$vs.notify({
-                title: "Hata",
-                text: "D7K danışmanınız ile görüşünüz..! Lot Numarası Bulunamadı..",
-                color: "red",
-                position: "top-center",
-              });
-              return;
-            }
-            this.popupLotnumber = true;
-            this.newLotNo = data.NEWLOTNUMBER;
-          }
-        })
-        .catch((error) => {
-          this.$vs.loading.close();
-          this.$vs.notify({
-            title: "Hata",
-            text: error.response.data.Message,
-            color: "red",
-            position: "top-center",
-          });
-        });
-    },
-    async lotDegisData() {
-      var jsonmodel = {
-        AD: this.seciliSatir.AD,
-        AMBCODE: this.seciliSatir.AMBCODE,
-        FOKOD: this.seciliSatir.FOKOD,
-        KOD: this.seciliSatir.KOD,
-        LOCATION1: this.seciliSatir.LOCATION1,
-        LOCATION2: this.seciliSatir.LOCATION2,
-        LOCATION3: this.seciliSatir.LOCATION3,
-        LOCATION4: this.seciliSatir.LOCATION4,
-        LOTNUMBER: this.seciliSatir.LOTNUMBER,
-        SERINO: this.seciliSatir.SERINO,
-        SF_MIKTAR: this.seciliSatir.SF_MIKTAR,
-        SF_UNIT: this.seciliSatir.SF_UNIT,
-        VRI_NUM1: this.seciliSatir.VRI_NUM1,
-        VRI_NUM2: this.seciliSatir.VRI_NUM2,
-        VRI_RECETE: this.seciliSatir.VRI_RECETE,
-        VRI_VR_C: this.seciliSatir.VRI_VR_C,
-        VRI_VR_R1: this.seciliSatir.VRI_VR_R1,
-        VRI_VR_R2: this.seciliSatir.VRI_VR_R2,
-        VRI_VR_R3: this.seciliSatir.VRI_VR_R3,
-        PAKET_MIKTAR: 1,
-        PAKET_ICERIKIKTAR: this.seciliSatir.SF_MIKTAR,
-        NEWLOTNUMBER: this.newLotNo,
-        NEWSERINO: this.seciliSatir.SERINO,
-      };
 
-      this.$vs.loading();
-      try {
-        var request = {
-          FunctionName: "d7kRun",
-          MacroName: "D7KSUP007",
-          JsonParams: JSON.stringify(jsonmodel),
-          MacroKey: "BolmeEtiketlemeWebOlustur",
-        };
-
-        await this.$http
-          .post("Com/RunMacroWithAuth", request)
-          .then(async (response) => {
-            if (response.data.succeeded == false) {
-              this.$vs.dialog({
-                color: "danger",
-                title: "Hata",
-                text: response.data.message,
-                acceptText: "Kapat",
-                accept: null,
-              });
-              this.$vs.loading.close();
-              return;
-            }
-            var cevap = JSON.parse(response.data.data);
-            this.popupLotnumber = false;
-            this.dataSource.store().remove(this.seciliSatir.ID);
-            this.dataSource.reload();
-            this.$vs.loading.close();
-
-            this.$vs.dialog({
-              color: "success",
-              title: "Başarılı..",
-              text:
-                "Oluşturulan Evrak No:" +
-                cevap.data +
-                " Oluşturulan Evrakı Yazdırmak İstermisiniz ?",
-              acceptText: "Yazdır",
-              accept: async () => {
-                this.evrakManuel(cevap.data);
-              },
-            });
-          });
-      } catch {
-        this.$vs.loading.close();
-        this.$vs.dialog({
-          color: "danger",
-          title: "Hata",
-          text: "bir sorun oluştu lütfen tekrar deneyin.!",
-          acceptText: "Kapat",
-          accept: null,
-        });
-      }
-    },
     // Auto Önceki Evrak Görüntüleme
-    async evrakManuel(evrakNo) {
-      etiketServisi.evrakSec(
-        evrakNo,
-        "GetStok25E",
-        "GetStok25T",
-        "",
-        "GetStok25T",
-        "pasif",
-        ""
-      );
-      emitter.emit("EvrakGoruntuleAc", evrakNo.trim());
-    },
     async sendData() {
       if (this.paketMiktari == 0 || this.paketMiktari == "") {
         notify("Paket Miktarı Boş Olamaz..", "error", 1000);
@@ -626,7 +484,39 @@ export default {
                   });
 
                   this.$vs.loading.close();
-                  this.$emit("some-event");
+                  if (response.data != "" || response.data != null) {
+                    var evraklar = await this.evrakEtiketBilgileri(
+                      response.data
+                    );
+                    if (evraklar.length > 0) {
+                      var etiket = await this.etiketGetir(
+                        evraklar[0].FORM_KODU
+                      );
+                      var etiketler = await this.etiketleriDuzenle(
+                        etiket,
+                        evraklar
+                      );
+                      await this.etiketYaz(etiketler);
+                      this.$emit("some-event");
+                    } else {
+                      this.$vs.notify({
+                        title: "Başarılı",
+                        text: "Yazdırılacak Evrak bulunamadı.. Devam Ediliyor.",
+                        color: "success",
+                        position: "top-center",
+                      });
+                      this.$emit("some-event");
+                    }
+                  } else {
+                    this.$vs.notify({
+                      title: "Başarılı",
+                      text: "Yazdırılacak Evrak bulunamadı.. Devam Ediliyor.",
+                      color: "success",
+                      position: "top-center",
+                    });
+                    this.$emit("some-event");
+                  }
+                  //this.$emit("some-event");
                 } else {
                   this.$vs.loading.close();
                   this.$vs.notify({
@@ -654,6 +544,123 @@ export default {
         },
       });
     },
+    /// Etiket Aralıgı
+    async evrakEtiketBilgileri(docno) {
+      if (!docno) return [];
+      var docs = docno.split("_");
+      var evraklar = [];
+      this.$vs.loading({ type: "square" }); // Loading başlat
+      try {
+        for (var i = 0; i < docs.length; i++) {
+          this.kriterler1 = {
+            metin1: "STOK25",
+            metin2: docs[i],
+            queryKey: "Uts2EtiketUret",
+          };
+          const response = await this.$http.post(
+            "v1/Dynamic/GetQueryReplaceData",
+            this.kriterler1
+          );
+          if (response.status === 200) {
+            var satirlar = JSON.parse(response.data.data.dataJson);
+            satirlar.forEach((element) => {
+              evraklar.push(element);
+            });
+          }
+        }
+      } catch (error) {
+        this.$vs.notify({
+          title: "Hata",
+          text: error.response.data.Message || "Bilinmeyen hata",
+          color: "red",
+          position: "top-center",
+        });
+      } finally {
+        this.$vs.loading.close(); // Loading sonunda kapat
+      }
+      return evraklar;
+    },
+    async etiketGetir(etiket) {
+      this.$vs.loading({ type: "square" }); // Loading başlat
+      try {
+        var etiketResult = await this.$http.get(
+          "v1/User/GetLabel?key=" + etiket
+        );
+        var ticket = etiketResult.data.data;
+        if (ticket == null || ticket == undefined) {
+          return null;
+        }
+        return ticket;
+      } catch (error) {
+        this.$vs.notify({
+          title: "Hata",
+          text: error.response.data.Message || "Bilinmeyen hata oluştu.",
+          color: "red",
+          position: "top-center",
+        });
+        return null;
+      } finally {
+        this.$vs.loading.close(); // Loading kapat
+      }
+    },
+    async etiketleriDuzenle(etiket, satirlar) {
+      var sendModel = {
+        zplList: [],
+        name: satirlar[0].FORM_KODU || "MalzemeTanitimStandart",
+      };
+
+      for (var i = 0; i < satirlar.length; ++i) {
+        const baskiSayisi = satirlar[i].BASKI_SAYISI || 1; // BASKI_SAYISI yoksa 1 al
+
+        for (var j = 0; j < baskiSayisi; ++j) {
+          const data = {
+            zpl: "", // Buraya gönderilecek base64 ZPL verisi yazın
+            width: 100,
+            height: 70,
+          };
+
+          var ticket = etiket;
+
+          if (ticket.etiketBoyut == "100X100") {
+            data.width = 100;
+            data.height = 100;
+          } else if (ticket.etiketBoyut == "100X120") {
+            data.width = 100;
+            data.height = 120;
+          } else if (ticket.etiketBoyut == "100X80") {
+            data.width = 100;
+            data.height = 80;
+          } else if (ticket.etiketBoyut == "100X40") {
+            data.width = 100;
+            data.height = 40;
+          }
+
+          const zpl = etiketReplace(ticket, satirlar[i]);
+
+          data.zpl = Base64.encode(zpl);
+          sendModel.zplList.push(data);
+        }
+      }
+
+      return sendModel;
+    },
+    async etiketYaz(sendModel) {
+      this.$vs.loading({ type: "square" }); // Loading başlat
+      axios
+        .post("https://zplconvert.d7ksuper.com/zpl/generate/pdf", sendModel)
+        .then((response) => {
+          this.$vs.loading.close();
+
+          window.open(response.data.fileUrl, "_blank");
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          console.error("Error:", error);
+          // Hata durumunu işleyin
+        });
+    },
+
+    /// Etiket Aralıgı
     closePopup() {
       this.popupDetail = false;
     },

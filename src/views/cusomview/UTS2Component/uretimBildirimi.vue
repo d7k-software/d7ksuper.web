@@ -251,7 +251,51 @@
 import { BTabs, BTab } from "bootstrap-vue";
 import DxDataGrid, { DxColumn } from "devextreme-vue/data-grid";
 import vSelect from "vue-select";
+import { Base64 } from "js-base64";
+import axios from "axios";
+import moment from "moment";
+function etiketReplace(etiket, satir) {
+  // Burada etiket.labelData veya etiketin içindeki template stringi alınacak
+  let template = etiket.labelData + ""; // veya istediğin property
 
+  // Aynı şekilde AD bölme
+  let urunAd1 = satir.AD ? satir.AD.substring(0, 30) : "";
+  let urunAd2 = satir.AD && satir.AD.length > 30 ? satir.AD.substring(30) : "";
+
+  const replaceMap = {
+    "@EvrakNo": satir.EVRAKNO != null ? satir.EVRAKNO : "",
+    "@TARIH": satir.TARIH != null ? satir.TARIH : "",
+    "@UrunKod": satir.KOD != null ? satir.KOD : "",
+    "@UrunAd1": urunAd1,
+    "@UrunAd2": urunAd2,
+    "@Birim": satir.BR != null ? satir.BR : "",
+    "@SeriNo": satir.SERINO != null ? satir.SERINO : "",
+    "@LotNo": satir.LOTNUMBER != null ? satir.LOTNUMBER : "",
+    "@AsamaKod": satir.ASAMA != null ? satir.ASAMA : "",
+    "@Miktar": satir.SF_MIKTAR != null ? satir.SF_MIKTAR : "",
+    "@MpsNo": satir.MPSNO != null ? satir.MPSNO : "",
+    "@Operator": satir.OPERATOR != null ? satir.OPERATOR : "",
+    "@SonrakiOpr": satir.SONRAKI_ASAMA != null ? satir.SONRAKI_ASAMA : "",
+    "@RefBarcodeValue": satir.SERINO != null ? satir.SERINO : "",
+    "@KaliteOnay": "",
+    "@IzNo": satir.MPSNO != null ? satir.MPSNO : "",
+    "@Tarih": satir.TARIH != null ? satir.TARIH : "",
+    "@ParcaAdi": satir.AD != null ? satir.AD : "",
+    "@ParcaNo": satir.MKOD != null ? satir.MKOD : "",
+    "@Musteri": satir.FIRMA != null ? satir.FIRMA : "",
+    "@ParcaKod": satir.MKOD != null ? satir.MKOD : "",
+    "@REV": satir.ZGS != null ? satir.ZGS : "",
+    "@QMiktar": satir.SF_MIKTAR != null ? satir.SF_MIKTAR : "",
+    "@FRMTARIH":
+      satir.TARIH != null ? moment(satir.TARIH).format("DDMMYYYY") : "", //gunayyıl
+  };
+
+  let result = template;
+  for (const key in replaceMap) {
+    result = result.replace(new RegExp(key, "g"), replaceMap[key]);
+  }
+  return result;
+}
 export default {
   props: {
     makine: {
@@ -269,6 +313,8 @@ export default {
     DxDataGrid,
     DxColumn,
     vSelect,
+    axios,
+    moment,
   },
   data() {
     return {
@@ -393,20 +439,47 @@ export default {
                 };
                 this.$vs.notify({
                   title: "Başarılı",
-                  text: "İşlem Başarılı",
+                  text: "Üretim Bildirimi Başarılı",
                   color: "success",
                   position: "top-center",
                 });
-                this.$emit("some-event");
+
+                if (response.data != "" || response.data != null) {
+                  var evraklar = await this.evrakEtiketBilgileri(response.data);
+                  if (evraklar.length > 0) {
+                    var etiket = await this.etiketGetir(evraklar[0].FORM_KODU);
+                    var etiketler = await this.etiketleriDuzenle(
+                      etiket,
+                      evraklar
+                    );
+                    await this.etiketYaz(etiketler);
+                  } else {
+                    this.$vs.notify({
+                      title: "Başarılı",
+                      text: "Yazdırılacak Evrak bulunamadı.. Devam Ediliyor.",
+                      color: "success",
+                      position: "top-center",
+                    });
+                    this.$emit("some-event");
+                  }
+                } else {
+                  this.$vs.notify({
+                    title: "Başarılı",
+                    text: "Yazdırılacak Evrak bulunamadı.. Devam Ediliyor.",
+                    color: "success",
+                    position: "top-center",
+                  });
+                  this.$emit("some-event");
+                }
               } else {
                 this.$vs.loading.close();
-                this.$vs.notify({
+                this.$vs.dialog({
                   title: "Hata",
                   text:
                     "İşlem Hatalı Lütfen Tekrar Deneyiniz !!" +
                     response.message,
                   color: "danger",
-                  position: "top-center",
+                  acceptText: "Tamam",
                   time: 6000,
                 });
                 return;
@@ -425,6 +498,122 @@ export default {
         },
       });
     },
+    // Etiket Aralığı
+    async evrakEtiketBilgileri(docno) {
+      if (!docno) return [];
+      var docs = docno.split("_");
+      var evraklar = [];
+      this.$vs.loading({ type: "square" }); // Loading başlat
+      try {
+        for (var i = 0; i < docs.length; i++) {
+          this.kriterler1 = {
+            metin1: "STOK20",
+            metin2: docs[i],
+            queryKey: "Uts2EtiketUret",
+          };
+          const response = await this.$http.post(
+            "v1/Dynamic/GetQueryReplaceData",
+            this.kriterler1
+          );
+          if (response.status === 200) {
+            var satirlar = JSON.parse(response.data.data.dataJson);
+            satirlar.forEach((element) => {
+              evraklar.push(element);
+            });
+          }
+        }
+      } catch (error) {
+        this.$vs.notify({
+          title: "Hata",
+          text: error.response.data.Message || "Bilinmeyen hata",
+          color: "red",
+          position: "top-center",
+        });
+      } finally {
+        this.$vs.loading.close(); // Loading sonunda kapat
+      }
+      return evraklar;
+    },
+    async etiketGetir(etiket) {
+      this.$vs.loading({ type: "square" }); // Loading başlat
+      try {
+        var etiketResult = await this.$http.get(
+          "v1/User/GetLabel?key=" + etiket
+        );
+        var ticket = etiketResult.data.data;
+        if (ticket == null || ticket == undefined) {
+          return null;
+        }
+        return ticket;
+      } catch (error) {
+        this.$vs.notify({
+          title: "Hata",
+          text: error.response.data.Message || "Bilinmeyen hata oluştu.",
+          color: "red",
+          position: "top-center",
+        });
+        return null;
+      } finally {
+        this.$vs.loading.close(); // Loading kapat
+      }
+    },
+    async etiketleriDuzenle(etiket, satirlar) {
+      var sendModel = {
+        zplList: [],
+        name: satirlar[0].FORM_KODU || "MalzemeTanitimStandart",
+      };
+
+      for (var i = 0; i < satirlar.length; ++i) {
+        const baskiSayisi = satirlar[i].BASKI_SAYISI || 1; // BASKI_SAYISI yoksa 1 al
+
+        for (var j = 0; j < baskiSayisi; ++j) {
+          const data = {
+            zpl: "", // Buraya gönderilecek base64 ZPL verisi yazın
+            width: 100,
+            height: 70,
+          };
+
+          var ticket = etiket;
+
+          if (ticket.etiketBoyut == "100X100") {
+            data.width = 100;
+            data.height = 100;
+          } else if (ticket.etiketBoyut == "100X120") {
+            data.width = 100;
+            data.height = 120;
+          } else if (ticket.etiketBoyut == "100X80") {
+            data.width = 100;
+            data.height = 80;
+          } else if (ticket.etiketBoyut == "100X40") {
+            data.width = 100;
+            data.height = 40;
+          }
+
+          const zpl = etiketReplace(ticket, satirlar[i]);
+          data.zpl = Base64.encode(zpl);
+          sendModel.zplList.push(data);
+        }
+      }
+
+      return sendModel;
+    },
+    async etiketYaz(sendModel) {
+      this.$vs.loading({ type: "square" }); // Loading başlat
+      axios
+        .post("https://zplconvert.d7ksuper.com/zpl/generate/pdf", sendModel)
+        .then((response) => {
+          this.$vs.loading.close();
+
+          window.open(response.data.fileUrl, "_blank");
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          console.error("Error:", error);
+          // Hata durumunu işleyin
+        });
+    },
+
+    // Etiket Aralığı
     async musteriGetir() {
       this.kriterler1 = {
         queryKey: "Ust2UrtFirmaList",

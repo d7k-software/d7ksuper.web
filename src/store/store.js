@@ -39,13 +39,14 @@ if (process.env.NODE_ENV === "production") {
   console.error = function () {};
   console.info = function () {};
   console.debug = function () {};
-} else {
-  console.log = function () {};
-  console.warn = function () {};
-  console.error = function () {};
-  console.info = function () {};
-  console.debug = function () {};
 }
+// else {
+//   console.log = function () {};
+//   console.warn = function () {};
+//   console.error = function () {};
+//   console.info = function () {};
+//   console.debug = function () {};
+// }
 
 export default new Vuex.Store({
   getters,

@@ -1413,6 +1413,7 @@
               @some-event="backButton"
               :makine="kucukEtiketTezgah"
               :mps="kucukEtiketMps"
+              :veri="kucukEtiketVeri"
             />
           </div>
         </div>
@@ -1824,6 +1825,7 @@ export default {
       //
       kucukEtiketTezgah: null,
       kucukEtiketMps: null,
+      kucukEtiketVeri: null,
     };
   },
   created() {
@@ -2519,10 +2521,46 @@ export default {
         });
         return;
       }
-      this.kucukEtiketTezgah = this.requestModel;
-      this.kucukEtiketMps = satirlar[0];
-      this.digerPopup = false;
-      this.activeTabIndex = 9;
+      this.$vs.loading();
+      this.kriterler1 = {
+        metin1: this.requestModel.TEZGAHKOD,
+        metin2: satirlar[0].EVRAKNO,
+        queryKey: "Uts2KucukEtkFormAcKontrol",
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((response) => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            var satirlar = JSON.parse(response.data.data.dataJson);
+            if (satirlar.length > 0) {
+              var form = satirlar[0];
+              if (form.SONUC == 1) {
+                this.kucukEtiketTezgah = this.requestModel;
+                this.kucukEtiketMps = satirlar[0];
+                this.kucukEtiketVeri = form;
+                this.digerPopup = false;
+                this.activeTabIndex = 9;
+              } else if (form.SONUC == 0) {
+                this.$vs.dialog({
+                  title: "Uyarı",
+                  text: form.ACIKLAMA,
+                  color: "danger",
+                  acceptText: "Tamam",
+                });
+              }
+            }
+          }
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center",
+          });
+        });
     },
     // Form 1 Üretim Şekli
     async formSearch() {
