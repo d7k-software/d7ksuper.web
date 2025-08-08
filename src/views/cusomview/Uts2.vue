@@ -540,11 +540,11 @@
                   <div class="vx-col w-full">
                     <vs-button
                       style="height: 60px"
-                      color="dark"
+                      color="warning"
                       class="w-full"
-                      @click="kaliteRapor()"
+                      @click="etiketleriGoruntule()"
                     >
-                      Kalite Rapor
+                      Etiket İşlemleri
                     </vs-button>
                   </div>
                 </div>
@@ -1418,6 +1418,31 @@
           </div>
         </div>
       </b-tab>
+      <b-tab title="Etiket Gor" title-link-class="disabled-tab">
+        <div class="vx-row mt-2">
+          <div class="vx-col w-full lg:w-1/12">
+            <vs-button
+              block
+              @click="backButton()"
+              color="dark"
+              class="w-full"
+              size="small"
+              icon-pack="feather"
+              icon="icon-arrow-left"
+            >
+              Geri
+            </vs-button>
+          </div>
+        </div>
+        <div class="vx-row mt-2" v-if="etiketGoruntuleTezgah">
+          <div class="vx-col w-full">
+            <etiket-goruntule
+              @some-event="backButton"
+              :makine="etiketGoruntuleTezgah"
+            />
+          </div>
+        </div>
+      </b-tab>
     </b-tabs>
     <vs-popup title="Malzeme Transfer" :active.sync="malzemePopup">
       <div class="vx-row mt-2 mb-6">
@@ -1586,6 +1611,18 @@
           </vs-button>
         </div>
       </div>
+      <div class="vx-row mt-2 mb-6">
+        <div class="vx-col w-full lg:w-2/12">
+          <vs-button
+            style="height: 60px"
+            color="dark"
+            class="w-full"
+            @click="kaliteRapor()"
+          >
+            Kalite Rapor
+          </vs-button>
+        </div>
+      </div>
     </vs-popup>
   </div>
 </template>
@@ -1636,8 +1673,10 @@ import redBildirimi from "./UTS2Component/redBildirimi.vue";
 import uretimBildirimi from "./UTS2Component/uretimBildirimi.vue";
 import kucukEtiket from "./UTS2Component/kucukEtiket.vue";
 import etiketBolme from "./UTS2Component/etiketBolme.vue";
+import etiketGoruntule from "./UTS2Component/etiketGoruntule.vue";
 export default {
   components: {
+    etiketGoruntule,
     etiketBolme,
     kucukEtiket,
     uretimBildirimi,
@@ -1826,6 +1865,8 @@ export default {
       kucukEtiketTezgah: null,
       kucukEtiketMps: null,
       kucukEtiketVeri: null,
+      //
+      etiketGoruntuleTezgah: null,
     };
   },
   created() {
@@ -2039,6 +2080,35 @@ export default {
         }
       }
     },
+    // Etiket İşlemleri
+    async etiketleriGoruntule() {
+      //
+      if (this.requestModel.TEZGAHKOD == "") {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Tezgah Boş Olamaz...!",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+      if (
+        this.requestModel.DURUM !== "OB" &&
+        this.requestModel.DURUM !== "VB"
+      ) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Tezgah Çalışır Durumda Olmalı..!",
+          color: "warning",
+          position: "top-center",
+          time: 4000,
+        });
+        return;
+      }
+      this.etiketGoruntuleTezgah = this.requestModel;
+      this.activeTabIndex = 10;
+    },
+    // Etiket İşlemleri
     // İş Emri Seçme
     async getJobs() {
       if (this.requestModel.TEZGAHKOD == "") {
@@ -3060,6 +3130,7 @@ export default {
       this.bolmeEtiket = null;
       this.kucukEtiketTezgah = null;
       this.kucukEtiketMps = null;
+      this.etiketGoruntuleTezgah = null;
     },
     // VARDIYA BASLANGIC
     async vardiyaBaslatBitir() {

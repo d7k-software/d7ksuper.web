@@ -1,415 +1,1081 @@
 <template>
   <div>
-    <grp-added v-if="type == 0 && page != null && page.includes('GetGraphics')"></grp-added>
-    <todo-added v-if="type == 0 && page != null && page.includes('GetTodo')"></todo-added>
+    <grp-added
+      v-if="type == 0 && page != null && page.includes('GetGraphics')"
+    ></grp-added>
+    <todo-added
+      v-if="type == 0 && page != null && page.includes('GetTodo')"
+    ></todo-added>
 
-    <special-work-added :tasinacakveri="tasinacakveri" v-if="type == 0 && comp.key == 'SpecialCreate'" :comp="comp" />
-    <special-worklist :tasinacakveri="tasinacakveri" v-if="type == 0 && comp.key == 'SpecialGetWorkFull'"
-      :comp="comp" />
-    <counting-add v-if="type == 0 && page != null && page.includes('GetCountings')"></counting-add>
-    <dinamic-table :tasinacakveri="tasinacakveri" v-if="type == 4 || type == 12" :url="url"
-      :comp="comp"></dinamic-table>
-    <dinamic-master-table v-if="type == 6" :tasinacakveri="tasinacakveri" :url="url"
-      :comp="comp"></dinamic-master-table>
-    <dinamic-pivot v-if="type == 5 || type == 13" :tasinacakveri="tasinacakveri" :url="url"
-      :comp="comp"></dinamic-pivot>
-    <dinamic-stock v-if="type == 7" :url="url" :comp="comp" :tasinacakveri="tasinacakveri"></dinamic-stock>
-    <dinamic-apex-chart :tasinacakveri="tasinacakveri" v-if="type == 10" :url="url"></dinamic-apex-chart>
-    <dinamic-apex-column-chart :tasinacakveri="tasinacakveri" v-if="type == 11" :url="url"></dinamic-apex-column-chart>
-    <bench-identification v-if="comp.key === 'GetBenches'"></bench-identification>
+    <special-work-added
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'SpecialCreate'"
+      :comp="comp"
+    />
+    <special-worklist
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'SpecialGetWorkFull'"
+      :comp="comp"
+    />
+    <counting-add
+      v-if="type == 0 && page != null && page.includes('GetCountings')"
+    ></counting-add>
+    <dinamic-table
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 4 || type == 12"
+      :url="url"
+      :comp="comp"
+    ></dinamic-table>
+    <dinamic-master-table
+      v-if="type == 6"
+      :tasinacakveri="tasinacakveri"
+      :url="url"
+      :comp="comp"
+    ></dinamic-master-table>
+    <dinamic-pivot
+      v-if="type == 5 || type == 13"
+      :tasinacakveri="tasinacakveri"
+      :url="url"
+      :comp="comp"
+    ></dinamic-pivot>
+    <dinamic-stock
+      v-if="type == 7"
+      :url="url"
+      :comp="comp"
+      :tasinacakveri="tasinacakveri"
+    ></dinamic-stock>
+    <dinamic-apex-chart
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 10"
+      :url="url"
+    ></dinamic-apex-chart>
+    <dinamic-apex-column-chart
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 11"
+      :url="url"
+    ></dinamic-apex-column-chart>
+    <bench-identification
+      v-if="comp.key === 'GetBenches'"
+    ></bench-identification>
     <check-point v-if="comp.key === 'GetCheckPoints'"></check-point>
     <production-control v-if="comp.key === 'GetQuestions'"></production-control>
-    <unsuitability-list v-if="type == 0 && comp.key == 'UnsuitabilityList'" :url="url"
-      :comp="comp"></unsuitability-list>
+    <unsuitability-list
+      v-if="type == 0 && comp.key == 'UnsuitabilityList'"
+      :url="url"
+      :comp="comp"
+    ></unsuitability-list>
 
-    <uygunsuzluklarim v-if="type == 0 && comp.key == 'Uygunsuzluklarim'" :url="url" :comp="comp" />
+    <uygunsuzluklarim
+      v-if="type == 0 && comp.key == 'Uygunsuzluklarim'"
+      :url="url"
+      :comp="comp"
+    />
     <nakit-Akis v-if="type == 0 && comp.key == 'NakitAkis'" />
     <add-unsuitability v-if="type == 0 && comp.key == 'CreateUnsuitability'" />
 
-    <add-iadeuygunsuzluk v-if="type == 0 && comp.key == 'CreateIadeUygunsuzluk'" />
-    <iadeUygunsuzluklari-List v-if="type == 0 && comp.key == 'IadeUygunsuzluklariList'" :url="url"
-      :comp="comp"></iadeUygunsuzluklari-List>
+    <add-iadeuygunsuzluk
+      v-if="type == 0 && comp.key == 'CreateIadeUygunsuzluk'"
+    />
+    <iadeUygunsuzluklari-List
+      v-if="type == 0 && comp.key == 'IadeUygunsuzluklariList'"
+      :url="url"
+      :comp="comp"
+    ></iadeUygunsuzluklari-List>
 
     <!-- YELDA TEKSTİL -->
 
-    <tex-cariKartTanimlari :tasinacakveri="tasinacakveri" v-if="type == 0 && comp.key == 'TexCariKartTanimlari'"
-      :comp="comp" />
-    <tex-stokKartTanimlariEkstrafor :tasinacakveri="tasinacakveri"
-      v-if="type == 0 && comp.key == 'TexStokKartTanimlariEkstrafor'" :comp="comp" />
-    <tex-stokKartTanimlariEkstraforUBOM :tasinacakveri="tasinacakveri"
-      v-if="type == 0 && comp.key == 'TexStokKartTanimlariEkstraforUBOM'" :comp="comp" />
-    <tex-stokKartTanimlariEkstraforPBOM :tasinacakveri="tasinacakveri"
-      v-if="type == 0 && comp.key == 'TexStokKartTanimlariEkstraforPBOM'" :comp="comp" />
+    <tex-cariKartTanimlari
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'TexCariKartTanimlari'"
+      :comp="comp"
+    />
+    <tex-stokKartTanimlariEkstrafor
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'TexStokKartTanimlariEkstrafor'"
+      :comp="comp"
+    />
+    <tex-stokKartTanimlariEkstraforUBOM
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'TexStokKartTanimlariEkstraforUBOM'"
+      :comp="comp"
+    />
+    <tex-stokKartTanimlariEkstraforPBOM
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'TexStokKartTanimlariEkstraforPBOM'"
+      :comp="comp"
+    />
 
-    <tex-stokKartTanimlariIplik :tasinacakveri="tasinacakveri"
-      v-if="type == 0 && comp.key == 'TexStokKartTanimlariIplik'" :comp="comp" />
+    <tex-stokKartTanimlariIplik
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'TexStokKartTanimlariIplik'"
+      :comp="comp"
+    />
 
-    <tex-stokKartTanimlariCozgu :tasinacakveri="tasinacakveri"
-      v-if="type == 0 && comp.key == 'TexStokKartTanimlariCozgu'" :comp="comp" />
+    <tex-stokKartTanimlariCozgu
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'TexStokKartTanimlariCozgu'"
+      :comp="comp"
+    />
 
-    <tex-stokKartTanimlariBoyaKimyasal :tasinacakveri="tasinacakveri"
-      v-if="type == 0 && comp.key == 'TexStokKartTanimlariBoyaKimyasal'" :comp="comp" />
+    <tex-stokKartTanimlariBoyaKimyasal
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'TexStokKartTanimlariBoyaKimyasal'"
+      :comp="comp"
+    />
 
-    <tex-stokKartTanimlariApretan :tasinacakveri="tasinacakveri"
-      v-if="type == 0 && comp.key == 'TexStokKartTanimlariApretan'" :comp="comp" />
+    <tex-stokKartTanimlariApretan
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'TexStokKartTanimlariApretan'"
+      :comp="comp"
+    />
 
-    <tex-stokKartTanimlariYardimciMalzeme :tasinacakveri="tasinacakveri"
-      v-if="type == 0 && comp.key == 'TexStokKartTanimlariYardimciMalzeme'" :comp="comp" />
+    <tex-stokKartTanimlariYardimciMalzeme
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'TexStokKartTanimlariYardimciMalzeme'"
+      :comp="comp"
+    />
 
-    <tex-stokKartTanimlariSacak :tasinacakveri="tasinacakveri"
-      v-if="type == 0 && comp.key == 'TexStokKartTanimlariSacak'" :comp="comp" />
+    <tex-stokKartTanimlariSacak
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'TexStokKartTanimlariSacak'"
+      :comp="comp"
+    />
 
-    <tex-stokKartTanimlariKordon :tasinacakveri="tasinacakveri"
-      v-if="type == 0 && comp.key == 'TexStokKartTanimlariKordon'" :comp="comp" />
+    <tex-stokKartTanimlariKordon
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'TexStokKartTanimlariKordon'"
+      :comp="comp"
+    />
 
-    <tex-stokKartlariUrunAgaciCozgu :tasinacakveri="tasinacakveri"
-      v-if="type == 41 && comp.key == 'TexStokKartiUrunAgaciTanimlariCozgu'" :comp="comp" />
+    <tex-stokKartlariUrunAgaciCozgu
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 41 && comp.key == 'TexStokKartiUrunAgaciTanimlariCozgu'"
+      :comp="comp"
+    />
 
-    <tex-stokKartlariUrunAgaciApretan :tasinacakveri="tasinacakveri"
-      v-if="type == 41 && comp.key == 'TexStokKartiUrunAgaciTanimlariApretan'" :comp="comp" />
-    <tex-stokKartlariUrunAgaciEkstratorUretim :tasinacakveri="tasinacakveri" v-if="
-      type == 41 &&
-      comp.key == 'TexStokKartiUrunAgaciTanimlariEkstratorUretim'
-    " :comp="comp" />
+    <tex-stokKartlariUrunAgaciApretan
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 41 && comp.key == 'TexStokKartiUrunAgaciTanimlariApretan'"
+      :comp="comp"
+    />
+    <tex-stokKartlariUrunAgaciEkstratorUretim
+      :tasinacakveri="tasinacakveri"
+      v-if="
+        type == 41 &&
+        comp.key == 'TexStokKartiUrunAgaciTanimlariEkstratorUretim'
+      "
+      :comp="comp"
+    />
 
-    <tex-stokKartlariUrunAgaciEkstratorPaketleme :tasinacakveri="tasinacakveri" v-if="
-      type == 41 &&
-      comp.key == 'TexStokKartiUrunAgaciTanimlariEkstratorPaketleme'
-    " :comp="comp" />
+    <tex-stokKartlariUrunAgaciEkstratorPaketleme
+      :tasinacakveri="tasinacakveri"
+      v-if="
+        type == 41 &&
+        comp.key == 'TexStokKartiUrunAgaciTanimlariEkstratorPaketleme'
+      "
+      :comp="comp"
+    />
 
-    <tex-stokKartlariUrunAgaciSacakUretim :tasinacakveri="tasinacakveri" v-if="
-      type == 41 && comp.key == 'TexStokKartiUrunAgaciTanimlariSacakUretim'
-    " :comp="comp" />
+    <tex-stokKartlariUrunAgaciSacakUretim
+      :tasinacakveri="tasinacakveri"
+      v-if="
+        type == 41 && comp.key == 'TexStokKartiUrunAgaciTanimlariSacakUretim'
+      "
+      :comp="comp"
+    />
 
-    <tex-stokKartlariUrunAgaciSacakPaketleme :tasinacakveri="tasinacakveri" v-if="
-      type == 41 && comp.key == 'TexStokKartiUrunAgaciTanimlariSacakPaketleme'
-    " :comp="comp" />
+    <tex-stokKartlariUrunAgaciSacakPaketleme
+      :tasinacakveri="tasinacakveri"
+      v-if="
+        type == 41 && comp.key == 'TexStokKartiUrunAgaciTanimlariSacakPaketleme'
+      "
+      :comp="comp"
+    />
 
-    <tex-stokKartlariUrunAgaciKordonUretim :tasinacakveri="tasinacakveri" v-if="
-      type == 41 && comp.key == 'TexStokKartiUrunAgaciTanimlariKordonUretim'
-    " :comp="comp" />
+    <tex-stokKartlariUrunAgaciKordonUretim
+      :tasinacakveri="tasinacakveri"
+      v-if="
+        type == 41 && comp.key == 'TexStokKartiUrunAgaciTanimlariKordonUretim'
+      "
+      :comp="comp"
+    />
 
-    <tex-stokKartlariUrunAgaciKordonPaketleme :tasinacakveri="tasinacakveri" v-if="
-      type == 41 &&
-      comp.key == 'TexStokKartiUrunAgaciTanimlariKordonPaketleme'
-    " :comp="comp" />
+    <tex-stokKartlariUrunAgaciKordonPaketleme
+      :tasinacakveri="tasinacakveri"
+      v-if="
+        type == 41 &&
+        comp.key == 'TexStokKartiUrunAgaciTanimlariKordonPaketleme'
+      "
+      :comp="comp"
+    />
 
-    <tex-satisSiparisi :tasinacakveri="tasinacakveri" v-if="type == 0 && comp.key == 'TexSatisSiparisi'" :comp="comp" />
+    <tex-satisSiparisi
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'TexSatisSiparisi'"
+      :comp="comp"
+    />
 
-    <tex-satisSiparisListesi :tasinacakveri="tasinacakveri" v-if="type == 0 && comp.key == 'TexSatisSiparisListesi'"
-      :comp="comp" />
+    <tex-satisSiparisListesi
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'TexSatisSiparisListesi'"
+      :comp="comp"
+    />
 
-    <satis-akibetRaporu01 :tasinacakveri="tasinacakveri" v-if="type == 0 && comp.key == 'SatisAkibetRaporu01'"
-      :comp="comp" />
+    <satis-akibetRaporu01
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'SatisAkibetRaporu01'"
+      :comp="comp"
+    />
 
-    <tex-satinAlmaSiparisi :tasinacakveri="tasinacakveri" v-if="type == 0 && comp.key == 'TexSatinAlmaSiparisi'"
-      :comp="comp" />
+    <tex-satinAlmaSiparisi
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'TexSatinAlmaSiparisi'"
+      :comp="comp"
+    />
 
-    <tex-satinAlmaSiparisListesi :tasinacakveri="tasinacakveri"
-      v-if="type == 0 && comp.key == 'TexSatinAlmaSiparisListesi'" :comp="comp" />
+    <tex-satinAlmaSiparisListesi
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'TexSatinAlmaSiparisListesi'"
+      :comp="comp"
+    />
 
-    <operator-tanimlari :tasinacakveri="tasinacakveri" v-if="type == 0 && comp.key == 'OperatorTanimlari'"
-      :comp="comp" />
-    <depo-tanimlari :tasinacakveri="tasinacakveri" v-if="type == 0 && comp.key == 'DepoTanimlari'" :comp="comp" />
-    <uretim-fisiGirisi :tasinacakveri="tasinacakveri" v-if="type == 0 && comp.key == 'UretimFisiGirisi'" :comp="comp" />
+    <operator-tanimlari
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'OperatorTanimlari'"
+      :comp="comp"
+    />
+    <depo-tanimlari
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'DepoTanimlari'"
+      :comp="comp"
+    />
+    <uretim-fisiGirisi
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'UretimFisiGirisi'"
+      :comp="comp"
+    />
 
-    <texuretim-fisiGirisi :tasinacakveri="tasinacakveri" v-if="type == 0 && comp.key == 'TexUretimFisiGirisi'"
-      :comp="comp" />
-    <uretim-fisiSiparisSecimEkrani :tasinacakveri="tasinacakveri"
-      v-if="type == 0 && comp.key == 'UretimFisiSiparisSecimEkrani'" :comp="comp" />
+    <texuretim-fisiGirisi
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'TexUretimFisiGirisi'"
+      :comp="comp"
+    />
+    <uretim-fisiSiparisSecimEkrani
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'UretimFisiSiparisSecimEkrani'"
+      :comp="comp"
+    />
 
-    <uretim-fisiListele :tasinacakveri="tasinacakveri" v-if="type == 0 && comp.key == 'UretimFisiListele'"
-      :comp="comp" />
+    <uretim-fisiListele
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'UretimFisiListele'"
+      :comp="comp"
+    />
 
-    <sevk-irsaliyesi :tasinacakveri="tasinacakveri" v-if="type == 0 && comp.key == 'SevkIrsaliyesi'" :comp="comp" />
+    <sevk-irsaliyesi
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'SevkIrsaliyesi'"
+      :comp="comp"
+    />
 
-    <sevk-irsaliyesiSiparisSecimEkrani :tasinacakveri="tasinacakveri"
-      v-if="type == 0 && comp.key == 'SevkIrsaliyesiSiparisSecimEkrani'" :comp="comp" />
+    <sevk-irsaliyesiSiparisSecimEkrani
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'SevkIrsaliyesiSiparisSecimEkrani'"
+      :comp="comp"
+    />
 
-    <sevk-irsaliyesiListele :tasinacakveri="tasinacakveri" v-if="type == 0 && comp.key == 'SevkIrsaliyesiListele'"
-      :comp="comp" />
+    <sevk-irsaliyesiListele
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'SevkIrsaliyesiListele'"
+      :comp="comp"
+    />
 
-    <satinalma-irsaliyesi :tasinacakveri="tasinacakveri" v-if="type == 0 && comp.key == 'SatinalmaIrsaliyesi'"
-      :comp="comp" />
+    <satinalma-irsaliyesi
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'SatinalmaIrsaliyesi'"
+      :comp="comp"
+    />
 
-    <satinalma-irsaliyesiSiparisSecimEkrani :tasinacakveri="tasinacakveri"
-      v-if="type == 0 && comp.key == 'SatinalmaIrsaliyesiSiparisSecimEkrani'" :comp="comp" />
+    <satinalma-irsaliyesiSiparisSecimEkrani
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'SatinalmaIrsaliyesiSiparisSecimEkrani'"
+      :comp="comp"
+    />
 
-    <satinalma-irsaliyesiListele :tasinacakveri="tasinacakveri"
-      v-if="type == 0 && comp.key == 'SatinalmaIrsaliyesiListele'" :comp="comp" />
+    <satinalma-irsaliyesiListele
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'SatinalmaIrsaliyesiListele'"
+      :comp="comp"
+    />
 
-    <stok-acilisFisi :tasinacakveri="tasinacakveri" v-if="type == 0 && comp.key == 'StokAcilisFisi'" :comp="comp" />
+    <stok-acilisFisi
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'StokAcilisFisi'"
+      :comp="comp"
+    />
 
-    <stok-durumRaporu :tasinacakveri="tasinacakveri" v-if="type == 0 && comp.key == 'StokDurumRaporu'" :comp="comp" />
+    <stok-durumRaporu
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'StokDurumRaporu'"
+      :comp="comp"
+    />
 
-    <stok-girisFisi :tasinacakveri="tasinacakveri" v-if="type == 0 && comp.key == 'StokGirisFisi'" :comp="comp" />
+    <stok-girisFisi
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'StokGirisFisi'"
+      :comp="comp"
+    />
 
-    <stok-cikisFisi :tasinacakveri="tasinacakveri" v-if="type == 0 && comp.key == 'StokCikisFisi'" :comp="comp" />
+    <stok-cikisFisi
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'StokCikisFisi'"
+      :comp="comp"
+    />
 
-    <satinalma-iadeIrsaliyesi :tasinacakveri="tasinacakveri" v-if="type == 0 && comp.key == 'SatinalmaIadeIrsaliyesi'"
-      :comp="comp" />
+    <satinalma-iadeIrsaliyesi
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'SatinalmaIadeIrsaliyesi'"
+      :comp="comp"
+    />
 
-    <satis-iadeIrsaliyesi :tasinacakveri="tasinacakveri" v-if="type == 0 && comp.key == 'SatisIadeIrsaliyesi'"
-      :comp="comp" />
+    <satis-iadeIrsaliyesi
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'SatisIadeIrsaliyesi'"
+      :comp="comp"
+    />
 
-    <sistem-OnGorulenGiderler :tasinacakveri="tasinacakveri" v-if="type == 0 && comp.key == 'OnGorulenGiderler'"
-      :comp="comp" />
+    <sistem-OnGorulenGiderler
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'OnGorulenGiderler'"
+      :comp="comp"
+    />
 
-    <onay-SatinalmaSiparisiOnay :tasinacakveri="tasinacakveri" v-if="type == 0 && comp.key == 'SatinalmaSiparisiOnay'"
-      :comp="comp" />
+    <onay-SatinalmaSiparisiOnay
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'SatinalmaSiparisiOnay'"
+      :comp="comp"
+    />
 
-    <satis-FoSatisTeklif :tasinacakveri="tasinacakveri" v-if="type == 0 && comp.key == 'FoSatisTeklif'" :comp="comp" />
+    <satis-FoSatisTeklif
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'FoSatisTeklif'"
+      :comp="comp"
+    />
 
-    <uretim-SiparisFormu :tasinacakveri="tasinacakveri" v-if="type == 0 && comp.key == 'UretimSiparisFormu'"
-      :comp="comp" />
-    <uretim-SiparisIsListesi :tasinacakveri="tasinacakveri" v-if="type == 0 && comp.key == 'UretimSiparisIsListesi'"
-      :comp="comp" />
+    <uretim-SiparisFormu
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'UretimSiparisFormu'"
+      :comp="comp"
+    />
+    <uretim-SiparisIsListesi
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'UretimSiparisIsListesi'"
+      :comp="comp"
+    />
 
-    <satis-ProformaInvoice :tasinacakveri="tasinacakveri" v-if="type == 0 && comp.key == 'ProformaInvoice'"
-      :comp="comp" />
-    <satis-ProformaInvoiceList :tasinacakveri="tasinacakveri" v-if="type == 0 && comp.key == 'ProformaInvoiceList'"
-      :comp="comp" />
-    <satis-ProformaCreate :tasinacakveri="tasinacakveri" v-if="type == 0 && comp.key == 'ProformaCreate'"
-      :comp="comp" />
-    <satis-ProformaCreated :tasinacakveri="tasinacakveri" v-if="type == 0 && comp.key == 'ProformaCreated'"
-      :comp="comp" />
-    <sabit-GrupKoduTanimlari :tasinacakveri="tasinacakveri" v-if="type == 0 && comp.key == 'GrupKoduTanimlari'"
-      :comp="comp" />
-    <sabit-USSStokDevirRaporuParametreleri :tasinacakveri="tasinacakveri"
-      v-if="type == 0 && comp.key == 'USSStokDevirRaporuParametreleri'" :comp="comp" />
-    <sabit-ProformaMailTanimlari :tasinacakveri="tasinacakveri" v-if="type == 0 && comp.key == 'ProformaMailTanimlari'"
-      :comp="comp" />
-    <sabit-OyuncakStokTablosuTanimlari :tasinacakveri="tasinacakveri"
-      v-if="type == 0 && comp.key == 'OyuncakStokTablosuTanimlari'" :comp="comp" />
+    <satis-ProformaInvoice
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'ProformaInvoice'"
+      :comp="comp"
+    />
+    <satis-ProformaInvoiceList
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'ProformaInvoiceList'"
+      :comp="comp"
+    />
+    <satis-ProformaCreate
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'ProformaCreate'"
+      :comp="comp"
+    />
+    <satis-ProformaCreated
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'ProformaCreated'"
+      :comp="comp"
+    />
+    <sabit-GrupKoduTanimlari
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'GrupKoduTanimlari'"
+      :comp="comp"
+    />
+    <sabit-USSStokDevirRaporuParametreleri
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'USSStokDevirRaporuParametreleri'"
+      :comp="comp"
+    />
+    <sabit-ProformaMailTanimlari
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'ProformaMailTanimlari'"
+      :comp="comp"
+    />
+    <sabit-OyuncakStokTablosuTanimlari
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'OyuncakStokTablosuTanimlari'"
+      :comp="comp"
+    />
 
-    <ucantay-SisnetSistemStokDevirRaporu :tasinacakveri="tasinacakveri"
-      v-if="type == 0 && comp.key == 'UcantaySisnetSistemStokDevirRaporu'" :comp="comp" />
-    <ucantay-SistemPazarlamaSatislari :tasinacakveri="tasinacakveri"
-      v-if="type == 0 && comp.key == 'SistemPazarlamaSatislari'" :comp="comp" />
-    <ucantay-SisnetBayiStoklari :tasinacakveri="tasinacakveri" v-if="type == 0 && comp.key == 'SisnetBayiStoklari'"
-      :comp="comp" />
-    <ucantay-SisnetSatislari :tasinacakveri="tasinacakveri" v-if="type == 0 && comp.key == 'SisnetSatislari'"
-      :comp="comp" />
-    <ucantay-SisnetAracStoklari :tasinacakveri="tasinacakveri" v-if="type == 0 && comp.key == 'SisnetAracStoklari'"
-      :comp="comp" />
-    <avans-formu-logo v-if="type == 0 && comp.key == 'AvansFormuLogo'" :comp="comp" />
+    <ucantay-SisnetSistemStokDevirRaporu
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'UcantaySisnetSistemStokDevirRaporu'"
+      :comp="comp"
+    />
+    <ucantay-SistemPazarlamaSatislari
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'SistemPazarlamaSatislari'"
+      :comp="comp"
+    />
+    <ucantay-SisnetBayiStoklari
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'SisnetBayiStoklari'"
+      :comp="comp"
+    />
+    <ucantay-SisnetSatislari
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'SisnetSatislari'"
+      :comp="comp"
+    />
+    <ucantay-SisnetAracStoklari
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'SisnetAracStoklari'"
+      :comp="comp"
+    />
+    <avans-formu-logo
+      v-if="type == 0 && comp.key == 'AvansFormuLogo'"
+      :comp="comp"
+    />
 
     <!-- SİNA TEKSTİL -->
-    <rapor-sevkiyatRaporuTemel v-if="type == 1801 && comp.key == 'SevkiyatRaporuTemel'" :comp="comp" />
-    <rapor-sevkiyatRaporuMusteri v-if="type == 1802 && comp.key == 'SevkiyatRaporuMusteri'" :comp="comp" />
-    <rapor-sevkiyatRaporuUrun v-if="type == 1803 && comp.key == 'SevkiyatRaporuUrun'" :comp="comp" />
-    <rapor-sevkiyatRaporuTemsilci v-if="type == 1804 && comp.key == 'SevkiyatRaporuTemsilci'" :comp="comp" />
+    <rapor-sevkiyatRaporuTemel
+      v-if="type == 1801 && comp.key == 'SevkiyatRaporuTemel'"
+      :comp="comp"
+    />
+    <rapor-sevkiyatRaporuMusteri
+      v-if="type == 1802 && comp.key == 'SevkiyatRaporuMusteri'"
+      :comp="comp"
+    />
+    <rapor-sevkiyatRaporuUrun
+      v-if="type == 1803 && comp.key == 'SevkiyatRaporuUrun'"
+      :comp="comp"
+    />
+    <rapor-sevkiyatRaporuTemsilci
+      v-if="type == 1804 && comp.key == 'SevkiyatRaporuTemsilci'"
+      :comp="comp"
+    />
 
     <magazaSatis v-if="type == 0 && comp.key == 'MagazaSatis'" :comp="comp" />
 
-    <magaza-GecmisSiparisler v-if="type == 0 && comp.key == 'MagazaGecmisSiparisler'" :comp="comp" />
+    <magaza-GecmisSiparisler
+      v-if="type == 0 && comp.key == 'MagazaGecmisSiparisler'"
+      :comp="comp"
+    />
 
-    <malzeme-talep-olustur v-if="type == 0 && comp.key == 'MalzemeTalepOlustur'" :comp="comp" />
+    <malzeme-talep-olustur
+      v-if="type == 0 && comp.key == 'MalzemeTalepOlustur'"
+      :comp="comp"
+    />
 
-    <lokasyon-onerileri v-if="type == 0 && comp.key == 'LokasyonOnerileri'" :comp="comp" />
+    <lokasyon-onerileri
+      v-if="type == 0 && comp.key == 'LokasyonOnerileri'"
+      :comp="comp"
+    />
 
-    <malzeme-talep-fisleri v-if="type == 0 && comp.key == 'MalzemeTalepFisleri'" :comp="comp" />
-    <malzeme-talep-fisleri-detaylari v-if="type == 41 && comp.key == 'MalzemeTalepFisleriDetaylari'" :comp="comp" />
+    <malzeme-talep-fisleri
+      v-if="type == 0 && comp.key == 'MalzemeTalepFisleri'"
+      :comp="comp"
+    />
+    <malzeme-talep-fisleri-detaylari
+      v-if="type == 41 && comp.key == 'MalzemeTalepFisleriDetaylari'"
+      :comp="comp"
+    />
 
     <section-view v-if="type == 17" :url="url" :comp="comp" />
 
-    <lokasyon-goruntule v-if="type == 0 && comp.key == 'LokasyonGoruntuleme'" :comp="comp" />
-    <lokasyon-goruntule-ekstra v-if="type == 0 && comp.key == 'LokasyonGoruntulemeEkstra'" :comp="comp" />
-    <ithalat-stoklari v-if="type == 0 && comp.key == 'OyuncakStokTablosuUcantay'" :comp="comp" />
+    <lokasyon-goruntule
+      v-if="type == 0 && comp.key == 'LokasyonGoruntuleme'"
+      :comp="comp"
+    />
+    <lokasyon-goruntule-ekstra
+      v-if="type == 0 && comp.key == 'LokasyonGoruntulemeEkstra'"
+      :comp="comp"
+    />
+    <ithalat-stoklari
+      v-if="type == 0 && comp.key == 'OyuncakStokTablosuUcantay'"
+      :comp="comp"
+    />
     <kredi-takip v-if="type == 0 && comp.key == 'KrediTakip'" :comp="comp" />
-    <email-sablon-tanimla v-if="type == 0 && comp.key == 'EmailSablonTanimla'" :comp="comp" />
-    <toplu-mail-gonderimi v-if="type == 0 && comp.key == 'TopluMailGonderimi'" :comp="comp" />
-    <toplu-mail-oturumlari v-if="type == 0 && comp.key == 'TopluMailOturumlari'" :comp="comp" />
+    <email-sablon-tanimla
+      v-if="type == 0 && comp.key == 'EmailSablonTanimla'"
+      :comp="comp"
+    />
+    <toplu-mail-gonderimi
+      v-if="type == 0 && comp.key == 'TopluMailGonderimi'"
+      :comp="comp"
+    />
+    <toplu-mail-oturumlari
+      v-if="type == 0 && comp.key == 'TopluMailOturumlari'"
+      :comp="comp"
+    />
 
-    <operasyon-bildirim-uretim-emirleri v-if="type == 0 && comp.key == 'OperasyonBildirimUretimEmirleri'"
-      :comp="comp" />
-    <operasyon-bildirim-etiket-cikar v-if="type == 0 && comp.key == 'OperasyonBildirimEtiketCikar'" :comp="comp" />
-    <operasyon-sure-takip v-if="type == 0 && comp.key == 'OperasyonSureTakip'" :comp="comp" />
+    <operasyon-bildirim-uretim-emirleri
+      v-if="type == 0 && comp.key == 'OperasyonBildirimUretimEmirleri'"
+      :comp="comp"
+    />
+    <operasyon-bildirim-etiket-cikar
+      v-if="type == 0 && comp.key == 'OperasyonBildirimEtiketCikar'"
+      :comp="comp"
+    />
+    <operasyon-sure-takip
+      v-if="type == 0 && comp.key == 'OperasyonSureTakip'"
+      :comp="comp"
+    />
 
-    <uretim-programi v-if="type == 0 && comp.key == 'UretimProgrami'" :comp="comp" />
+    <uretim-programi
+      v-if="type == 0 && comp.key == 'UretimProgrami'"
+      :comp="comp"
+    />
 
-    <calisma-bildirimi v-if="type == 0 && comp.key == 'CalismaBildirimi10'" :comp="comp" />
-    <sevk-emirleri v-if="type == 0 && comp.key == 'SevkEmirleri'" :comp="comp" />
-    <sevk-emirleri-raporu v-if="type == 0 && comp.key == 'SevkEmirleriRaporu'" :comp="comp" />
+    <calisma-bildirimi
+      v-if="type == 0 && comp.key == 'CalismaBildirimi10'"
+      :comp="comp"
+    />
+    <sevk-emirleri
+      v-if="type == 0 && comp.key == 'SevkEmirleri'"
+      :comp="comp"
+    />
+    <sevk-emirleri-raporu
+      v-if="type == 0 && comp.key == 'SevkEmirleriRaporu'"
+      :comp="comp"
+    />
 
-    <olusturulmus-sevk-emirleri v-if="type == 0 && comp.key == 'OlusturulmusSevkEmirleri'" :comp="comp" />
+    <olusturulmus-sevk-emirleri
+      v-if="type == 0 && comp.key == 'OlusturulmusSevkEmirleri'"
+      :comp="comp"
+    />
 
-    <senkron-fis-kontrolu v-if="type == 0 && comp.key == 'SenkronFisKontrolu'" :comp="comp" />
-    <logo-stokkontrol01 v-if="type == 0 && comp.key == 'LogoStokKontrol01'" :comp="comp" />
+    <senkron-fis-kontrolu
+      v-if="type == 0 && comp.key == 'SenkronFisKontrolu'"
+      :comp="comp"
+    />
+    <logo-stokkontrol01
+      v-if="type == 0 && comp.key == 'LogoStokKontrol01'"
+      :comp="comp"
+    />
 
-    <gelir-gider-takip v-if="type == 0 && comp.key == 'GelirGiderTakip'" :comp="comp" />
-    <operasyon-kayitlari v-if="type == 0 && comp.key == 'UretimKayitlari'" :comp="comp" />
+    <gelir-gider-takip
+      v-if="type == 0 && comp.key == 'GelirGiderTakip'"
+      :comp="comp"
+    />
+    <operasyon-kayitlari
+      v-if="type == 0 && comp.key == 'UretimKayitlari'"
+      :comp="comp"
+    />
 
-    <turn-over v-if="type == 0 && comp.key == 'TurnOverHedefRaporu'" :comp="comp" />
-    <turn-over-parameter v-if="type == 0 && comp.key == 'TurnOverHedefRaporuParametreleri'" :comp="comp" />
+    <turn-over
+      v-if="type == 0 && comp.key == 'TurnOverHedefRaporu'"
+      :comp="comp"
+    />
+    <turn-over-parameter
+      v-if="type == 0 && comp.key == 'TurnOverHedefRaporuParametreleri'"
+      :comp="comp"
+    />
 
-    <butce-hedef-tanimlari v-if="type == 0 && comp.key == 'ButceHedefTanimlari'" :comp="comp" />
-    <butce-hedef-tanimlari-hat-bazli v-if="type == 0 && comp.key == 'ButceHedefTanimlariHatBazli'" :comp="comp" />
-    <butce-hedef-tanimlari-musteri-bazli v-if="type == 0 && comp.key == 'ButceHedefTanimlariMusteriBazli'"
-      :comp="comp" />
+    <butce-hedef-tanimlari
+      v-if="type == 0 && comp.key == 'ButceHedefTanimlari'"
+      :comp="comp"
+    />
+    <butce-hedef-tanimlari-hat-bazli
+      v-if="type == 0 && comp.key == 'ButceHedefTanimlariHatBazli'"
+      :comp="comp"
+    />
+    <butce-hedef-tanimlari-musteri-bazli
+      v-if="type == 0 && comp.key == 'ButceHedefTanimlariMusteriBazli'"
+      :comp="comp"
+    />
 
-    <kalite-onay-mal-kabul v-if="type == 0 && comp.key == 'KaliteOnayMalKabul'" :comp="comp" />
-    <calisma-bildirim-etiket v-if="type == 0 && comp.key == 'CalismaBildirimEtiket'" :comp="comp" />
-    <uretim-fisi-kayitlari v-if="type == 0 && comp.key == 'UretimFisiKayitlari'" :comp="comp" />
-    <sarf-miktar-raporu v-if="type == 0 && comp.key == 'SarfMiktarRaporu'" :comp="comp" />
-    <fire-miktar-raporu v-if="type == 0 && comp.key == 'FireMiktarRaporu'" :comp="comp" />
-    <sayim-detay-listesi v-if="type == 0 && comp.key == 'SayimDetayListesi'" :comp="comp" />
-    <sayim-ozet-listesi v-if="type == 0 && comp.key == 'SayimOzetListesi'" :comp="comp" />
-    <sayim-genel-listesi v-if="type == 0 && comp.key == 'SayimGenelListesi'" :comp="comp" />
-    <sayim-mukayese-raporu v-if="type == 0 && comp.key == 'SayimMukayeseRaporu'" :comp="comp" />
-    <boyutlu-lokasyon v-if="type == 0 && comp.key == '3BoyutluLokasyon'" :comp="comp" />
-    <mal-kabul-duzeltme v-if="type == 0 && comp.key == 'MalKabulDuzeltme'" :comp="comp" />
+    <kalite-onay-mal-kabul
+      v-if="type == 0 && comp.key == 'KaliteOnayMalKabul'"
+      :comp="comp"
+    />
+    <calisma-bildirim-etiket
+      v-if="type == 0 && comp.key == 'CalismaBildirimEtiket'"
+      :comp="comp"
+    />
+    <uretim-fisi-kayitlari
+      v-if="type == 0 && comp.key == 'UretimFisiKayitlari'"
+      :comp="comp"
+    />
+    <sarf-miktar-raporu
+      v-if="type == 0 && comp.key == 'SarfMiktarRaporu'"
+      :comp="comp"
+    />
+    <fire-miktar-raporu
+      v-if="type == 0 && comp.key == 'FireMiktarRaporu'"
+      :comp="comp"
+    />
+    <sayim-detay-listesi
+      v-if="type == 0 && comp.key == 'SayimDetayListesi'"
+      :comp="comp"
+    />
+    <sayim-ozet-listesi
+      v-if="type == 0 && comp.key == 'SayimOzetListesi'"
+      :comp="comp"
+    />
+    <sayim-genel-listesi
+      v-if="type == 0 && comp.key == 'SayimGenelListesi'"
+      :comp="comp"
+    />
+    <sayim-mukayese-raporu
+      v-if="type == 0 && comp.key == 'SayimMukayeseRaporu'"
+      :comp="comp"
+    />
+    <boyutlu-lokasyon
+      v-if="type == 0 && comp.key == '3BoyutluLokasyon'"
+      :comp="comp"
+    />
+    <mal-kabul-duzeltme
+      v-if="type == 0 && comp.key == 'MalKabulDuzeltme'"
+      :comp="comp"
+    />
 
-    <satin-alma-siparis-logo v-if="type == 0 && comp.key == 'LogoSatinAlmaSiparisi'" :comp="comp" />
+    <satin-alma-siparis-logo
+      v-if="type == 0 && comp.key == 'LogoSatinAlmaSiparisi'"
+      :comp="comp"
+    />
 
-    <satin-alma-talep-onay v-if="type == 0 && comp.key == 'SatinAlmaTalepOnay'" :comp="comp" />
-    <calisma-sayfasi v-if="type == 0 && comp.key == 'CalismaSayfasi'" :comp="comp" />
+    <satin-alma-talep-onay
+      v-if="type == 0 && comp.key == 'SatinAlmaTalepOnay'"
+      :comp="comp"
+    />
+    <calisma-sayfasi
+      v-if="type == 0 && comp.key == 'CalismaSayfasi'"
+      :comp="comp"
+    />
     <masraf-formu v-if="type == 0 && comp.key == 'MasrafFormu'" :comp="comp" />
-    <satis-siparisleri v-if="type == 0 && comp.key == 'SatisSiparisleri'" :comp="comp" />
-    <satis-teklifleri v-if="type == 0 && comp.key == 'SatisTeklifleri'" :comp="comp" />
+    <satis-siparisleri
+      v-if="type == 0 && comp.key == 'SatisSiparisleri'"
+      :comp="comp"
+    />
+    <satis-teklifleri
+      v-if="type == 0 && comp.key == 'SatisTeklifleri'"
+      :comp="comp"
+    />
 
-    <ucantay-stok-hareket-raporu v-if="type == 0 && comp.key == 'UcantayStokHareketRaporu'" :comp="comp" />
-    <dssraporu-parametreleri v-if="type == 0 && comp.key == 'DSSRaporuParametreleri'" :comp="comp" />
+    <ucantay-stok-hareket-raporu
+      v-if="type == 0 && comp.key == 'UcantayStokHareketRaporu'"
+      :comp="comp"
+    />
+    <dssraporu-parametreleri
+      v-if="type == 0 && comp.key == 'DSSRaporuParametreleri'"
+      :comp="comp"
+    />
 
-    <renk-ebat-talepleri v-if="type == 0 && comp.key == 'RenkveEbatTalepleri'" :comp="comp" />
-    <satin-alma-siparisi v-if="type == 0 && comp.key == 'SatinalmaSiparisi'" :comp="comp" />
-    <satin-alma-siparisi-listesi v-if="type == 0 && comp.key == 'SatinalmaSiparisListesi'" :comp="comp" />
+    <renk-ebat-talepleri
+      v-if="type == 0 && comp.key == 'RenkveEbatTalepleri'"
+      :comp="comp"
+    />
+    <satin-alma-siparisi
+      v-if="type == 0 && comp.key == 'SatinalmaSiparisi'"
+      :comp="comp"
+    />
+    <satin-alma-siparisi-listesi
+      v-if="type == 0 && comp.key == 'SatinalmaSiparisListesi'"
+      :comp="comp"
+    />
 
-    <stok-hareketleriRaporu :tasinacakveri="tasinacakveri" v-if="type == 0 && comp.key == 'StokHareketleriRaporu'"
-      :comp="comp" />
-    <bekleyen-grafikler v-if="type == 0 && comp.key == 'BekleyenGrafikler'" :comp="comp" />
-    <grafik-uretim-bivas v-if="type == 0 && comp.key == 'GrafikUretım'" :comp="comp" />
-    <bicak-talepleri v-if="type == 0 && comp.key == 'BicakTalepleri'" :comp="comp" />
+    <stok-hareketleriRaporu
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'StokHareketleriRaporu'"
+      :comp="comp"
+    />
+    <bekleyen-grafikler
+      v-if="type == 0 && comp.key == 'BekleyenGrafikler'"
+      :comp="comp"
+    />
+    <grafik-uretim-bivas
+      v-if="type == 0 && comp.key == 'GrafikUretım'"
+      :comp="comp"
+    />
+    <bicak-talepleri
+      v-if="type == 0 && comp.key == 'BicakTalepleri'"
+      :comp="comp"
+    />
 
-    <depodan-depoya-transfer v-if="type == 0 && comp.key == 'DepodanDepoyaTransferRaporu'" :comp="comp" />
-    <skt-gecen-urunler v-if="type == 0 && comp.key == 'SKTGecenUrunler'" :comp="comp" />
-    <uss-raporu-bayi v-if="type == 0 && comp.key == 'USSRaporuBayivePlesiyerBazli'" :comp="comp" />
+    <depodan-depoya-transfer
+      v-if="type == 0 && comp.key == 'DepodanDepoyaTransferRaporu'"
+      :comp="comp"
+    />
+    <skt-gecen-urunler
+      v-if="type == 0 && comp.key == 'SKTGecenUrunler'"
+      :comp="comp"
+    />
+    <uss-raporu-bayi
+      v-if="type == 0 && comp.key == 'USSRaporuBayivePlesiyerBazli'"
+      :comp="comp"
+    />
 
-    <izin-surecleri v-if="type == 0 && comp.key == 'izinSurecleri'" :comp="comp" />
+    <izin-surecleri
+      v-if="type == 0 && comp.key == 'izinSurecleri'"
+      :comp="comp"
+    />
 
-    <satis-siparisi v-if="type == 0 && comp.key == 'SatisSiparisi'" :comp="comp" />
-    <satis-siparisi-listesi v-if="type == 0 && comp.key == 'SatisSiparisListesi'" :comp="comp" />
-    <fiyat-listesi v-if="type == 0 && comp.key == 'FiyatListesi'" :comp="comp" />
+    <satis-siparisi
+      v-if="type == 0 && comp.key == 'SatisSiparisi'"
+      :comp="comp"
+    />
+    <satis-siparisi-listesi
+      v-if="type == 0 && comp.key == 'SatisSiparisListesi'"
+      :comp="comp"
+    />
+    <fiyat-listesi
+      v-if="type == 0 && comp.key == 'FiyatListesi'"
+      :comp="comp"
+    />
     <mps-is-emri v-if="type == 0 && comp.key == 'MPSIsEmri'" :comp="comp" />
-    <fiyat-listesi-satirlari v-if="type == 0 && comp.key == 'FiyatListesiSatirlari'" :comp="comp" />
+    <fiyat-listesi-satirlari
+      v-if="type == 0 && comp.key == 'FiyatListesiSatirlari'"
+      :comp="comp"
+    />
 
     <urun-agaci v-if="type == 0 && comp.key == 'UrunAgaci'" :comp="comp" />
 
-    <urun-agaci-listesi v-if="type == 0 && comp.key == 'UrunAgaciListesi'" :comp="comp" />
+    <urun-agaci-listesi
+      v-if="type == 0 && comp.key == 'UrunAgaciListesi'"
+      :comp="comp"
+    />
 
-    <ziyaretci-giris-cikis-takibi v-if="type == 0 && comp.key == 'ZiyaretciGirisCikisTakibi'" :comp="comp" />
+    <ziyaretci-giris-cikis-takibi
+      v-if="type == 0 && comp.key == 'ZiyaretciGirisCikisTakibi'"
+      :comp="comp"
+    />
 
-    <uretim-revizyon-teklifi v-if="type == 0 && comp.key == 'UretimRevizyonTeklifi'" :comp="comp" />
-    <uretim-revizyon-listesi v-if="type == 0 && comp.key == 'UretimRevizyonListesi'" :comp="comp" />
-    <logo-standart-maliyet v-if="type == 0 && comp.key == 'LogoStandartMaliyet'" :comp="comp" />
-    <operasyon-tanimlari v-if="type == 0 && comp.key == 'OperasyonTanimlari'" :comp="comp" />
-    <tezgah-tanimlari v-if="type == 0 && comp.key == 'TezgahTanimlari'" :comp="comp" />
-    <uretim-fisi-kesme v-if="type == 0 && comp.key == 'UretimFisiKesme'" :comp="comp" />
-    <sayim-envanter-listesi v-if="type == 0 && comp.key == 'SayimEnvanterListesi'" :comp="comp" />
-    <ic-satin-alma-talebi v-if="type == 0 && comp.key == 'IcSatinAlmaTalebi'" :comp="comp" />
-    <periyodik-sayim-mukayese v-if="type == 0 && comp.key == 'PeriyodikSayimMukayese'" :comp="comp" />
+    <uretim-revizyon-teklifi
+      v-if="type == 0 && comp.key == 'UretimRevizyonTeklifi'"
+      :comp="comp"
+    />
+    <uretim-revizyon-listesi
+      v-if="type == 0 && comp.key == 'UretimRevizyonListesi'"
+      :comp="comp"
+    />
+    <logo-standart-maliyet
+      v-if="type == 0 && comp.key == 'LogoStandartMaliyet'"
+      :comp="comp"
+    />
+    <operasyon-tanimlari
+      v-if="type == 0 && comp.key == 'OperasyonTanimlari'"
+      :comp="comp"
+    />
+    <tezgah-tanimlari
+      v-if="type == 0 && comp.key == 'TezgahTanimlari'"
+      :comp="comp"
+    />
+    <uretim-fisi-kesme
+      v-if="type == 0 && comp.key == 'UretimFisiKesme'"
+      :comp="comp"
+    />
+    <sayim-envanter-listesi
+      v-if="type == 0 && comp.key == 'SayimEnvanterListesi'"
+      :comp="comp"
+    />
+    <ic-satin-alma-talebi
+      v-if="type == 0 && comp.key == 'IcSatinAlmaTalebi'"
+      :comp="comp"
+    />
+    <periyodik-sayim-mukayese
+      v-if="type == 0 && comp.key == 'PeriyodikSayimMukayese'"
+      :comp="comp"
+    />
 
-    <siparis-sure-takip v-if="type == 0 && comp.key == 'SiparisSureTakip'" :comp="comp" />
+    <siparis-sure-takip
+      v-if="type == 0 && comp.key == 'SiparisSureTakip'"
+      :comp="comp"
+    />
     <fiyat-onay v-if="type == 0 && comp.key == 'FiyatOnayla'" :comp="comp" />
-    <siparis-sure-takip-raporu v-if="type == 0 && comp.key == 'SiparisSureTakipRaporu'" :comp="comp" />
-    <vukuat-tutanak-kayit v-if="type == 0 && comp.key == 'VukuatTutanakKayit'" :comp="comp" />
+    <siparis-sure-takip-raporu
+      v-if="type == 0 && comp.key == 'SiparisSureTakipRaporu'"
+      :comp="comp"
+    />
+    <vukuat-tutanak-kayit
+      v-if="type == 0 && comp.key == 'VukuatTutanakKayit'"
+      :comp="comp"
+    />
 
-    <gerceklesen-sevk-raporu v-if="type == 0 && comp.key == 'GerceklesenSevkRaporu'" :comp="comp" />
+    <gerceklesen-sevk-raporu
+      v-if="type == 0 && comp.key == 'GerceklesenSevkRaporu'"
+      :comp="comp"
+    />
 
     <okut-tuket v-if="type == 0 && comp.key == 'OkutTuket'" :comp="comp" />
-    <okut-tuket-indirilen-stoklar v-if="type == 0 && comp.key == 'OkutTuketIndirilenStoklar'" :comp="comp" />
-    <operasyon-fire-bildirim v-if="type == 0 && comp.key == 'OperasyonFireBildirim'" :comp="comp" />
+    <okut-tuket-indirilen-stoklar
+      v-if="type == 0 && comp.key == 'OkutTuketIndirilenStoklar'"
+      :comp="comp"
+    />
+    <operasyon-fire-bildirim
+      v-if="type == 0 && comp.key == 'OperasyonFireBildirim'"
+      :comp="comp"
+    />
 
-    <bolme-etiketleme-web v-if="type == 0 && comp.key == 'BolmeEtiketlemeWeb'" :comp="comp" />
-    <siparis-uretim-bildirimi v-if="type == 0 && comp.key == 'SiparisUretimBildirimi'" :comp="comp" />
+    <bolme-etiketleme-web
+      v-if="type == 0 && comp.key == 'BolmeEtiketlemeWeb'"
+      :comp="comp"
+    />
+    <siparis-uretim-bildirimi
+      v-if="type == 0 && comp.key == 'SiparisUretimBildirimi'"
+      :comp="comp"
+    />
 
-    <depodan-depoya-transfer-web v-if="type == 0 && comp.key == 'DepodanDepoyaTransferWeb'" :comp="comp" />
-    <malzeme-talepleri-alaska v-if="type == 0 && comp.key == 'MalzemeTalepleriAlaska'" :comp="comp" />
-    <b2b-delist-urun-listesi v-if="type == 0 && comp.key == 'B2BDelistUrunListesi'" :comp="comp" />
+    <depodan-depoya-transfer-web
+      v-if="type == 0 && comp.key == 'DepodanDepoyaTransferWeb'"
+      :comp="comp"
+    />
+    <malzeme-talepleri-alaska
+      v-if="type == 0 && comp.key == 'MalzemeTalepleriAlaska'"
+      :comp="comp"
+    />
+    <b2b-delist-urun-listesi
+      v-if="type == 0 && comp.key == 'B2BDelistUrunListesi'"
+      :comp="comp"
+    />
 
     <is-listesi v-if="type == 0 && comp.key == 'IsListesi'" :comp="comp" />
 
     <stok-20 v-if="type == 0 && comp.key == 'Stok20'" :comp="comp" />
     <proje-takip v-if="type == 0 && comp.key == 'ProjeTakip'" :comp="comp" />
 
-    <istirakler-stok-devir-raporu v-if="type == 0 && comp.key == 'IstiraklerStokDevirRaporu'" :comp="comp" />
-    <istirakler-stok-devir-raporu2 v-if="type == 0 && comp.key == 'IstiraklerStokDevirRaporu2'" :comp="comp" />
+    <istirakler-stok-devir-raporu
+      v-if="type == 0 && comp.key == 'IstiraklerStokDevirRaporu'"
+      :comp="comp"
+    />
+    <istirakler-stok-devir-raporu2
+      v-if="type == 0 && comp.key == 'IstiraklerStokDevirRaporu2'"
+      :comp="comp"
+    />
 
-    <istirakler-stok-devir-raporu-parametreleri v-if="type == 0 && comp.key == 'IstiraklerStokDevirRaporuParametreleri'"
-      :comp="comp" />
-    <istirakler-ingiltere-stok-satislar v-if="type == 0 && comp.key == 'IstiraklerIngiltereStokveSatislari'"
-      :comp="comp" />
-    <istirakler-polonya-stok-satislari v-if="type == 0 && comp.key == 'IstiraklerPolonyaStokveSatislari'"
-      :comp="comp" />
-    <ihtiyac-planlama v-if="type == 0 && comp.key == 'IhtiyacPlanlama'" :comp="comp" />
+    <istirakler-stok-devir-raporu-parametreleri
+      v-if="type == 0 && comp.key == 'IstiraklerStokDevirRaporuParametreleri'"
+      :comp="comp"
+    />
+    <istirakler-ingiltere-stok-satislar
+      v-if="type == 0 && comp.key == 'IstiraklerIngiltereStokveSatislari'"
+      :comp="comp"
+    />
+    <istirakler-polonya-stok-satislari
+      v-if="type == 0 && comp.key == 'IstiraklerPolonyaStokveSatislari'"
+      :comp="comp"
+    />
+    <ihtiyac-planlama
+      v-if="type == 0 && comp.key == 'IhtiyacPlanlama'"
+      :comp="comp"
+    />
 
-    <uretime-masraf-paylari-dagitimi v-if="type == 0 && comp.key == 'UretimeMasrafPaylariDagitimi'" :comp="comp" />
-    <stok-kart-tanimlari v-if="type == 0 && comp.key == 'StokKartTanimlari'" :comp="comp" />
+    <uretime-masraf-paylari-dagitimi
+      v-if="type == 0 && comp.key == 'UretimeMasrafPaylariDagitimi'"
+      :comp="comp"
+    />
+    <stok-kart-tanimlari
+      v-if="type == 0 && comp.key == 'StokKartTanimlari'"
+      :comp="comp"
+    />
 
-    <malzeme-talebi-olustur2 v-if="type == 0 && comp.key == 'MalzemeTalebiOlustur2'" :comp="comp" />
+    <malzeme-talebi-olustur2
+      v-if="type == 0 && comp.key == 'MalzemeTalebiOlustur2'"
+      :comp="comp"
+    />
 
-    <kalite-kontrol-plani-tanimlari v-if="type == 0 && comp.key == 'KaliteKontrolPlaniTanimlari'" :comp="comp" />
-    <grup-kodu-tanimlari-klasik v-if="type == 0 && comp.key == 'GrupKoduTanimlariKlasik'" :comp="comp" />
-    <toplu-stok-kart-tanimlari v-if="type == 0 && comp.key == 'TopluStokKartiTanimlari'" :comp="comp" />
-    <musteri-temsilcisi-yonetimi v-if="type == 0 && comp.key == 'MusteriTemsilcisiYonetimi'" :comp="comp" />
-    <mps-uretim-bildirimi v-if="type == 0 && comp.key == 'MpsUretimBildirimi'" :comp="comp" />
+    <kalite-kontrol-plani-tanimlari
+      v-if="type == 0 && comp.key == 'KaliteKontrolPlaniTanimlari'"
+      :comp="comp"
+    />
+    <grup-kodu-tanimlari-klasik
+      v-if="type == 0 && comp.key == 'GrupKoduTanimlariKlasik'"
+      :comp="comp"
+    />
+    <toplu-stok-kart-tanimlari
+      v-if="type == 0 && comp.key == 'TopluStokKartiTanimlari'"
+      :comp="comp"
+    />
+    <musteri-temsilcisi-yonetimi
+      v-if="type == 0 && comp.key == 'MusteriTemsilcisiYonetimi'"
+      :comp="comp"
+    />
+    <mps-uretim-bildirimi
+      v-if="type == 0 && comp.key == 'MpsUretimBildirimi'"
+      :comp="comp"
+    />
 
-    <ithalat-maliyet-hesaplama v-if="type == 0 && comp.key == 'IthalatMaliyetHesaplama'" :comp="comp" />
-    <gida-satis-siparisi v-if="type == 0 && comp.key == 'GidaSatisSiparisi'" :comp="comp" />
-    <d7k-is-listesi v-if="type == 0 && comp.key == 'D7KisListesi'" :comp="comp" />
-    <plastik-maliyet-hesaplama v-if="type == 0 && comp.key == 'PlastikMaliyetHesaplama'" :comp="comp" />
-    <ic-satinalma-talebi-listesi v-if="type == 0 && comp.key == 'IcSatinalmaSiparisiListesi'" :comp="comp" />
+    <ithalat-maliyet-hesaplama
+      v-if="type == 0 && comp.key == 'IthalatMaliyetHesaplama'"
+      :comp="comp"
+    />
+    <gida-satis-siparisi
+      v-if="type == 0 && comp.key == 'GidaSatisSiparisi'"
+      :comp="comp"
+    />
+    <d7k-is-listesi
+      v-if="type == 0 && comp.key == 'D7KisListesi'"
+      :comp="comp"
+    />
+    <plastik-maliyet-hesaplama
+      v-if="type == 0 && comp.key == 'PlastikMaliyetHesaplama'"
+      :comp="comp"
+    />
+    <ic-satinalma-talebi-listesi
+      v-if="type == 0 && comp.key == 'IcSatinalmaSiparisiListesi'"
+      :comp="comp"
+    />
 
-    <temsilci-degerlendirme-yonetimi v-if="type == 0 && comp.key == 'TemsilciDegerlendirmeYonetimi'" :comp="comp" />
+    <temsilci-degerlendirme-yonetimi
+      v-if="type == 0 && comp.key == 'TemsilciDegerlendirmeYonetimi'"
+      :comp="comp"
+    />
 
-    <musteri-sikayet-ve-oneri-yonetimi v-if="type == 0 && comp.key == 'MusteriSikayetVeOneriYonetimi'" :comp="comp" />
+    <musteri-sikayet-ve-oneri-yonetimi
+      v-if="type == 0 && comp.key == 'MusteriSikayetVeOneriYonetimi'"
+      :comp="comp"
+    />
 
-    <ongoru-listele-olustur v-if="type == 0 && comp.key == 'OngoruListeleOlustur'" :comp="comp" />
-    <kombine-satis-siparisi v-if="type == 0 && comp.key == 'KombineSatisSiparisi'" :comp="comp" />
-    <scada-bildirim v-if="type == 0 && comp.key == 'ScadaBildirim'" :comp="comp" />
-    <kullanici-takip-sistemi v-if="type == 0 && comp.key == 'D7KKullaniciTakipSistemi'" :comp="comp" />
-    <musteri-analizi v-if="type == 0 && comp.key == 'MusteriAnalizi'" :comp="comp" />
-    <aktarim-kontrol v-if="type == 0 && comp.key == 'AktarimKontrol'" :comp="comp" />
+    <ongoru-listele-olustur
+      v-if="type == 0 && comp.key == 'OngoruListeleOlustur'"
+      :comp="comp"
+    />
+    <kombine-satis-siparisi
+      v-if="type == 0 && comp.key == 'KombineSatisSiparisi'"
+      :comp="comp"
+    />
+    <scada-bildirim
+      v-if="type == 0 && comp.key == 'ScadaBildirim'"
+      :comp="comp"
+    />
+    <kullanici-takip-sistemi
+      v-if="type == 0 && comp.key == 'D7KKullaniciTakipSistemi'"
+      :comp="comp"
+    />
+    <musteri-analizi
+      v-if="type == 0 && comp.key == 'MusteriAnalizi'"
+      :comp="comp"
+    />
+    <aktarim-kontrol
+      v-if="type == 0 && comp.key == 'AktarimKontrol'"
+      :comp="comp"
+    />
     <scada-rapor v-if="type == 0 && comp.key == 'ScadaRapor'" :comp="comp" />
-    <satinalma-fatura-onay v-if="type == 0 && comp.key == 'SatinalmaFaturaOnay'" :comp="comp" />
-    <satis-irsaliye-kalite-giris v-if="type == 0 && comp.key == 'SatisIrsaliyeKaliteGirisi'" :comp="comp" />
-    <satinalma-kalite-giris v-if="type == 0 && comp.key == 'SatinalmaKaliteGirisi'" :comp="comp" />
-    <uretim-kalite-giris v-if="type == 0 && comp.key == 'UretimEmriKaliteGirisi'" :comp="comp" />
+    <satinalma-fatura-onay
+      v-if="type == 0 && comp.key == 'SatinalmaFaturaOnay'"
+      :comp="comp"
+    />
+    <satis-irsaliye-kalite-giris
+      v-if="type == 0 && comp.key == 'SatisIrsaliyeKaliteGirisi'"
+      :comp="comp"
+    />
+    <satinalma-kalite-giris
+      v-if="type == 0 && comp.key == 'SatinalmaKaliteGirisi'"
+      :comp="comp"
+    />
+    <uretim-kalite-giris
+      v-if="type == 0 && comp.key == 'UretimEmriKaliteGirisi'"
+      :comp="comp"
+    />
 
-    <onay-takip-ekrani v-if="type == 0 && comp.key == 'OnayTakipEkrani'" :comp="comp" />
+    <onay-takip-ekrani
+      v-if="type == 0 && comp.key == 'OnayTakipEkrani'"
+      :comp="comp"
+    />
 
-    <vardiya-kapasiteleri v-if="type == 0 && comp.key == 'VardiyaKapasiteleri'" :comp="comp" />
-    <aylara-gore-yillik-tanimlar v-if="type == 0 && comp.key == 'AylaraGoreYillikTanimlar'" :comp="comp" />
+    <vardiya-kapasiteleri
+      v-if="type == 0 && comp.key == 'VardiyaKapasiteleri'"
+      :comp="comp"
+    />
+    <aylara-gore-yillik-tanimlar
+      v-if="type == 0 && comp.key == 'AylaraGoreYillikTanimlar'"
+      :comp="comp"
+    />
     <sevk-emri-2 v-if="type == 0 && comp.key == 'SevkEmri2'" :comp="comp" />
-    <olusturulmus-sevk-emri-2 v-if="type == 0 && comp.key == 'OlusturulmusSevkEmirleri2'" :comp="comp" />
-    <palet-miktar-duzenle v-if="type == 0 && comp.key == 'PaletMiktarDuzenle'" :comp="comp" />
-    <scada-aktarim v-if="type == 0 && comp.key == 'ScadaAktarim'" :comp="comp" />
-    <satislarin-dibb-tuketimi v-if="type == 0 && comp.key == 'SatislarinDIBBTuketimi'" :comp="comp" />
+    <olusturulmus-sevk-emri-2
+      v-if="type == 0 && comp.key == 'OlusturulmusSevkEmirleri2'"
+      :comp="comp"
+    />
+    <palet-miktar-duzenle
+      v-if="type == 0 && comp.key == 'PaletMiktarDuzenle'"
+      :comp="comp"
+    />
+    <scada-aktarim
+      v-if="type == 0 && comp.key == 'ScadaAktarim'"
+      :comp="comp"
+    />
+    <satislarin-dibb-tuketimi
+      v-if="type == 0 && comp.key == 'SatislarinDIBBTuketimi'"
+      :comp="comp"
+    />
     <uts-1 v-if="type == 0 && comp.key == 'Uts1'" :comp="comp" />
 
     <uts-2 v-if="type == 0 && comp.key == 'Uts2'" :comp="comp" />
 
     <uts-3 v-if="type == 0 && comp.key == 'Uts3'" :comp="comp" />
-    <montaj-urt-sis v-if="type == 0 && comp.key == 'MontajUretimSistemi'" :comp="comp" />
+    <montaj-urt-sis
+      v-if="type == 0 && comp.key == 'MontajUretimSistemi'"
+      :comp="comp"
+    />
 
-    <fazla-tuketim-kontrol v-if="type == 0 && comp.key == 'FazlaTuketimKontrol'" :comp="comp" />
-    <satinalma-teklif v-if="type == 0 && comp.key == 'SatinalmaTeklif'" :comp="comp" />
-    <satinalma-teklif-listesi v-if="type == 0 && comp.key == 'SatinalmaTeklifListesi'" :comp="comp" />
-    <piyasa-arastirma-onay v-if="type == 0 && comp.key == 'PiyasaArastirmaOnayFormu'" :comp="comp" />
-    <stok-raporu-pivot v-if="type == 0 && comp.key == 'StokRaporuPivot'" :comp="comp" />
-    <vakum-is-emri v-if="type == 0 && comp.key == 'VakumIsEmriOlusturma'" :comp="comp" />
-    <cari-hesap-fisi v-if="type == 0 && comp.key == 'CariHesapFisi'" :comp="comp" />
-    <bolme-etiketleme-uts v-if="type == 0 && comp.key == 'BolmeEtiketlemeUts'" :comp="comp" />
-    <proje-tanimlari v-if="type == 0 && comp.key == 'ProjeTanimlari'" :comp="comp" />
+    <fazla-tuketim-kontrol
+      v-if="type == 0 && comp.key == 'FazlaTuketimKontrol'"
+      :comp="comp"
+    />
+    <satinalma-teklif
+      v-if="type == 0 && comp.key == 'SatinalmaTeklif'"
+      :comp="comp"
+    />
+    <satinalma-teklif-listesi
+      v-if="type == 0 && comp.key == 'SatinalmaTeklifListesi'"
+      :comp="comp"
+    />
+    <piyasa-arastirma-onay
+      v-if="type == 0 && comp.key == 'PiyasaArastirmaOnayFormu'"
+      :comp="comp"
+    />
+    <stok-raporu-pivot
+      v-if="type == 0 && comp.key == 'StokRaporuPivot'"
+      :comp="comp"
+    />
+    <vakum-is-emri
+      v-if="type == 0 && comp.key == 'VakumIsEmriOlusturma'"
+      :comp="comp"
+    />
+    <cari-hesap-fisi
+      v-if="type == 0 && comp.key == 'CariHesapFisi'"
+      :comp="comp"
+    />
+    <bolme-etiketleme-uts
+      v-if="type == 0 && comp.key == 'BolmeEtiketlemeUts'"
+      :comp="comp"
+    />
+    <proje-tanimlari
+      v-if="type == 0 && comp.key == 'ProjeTanimlari'"
+      :comp="comp"
+    />
+    <paketleme-etiket-sistemi
+      v-if="type == 0 && comp.key == 'PaketlemeEtiketSistemi'"
+      :comp="comp"
+    />
 
     <!-- B2B Sayfaları  -->
-    <b2b-kullanici-duzenle v-if="type == 0 && comp.key == 'B2BKullanicilar'" :comp="comp" />
+    <b2b-kullanici-duzenle
+      v-if="type == 0 && comp.key == 'B2BKullanicilar'"
+      :comp="comp"
+    />
     <b2b-urunler v-if="type == 0 && comp.key == 'urunler'" :comp="comp" />
-    <b2b-siparislerim v-if="type == 0 && comp.key == 'siparislerim'" :comp="comp" />
+    <b2b-siparislerim
+      v-if="type == 0 && comp.key == 'siparislerim'"
+      :comp="comp"
+    />
 
-    <b2b-teklif-topla v-if="type == 0 && comp.key == 'tekliftopla'" :comp="comp" />
+    <b2b-teklif-topla
+      v-if="type == 0 && comp.key == 'tekliftopla'"
+      :comp="comp"
+    />
     <b2b-cari-hesap v-if="type == 0 && comp.key == 'cariHesap'" :comp="comp" />
-    <crm-added v-if="type == 0 && comp.key == 'AddSalesActivity'" :comp="comp" />
+    <crm-added
+      v-if="type == 0 && comp.key == 'AddSalesActivity'"
+      :comp="comp"
+    />
   </div>
 </template>
 
@@ -521,6 +1187,11 @@ import FazlaTuketimKontrol from "../cusomview/FazlaTuketimKontrol.vue";
 export default {
   components: {
     // D7K Sayfaları
+
+    "paketleme-etiket-sistemi": () =>
+      import(
+        /*webpackChunkName:"PaketlemeEtiketSistemi"*/ "../cusomview/PaketlemeEtiketSistemi.vue"
+      ),
 
     "proje-tanimlari": () =>
       import(

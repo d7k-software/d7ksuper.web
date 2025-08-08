@@ -386,7 +386,6 @@ export default {
           this.$vs.loading.close();
           var satirlar = JSON.parse(response.data.data.dataJson);
           this.evrakList = satirlar;
-          console.log(satirlar);
         })
         .catch((error) => {
           this.$vs.loading.close();

@@ -165,6 +165,27 @@
   </div>
 </template>
 <script>
+function etiketReplace(etiket, satir) {
+  // Burada etiket.labelData veya etiketin içindeki template stringi alınacak
+  let template = etiket.labelData + ""; // veya istediğin property
+
+  // Aynı şekilde AD bölme
+  let urunAd1 = satir.AD ? satir.AD.substring(0, 30) : "";
+  let urunAd2 = satir.AD && satir.AD.length > 30 ? satir.AD.substring(30) : "";
+
+  const replaceMap = {
+    "@Musteri": satir.MKOD != null ? satir.MKOD : "",
+    "@REV": satir.ZGS != null ? satir.ZGS : "",
+    "@IzNo": satir.IZNO != null ? satir.IZNO : "",
+    "@NotTarih": satir.NOTTARIH != null ? satir.NOTTARIH : "",
+  };
+
+  let result = template;
+  for (const key in replaceMap) {
+    result = result.replace(new RegExp(key, "g"), replaceMap[key]);
+  }
+  return result;
+}
 import {
   DxDataGrid,
   DxColumn,
@@ -206,6 +227,8 @@ import vSelect from "vue-select";
 import "vue-select/dist/vue-select.css";
 import * as lang from "vuejs-datepicker/src/locale";
 import Datepicker from "vuejs-datepicker";
+import { Base64 } from "js-base64";
+import axios from "axios";
 export default {
   props: {
     makine: {
@@ -222,6 +245,7 @@ export default {
     },
   },
   components: {
+    axios,
     Datepicker,
     DxDateBox,
     vSelect,
@@ -335,10 +359,75 @@ export default {
         });
     },
     async etiketAl() {
-      console.log(this.form);
-      console.log(this.veri);
-      var etiket = await this.etiketGetir("KucukEtiket");
-      console.log(etiket);
+      if (this.form.ETIKETSAYISI == 0 || this.form.ETIKETSAYISI == null) {
+        this.form.ETIKETSAYISI = 1;
+      }
+      if (this.form.NOT == "" || this.form.NOT == null) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Not Seçimi Boş Olamaz..!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+      if (this.form.SEVKTARIHI == "" || this.form.SEVKTARIHI == null) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Tarih Seçimi Boş Olamaz..!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+
+      if (this.form.FIRMA == "SNOEKS") {
+        console.log("SNOEKS");
+      } else {
+        var etiket = await this.etiketGetir("KucukEtiket");
+        var etiketler = await this.etiketDuzenle(etiket);
+        await this.etiketYaz(etiketler);
+      }
+    },
+    async etiketDuzenle(etiket) {
+      var sendModel = {
+        zplList: [],
+        name: "KucukEtiket",
+      };
+      // Burada etiket verisi örüyorum....
+      var etiketicerik = {
+        MKOD: this.veri.MKOD || "",
+        ZGS: this.veri.ZGS || "",
+        IZNO: this.veri.IZNO || "",
+        NOTTARIH: (this.form.NOT || "") + " " + (this.form.SEVKTARIHI || ""),
+      };
+
+      for (var i = 0; i < this.form.ETIKETSAYISI; ++i) {
+        const data = {
+          zpl: "",
+          width: 100,
+          height: 40,
+        };
+        var ticket = etiket;
+        if (ticket.etiketBoyut == "100X100") {
+          data.width = 100;
+          data.height = 100;
+        } else if (ticket.etiketBoyut == "100X120") {
+          data.width = 100;
+          data.height = 120;
+        } else if (ticket.etiketBoyut == "100X80") {
+          data.width = 100;
+          data.height = 80;
+        } else if (ticket.etiketBoyut == "100X40") {
+          data.width = 100;
+          data.height = 40;
+        }
+        const zpl = etiketReplace(ticket, etiketicerik);
+        data.zpl = Base64.encode(zpl);
+        sendModel.zplList.push(data);
+      }
+
+      return sendModel;
     },
     async etiketGetir(etiket) {
       this.$vs.loading({ type: "square" }); // Loading başlat
@@ -362,6 +451,21 @@ export default {
       } finally {
         this.$vs.loading.close(); // Loading kapat
       }
+    },
+    async etiketYaz(sendModel) {
+      this.$vs.loading({ type: "square" }); // Loading başlat
+      axios
+        .post("https://zplconvert.d7ksuper.com/zpl/generate/pdf", sendModel)
+        .then((response) => {
+          this.$vs.loading.close();
+
+          window.open(response.data.fileUrl, "_blank");
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          console.error("Error:", error);
+          // Hata durumunu işleyin
+        });
     },
   },
 };
