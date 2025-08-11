@@ -300,6 +300,7 @@ function etiketReplace(etiket, satir) {
     "@KaliteOnay": "",
     "@IzNo": satir.MPSNO != null ? satir.MPSNO : "",
     "@Tarih": satir.TARIH != null ? satir.TARIH : "",
+    "@SevkTarih": satir.SEVKTARIHI != null ? satir.SEVKTARIHI : "",
     "@ParcaAdi": satir.AD != null ? satir.AD : "",
     "@ParcaNo": satir.MKOD != null ? satir.MKOD : "",
     "@Musteri": satir.FIRMA != null ? satir.FIRMA : "",

@@ -116,7 +116,7 @@
               <vs-input
                 class="w-full"
                 type="number"
-                v-model.number="form.ADET"
+                v-model.number="form.SF_MIKTAR"
               />
             </div>
           </div>
@@ -275,12 +275,12 @@ function etiketReplace(etiket, satir) {
 
   const replaceMap = {
     "@EvrakNo": satir.EVRAKNO != null ? satir.EVRAKNO : "",
-    "@TARIH": satir.TARIH != null ? satir.TARIH : "",
+    "@TARIH": satir.SEVKTARIHI != null ? satir.SEVKTARIHI : "",
     "@UrunKod": satir.KOD != null ? satir.KOD : "",
     "@UrunAd1": urunAd1,
     "@UrunAd2": urunAd2,
     "@Birim": satir.BR != null ? satir.BR : "",
-    "@SeriNo": satir.SERINO != null ? satir.SERINO : "",
+    "@SeriNo": satir.MKOD != null ? satir.MKOD : "",
     "@LotNo": satir.LOTNUMBER != null ? satir.LOTNUMBER : "",
     "@AsamaKod": satir.ASAMA != null ? satir.ASAMA : "",
     "@Miktar": satir.SF_MIKTAR != null ? satir.SF_MIKTAR : "",
@@ -289,8 +289,8 @@ function etiketReplace(etiket, satir) {
     "@SonrakiOpr": satir.SONRAKI_ASAMA != null ? satir.SONRAKI_ASAMA : "",
     "@RefBarcodeValue": satir.SERINO != null ? satir.SERINO : "",
     "@KaliteOnay": "",
-
-    "@Tarih": satir.TARIH != null ? satir.TARIH : "",
+    "@Tarih": satir.SEVKTARIHI != null ? satir.SEVKTARIHI : "",
+    "@SevkTarih": satir.SEVKTARIHI != null ? satir.SEVKTARIHI : "",
     "@ParcaAdi": satir.AD != null ? satir.AD : "",
     "@ParcaNo": satir.MKOD != null ? satir.MKOD : "",
     "@Musteri": satir.FIRMA != null ? satir.FIRMA : "",
@@ -298,10 +298,12 @@ function etiketReplace(etiket, satir) {
     "@REV": satir.ZGS != null ? satir.ZGS : "",
     "@QMiktar": satir.SF_MIKTAR != null ? satir.SF_MIKTAR : "",
     "@FRMTARIH":
-      satir.TARIH != null ? moment(satir.TARIH).format("DDMMYYYY") : "", //gunayyıl
+      satir.SEVKTARIHI != null
+        ? moment(satir.SEVKTARIHI).format("DDMMYYYY")
+        : "", //gunayyıl
 
     "@IzNo": satir.IZNO != null ? satir.IZNO : "",
-    "@NotTarih": satir.NOTTARIH != null ? satir.NOTTARIH : "",
+    "@NotTarih": (satir.NOT || "") + " " + (satir.SEVKTARIHI || ""),
   };
 
   let result = template;
@@ -409,7 +411,7 @@ export default {
         AD: "",
         FIRMA: null,
         SEVKTARIHI: moment(new Date()).format("DD/MM/YYYY"),
-        ADET: 1,
+        SF_MIKTAR: 1,
         ETIKETSAYISI: 1,
         ZGS: "",
         IZNO: "",
@@ -458,9 +460,13 @@ export default {
       }
       if (this.form.ETIKETTIPI == "KUCUK") {
         if (this.form.FIRMA == "SNOEKS") {
-          // var etiket = this.etiketGetir("KucukSnoeksEtiket");
+          var etiket = await this.etiketGetir("SnoeksKucukEtiket");
+          var etiketler = await this.etiketleriDuzenle(etiket, satirlar);
+          await this.etiketYaz(etiketler);
         } else {
-          var etiket = this.etiketGetir("KucukEtiket");
+          var etiket = await this.etiketGetir("KucukEtiket");
+          var etiketler = await this.etiketleriDuzenle(etiket, satirlar);
+          await this.etiketYaz(etiketler);
         }
       }
       if (this.form.ETIKETTIPI == "PALET") {
@@ -503,7 +509,7 @@ export default {
                 AD: "",
                 FIRMA: null,
                 SEVKTARIHI: moment(new Date()).format("DD/MM/YYYY"),
-                ADET: 1,
+                SF_MIKTAR: 1,
                 ETIKETSAYISI: 1,
                 ZGS: "",
                 IZNO: "",
@@ -533,7 +539,7 @@ export default {
         AD: "",
         FIRMA: null,
         SEVKTARIHI: moment(new Date()).format("DD/MM/YYYY"),
-        ADET: 1,
+        SF_MIKTAR: 1,
         ETIKETSAYISI: 1,
         ZGS: "",
         IZNO: "",

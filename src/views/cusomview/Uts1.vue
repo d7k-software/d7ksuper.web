@@ -125,7 +125,7 @@
                 <DxFilterPanel :visible="false" />
                 <DxGrouping :auto-expand-all="false" />
                 <DxColumn
-                  :width="85"
+                  :width="105"
                   data-field="EVRAKNO"
                   caption="Evrak No"
                   :allow-editing="false"
