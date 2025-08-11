@@ -304,6 +304,11 @@ function etiketReplace(etiket, satir) {
 
     "@IzNo": satir.IZNO != null ? satir.IZNO : "",
     "@NotTarih": (satir.NOT || "") + " " + (satir.SEVKTARIHI || ""),
+    "@NETWEIGHT": satir.NETAGR != null ? satir.NETAGR : "",
+    "@GROSSWEIGHT": satir.BRUTAGR != null ? satir.BRUTAGR : "",
+    "@BOX": satir.BOXNO != null ? satir.BOXNO : "",
+    "@PARTNO": satir.MKOD != null ? satir.MKOD : "",
+    "@ParcaAd": satir.AD != null ? satir.AD : "",
   };
 
   let result = template;
@@ -470,6 +475,13 @@ export default {
         }
       }
       if (this.form.ETIKETTIPI == "PALET") {
+        if (this.form.FIRMA == "SNOEKS") {
+          var etiket = await this.etiketGetir("SnoeksPaletEtiketi");
+          var etiketler = await this.etiketleriDuzenle(etiket, satirlar);
+          await this.etiketYaz(etiketler);
+        } else {
+          //
+        }
       }
     },
 
@@ -550,7 +562,6 @@ export default {
         ETIKETTIPI: "",
       };
     },
-
     async etiketAlEX() {
       if (this.form.ETIKETSAYISI == 0 || this.form.ETIKETSAYISI == null) {
         this.form.ETIKETSAYISI = 1;
@@ -610,6 +621,9 @@ export default {
           } else if (ticket.etiketBoyut == "100X40") {
             data.width = 100;
             data.height = 40;
+          } else if (ticket.etiketBoyut == "A5") {
+            data.width = 200;
+            data.height = 135;
           }
           const zpl = etiketReplace(ticket, satirlar[i]);
           data.zpl = Base64.encode(zpl);
@@ -682,20 +696,93 @@ export default {
       }
     },
     async etiketYaz(sendModel) {
-      this.$vs.loading({ type: "square" }); // Loading başlat
+      this.$vs.loading({ type: "square" });
+
       axios
         .post("https://zplconvert.d7ksuper.com/zpl/generate/pdf", sendModel)
         .then((response) => {
           this.$vs.loading.close();
 
-          window.open(response.data.fileUrl, "_blank");
+          var url = response && response.data ? response.data.fileUrl : null;
+          if (!url) throw new Error("fileUrl dönmedi");
+
+          // Yeni sekme aç, içine iframe koy ve onload'da print et
+          var w = window.open("", "_blank", "noopener,noreferrer");
+          if (!w) {
+            // popup engellendiyse en azından PDF'i aç
+            window.open(url, "_blank");
+            return;
+          }
+
+          w.document.open();
+          w.document.write(
+            '<!doctype html>\
+              <html><head>\
+              <meta charset="utf-8" />\
+              <title>Yazdır</title>\
+              <meta http-equiv="X-UA-Compatible" content="IE=edge" />\
+              <meta name="viewport" content="width=device-width, initial-scale=1" />\
+              <style>html,body{margin:0;padding:0;height:100%}iframe{border:0;width:100vw;height:100vh}</style>\
+              </head><body>\
+              <iframe id="p" src="' +
+              url +
+              '"></iframe>\
+              <script>(function(){\
+                var f = document.getElementById("p");\
+                function doPrint(){\
+                  try {\
+                    if (f && f.contentWindow) { f.contentWindow.focus(); f.contentWindow.print(); }\
+                    else { window.print(); }\
+                  } catch(e){ setTimeout(doPrint, 300); return; }\
+                }\
+                f.addEventListener("load", function(){ setTimeout(doPrint, 400); });\
+              })();<\/script>\
+              </body></html>'
+          );
+          w.document.close();
         })
         .catch((error) => {
           this.$vs.loading.close();
           console.error("Error:", error);
-          // Hata durumunu işleyin
+          if (this.$vs && this.$vs.notify) {
+            var msg = "Hata";
+            if (error) {
+              if (error.response) {
+                if (error.response.data && error.response.data.Message) {
+                  msg = String(error.response.data.Message);
+                } else if (error.response.data) {
+                  msg = String(error.response.data);
+                } else if (error.message) {
+                  msg = String(error.message);
+                }
+              } else if (error.message) {
+                msg = String(error.message);
+              }
+            }
+            this.$vs.notify({
+              color: "danger",
+              title: "PDF oluşturulamadı",
+              text: msg,
+            });
+          }
         });
     },
+    // async etiketYaz(sendModel) {
+    //   this.$vs.loading({ type: "square" }); // Loading başlat
+    //   axios
+    //     .post("https://zplconvert.d7ksuper.com/zpl/generate/pdf", sendModel)
+    //     .then((response) => {
+    //       this.$vs.loading.close();
+
+    //       window.open(response.data.fileUrl, "_blank");
+    //     })
+    //     .catch((error) => {
+    //       this.$vs.loading.close();
+    //       console.error("Error:", error);
+    //       // Hata durumunu işleyin
+    //     });
+
+    // },
     async firmaListesiGetir() {
       //Ust2UrtFirmaList
       this.kriterler1 = {

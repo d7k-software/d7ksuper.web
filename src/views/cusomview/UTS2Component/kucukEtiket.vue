@@ -68,11 +68,7 @@
                     ZGS/Rev No:
                   </div>
                   <div class="vx-col w-7/12 text-left pl-2">
-                    <vs-input
-                      v-model="form.REV"
-                      class="w-full"
-                      :value="veri.ZGS"
-                    />
+                    <vs-input v-model="form.REV" class="w-full" />
                   </div>
                 </div>
                 <div class="vx-row mb-4">
@@ -172,14 +168,18 @@ function etiketReplace(etiket, satir) {
   // Aynı şekilde AD bölme
   let urunAd1 = satir.AD ? satir.AD.substring(0, 30) : "";
   let urunAd2 = satir.AD && satir.AD.length > 30 ? satir.AD.substring(30) : "";
-
   const replaceMap = {
     "@Musteri": satir.MKOD != null ? satir.MKOD : "",
     "@REV": satir.ZGS != null ? satir.ZGS : "",
     "@IzNo": satir.IZNO != null ? satir.IZNO : "",
     "@NotTarih": satir.NOTTARIH != null ? satir.NOTTARIH : "",
+    "@FRMTARIH":
+      satir.TARIH != null ? moment(satir.TARIH).format("DDMMYYYY") : "",
+    "@QMiktar": satir.SF_MIKTAR != null ? satir.SF_MIKTAR : "",
+    "@ParcaKod": satir.KOD != null ? satir.KOD : "",
+    "@ParcaAdi": satir.AD != null ? satir.AD : "",
   };
-
+  console.log(replaceMap);
   let result = template;
   for (const key in replaceMap) {
     result = result.replace(new RegExp(key, "g"), replaceMap[key]);
@@ -382,7 +382,18 @@ export default {
       }
 
       if (this.form.FIRMA == "SNOEKS") {
-        console.log("SNOEKS");
+        if (this.form.ADET == "" || this.form.ADET == null) {
+          this.$vs.notify({
+            title: "Uyarı",
+            text: "Adet Boş Olamaz..!",
+            color: "warning",
+            position: "top-center",
+          });
+          return;
+        }
+        var etiket = await this.etiketGetir("SnoeksKucukEtiket");
+        var etiketler = await this.etiketDuzenleSnoeks(etiket);
+        await this.etiketYaz(etiketler);
       } else {
         var etiket = await this.etiketGetir("KucukEtiket");
         var etiketler = await this.etiketDuzenle(etiket);
@@ -400,6 +411,50 @@ export default {
         ZGS: this.veri.ZGS || "",
         IZNO: this.veri.IZNO || "",
         NOTTARIH: (this.form.NOT || "") + " " + (this.form.SEVKTARIHI || ""),
+      };
+
+      for (var i = 0; i < this.form.ETIKETSAYISI; ++i) {
+        const data = {
+          zpl: "",
+          width: 100,
+          height: 40,
+        };
+        var ticket = etiket;
+        if (ticket.etiketBoyut == "100X100") {
+          data.width = 100;
+          data.height = 100;
+        } else if (ticket.etiketBoyut == "100X120") {
+          data.width = 100;
+          data.height = 120;
+        } else if (ticket.etiketBoyut == "100X80") {
+          data.width = 100;
+          data.height = 80;
+        } else if (ticket.etiketBoyut == "100X40") {
+          data.width = 100;
+          data.height = 40;
+        }
+        const zpl = etiketReplace(ticket, etiketicerik);
+        data.zpl = Base64.encode(zpl);
+        sendModel.zplList.push(data);
+      }
+
+      return sendModel;
+    },
+    async etiketDuzenleSnoeks(etiket) {
+      var sendModel = {
+        zplList: [],
+        name: "KucukEtiket",
+      };
+      // Burada etiket verisi örüyorum....
+      var etiketicerik = {
+        MKOD: this.veri.MKOD || "",
+        ZGS: this.veri.ZGS || "",
+        IZNO: this.veri.IZNO || "",
+        NOTTARIH: (this.form.NOT || "") + " " + (this.form.SEVKTARIHI || ""),
+        TARIH: this.form.SEVKTARIHI || "",
+        SF_MIKTAR: this.form.ADET || "",
+        KOD: this.veri.KOD || "",
+        AD: this.veri.AD || "",
       };
 
       for (var i = 0; i < this.form.ETIKETSAYISI; ++i) {

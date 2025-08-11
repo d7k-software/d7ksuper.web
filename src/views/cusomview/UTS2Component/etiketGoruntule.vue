@@ -68,6 +68,7 @@
           class="w-full flex items-center justify-center text-center mb-4"
           style="height: 90px"
           size="large"
+          @click="cikis()"
         >
           ÇIKIŞ
         </vs-button>
@@ -274,6 +275,9 @@ export default {
       const s = String(t || "");
       return s.length > len ? s.slice(0, len - 1) + "…" : s;
     },
+    async cikis() {
+      this.$emit("some-event");
+    },
     async son9UretimGetir() {
       this.$vs.loading();
       this.kriterler1 = {
@@ -289,7 +293,6 @@ export default {
         if (resp.status === 200) {
           const rows = JSON.parse(resp.data.data.dataJson) || [];
           this.etiketler = rows;
-          console.log(this.etiketler);
           this.evrakList = rows.map(parseMetinRow);
         }
       } catch (error) {

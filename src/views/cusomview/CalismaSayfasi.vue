@@ -209,34 +209,66 @@ export default {
     },
     async manuYaz() {
       var etiket = await this.etiketGetir("MalzemeTanitimKarti");
+      const listEtiket = [];
       const data = {
         zpl: Base64.encode(etiket), // Buraya gönderilecek base64 ZPL verisini yazın
         width: 100,
         height: 70,
       };
-
-      axios
-        .post("https://zplconvert.d7ksuper.com/zpl/generate", data)
+      var topluHtml = [];
+      var htmlticket = "";
+      for (var i = 0; i < 20; i++) {
+        listEtiket.push(data);
+      }
+      await axios
+        .post(
+          "https://zplconvert.d7ksuper.com/zpl/generate/pnglist",
+          listEtiket
+        )
         .then((response) => {
-          var htmlticket =
-            "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:68mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:70mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:70mm}}.button {background-color: #4AC76B;color: white;position: fixed;bottom: 30px;right: 40px;width: 150px;padding: 10px 20px;border: none;border-radius: 5px;cursor: pointer;box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.4);}</style></html>";
-          htmlticket = htmlticket.replaceAll("@TICKET", response.data.fileUrl);
-          //
-          var disp_setting =
-            "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
-          var myWindow = window.open("", "", disp_setting);
-          myWindow.document.open();
+          var satirlar = response.data.fileUrls; // string array
+          var topluHtml = [];
 
-          myWindow.document.write(htmlticket);
-          myWindow.document.close();
+          for (var i = 0; i < satirlar.length; i++) {
+            htmlticket =
+              "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage'><img style='width:" +
+              data.width +
+              "mm;height:" +
+              data.height +
+              "mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:" +
+              data.width +
+              "mm;min-height:" +
+              data.height +
+              "mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:" +
+              data.height +
+              "mm;outline:1mm #fff solid}@media print{body,html{width:" +
+              data.width +
+              "mm;height:" +
+              data.height +
+              "mm}}</style></html>";
 
-          myWindow.focus();
+            htmlticket = htmlticket.replaceAll("@TICKET", satirlar[i]);
+            console.log(htmlticket);
+            topluHtml.push(htmlticket);
+          }
 
-          // Gelen yanıtı işleyin
+          if (satirlar.length == topluHtml.length) {
+            var disp_setting =
+              "toolbar=no,location=no,directories=no,menubar=no,scrollbars=no,width=1000,height=1000";
+            const myWindow = window.open("", "_blank", disp_setting);
+            const htmlContent = `${topluHtml.join("")}`;
+
+            myWindow.document.open();
+            myWindow.document.write(htmlContent);
+            myWindow.focus();
+            setTimeout(function () {
+              myWindow.print();
+              myWindow.close();
+            }, 2000);
+          }
         })
         .catch((error) => {
           console.error("Error:", error);
-          // Hata durumunu işleyin
         });
     },
     async iptal() {
