@@ -220,6 +220,7 @@ export default {
       for (var i = 0; i < 20; i++) {
         listEtiket.push(data);
       }
+
       await axios
         .post(
           "https://zplconvert.d7ksuper.com/zpl/generate/pnglist",
@@ -228,7 +229,7 @@ export default {
         .then((response) => {
           var satirlar = response.data.fileUrls; // string array
           var topluHtml = [];
-
+          console.log(listEtiket);
           for (var i = 0; i < satirlar.length; i++) {
             htmlticket =
               "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage'><img style='width:" +
@@ -248,7 +249,6 @@ export default {
               "mm}}</style></html>";
 
             htmlticket = htmlticket.replaceAll("@TICKET", satirlar[i]);
-            console.log(htmlticket);
             topluHtml.push(htmlticket);
           }
 

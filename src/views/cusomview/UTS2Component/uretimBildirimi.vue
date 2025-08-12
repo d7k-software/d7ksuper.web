@@ -280,7 +280,7 @@ function etiketReplace(etiket, satir) {
     "@KaliteOnay": "",
     "@IzNo": satir.MPSNO != null ? satir.MPSNO : "",
     "@Tarih": satir.TARIH != null ? satir.TARIH : "",
-    "@SevkTarih": satir.SEVKTARIHI != null ? satir.SEVKTARIHI : "",
+    "@SevkTarih": satir.SEVKTARIHI || satir.TARIH || "",
     "@ParcaAdi": satir.AD != null ? satir.AD : "",
     "@ParcaNo": satir.MKOD != null ? satir.MKOD : "",
     "@Musteri": satir.FIRMA != null ? satir.FIRMA : "",
@@ -599,18 +599,70 @@ export default {
       return sendModel;
     },
     async etiketYaz(sendModel) {
-      this.$vs.loading({ type: "square" }); // Loading başlat
-      axios
-        .post("https://zplconvert.d7ksuper.com/zpl/generate/pdf", sendModel)
-        .then((response) => {
-          this.$vs.loading.close();
+      var sendList = [];
+      var width = 0;
+      var height = 0;
 
-          window.open(response.data.fileUrl, "_blank");
+      for (var i = 0; i < sendModel.zplList.length; i++) {
+        sendList.push(sendModel.zplList[i]);
+        width = sendModel.zplList[i].width;
+        height = sendModel.zplList[i].height;
+      }
+      // bu kısım da etiket boyutları listedeki ilk etiketten alınıyor...
+
+      var htmlticket = "";
+      this.$vs.loading({ type: "square" }); // Loading başlat
+      await axios
+        .post("https://zplconvert.d7ksuper.com/zpl/generate/pnglist", sendList)
+        .then((response) => {
+          var satirlar = response.data.fileUrls; // string array
+          var topluHtml = [];
+
+          for (var i = 0; i < satirlar.length; i++) {
+            htmlticket =
+              "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage'><img style='width:" +
+              width +
+              "mm;height:" +
+              height +
+              "mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:" +
+              width +
+              "mm;min-height:" +
+              height +
+              "mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:" +
+              height +
+              "mm;outline:1mm #fff solid}@media print{body,html{width:" +
+              width +
+              "mm;height:" +
+              height +
+              "mm}}</style></html>";
+
+            htmlticket = htmlticket.replaceAll("@TICKET", satirlar[i]);
+            topluHtml.push(htmlticket);
+          }
+          this.$vs.loading.close();
+          if (satirlar.length == topluHtml.length) {
+            var disp_setting =
+              "toolbar=no,location=no,directories=no,menubar=no,scrollbars=no,width=1300,height=1000";
+            const myWindow = window.open("", "_blank", disp_setting);
+            const htmlContent = `${topluHtml.join("")}`;
+
+            myWindow.document.open();
+            myWindow.document.write(htmlContent);
+            myWindow.focus();
+            setTimeout(function () {
+              myWindow.print();
+              myWindow.close();
+            }, 2000);
+          }
         })
         .catch((error) => {
           this.$vs.loading.close();
-          console.error("Error:", error);
-          // Hata durumunu işleyin
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
+          });
         });
     },
 
