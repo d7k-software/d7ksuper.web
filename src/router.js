@@ -177,6 +177,14 @@ const router = new Router({
             ),
         },
         {
+          path: "/system/system_localquery",
+          name: "system_localquery",
+          component: () =>
+            import(
+              /*webpackChunkName:"system_localquery"*/ "./views/system/system_localquery.vue"
+            ),
+        },
+        {
           path: "/system/company/:customerId",
           name: "system_company",
           component: () =>

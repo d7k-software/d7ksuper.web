@@ -663,10 +663,17 @@ export default {
         slug: "/system/system_platform_elements",
         icon: "TargetIcon",
       };
+      var sub_menu_newMenu5 = {
+        url: "/system/system_localquery",
+        name: "LOKAL SORGULA",
+        slug: "/system/system_localquery",
+        icon: "TargetIcon",
+      };
       menu_newMenu.items.push(sub_menu_newMenu);
       menu_newMenu.items.push(sub_menu_newMenu2);
       menu_newMenu.items.push(sub_menu_newMenu3);
       menu_newMenu.items.push(sub_menu_newMenu4);
+      menu_newMenu.items.push(sub_menu_newMenu5);
       returnedMenu.push(menu_newMenu);
 
       var menu_newMenu = {
