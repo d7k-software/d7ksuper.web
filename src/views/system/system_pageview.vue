@@ -11,7 +11,17 @@
           icon-pack="feather"
           icon="icon-plus"
           @click="addPagePopup = true"
-        >Yeni Sayfa Ekle</vs-button>
+          >Yeni Sayfa Ekle
+        </vs-button>
+        <vs-button
+          style="margin-left: 5px; float: right"
+          color="danger"
+          type="filled"
+          icon-pack="feather"
+          icon="icon-save"
+          @click="sendSira()"
+          >Kaydet
+        </vs-button>
         <vx-card class="mt-base">
           <DxDataGrid
             :data-source="pages"
@@ -22,14 +32,26 @@
             :row-alternation-enabled="true"
             :show-borders="true"
           >
+            <!-- DRAG & DROP -->
+            <DxRowDragging
+              :allow-reordering="true"
+              :show-drag-icons="true"
+              :on-reorder="onReorder"
+            />
+
             <DxFilterRow :visible="true" />
             <DxFilterPanel :visible="true" />
             <DxFilterBuilderPopup :position="filterBuilderPopupPosition" />
             <DxHeaderFilter :visible="true" />
 
+            <DxColumn data-field="siraId" caption="Menü Sırası" :width="140" />
             <DxColumn data-field="caption" caption="Başlık" />
             <DxColumn data-field="pageKey" caption="Sayfa Anahtarı" />
-            <DxColumn data-field="menuType" cell-template="menu" caption="Menü Tipi" />
+            <DxColumn
+              data-field="menuType"
+              cell-template="menu"
+              caption="Menü Tipi"
+            />
             <template #menu="{ data }">
               <div>
                 <span v-if="data.data.menuType == 0">Tümü</span>
@@ -38,7 +60,12 @@
                 <span v-if="data.data.menuType == 3">Masaüstü</span>
               </div>
             </template>
-            <DxColumn caption="İşlem" cell-template="settingTemplate" :width="160" />
+
+            <DxColumn
+              caption="İşlem"
+              cell-template="settingTemplate"
+              :width="160"
+            />
             <template #settingTemplate="{ data }">
               <div class="flex flex-wrap">
                 <vx-tooltip text="Düzenle">
@@ -52,7 +79,7 @@
                     @click="shopPopup(data)"
                   ></vs-button>
                 </vx-tooltip>
-                <vx-tooltip text="Komponent Ekle">
+                <vx-tooltip text="Ekle">
                   <vs-button
                     style="margin-left: 5px"
                     radius
@@ -70,23 +97,45 @@
                 </vx-tooltip>
               </div>
             </template>
+
             <DxGroupPanel :visible="true" />
             <DxSearchPanel :visible="true" :highlight-case-sensitive="true" />
             <DxGrouping :auto-expand-all="true" />
-            <DxPager :allowed-page-sizes="pageSizes" :show-page-size-selector="true" />
+            <DxPager
+              :allowed-page-sizes="pageSizes"
+              :show-page-size-selector="true"
+            />
             <DxPaging :page-size="100" />
           </DxDataGrid>
         </vx-card>
       </div>
     </div>
 
-    <vs-popup class="holamundo" title="Sayfa Düzenle" height="auto" :active.sync="popupActivo">
-      <vs-input style="width: 100%" label="Başlık" v-model="selectedPage.caption" />
-      <vs-input style="width: 100%" label="Sayfa Anahtarı" disabled v-model="selectedPage.pageKey" />
+    <vs-popup
+      class="holamundo"
+      title="Sayfa Düzenle"
+      height="auto"
+      :active.sync="popupActivo"
+    >
+      <vs-input
+        style="width: 100%"
+        label="Başlık"
+        v-model="selectedPage.caption"
+      />
+      <vs-input
+        style="width: 100%"
+        label="Sayfa Anahtarı"
+        disabled
+        v-model="selectedPage.pageKey"
+      />
       <br />
       <label>Örnek: ActivityIcon</label>
       <vx-input-group class="mb-base">
-        <vs-input title="Simge" v-model="selectedPage.icon" placeholder="Simge" />
+        <vs-input
+          title="Simge"
+          v-model="selectedPage.icon"
+          placeholder="Simge"
+        />
 
         <template slot="append">
           <div
@@ -101,9 +150,15 @@
           </div>
         </template>
       </vx-input-group>
-      <label>Örnek: & #xf2ab; Baştaki & den sonra boşluğu kaldırıp kullan</label>
+      <label
+        >Örnek: & #xf2ab; Baştaki & den sonra boşluğu kaldırıp kullan</label
+      >
       <vx-input-group class="mb-base">
-        <vs-input title="Mobil Simge" v-model="selectedPage.iconMobile" placeholder="Mobil Simge" />
+        <vs-input
+          title="Mobil Simge"
+          v-model="selectedPage.iconMobile"
+          placeholder="Mobil Simge"
+        />
         <template slot="append">
           <div
             class="append-text bg-primary"
@@ -115,7 +170,11 @@
           </div>
         </template>
       </vx-input-group>
-      <vs-select class="selectExample" label="Menü Tipi" v-model="selectedPage.menuType">
+      <vs-select
+        class="selectExample"
+        label="Menü Tipi"
+        v-model="selectedPage.menuType"
+      >
         <vs-select-item :value="0" text="TÜMÜ" />
         <vs-select-item :value="1" text="MOBİL" />
         <vs-select-item :value="2" text="WEB" />
@@ -126,10 +185,15 @@
         color="success"
         type="border"
         @click="updatePage()"
-      >Düzenle</vs-button>
+        >Düzenle</vs-button
+      >
     </vs-popup>
 
-    <vs-popup class="holamundo" title="Yeni Sayfa Ekle" :active.sync="addPagePopup">
+    <vs-popup
+      class="holamundo"
+      title="Yeni Sayfa Ekle"
+      :active.sync="addPagePopup"
+    >
       <vs-input
         label="Başlık"
         placeholder="Başlık"
@@ -140,15 +204,7 @@
         icon="icon icon-user"
         icon-pack="feather"
       />
-      <!-- <vs-input
-        name="email"
-        icon-no-border
-        icon="icon icon-user"
-        icon-pack="feather"
-        label-placeholder="Başlık"
-        v-model="pageRequestAdd.caption"
-        class="w-full"
-      />-->
+
       <vs-input
         label="Key"
         placeholder="Key"
@@ -163,7 +219,11 @@
       <br />
       <label>Örnek: ActivityIcon</label>
       <vx-input-group class="mb-base">
-        <vs-input title="Simge" v-model="pageRequestAdd.icon" placeholder="Simge" />
+        <vs-input
+          title="Simge"
+          v-model="pageRequestAdd.icon"
+          placeholder="Simge"
+        />
 
         <template slot="append">
           <div
@@ -197,7 +257,11 @@
         </template>
       </vx-input-group>
 
-      <vs-select class="selectExample" label="Menü Tipi" v-model="pageRequestAdd.menuType">
+      <vs-select
+        class="selectExample"
+        label="Menü Tipi"
+        v-model="pageRequestAdd.menuType"
+      >
         <vs-select-item :value="0" text="TÜMÜ" />
         <vs-select-item :value="1" text="MOBİL" />
         <vs-select-item :value="2" text="WEB" />
@@ -208,7 +272,8 @@
         color="success"
         type="border"
         @click="addPage()"
-      >Ekle</vs-button>
+        >Ekle</vs-button
+      >
     </vs-popup>
   </div>
 </template>
@@ -226,29 +291,30 @@ import {
   DxFilterRow,
   DxFilterPanel,
   DxFilterBuilderPopup,
-  DxScrolling
+  DxScrolling,
+  DxRowDragging,
 } from "devextreme-vue/data-grid";
 import notify from "devextreme/ui/notify";
 import services from "../../adminServices";
 import vSelect from "vue-select";
-import { triggerHandler } from "devextreme/events";
+import axios from "axios";
 export default {
   data() {
     return {
       selectedPage: [],
       selectedGender: {
         genderValue: "Erkek",
-        id: 0
+        id: 0,
       },
       genders: [
         {
           genderValue: "Erkek",
-          id: 0
+          id: 0,
         },
         {
           genderValue: "Kadın",
-          id: 1
-        }
+          id: 1,
+        },
       ],
       pageRequestAdd: {
         caption: "",
@@ -256,21 +322,7 @@ export default {
         moduleId: 0,
         icon: "",
         menuType: 0,
-        iconMobile: ""
-      },
-      addUser: {
-        firstName: "",
-        lastName: "",
-        email: "",
-        password: "",
-        erpUserName: "",
-        erpStaffNo: "",
-        isVerification: true,
-        customerId: 0,
-        title: "",
-        gender: 0,
-        roleId: "",
-        isActive: false
+        iconMobile: "",
       },
       pages: [],
       isNavOpen: false,
@@ -281,21 +333,107 @@ export default {
         of: window,
         at: "top",
         my: "top",
-        offset: { y: 10 }
+        offset: { y: 10 },
       },
       popupActivo: false,
       addPagePopup: false,
       roles: [],
-      selectedRole: {}
+      selectedRole: {},
     };
   },
   metaInfo() {
     return {
-      title: "Home"
+      title: "Home",
     };
   },
 
   methods: {
+    onReorder(e) {
+      const visibleRows = e.component
+        .getVisibleRows()
+        .filter((r) => r.rowType === "data");
+      const fromRowData = visibleRows[e.fromIndex]
+        ? visibleRows[e.fromIndex].data
+        : null;
+      const toRowData = visibleRows[e.toIndex]
+        ? visibleRows[e.toIndex].data
+        : null;
+
+      if (!fromRowData) return;
+
+      const fromIndex = this.pages.findIndex((p) => p.id === fromRowData.id);
+      const toIndex = toRowData
+        ? this.pages.findIndex((p) => p.id === toRowData.id)
+        : this.pages.length - 1;
+
+      if (fromIndex > -1) {
+        const moved = this.pages.splice(fromIndex, 1)[0];
+        this.pages.splice(toIndex, 0, moved);
+      }
+
+      this.pages.forEach((row, i) => (row.siraId = i + 1));
+    },
+    async sendSira() {
+      const requestBody = {
+        items: this.pages.map((p) => ({ pageId: p.id, siraId: p.siraId })),
+      };
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: "Sıralama Güncelleme",
+        text: `Sıralamaları güncellemek istediğinizden emin misiniz?`,
+        acceptText: "Evet",
+        cancelText: "Hayır",
+        accept: async () => {
+          this.$vs.loading();
+          var token = localStorage.getItem("UserToken");
+          this.$vs.loading();
+          await axios
+            .post(
+              "https://adminapi.d7ksuper.com/api/Page/ReorderPages",
+              requestBody,
+              {
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                  ApiKey: "2120C63E-E82C-42C6-B222-820601C50647",
+                },
+              }
+            )
+            .then((response) => {
+              this.$vs.loading.close();
+              if (response.data == true) {
+                this.$vs.notify({
+                  color: "success",
+                  title: "Başarılı",
+                  text: `Sıralama Başarılı..`,
+                  position: "top-right",
+                });
+
+                this.getData();
+              } else {
+                this.$vs.notify({
+                  title: "Hata",
+                  text: response.data.message,
+                  color: "red",
+                  position: "top-center",
+                });
+              }
+            })
+            .catch((error) => {
+              this.$vs.loading.close();
+              this.$vs.notify({
+                title: "Hata",
+                text:
+                  error.response.data.Message ||
+                  "Güncelleme sırasında hata oluştu",
+                color: "red",
+                position: "top-center",
+              });
+            });
+        },
+      });
+    },
+
     async getData() {
       if (this.$route.params.moduleId == 0) {
         return;
@@ -312,25 +450,25 @@ export default {
       if (this.selectedCustomer.gender == 0) {
         this.selectedGender = {
           genderValue: "Erkek",
-          id: this.selectedCustomer.gender
+          id: this.selectedCustomer.gender,
         };
       } else {
         this.selectedGender = {
           genderValue: "Kadın",
-          id: this.selectedCustomer.gender
+          id: this.selectedCustomer.gender,
         };
       }
 
       this.selectedRole = this.roles.filter(
-        s => s.id == this.selectedCustomer.roleId
+        (s) => s.id == this.selectedCustomer.roleId
       )[0];
     },
     async openPermission(selectedPage) {
       this.$router.push({
         name: "system_component",
         params: {
-          pageId: this.selectedPage.id
-        }
+          pageId: this.selectedPage.id,
+        },
       });
     },
     async getRoles() {
@@ -347,7 +485,7 @@ export default {
       this.pageRequestAdd.moduleId = this.$route.params.moduleId;
       await services
         .post("Page/AddPage", this.pageRequestAdd, this)
-        .then(response => {
+        .then((response) => {
           notify("Sayfa ekleme işlemi başarılı.", "success", 1500);
         });
       this.pageRequestAdd.caption = "";
@@ -359,9 +497,10 @@ export default {
     },
     addIcon(url) {
       window.open(url, "_blank");
-    }
+    },
   },
   components: {
+    DxRowDragging,
     DxDataGrid,
     DxColumn,
     DxGrouping,
@@ -374,7 +513,7 @@ export default {
     DxFilterPanel,
     DxFilterBuilderPopup,
     DxScrolling,
-    "v-select": vSelect
+    "v-select": vSelect,
   },
   mounted() {
     const uData = JSON.parse(localStorage.getItem("UserData"));
@@ -396,7 +535,7 @@ export default {
   },
   beforeDestroy() {
     if (!this.wasSidebarOpen) this.$store.commit("TOGGLE_REDUCE_BUTTON", false);
-  }
+  },
 };
 </script>
 
