@@ -457,7 +457,6 @@ export default {
     },
     async secimYap(satir) {
       this.$vs.loading();
-
       this.kriterler1 = {
         metin1: satir.KOD,
         metin2: satir.ASAMA,
@@ -475,7 +474,6 @@ export default {
                 data: satirlar,
               }),
             });
-
             this.productSource.reload();
           }
         })
@@ -488,7 +486,6 @@ export default {
             position: "top-center",
           });
         });
-      //Uts2StokBulDetay
     },
 
     async malzemeListele() {
