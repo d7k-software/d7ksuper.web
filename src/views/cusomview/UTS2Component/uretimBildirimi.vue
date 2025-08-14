@@ -396,7 +396,12 @@ export default {
             MPSNO: this.mps.EVRAKNO,
             KUTUMIK: this.form.kutuSayisi,
             KUTUICIMIK: this.form.kutuIciMiktar,
-            FIREMIK: this.form.retMiktar,
+            FIREMIK:
+              this.form.retMiktar === null ||
+              this.form.retMiktar === undefined ||
+              this.form.retMiktar === ""
+                ? 0
+                : this.form.retMiktar,
             HATAKOD: this.form.hataKod,
             FIRMA: this.form.musteri,
             L1: this.form.adres1,
