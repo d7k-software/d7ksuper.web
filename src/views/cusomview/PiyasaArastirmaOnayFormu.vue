@@ -4,21 +4,11 @@
       <div class="vx-col w-full lg:w-4/12">
         <!-- flex + gap ile butonlar -->
         <div class="flex flex-wrap items-center gap-4">
-          <vs-radio
-            class="w-full sm:w-48"
-            color="success"
-            v-model="acikkapali"
-            vs-value="A"
-          >
+          <vs-radio class="w-full sm:w-48" color="success" v-model="acikkapali" vs-value="A">
             Onay Bekleyenler
           </vs-radio>
 
-          <vs-radio
-            class="w-full sm:w-44"
-            color="danger"
-            v-model="acikkapali"
-            vs-value="OK"
-          >
+          <vs-radio class="w-full sm:w-44" color="danger" v-model="acikkapali" vs-value="OK">
             Onaylananlar
           </vs-radio>
         </div>
@@ -27,49 +17,23 @@
       <div class="vx-col w-full lg:w-6/12"></div>
 
       <div class="vx-col w-full lg:w-2/12">
-        <vs-button
-          class="w-full lg:float-right lg:ml-1 -mt-3"
-          @click="ListeleClick"
-        >
+        <vs-button class="w-full lg:float-right lg:ml-1 -mt-3" @click="ListeleClick">
           LİSTELE & YENİLE
         </vs-button>
       </div>
     </div>
     <div class="vx-row w-full" style="margin-top: 10px">
       <div class="vx-col w-full">
-        <DxDataGrid
-          :data-source="dataSource"
-          :columns="columns"
-          :word-wrap-enabled="true"
-          :show-borders="true"
-          :show-row-lines="true"
-          :show-column-lines="true"
-          :row-alternation-enabled="true"
-          :allow-column-reordering="true"
-          :allow-column-resizing="true"
-          :column-auto-width="true"
-          :remote-operations="false"
-          column-resizing-mode="widget"
-          :column-min-width="50"
-          key-expr="ID"
-          @option-changed="onOptionChanged"
-          :selected-row-keys="selectedItemKeys"
-          @selection-changed="selectionChanged"
-          @context-menu-preparing="onContextMenuPreparing"
-        >
+        <DxDataGrid :data-source="dataSource" :columns="columns" :word-wrap-enabled="true" :show-borders="true"
+          :show-row-lines="true" :show-column-lines="true" :row-alternation-enabled="true"
+          :allow-column-reordering="true" :allow-column-resizing="true" :column-auto-width="true"
+          :remote-operations="false" column-resizing-mode="widget" :column-min-width="50" key-expr="ID"
+          @option-changed="onOptionChanged" :selected-row-keys="selectedItemKeys" @selection-changed="selectionChanged"
+          @context-menu-preparing="onContextMenuPreparing">
           <DxSelection mode="single" />
-          <DxStateStoring
-            :enabled="true"
-            type="custom"
-            :custom-load="loadLayout"
-            :custom-save="saveLayout"
-          />
+          <DxStateStoring :enabled="true" type="custom" :custom-load="loadLayout" :custom-save="saveLayout" />
           <DxPaging :page-size="10" />
-          <DxPager
-            :show-page-size-selector="true"
-            allowed-page-sizes="30"
-            :show-info="true"
-          />
+          <DxPager :show-page-size-selector="true" allowed-page-sizes="30" :show-info="true" />
           <DxColumnFixing :enabled="true" />
           <DxColumnChooser :enabled="true" />
           <DxGroupPanel :visible="true" />
@@ -80,35 +44,16 @@
           <DxExport :enabled="true" :allow-export-selected-data="true" />
           <template #template1="{ data }">
             <div class="flex flex-wrap" style="float: left">
-              <vs-button
-                color="warning"
-                style="padding: 0.1rem 1rem !important; width: 80px"
-                @click="detayGit(data)"
-              >
-                <vs-avatar
-                  style="height: 100%"
-                  icon-pack="feather"
-                  icon="icon-edit"
-                />Detay
+              <vs-button color="warning" style="padding: 0.1rem 1rem !important; width: 80px" @click="detayGit(data)">
+                <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-edit" />Detay
               </vs-button>
             </div>
           </template>
           <template #template2="{ data }">
-            <div
-              v-if="data.data.ONAYSUNUM === 0"
-              class="flex flex-wrap"
-              style="float: left"
-            >
-              <vs-button
-                color="primary"
-                style="padding: 0.1rem 1rem !important; width: 80px"
-                @click="onayaGonder(data)"
-              >
-                <vs-avatar
-                  style="height: 100%"
-                  icon-pack="feather"
-                  icon="icon-send"
-                />
+            <div v-if="data.data.ONAYSUNUM === 0" class="flex flex-wrap" style="float: left">
+              <vs-button color="primary" style="padding: 0.1rem 1rem !important; width: 80px"
+                @click="onayaGonder(data)">
+                <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-send" />
                 Gönder
               </vs-button>
             </div>
@@ -118,29 +63,21 @@
         </DxDataGrid>
       </div>
     </div>
-    <vs-popup
-      fullscreen
-      class="holamundo"
-      title="Satınalma sipariş detayları"
-      :active.sync="popupDetay"
-      style="z-index: 10 !important"
-    >
+    <vs-popup fullscreen class="holamundo" title="Satınalma sipariş detayları" :active.sync="popupDetay"
+      style="z-index: 10 !important">
       <div class="vx-row" style="margin: auto">
         <vs-table :data="detaySatirlar" class="table-dark-inverted col-borders">
           <template slot="thead">
             <vs-th>#</vs-th>
+            <vs-th>Proje</vs-th>
             <vs-th>Malzeme</vs-th>
             <vs-th>Miktar</vs-th>
             <vs-th>Son Alım</vs-th>
 
             <!-- 👇 Dinamik tedarikçi başlıkları -->
             <!-- thead – düzeltilmiş dinamik başlık -->
-            <vs-th
-              v-for="col in tedarikciCols"
-              :key="'th' + col.idx"
-              :style="{ width: col.width || '140px' }"
-              class="p-0 text-center"
-            >
+            <vs-th v-for="col in tedarikciCols" :key="'th' + col.idx" :style="{ width: col.width || '140px' }"
+              class="p-0 text-center">
               <!-- Kök div tam genişlik, dikey hizalama -->
               <div class="flex flex-col items-center w-full px-1 py-1">
                 <!-- 1) Tedarikçi adı -->
@@ -149,9 +86,7 @@
                 </span>
 
                 <!-- 2) Alt bar: Birim | Toplam (eşit 2 sütun) -->
-                <div
-                  class="grid grid-cols-3 w-full text-[10px] text-gray-500 border-t mt-1 pt-1"
-                >
+                <div class="grid grid-cols-3 w-full text-[10px] text-gray-500 border-t mt-1 pt-1">
                   <span class="text-center">Birim</span>
                   <span class="text-center">Toplam</span>
                   <span class="text-center">Not</span>
@@ -164,11 +99,23 @@
             <vs-tr :key="i" v-for="(row, i) in data">
               <vs-td>{{ i + 1 }}</vs-td>
 
+              <!-- 🆕 Proje (Ad + No) -->
+              <vs-td>
+                <div class="leading-tight whitespace-normal">
+                  <!-- <div class="font-semibold">
+                    {{ row.CHPROJENO || '—' }}
+                  </div> -->
+                  <div class="text-xs text-gray-600">
+                    {{ row.CHPROJEAD || '' }}
+                  </div>
+                </div>
+              </vs-td>
+
               <!-- Kod + Ad -->
               <vs-td>
                 <div class="leading-tight whitespace-normal">
-                  <div class="font-semibold">{{ row.KOD }}</div>
-                  <div class="text-xs text-gray-600">{{ row.AD }}</div>
+                  <div class="font-semibold">{{ row.AD }}</div>
+                  <div class="text-xs text-gray-600">{{ row.KOD }}</div>
                 </div>
               </vs-td>
 
@@ -183,37 +130,27 @@
               </vs-td>
 
               <!-- 🆕 4 tedarikçi kolonu -->
-              <vs-td
-                v-for="col in tedarikciCols"
-                :key="'td' + col.idx + '-' + row.ID"
-                :style="{ width: col.width }"
-                class="whitespace-nowrap px-1"
-              >
+              <vs-td v-for="col in tedarikciCols" :key="'td' + col.idx + '-' + row.ID" :style="{ width: col.width }"
+                class="whitespace-nowrap px-1">
                 <!-- Eğer fiyat varsa üçlü grid -->
-                <div
-                  v-if="row[col.fiyatKey] != null"
-                  class="grid grid-cols-3 gap-x-1 leading-tight items-center min-w-0"
-                >
+                <div v-if="row[col.fiyatKey] != null"
+                  class="grid grid-cols-3 gap-x-1 leading-tight items-center min-w-0">
                   <!-- Birim fiyat -->
                   <span class="text-center">
                     {{ row[col.fiyatKey] }} {{ row[col.pbKey] }}
                   </span>
 
                   <!-- Toplam -->
-                  <span
-                    :style="
-                      isBest(row, col)
-                        ? {
-                            background: '#d1fadf',
-                            color: '#065f46',
-                            fontWeight: '600',
-                            padding: '0 3px',
-                            borderRadius: '3px',
-                          }
-                        : {}
-                    "
-                    class="text-center"
-                  >
+                  <span :style="isBest(row, col)
+                      ? {
+                        background: '#d1fadf',
+                        color: '#065f46',
+                        fontWeight: '600',
+                        padding: '0 3px',
+                        borderRadius: '3px',
+                      }
+                      : {}
+                    " class="text-center">
                     {{
                       (row[col.fiyatKey] * row.SF_MIKTAR).toLocaleString(
                         "tr-TR",
@@ -226,19 +163,12 @@
                   </span>
 
                   <!-- NOT1 edit alanı -->
-                  <vs-input
-                    v-model="row[col.notKey]"
-                    placeholder=""
-                    size="small"
-                    class="text-xs px-0 w-full min-w-0"
-                    style="color: #2563eb"
-                  />
+                  <vs-input v-model="row[col.notKey]" placeholder="" size="small" class="text-xs px-0 w-full min-w-0"
+                    style="color: #2563eb" />
                 </div>
 
                 <!-- fiyat yoksa tire -->
-                <span v-else class="block w-full text-center text-gray-400"
-                  >—</span
-                >
+                <span v-else class="block w-full text-center text-gray-400">—</span>
               </vs-td>
             </vs-tr>
 
@@ -246,25 +176,20 @@
               <!-- Boş bırakmak istediğiniz hücreler -->
               <vs-td></vs-td>
               <!-- # sütunu -->
-              <vs-td colspan="3" class="text-right pr-2">Dip Toplam</vs-td>
+              <vs-td colspan="4" class="text-right pr-2">Dip Toplam</vs-td>
 
               <!-- Her tedarikçi için toplam -->
-              <vs-td
-                v-for="col in tedarikciCols"
-                :key="'tot' + col.idx"
-                :style="{
-                  width: col.width,
-                  /* en ucuz kolonsa mavi arka plan + koyu mavi yazı */
-                  ...(cheapestDipIdx === col.idx
-                    ? {
-                        background: '#e0f2fe',
-                        color: '#0369a1',
-                        fontWeight: '600',
-                      }
-                    : {}),
-                }"
-                class="text-right px-1"
-              >
+              <vs-td v-for="col in tedarikciCols" :key="'tot' + col.idx" :style="{
+                width: col.width,
+                /* en ucuz kolonsa mavi arka plan + koyu mavi yazı */
+                ...(cheapestDipIdx === col.idx
+                  ? {
+                    background: '#e0f2fe',
+                    color: '#0369a1',
+                    fontWeight: '600',
+                  }
+                  : {}),
+              }" class="text-right px-1">
                 <template v-if="dipToplamlar[col.idx].tutar">
                   {{
                     dipToplamlar[col.idx].tutar.toLocaleString("tr-TR", {
@@ -273,32 +198,19 @@
                   }}
                   {{ dipToplamlar[col.idx].pb }}
                 </template>
-                <span v-else class="block w-full text-center text-gray-400"
-                  >—</span
-                >
+                <span v-else class="block w-full text-center text-gray-400">—</span>
               </vs-td>
             </vs-tr>
 
-            <vs-tr
-              class="bg-gray-100"
-              v-if="selectedRow && selectedRow.ONAYSUNUM !== 0"
-            >
+            <vs-tr class="bg-gray-100" v-if="selectedRow && selectedRow.ONAYSUNUM !== 0">
               <vs-td></vs-td>
               <vs-td colspan="3" class="text-right pr-2">Tedarikçi seçin</vs-td>
 
               <!-- her tedarikçi için bir buton -->
-              <vs-td
-                v-for="col in tedarikciCols"
-                :key="'sel' + col.idx"
-                :style="{ width: col.width }"
-                class="text-center"
-              >
-                <vs-button
-                  size="small"
-                  color="primary"
-                  :disabled="!col.tedarikciKodu"
-                  @click="chooseTedarikci(col.tedarikciKodu)"
-                >
+              <vs-td v-for="col in tedarikciCols" :key="'sel' + col.idx" :style="{ width: col.width }"
+                class="text-center">
+                <vs-button size="small" color="primary" :disabled="!col.tedarikciKodu"
+                  @click="chooseTedarikci(col.tedarikciKodu)">
                   Onay
                 </vs-button>
               </vs-td>
@@ -309,9 +221,7 @@
 
       <div class="vx-row mt-4">
         <div class="vx-col w-full text-right pr-4">
-          <vs-button color="success" @click="saveNotes"
-            >Notları Kaydet</vs-button
-          >
+          <vs-button color="success" @click="saveNotes">Notları Kaydet</vs-button>
         </div>
       </div>
     </vs-popup>
