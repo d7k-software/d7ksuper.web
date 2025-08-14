@@ -355,16 +355,6 @@ export default {
   },
   methods: {
     async onayla() {
-      if (this.form.musteri == "" || this.form.musteri == null) {
-        this.$vs.notify({
-          title: "Hata",
-          text: "Müşteri Boş Olamaz Zorunlu..!",
-          color: "danger",
-          position: "top-center",
-          time: 4000,
-        });
-        return;
-      }
       if (
         (!this.form.kutuIciMiktar || this.form.kutuIciMiktar == 0) &&
         (!this.form.retMiktar || this.form.retMiktar == 0)
@@ -757,6 +747,7 @@ export default {
       this.form.adres1 = null;
       this.form.adres2 = null;
       this.form.adres3 = null;
+      this.form.musteri = null;
     },
     async adresSec(satir) {
       this.form.adres1 = satir.L1;
