@@ -571,9 +571,10 @@ export default {
     },
     search(loading, search) {
       this.kriterler1 = {
-        metin1: search,
+        metin1: search ? search.toUpperCase() : "",
         queryKey: "Uts2TezgahList",
       };
+
       this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then((res) => {

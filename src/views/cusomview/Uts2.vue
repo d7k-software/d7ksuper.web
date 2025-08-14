@@ -1443,6 +1443,32 @@
           </div>
         </div>
       </b-tab>
+      <b-tab title="Ürün Bul" title-link-class="disabled-tab">
+        <div class="vx-row mt-2">
+          <div class="vx-col w-full lg:w-1/12">
+            <vs-button
+              block
+              @click="backButton()"
+              color="dark"
+              class="w-full"
+              size="small"
+              icon-pack="feather"
+              icon="icon-arrow-left"
+            >
+              Geri
+            </vs-button>
+          </div>
+        </div>
+        <div class="vx-row mt-2" v-if="urunBulTransferTezgah">
+          <div class="vx-col w-full">
+            <urun-bul
+              @some-event="backButton"
+              :makine="urunBulTransferTezgah"
+              :veri="urunBulTransferSatirlar"
+            />
+          </div>
+        </div>
+      </b-tab>
     </b-tabs>
     <vs-popup title="Malzeme Transfer" :active.sync="malzemePopup">
       <div class="vx-row mt-2 mb-6">
@@ -1622,6 +1648,16 @@
             Kalite Rapor
           </vs-button>
         </div>
+        <div class="vx-col w-full lg:w-2/12">
+          <vs-button
+            style="height: 60px"
+            color="dark"
+            class="w-full"
+            @click="urunBulTransfer()"
+          >
+            Ürün Bul Transfer Et
+          </vs-button>
+        </div>
       </div>
     </vs-popup>
   </div>
@@ -1674,8 +1710,10 @@ import uretimBildirimi from "./UTS2Component/uretimBildirimi.vue";
 import kucukEtiket from "./UTS2Component/kucukEtiket.vue";
 import etiketBolme from "./UTS2Component/etiketBolme.vue";
 import etiketGoruntule from "./UTS2Component/etiketGoruntule.vue";
+import urunBul from "./UTS2Component/urunBul.vue";
 export default {
   components: {
+    urunBul,
     etiketGoruntule,
     etiketBolme,
     kucukEtiket,
@@ -1867,6 +1905,8 @@ export default {
       kucukEtiketVeri: null,
       //
       etiketGoruntuleTezgah: null,
+      urunBulTransferTezgah: null,
+      urunBulTransferSatirlar: null,
     };
   },
   created() {
@@ -2037,14 +2077,41 @@ export default {
       //Uts2MlzTrsStok01Getir
     },
     //
+    async urunBulTransfer() {
+      if (this.requestModel.TEZGAHKOD == "") {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Tezgah Boş Olamaz...!",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+      var satirlar = this.dataSource.store()._array;
+      if (satirlar.length == 0) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Çalışan İş Bulunamadı...!",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+      this.urunBulTransferTezgah = this.requestModel;
+      this.urunBulTransferSatirlar = satirlar[0];
+      this.digerPopup = false;
+      this.activeTabIndex = 11;
+    },
     async kaliteRapor() {
       var satirlar = this.dataSource.store()._array;
       if (satirlar.length == 0) {
+        this.digerPopup = false;
         this.activeTabIndex = 3;
         this.kaliteRaporModel = this.requestModel;
       } else {
         this.kaliteRaporMPS = satirlar[0];
         this.kaliteRaporModel = this.requestModel;
+        this.digerPopup = false;
         this.activeTabIndex = 3;
       }
     },
@@ -3131,6 +3198,8 @@ export default {
       this.kucukEtiketTezgah = null;
       this.kucukEtiketMps = null;
       this.etiketGoruntuleTezgah = null;
+      this.urunBulTransferTezgah = null;
+      this.urunBulTransferSatirlar = null;
     },
     // VARDIYA BASLANGIC
     async vardiyaBaslatBitir() {
