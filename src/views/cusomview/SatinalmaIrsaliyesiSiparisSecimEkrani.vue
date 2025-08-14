@@ -359,15 +359,22 @@ export default {
     },
     async AtamakIcinSecim() {
       var satirdata = this.secilililer;
-
-      // emitter.emit("EvragaEkleSTOK29", satirdata);
-      // emitter.emit("SayfaDegis", 0);
-      this.$store
-        .dispatch("platformSettingsStore/tabFind", "Satınalmaİrsaliyesi")
-        .then((tabIndex) => {
-          emitter.emit("EvragaEkleSTOK29", satirdata);
-          emitter.emit("SayfaDegis", tabIndex);
-        });
+      if (satirdata != null) {
+        if (satirdata.length > 0) {
+          this.$store
+            .dispatch("platformSettingsStore/tabFind", "Satınalmaİrsaliyesi")
+            .then((tabIndex) => {
+              emitter.emit("SayfaDegis", tabIndex);
+              emitter.emit("EvragaEkleSTOK29", satirdata);
+            });
+        } else {
+          notify("Seçili Satır Bulunamadı...", "error", 2500);
+          return;
+        }
+      } else {
+        notify("Seçili Satır Bulunamadı...", "error", 2500);
+        return;
+      }
     },
     async saveLayout(state) {
       state.columns.forEach((element) => {
