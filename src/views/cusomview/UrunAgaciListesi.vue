@@ -1,29 +1,41 @@
 <template>
   <div class>
     <div class="vx-row">
-      <div class="vx-col w-full lg:w-2/12" style="float: right; margin-top: 19px">
+      <div
+        class="vx-col w-full lg:w-2/12"
+        style="float: right; margin-top: 19px"
+      >
         <vs-button
-          v-if="guncellemeyetkiBilgisi=='var'"
+          v-if="guncellemeyetkiBilgisi == 'var'"
           class="w-full"
           color="warning"
           @click="hammaddeDegistir()"
-        >Seçilen Hammaddeleri Değiştir - {{rowCountHammadde}}</vs-button>
+          >Seçilen Hammaddeleri Değiştir - {{ rowCountHammadde }}</vs-button
+        >
       </div>
-      <div class="vx-col w-full lg:w-2/12" style="float: right; margin-top: 19px">
+      <div
+        class="vx-col w-full lg:w-2/12"
+        style="float: right; margin-top: 19px"
+      >
         <vs-button
-          v-if="guncellemeyetkiBilgisi=='var'"
+          v-if="guncellemeyetkiBilgisi == 'var'"
           class="w-full"
           color="danger"
           @click="tezgahOperasyonDegistir()"
-        >Seçilen Operasyonları Değiştir - {{rowCountOperasyon}}</vs-button>
+          >Seçilen Operasyonları Değiştir - {{ rowCountOperasyon }}</vs-button
+        >
       </div>
-      <div class="vx-col w-full lg:w-2/12" style="float: right; margin-top: 19px">
+      <div
+        class="vx-col w-full lg:w-2/12"
+        style="float: right; margin-top: 19px"
+      >
         <vs-button
           class="w-full"
           color="success"
           @click="clearSelection()"
-          v-if="guncellemeyetkiBilgisi=='var'"
-        >Seçilenleri Temizle</vs-button>
+          v-if="guncellemeyetkiBilgisi == 'var'"
+          >Seçilenleri Temizle</vs-button
+        >
       </div>
       <div class="vx-col w-full lg:w-4/12"></div>
       <div class="vx-col w-full lg:w-2/12" style="float: right !important">
@@ -34,11 +46,15 @@
           icon-pack="feather"
           icon="icon-refresh-ccw"
           @click="listele()"
-        >Listele</vs-button>
+          >Listele</vs-button
+        >
       </div>
     </div>
 
-    <div class="vx-row w-full" style="width: 100%; margin: 0px; margin-top: 15px !important">
+    <div
+      class="vx-row w-full"
+      style="width: 100%; margin: 0px; margin-top: 15px !important"
+    >
       <div class="vx-col w-full" style="width: 100%; padding-left: 5px">
         <DxDataGrid
           :data-source="dataSource"
@@ -89,7 +105,10 @@
           <template #islem="{ data }">
             <div class="vx-row" style="margin: auto; width: 120px; float: left">
               <div class="vx-col w-full lg:w-6/12">
-                <vx-tooltip text="Ürün Bilgileri" style="margin-left: 5px; margin-right: 5px">
+                <vx-tooltip
+                  text="Ürün Bilgileri"
+                  style="margin-left: 5px; margin-right: 5px"
+                >
                   <vs-button
                     radius
                     size="small"
@@ -105,7 +124,7 @@
                 <vx-tooltip
                   text="Ürün Sil"
                   style="margin-right: 5px"
-                  v-if="guncellemeyetkiBilgisi=='var'"
+                  v-if="guncellemeyetkiBilgisi == 'var'"
                 >
                   <vs-button
                     radius
@@ -123,8 +142,12 @@
         </DxDataGrid>
       </div>
     </div>
-    <vs-popup class="holamundo" title="Hammadde Seçme Ekranı" :active.sync="popupAdd">
-      <div class="vx-row mt-1 mb-5" style="height:300px">
+    <vs-popup
+      class="holamundo"
+      title="Hammadde Seçme Ekranı"
+      :active.sync="popupAdd"
+    >
+      <div class="vx-row mt-1 mb-5" style="height: 300px">
         <div class="vx-col w-full lg:w-9/12">
           <label>Hammadde Seçimi</label>
           <v-select
@@ -136,16 +159,24 @@
           >
             <template slot="no-options">Ürün ara..</template>
             <template slot="option" slot-scope="option">
-              <div class="d-center">{{ option["KOD"] }} - {{ option["AD"] }}</div>
+              <div class="d-center">
+                {{ option["KOD"] }} - {{ option["AD"] }}
+              </div>
             </template>
             <template slot="selected-option" slot-scope="option">
-              <div class="selected d-center">{{ option["KOD"] }} - {{ option["AD"] }}</div>
+              <div class="selected d-center">
+                {{ option["KOD"] }} - {{ option["AD"] }}
+              </div>
             </template>
           </v-select>
         </div>
         <div class="vx-col w-full lg:w-3/12">
           <label>Miktar</label>
-          <vs-input v-model="hammaddeMiktari" type="number" class="w-full"></vs-input>
+          <vs-input
+            v-model="hammaddeMiktari"
+            type="number"
+            class="w-full"
+          ></vs-input>
         </div>
       </div>
 
@@ -157,11 +188,16 @@
             icon-pack="feather"
             class="w-full"
             @click="hammaddeDegistirSend()"
-          >Seçili Hammaddeleri Değiştir</vs-button>
+            >Seçili Hammaddeleri Değiştir</vs-button
+          >
         </div>
       </div>
     </vs-popup>
-    <vs-popup class="holamundo" title="Tezgah Seçme Ekranı" :active.sync="popup2Add">
+    <vs-popup
+      class="holamundo"
+      title="Tezgah Seçme Ekranı"
+      :active.sync="popup2Add"
+    >
       <div class="vx-row mt-1 mb-5">
         <div class="vx-col w-full">
           <label>Tezgah Seçiniz</label>
@@ -218,10 +254,14 @@
           </v-select>
         </div>
       </div>
-      <div class="vx-row full" style="height:300px">
+      <div class="vx-row full" style="height: 300px">
         <div class="vx-col w-full lg:w-3/12">
           <label>Süre (Saat)</label>
-          <vs-input v-model="operasyonSaat" type="number" class="w-full"></vs-input>
+          <vs-input
+            v-model="operasyonSaat"
+            type="number"
+            class="w-full"
+          ></vs-input>
         </div>
       </div>
       <div class="vx-row full">
@@ -233,7 +273,8 @@
             icon-pack="feather"
             class="lg:w-full"
             @click="tezgahOperasyonDegistirSend()"
-          >Seçili Operasyon ve Tezgah Değiştir</vs-button>
+            >Seçili Operasyon ve Tezgah Değiştir</vs-button
+          >
         </div>
       </div>
     </vs-popup>
@@ -255,7 +296,7 @@ import {
   DxPaging,
   DxEditing,
   DxStateStoring,
-  DxSelection
+  DxSelection,
 } from "devextreme-vue/data-grid";
 import "vue-form-wizard/dist/vue-form-wizard.min.css";
 import "flatpickr/dist/flatpickr.css";
@@ -285,7 +326,7 @@ export default {
     DxPaging,
     DxEditing,
     DxStateStoring,
-    DxSelection
+    DxSelection,
   },
   data() {
     return {
@@ -294,8 +335,8 @@ export default {
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       }),
       BOMU01ET: {
         EVRAKNO: "",
@@ -310,7 +351,7 @@ export default {
         BOMREC_OPERASYON: "",
         IMLAD: "",
         BOMREC_KAYNAK0: "",
-        IUNIT: ""
+        IUNIT: "",
       },
       kriterler1: {},
       oncekievrakno: "",
@@ -335,7 +376,7 @@ export default {
           caption: "ID",
           dataField: "ID",
           dataType: "string",
-          visible: false
+          visible: false,
         },
         {
           visibleIndex: 1,
@@ -344,7 +385,7 @@ export default {
           dataType: "string",
           visible: true,
           allowEditing: false,
-          alignment: "left"
+          alignment: "left",
         },
         {
           visibleIndex: 2,
@@ -353,7 +394,7 @@ export default {
           dataType: "string",
           visible: true,
           allowEditing: false,
-          alignment: "left"
+          alignment: "left",
         },
         {
           visibleIndex: 3,
@@ -362,7 +403,7 @@ export default {
           dataType: "string",
           visible: true,
           allowEditing: false,
-          alignment: "left"
+          alignment: "left",
         },
         {
           visibleIndex: 4,
@@ -371,7 +412,7 @@ export default {
           dataType: "string",
           visible: true,
           allowEditing: false,
-          alignment: "left"
+          alignment: "left",
         },
         {
           visibleIndex: 5,
@@ -380,7 +421,7 @@ export default {
           dataType: "string",
           visible: true,
           allowEditing: false,
-          alignment: "left"
+          alignment: "left",
         },
         {
           visibleIndex: 6,
@@ -389,7 +430,7 @@ export default {
           dataType: "string",
           visible: true,
           allowEditing: false,
-          alignment: "left"
+          alignment: "left",
         },
         {
           visibleIndex: 7,
@@ -398,7 +439,7 @@ export default {
           dataType: "string",
           visible: true,
           allowEditing: false,
-          alignment: "left"
+          alignment: "left",
         },
         {
           visibleIndex: 8,
@@ -407,7 +448,7 @@ export default {
           dataType: "string",
           visible: true,
           allowEditing: false,
-          alignment: "left"
+          alignment: "left",
         },
         {
           visibleIndex: 9,
@@ -416,7 +457,7 @@ export default {
           dataType: "string",
           visible: true,
           allowEditing: false,
-          alignment: "left"
+          alignment: "left",
         },
         {
           visibleIndex: 10,
@@ -426,7 +467,7 @@ export default {
           visible: true,
           allowEditing: false,
           alignment: "left",
-          width: "110px"
+          width: "110px",
         },
         {
           visibleIndex: 11,
@@ -435,7 +476,7 @@ export default {
           dataType: "string",
           visible: true,
           allowEditing: false,
-          alignment: "left"
+          alignment: "left",
         },
         {
           visibleIndex: 12,
@@ -446,7 +487,7 @@ export default {
           allowEditing: true,
           format: "#,##0.###",
           width: "130px",
-          alignment: "right"
+          alignment: "right",
         },
         {
           visibleIndex: 13,
@@ -454,7 +495,7 @@ export default {
           dataField: "IUNIT",
           visible: true,
           allowEditing: false,
-          alignment: "right"
+          alignment: "right",
         },
         {
           visibleIndex: 14,
@@ -463,9 +504,9 @@ export default {
           allowEditing: false,
           cellTemplate: "islem",
           fixedPosition: "right",
-          fixed: "true"
-        }
-      ]
+          fixed: "true",
+        },
+      ],
     };
   },
 
@@ -496,12 +537,12 @@ export default {
           metin3: this.secilenOperasyon.KOD.trim(),
           metin4: satirlar[i].EVRAKNO.trim(),
           metin5: satirlar[i].TRNUM.trim(),
-          queryKey: "Bomu01TTezgahOperasyonGuncelle"
+          queryKey: "Bomu01TTezgahOperasyonGuncelle",
         };
 
         await this.$http
           .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-          .then(response => {
+          .then((response) => {
             if (response.status == 200) {
               satirlar[i].BOMREC_KAYNAK0 = this.operasyonSaat;
               satirlar[i].IMLAD = this.secilenOperasyon.AD;
@@ -510,20 +551,20 @@ export default {
               satirlar[i].AD = this.secilenTezgah.AD;
             }
           })
-          .catch(error => {
+          .catch((error) => {
             this.$vs.loading.close();
             this.$vs.notify({
               title: "Hata",
               text: error.response.data.Message,
               color: "red",
-              position: "top-center"
+              position: "top-center",
             });
           });
       }
       this.$vs.notify({
         color: "success",
         title: "Başarılı",
-        text: "Toplu Operasyon ve Tezgah Değişikliği Başarılı"
+        text: "Toplu Operasyon ve Tezgah Değişikliği Başarılı",
       });
       this.$vs.loading.close();
       this.popup2Add = false;
@@ -586,35 +627,33 @@ export default {
           metin2: this.secilenHammadde.KOD.trim(),
           metin3: this.selectedRowsHammadde[i].EVRAKNO.trim(),
           metin4: this.selectedRowsHammadde[i].TRNUM.trim(),
-          queryKey: "Bomu01THammaddeGuncelle"
+          queryKey: "Bomu01THammaddeGuncelle",
         };
         await this.$http
           .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-          .then(response => {
+          .then((response) => {
             if (response.status == 200) {
-              this.selectedRowsHammadde[
-                i
-              ].BOMREC_KAYNAKCODE = this.secilenHammadde.KOD;
+              this.selectedRowsHammadde[i].BOMREC_KAYNAKCODE =
+                this.secilenHammadde.KOD;
               this.selectedRowsHammadde[i].AD = this.secilenHammadde.AD;
-              this.selectedRowsHammadde[
-                i
-              ].BOMREC_KAYNAK0 = this.hammaddeMiktari;
+              this.selectedRowsHammadde[i].BOMREC_KAYNAK0 =
+                this.hammaddeMiktari;
             }
           })
-          .catch(error => {
+          .catch((error) => {
             this.$vs.loading.close();
             this.$vs.notify({
               title: "Hata",
               text: error.response.data.Message,
               color: "red",
-              position: "top-center"
+              position: "top-center",
             });
           });
       }
       this.$vs.notify({
         color: "success",
         title: "Başarılı",
-        text: "Toplu Hammadde Değişikliği Başarılı"
+        text: "Toplu Hammadde Değişikliği Başarılı",
       });
       this.$vs.loading.close();
       this.popupAdd = false;
@@ -647,32 +686,32 @@ export default {
           this.kriterler1 = {
             metin1: satir.EVRAKNO.trim(),
             metin2: satir.TRNUM.trim(),
-            queryKey: "Bomu01TSatirSil"
+            queryKey: "Bomu01TSatirSil",
           };
           await this.$http
             .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-            .then(async response => {
+            .then(async (response) => {
               if (response.status == 200) {
                 this.$vs.notify({
                   color: "success",
                   title: "Başarılı",
-                  text: "Silme İşlemi Başarılı"
+                  text: "Silme İşlemi Başarılı",
                 });
                 this.$vs.loading.close();
                 this.dataSource.store().remove(satir.ID);
                 this.dataSource.reload();
               }
             })
-            .catch(error => {
+            .catch((error) => {
               this.$vs.loading.close();
               this.$vs.notify({
                 title: "Hata",
                 text: error.response.data.Message,
                 color: "red",
-                position: "top-center"
+                position: "top-center",
               });
             });
-        }
+        },
       });
     },
     async editRecord(e) {
@@ -684,27 +723,27 @@ export default {
             metin1: miktar.toString(),
             metin2: e.data.EVRAKNO.trim(),
             metin3: e.data.TRNUM.trim(),
-            queryKey: "Bomu01TMiktarGuncelle"
+            queryKey: "Bomu01TMiktarGuncelle",
           };
           await this.$http
             .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-            .then(async response => {
+            .then(async (response) => {
               if (response.status == 200) {
                 this.$vs.notify({
                   color: "success",
                   title: "Başarılı",
-                  text: "Miktar Güncelleme Başarılı"
+                  text: "Miktar Güncelleme Başarılı",
                 });
                 this.$vs.loading.close();
               }
             })
-            .catch(error => {
+            .catch((error) => {
               this.$vs.loading.close();
               this.$vs.notify({
                 title: "Hata",
                 text: error.response.data.Message,
                 color: "red",
-                position: "top-center"
+                position: "top-center",
               });
             });
         }
@@ -726,9 +765,9 @@ export default {
     },
 
     async saveLayout(state) {
-      state.columns.forEach(element => {
+      state.columns.forEach((element) => {
         var column_custom_ref = this.columns.filter(
-          x => x.dataField == element.dataField
+          (x) => x.dataField == element.dataField
         )[0];
         if (column_custom_ref.cellTemplate != null)
           element.cellTemplate = column_custom_ref.cellTemplate;
@@ -744,7 +783,7 @@ export default {
       for (var i = 0; i < this.columns.length; i++) {
         if (this.columns[i].allowEditing != undefined) {
           var satir = state.columns.filter(
-            s => s.dataField == this.columns[i].dataField
+            (s) => s.dataField == this.columns[i].dataField
           );
 
           if (satir != null) {
@@ -758,7 +797,7 @@ export default {
       var request = {
         userId: userId,
         componentKey: compKey,
-        settingText: JSON.stringify(state.columns)
+        settingText: JSON.stringify(state.columns),
       };
       var response = await this.$http.post(
         "v1/UserSetting/AddSettingByComponent",
@@ -769,26 +808,26 @@ export default {
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       });
       this.$vs.loading();
       this.kriterler1 = {
         queryKey:
-          "Bomu01ETSatirlariGetir" /* ÜRÜN AĞACI LİSTELE EVRAK SATIR TOPLU GETİRME */
+          "Bomu01ETSatirlariGetir" /* ÜRÜN AĞACI LİSTELE EVRAK SATIR TOPLU GETİRME */,
       };
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then(async response => {
+        .then(async (response) => {
           if (response.status == 200) {
             this.$vs.notify({
               color: "success",
               title: "Başarılı",
-              text: "İşlem Başarılı"
+              text: "İşlem Başarılı",
             });
 
             var satirlar = JSON.parse(response.data.data.dataJson);
-            satirlar.forEach(or => {
+            satirlar.forEach((or) => {
               this.dataSource
                 .store()
                 .insert(or)
@@ -798,13 +837,13 @@ export default {
             this.$vs.loading.close();
           }
         })
-        .catch(error => {
+        .catch((error) => {
           this.$vs.loading.close();
           this.$vs.notify({
             title: "Hata",
             text: error.response.data.Message,
             color: "red",
-            position: "top-center"
+            position: "top-center",
           });
         });
     },
@@ -825,11 +864,11 @@ export default {
     urunsearch(loading, search, vm) {
       this.kriterler1 = {
         metin1: search,
-        queryKey: "Bomu01UrunkodAdSource"
+        queryKey: "Bomu01UrunkodAdSource",
       };
       this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then(res => {
+        .then((res) => {
           vm.hammaddeler = JSON.parse(res.data.data.dataJson);
           loading(false);
         });
@@ -844,11 +883,11 @@ export default {
     tezgahsearch(loading, search, vm) {
       this.kriterler1 = {
         metin1: search,
-        queryKey: "TezgahkodAdSource"
+        queryKey: "TezgahkodAdSource",
       };
       this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then(res => {
+        .then((res) => {
           vm.tezgahlar = JSON.parse(res.data.data.dataJson);
           loading(false);
         });
@@ -863,11 +902,11 @@ export default {
     operasyonsearch(loading, search, vm) {
       this.kriterler1 = {
         metin1: search,
-        queryKey: "OperasyonkodAdSource" /* değişecek */
+        queryKey: "OperasyonkodAdSource" /* değişecek */,
       };
       this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then(res => {
+        .then((res) => {
           vm.operasyonlar = JSON.parse(res.data.data.dataJson);
           loading(false);
         });
@@ -877,9 +916,9 @@ export default {
       var customerIdCode = userData.companies[0].customerId;
       this.$http
         .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
-        .then(cevapYetkisi => {
+        .then((cevapYetkisi) => {
           var yetkiKontrol = cevapYetkisi.data.data;
-          yetkiKontrol.forEach(or => {
+          yetkiKontrol.forEach((or) => {
             if (or.key == "UrunAgaciGuncellemeYetkisiVarmi") {
               if (or.value.includes(userData.email)) {
                 this.guncellemeyetkiBilgisi = "var";
@@ -892,11 +931,11 @@ export default {
         });
 
       return;
-    }
+    },
   },
   created() {
     this.initTable();
     this.butonbasmaYetkisi();
-  }
+  },
 };
 </script>
