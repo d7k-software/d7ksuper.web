@@ -732,11 +732,8 @@
               mode="cell"
             />
             <DxSelection mode="multiple" :allowSelectAll="true" :width="40" />
-            <DxColumn
-              data-field="EVRAKNO"
-              caption="Evrak No"
-              :allow-editing="false"
-            />
+            <DxColumn data-field="EVRAKNO" caption="Evrak No" :allow-editing="false" :group-index="0"
+                  sort-order="desc" :show-when-grouped="false" :allow-grouping="true" />
             <DxColumn
               data-field="PROJEACIKLAMA"
               caption="Proje"
@@ -929,12 +926,8 @@
             <DxFilterPanel :visible="true" />
             <DxGrouping :auto-expand-all="true" />
             <DxExport :enabled="true" :allow-export-selected-data="true" />
-            <DxColumn
-              :width="120"
-              data-field="EVRAKNO"
-              caption="Evrak No"
-              :allow-editing="false"
-            />
+            <DxColumn data-field="EVRAKNO" caption="Evrak No" :allow-editing="false" :group-index="0"
+                  sort-order="desc" :show-when-grouped="false" :allow-grouping="true" />
 
             <DxColumn :width="120" data-field="CHPROJEAD" caption="Proje" />
             <DxColumn

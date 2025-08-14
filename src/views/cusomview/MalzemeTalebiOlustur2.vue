@@ -374,16 +374,17 @@ export default {
           cssClass: "ColumnsAutomatic",
           allowEditing: true,
         },
-        {
-          dataField: "BK_MIKTAR",
-          caption: "Bakiye Miktar",
+                {
+          dataField: "SF_MIKTAR",
+          caption: "Talep Miktar",
           format: "#,##0.###",
           alignment: "right",
+          allowEditing: true,
           dataType: "number",
-          allowEditing: false,
+          cssClass: "ColumnsAutomatic",
           width: 160,
         },
-        {
+                {
           dataField: "KP_MIKTAR",
           caption: "Kapanan Miktar",
           format: "#,##0.###",
@@ -393,21 +394,31 @@ export default {
           width: 160,
         },
         {
-          dataField: "SF_MIKTAR",
-          caption: "Miktar",
+          dataField: "BK_MIKTAR",
+          caption: "Bakiye Miktar",
           format: "#,##0.###",
           alignment: "right",
-          allowEditing: true,
           dataType: "number",
-          cssClass: "ColumnsAutomatic",
+          allowEditing: false,
           width: 160,
         },
+
+
         {
           dataField: "IUNIT",
           caption: "Birim",
           alignment: "right",
           allowEditing: false,
           width: 80,
+        },
+                {
+          dataField: "ST_MIKTAR",
+          caption: "Stok Miktar",
+          format: "#,##0.###",
+          alignment: "right",
+          dataType: "number",
+          allowEditing: false,
+          width: 160,
         },
         {
           caption: "İşlemler",
