@@ -55,6 +55,11 @@
             <vs-select-item :value="1" text="FREEDOM ERP" />
             <vs-select-item :value="2" text="AKINSOFT" />
             <vs-select-item :value="3" text="LOGO ERP" />
+            <vs-select-item :value="4" text="D7KSUPER" />
+            <vs-select-item :value="5" text="Dia ERP" />
+            <vs-select-item :value="6" text="Micro ERP" />
+            <vs-select-item :value="7" text="D7K LOCAL" />
+            <vs-select-item :value="8" text="LogoTiger" />
           </vs-select>
         </div>
         <div class="vx-col w-full lg:w-1/12">

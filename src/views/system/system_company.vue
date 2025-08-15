@@ -106,6 +106,7 @@
                 <span v-if="data.data.erpType == 4">D7KSUPER ERP</span>
                 <span v-if="data.data.erpType == 5">DİA ERP</span>
                 <span v-if="data.data.erpType == 6">MICRO ERP</span>
+                <span v-if="data.data.erpType == 8">LogoTiger</span>
               </div>
             </template>
 
@@ -227,6 +228,7 @@
         <vs-select-item :value="4" text="D7KSUPER ERP" />
         <vs-select-item :value="5" text="DİA ERP" />
         <vs-select-item :value="6" text="MICRO ERP" />
+        <vs-select-item :value="8" text="LogoTiger" />
       </vs-select>
       <vs-select
         autocomplete
@@ -469,6 +471,10 @@ export default {
         {
           erpTypeValue: "MICRO ERP",
           id: 6,
+        },
+        {
+          erpTypeValue: "LogoTiger",
+          id: 8,
         },
       ],
       isLogin: [

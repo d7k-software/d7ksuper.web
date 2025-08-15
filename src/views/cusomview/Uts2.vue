@@ -2368,7 +2368,6 @@ export default {
                   key: "@OPERATORSAYISI",
                   value: this.requestModel.OPRTSAYI.toString(),
                 },
-
                 {
                   key: "@MPSNO",
                   value: satirlar[0].EVRAKNO,
@@ -2387,7 +2386,9 @@ export default {
                 },
                 {
                   key: "@GROUPID",
-                  value: this.requestModel.SAYAC.toString(),
+                  value: this.requestModel.SAYAC
+                    ? this.requestModel.SAYAC.toString()
+                    : "0",
                 },
               ],
             };
@@ -2429,8 +2430,10 @@ export default {
               queryKey: "Uts1IsemriBaslat",
               args: [
                 {
-                  key: "@SAYAC",
-                  value: this.requestModel.SAYAC,
+                  key: "@GROUPID",
+                  value: this.requestModel.SAYAC
+                    ? this.requestModel.SAYAC.toString()
+                    : "0",
                 },
                 {
                   key: "@VARDIYAKOD",
@@ -3306,7 +3309,9 @@ export default {
               },
               {
                 key: "@GROUPID",
-                value: this.requestModel.SAYAC.toString(),
+                value: this.requestModel.SAYAC
+                  ? this.requestModel.SAYAC.toString()
+                  : "0",
               },
               {
                 key: "@VRDID",
@@ -3441,7 +3446,9 @@ export default {
               },
               {
                 key: "@GROUPID",
-                value: this.requestModel.SAYAC.toString(),
+                value: this.requestModel.SAYAC
+                  ? this.requestModel.SAYAC.toString()
+                  : "0",
               },
               {
                 key: "@ERPUSER",

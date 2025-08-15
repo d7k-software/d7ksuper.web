@@ -42,6 +42,10 @@
             <vs-select-item :value="2" text="AKINSOFT" />
             <vs-select-item :value="3" text="LOGO ERP" />
             <vs-select-item :value="4" text="D7KSUPER" />
+            <vs-select-item :value="5" text="Dia ERP" />
+            <vs-select-item :value="6" text="Micro ERP" />
+            <vs-select-item :value="7" text="D7K LOCAL" />
+            <vs-select-item :value="8" text="LogoTiger" />
           </vs-select>
         </div>
         <div class="vx-col lg:w-1/12">
@@ -178,6 +182,8 @@
                 <span v-if="data.data.erpType == 4">D7KSUPER</span>
                 <span v-if="data.data.erpType == 5">Dia ERP</span>
                 <span v-if="data.data.erpType == 6">Mikro ERP</span>
+                <span v-if="data.data.erpType == 7">D7kLokal</span>
+                <span v-if="data.data.erpType == 8">LogoTiger</span>
               </div>
             </template>
 
@@ -354,6 +360,8 @@
               <vs-select-item :value="4" text="D7KSUPER" />
               <vs-select-item :value="5" text="DİA ERP" />
               <vs-select-item :value="6" text="Micro ERP" />
+              <vs-select-item :value="7" text="D7kLokal" />
+              <vs-select-item :value="8" text="LogoTiger" />
             </vs-select>
           </div>
           <div class="vx-col w-full lg:w-4/12">
@@ -509,6 +517,8 @@
               <vs-select-item :value="4" text="D7KSUPER" />
               <vs-select-item :value="5" text="Dia ERP" />
               <vs-select-item :value="6" text="Micro ERP" />
+              <vs-select-item :value="7" text="D7kLokal" />
+              <vs-select-item :value="8" text="LogoTiger" />
             </vs-select>
           </div>
           <div class="vx-col w-full lg:w-4/12">
