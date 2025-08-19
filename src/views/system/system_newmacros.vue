@@ -61,6 +61,7 @@
             <vs-select-item :value="3" text="BATMACRO" />
             <vs-select-item :value="4" text="OFFMACRO" />
             <vs-select-item :value="5" text="MACRODINLEME" />
+            <vs-select-item :value="6" text="MEDIATORMETHOD" />
           </vs-select>
         </div>
 
@@ -377,6 +378,7 @@
               <vs-select-item :value="3" text="BATMACRO" />
               <vs-select-item :value="4" text="OFFMACRO" />
               <vs-select-item :value="5" text="MACRODINLEME" />
+              <vs-select-item :value="6" text="MEDIATORMETHOD" />
             </vs-select>
           </div>
         </div>
@@ -534,6 +536,7 @@
               <vs-select-item :value="3" text="BATMACRO" />
               <vs-select-item :value="4" text="OFFMACRO" />
               <vs-select-item :value="5" text="MACRODINLEME" />
+              <vs-select-item :value="6" text="MEDIATORMETHOD" />
             </vs-select>
           </div>
         </div>
