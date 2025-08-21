@@ -2441,7 +2441,7 @@ export default {
             this.requestModel.SAYAC = syc.toString();
 
             var req = {
-              queryKey: "Uts1IsemriBaslat",
+              queryKey: "Uts2IsemriBaslat",
               args: [
                 {
                   key: "@GROUPID",
