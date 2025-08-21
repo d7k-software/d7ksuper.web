@@ -958,20 +958,21 @@
                             :enabled="false"
                             :allow-export-selected-data="false"
                           />
-                          <DxColumnFixing :enabled="true" />
-                          <DxColumnChooser :enabled="false" />
-                          <DxGroupPanel :visible="false" />
-                          <DxHeaderFilter :visible="false" />
-                          <DxFilterRow :visible="false" />
-                          <DxFilterPanel :visible="false" />
-                          <DxGrouping :auto-expand-all="false" />
-
+                          <DxColumn
+                            :width="105"
+                            data-field="SATIRNO"
+                            caption="Sıra No"
+                            :allow-editing="false"
+                            :visible="true"
+                            :allow-sorting="false"
+                          />
                           <DxColumn
                             :width="105"
                             data-field="MPSNO"
                             caption="Mps No"
                             :allow-editing="false"
                             :visible="true"
+                            :allow-sorting="false"
                           />
                           <DxColumn
                             :width="120"
@@ -1003,12 +1004,14 @@
                             data-field="KOD"
                             caption="Kod"
                             :allow-editing="false"
+                            :allow-sorting="false"
                             :visible="true"
                           />
                           <DxColumn
                             data-field="MKOD"
                             caption="Ad"
                             :allow-editing="false"
+                            :allow-sorting="false"
                             :visible="true"
                           />
                           <DxColumn
@@ -1017,6 +1020,7 @@
                             caption="Vr Urt"
                             data-type="number"
                             :allow-editing="false"
+                            :allow-sorting="false"
                             :visible="true"
                           />
                           <DxColumn
@@ -1025,6 +1029,7 @@
                             caption="Mps Mik"
                             data-type="number"
                             :allow-editing="false"
+                            :allow-sorting="false"
                             :visible="true"
                           />
 
@@ -1034,6 +1039,7 @@
                             caption="Urt Mik"
                             data-type="number"
                             :allow-editing="false"
+                            :allow-sorting="false"
                             :visible="true"
                           />
                           <DxColumn
@@ -1042,12 +1048,14 @@
                             caption="Bakiye"
                             data-type="number"
                             :allow-editing="false"
+                            :allow-sorting="false"
                             :visible="true"
                           />
                           <DxColumn
                             data-field="ACK"
                             caption="Açıklama"
                             :allow-editing="false"
+                            :allow-sorting="false"
                             :visible="true"
                           />
 
@@ -1127,7 +1135,7 @@
                             :enabled="false"
                             :allow-export-selected-data="false"
                           />
-                          <DxColumnFixing :enabled="true" />
+                          <DxColumnFixing :enabled="false" />
                           <DxColumnChooser :enabled="false" />
                           <DxGroupPanel :visible="false" />
                           <DxHeaderFilter :visible="false" />
@@ -1141,6 +1149,7 @@
                             caption="MPS No"
                             :allow-editing="false"
                             :visible="true"
+                            :allow-sorting="false"
                           />
                           <DxColumn
                             :width="120"
@@ -1148,12 +1157,14 @@
                             caption="Kod"
                             :allow-editing="false"
                             :visible="true"
+                            :allow-sorting="false"
                           />
                           <DxColumn
                             data-field="AD"
                             caption="Ad"
                             :allow-editing="false"
                             :visible="true"
+                            :allow-sorting="false"
                           />
 
                           <DxColumn
@@ -1163,6 +1174,7 @@
                             data-type="number"
                             :allow-editing="false"
                             :visible="true"
+                            :allow-sorting="false"
                           />
 
                           <DxColumn
@@ -1172,6 +1184,7 @@
                             data-type="number"
                             :allow-editing="false"
                             :visible="true"
+                            :allow-sorting="false"
                           />
                           <DxColumn
                             :width="90"
@@ -1180,6 +1193,7 @@
                             data-type="number"
                             :allow-editing="false"
                             :visible="true"
+                            :allow-sorting="false"
                           />
 
                           <DxColumn
