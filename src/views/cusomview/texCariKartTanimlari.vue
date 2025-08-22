@@ -5,82 +5,36 @@
     <!-- COL 2 -->
     <div class="vx-row">
       <div class="vx-col w-full">
-        <div
-          class="dropdown"
-          style="margin-left: 5px; float: right; margin-top: -12px !important"
-        >
-          <vs-button
-            style="width: 220px"
-            class="dropbtn"
-            color="primary"
-            type="filled"
-            icon-pack="feather"
-            icon="icon-plus"
-            >Yeni Cari Kart Ekle</vs-button
-          >
+        <div class="dropdown" style="margin-left: 5px; float: right; margin-top: -12px !important">
+          <vs-button style="width: 220px" class="dropbtn" color="primary" type="filled" icon-pack="feather"
+            icon="icon-plus">Yeni Cari Kart Ekle</vs-button>
 
           <div class="dropdown-content">
-            <vs-button
-              style="width: 220px; background-color: #28c76f !important"
-              class="dropbtn"
-              color="primary"
-              type="filled"
-              icon-pack="feather"
-              @click="popupTetikle('Müşteri'), (popupAdd = true)"
-              >Müşteri Ekle</vs-button
-            >
-            <vs-button
-              style="width: 220px; background-color: #1f9d57 !important"
-              class="dropbtn"
-              color="primary"
-              type="filled"
-              icon-pack="feather"
-              @click="popupTetikle('Tedarikçi'), (popupAdd = true)"
-              >Tedarikçi Ekle</vs-button
-            >
+            <vs-button style="width: 220px; background-color: #28c76f !important" class="dropbtn" color="primary"
+              type="filled" icon-pack="feather" @click="popupTetikle('Müşteri'), (popupAdd = true)">Müşteri
+              Ekle</vs-button>
+            <vs-button style="width: 220px; background-color: #1f9d57 !important" class="dropbtn" color="primary"
+              type="filled" icon-pack="feather" @click="popupTetikle('Tedarikçi'), (popupAdd = true)">Tedarikçi
+              Ekle</vs-button>
           </div>
         </div>
 
-        <vs-button
-          style="margin-left: 5px; float: right; margin-top: -12px !important"
-          width="100%"
-          @click="ListeleClick()"
-          >LİSTELE</vs-button
-        >
+        <vs-button style="margin-left: 5px; float: right; margin-top: -12px !important" width="100%"
+          @click="ListeleClick()">LİSTELE</vs-button>
       </div>
     </div>
     <div class="vx-row" style="margin-top: 40px">
       <div class="vx-col w-full">
-        <DxDataGrid
-          :data-source="dataSource"
-          :word-wrap-enabled="false"
-          :columns="columns"
-          :remote-operations="false"
-          column-resizing-mode="widget"
-          :column-min-width="50"
-          :show-borders="true"
-          :show-row-lines="true"
-          :row-alternation-enabled="true"
-          :allow-column-reordering="true"
-          :allow-column-resizing="true"
-          :column-auto-width="true"
-          @exporting="onExporting"
-        >
+        <DxDataGrid :data-source="dataSource" :word-wrap-enabled="false" :columns="columns" :remote-operations="false"
+          column-resizing-mode="widget" :column-min-width="50" :show-borders="true" :show-row-lines="true"
+          :row-alternation-enabled="true" :allow-column-reordering="true" :allow-column-resizing="true"
+          :column-auto-width="true" @exporting="onExporting">
           <DxPaging :page-size="10" />
           <!-- <DxPaging :enabled="false" /> -->
           <DxScrolling column-rendering-mode="virtual" />
-          <DxPager
-            :show-page-size-selector="true"
-            :allowed-page-sizes="pageSizes"
-            :show-info="true"
-          />
+          <DxPager :show-page-size-selector="true" :allowed-page-sizes="pageSizes" :show-info="true" />
           <DxColumnFixing :enabled="true" />
-          <DxStateStoring
-            :enabled="true"
-            type="custom"
-            storage-key="storage"
-            :customSave="saveLayout"
-          />
+          <DxStateStoring :enabled="true" type="custom" storage-key="storage" :customSave="saveLayout" />
           <DxColumnChooser :enabled="true" />
           <DxGroupPanel :visible="true" />
           <DxHeaderFilter :visible="true" />
@@ -91,36 +45,20 @@
 
           <template #cariKartTemplate="{ data }">
             <div class="flex flex-wrap">
-              <vs-button
-                color="warning"
-                style="
+              <vs-button color="warning" style="
                   padding: 0.15rem 2rem !important;
                   padding-left: 0px !important;
                   width: 40px;
-                "
-                @click="cariKartDuzenle(data), (popupAdd = true)"
-              >
-                <vs-avatar
-                  style="height: 100%"
-                  icon-pack="feather"
-                  icon="icon-edit"
-                />
+                " @click="cariKartDuzenle(data), (popupAdd = true)">
+                <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-edit" />
               </vs-button>
-              <vs-button
-                color="danger"
-                style="
+              <vs-button color="danger" style="
                   padding: 0.15rem 2rem !important;
                   margin-left: 10px;
                   padding-left: 0px !important;
                   width: 40px;
-                "
-                @click="cariKartSil(data)"
-              >
-                <vs-avatar
-                  style="height: 100%"
-                  icon-pack="feather"
-                  icon="icon-trash-2"
-                />
+                " @click="cariKartSil(data)">
+                <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-trash-2" />
               </vs-button>
             </div>
           </template>
@@ -130,45 +68,20 @@
 
     <!-- COL 2 -->
 
-    <grup-popup
-      class="holamundo"
-      :title="aktifPopupBaslik"
-      :tabloAdi="aktifPopupTablo"
-      :kosul="aktifPopupEvrakNo"
-      :veriler="aktifPopupVeriler"
-      :active.sync="aktifPopupAc"
-      @veridegisimiemit="veridegisimi"
-    />
-    <vs-popup
-      fullscreen
-      class="holamundo"
-      title="Cari Kart Tanımları"
-      :active.sync="popupAdd"
-    >
+    <grup-popup class="holamundo" :title="aktifPopupBaslik" :tabloAdi="aktifPopupTablo" :kosul="aktifPopupEvrakNo"
+      :veriler="aktifPopupVeriler" :active.sync="aktifPopupAc" @veridegisimiemit="veridegisimi" />
+    <vs-popup fullscreen class="holamundo" title="Cari Kart Tanımları" :active.sync="popupAdd">
       <div class="vx-row" style="margin: auto">
         <div class="vx-col" style="width: 90%; margin: auto">
-          <div
-            class="vx-row options w-full"
-            style="width: 100%; margin-top: 10px"
-          >
+          <div class="vx-row options w-full" style="width: 100%; margin-top: 10px">
             <!--Firma Kodu -->
             <div class="vx-col sm:w-1/5">
               <div class="w-full">
                 <span>Firma Kodu</span>
               </div>
-              <vs-input
-                v-model="requestKartAdd.firmaKodu"
-                label
-                :disabled="firmaKoduDisable == true"
-                icon-no-border
-                class="w-full"
-                icon="icon-bookmark"
-                icon-pack="feather"
-                autocomplete="nope"
-              />
-              <div
-                class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
-              >
+              <vs-input v-model="requestKartAdd.firmaKodu" label :disabled="firmaKoduDisable == true" icon-no-border
+                class="w-full" icon="icon-bookmark" icon-pack="feather" autocomplete="nope" />
+              <div class="con-text-validation span-text-validation-danger vs-input--text-validation-span">
                 <span class="span-text-validation">*Zorunlu alan</span>
               </div>
             </div>
@@ -177,16 +90,9 @@
               <div class="w-full">
                 <span>Firma Adı</span>
               </div>
-              <vs-input
-                v-model="requestKartAdd.firmaAdi"
-                label
-                class="w-full"
-                autocomplete="nope"
-              />
+              <vs-input v-model="requestKartAdd.firmaAdi" label class="w-full" autocomplete="nope" />
 
-              <div
-                class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
-              >
+              <div class="con-text-validation span-text-validation-danger vs-input--text-validation-span">
                 <span class="span-text-validation">*Zorunlu alan</span>
               </div>
             </div>
@@ -196,29 +102,15 @@
                 <span>Firma Tipi</span>
               </div>
               <div class="vx-col sm:w-3/3 w-full">
-                <vs-select
-                  :options="firmaTipleri"
-                  autocomplete
-                  class="selectExample"
-                  label
-                  :disabled="firmaTipiDisable == true"
-                  v-model="requestKartAdd.firmaTipi"
-                  width="100%"
-                >
-                  <vs-select-item
-                    :key="index"
-                    :value="item.KOD"
-                    :text="item.AD"
-                    v-for="(item, index) in firmaTipleri"
-                  />
+                <vs-select :options="firmaTipleri" autocomplete class="selectExample" label
+                  :disabled="firmaTipiDisable == true" v-model="requestKartAdd.firmaTipi" width="100%">
+                  <vs-select-item :key="index" :value="item.KOD" :text="item.AD"
+                    v-for="(item, index) in firmaTipleri" />
                 </vs-select>
               </div>
             </div>
           </div>
-          <div
-            class="vx-row options w-full"
-            style="width: 100%; margin-top: 10px"
-          >
+          <div class="vx-row options w-full" style="width: 100%; margin-top: 10px">
             <div class="vx-row sm:w-5/5 w-full" style="margin-left: 0px">
               <!--Ülke -->
               <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
@@ -226,38 +118,19 @@
                   <span>Ülke</span>
                 </div>
                 <div class="w-full">
-                  <vx-input-group
-                    class="mb-base"
-                    prependClasses="border border-solid border-grey border-r-0"
-                  >
+                  <vx-input-group class="mb-base" prependClasses="border border-solid border-grey border-r-0">
                     <template slot="prepend">
                       <div class="prepend-text">
-                        <a
-                          href="#"
-                          @click="
-                            popupAc('Ülkeler', 'GECOSST', '|ISO3166', ulkeler)
-                          "
-                          class="flex items-center text-sm"
-                        >
+                        <a href="#" @click="
+                          popupAc('Ülkeler', 'GECOSST', '|ISO3166', ulkeler)
+                          " class="flex items-center text-sm">
                           <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
                         </a>
                       </div>
                     </template>
-                    <vs-select
-                      :options="ulkeler"
-                      :value="id"
-                      autocomplete
-                      class="selectExample"
-                      label
-                      v-model="requestKartAdd.ulke"
-                      width="100%"
-                    >
-                      <vs-select-item
-                        :key="index"
-                        :value="item.KOD"
-                        :text="item.AD"
-                        v-for="(item, index) in ulkeler"
-                      />
+                    <vs-select :options="ulkeler" :value="id" autocomplete class="selectExample" label
+                      v-model="requestKartAdd.ulke" width="100%">
+                      <vs-select-item :key="index" :value="item.KOD" :text="item.AD" v-for="(item, index) in ulkeler" />
                     </vs-select>
                   </vx-input-group>
                 </div>
@@ -268,12 +141,7 @@
                   <span>Adres</span>
                 </div>
                 <div class="w-full">
-                  <vs-input
-                    v-model="requestKartAdd.adres"
-                    label
-                    class="w-full"
-                    autocomplete="nope"
-                  />
+                  <vs-input v-model="requestKartAdd.adres" label class="w-full" autocomplete="nope" />
                 </div>
               </div>
             </div>
@@ -283,43 +151,26 @@
                   <span>Satıcı Kodları</span>
                 </div>
                 <div class="vx-col w-full">
-                  <vx-input-group
-                    class="mb-base"
-                    prependClasses="border border-solid border-grey border-r-0"
-                  >
+                  <vx-input-group class="mb-base" prependClasses="border border-solid border-grey border-r-0">
                     <template slot="prepend">
                       <div class="prepend-text">
-                        <a
-                          href="#"
-                          @click="
-                            popupAc(
-                              'SaticiKodlari',
-                              'GECOUST',
-                              'CARSK',
-                              saticiKodlari
-                            )
-                          "
-                          class="flex items-center text-sm"
-                        >
+                        <a href="#" @click="
+                          popupAc(
+                            'SaticiKodlari',
+                            'GECOUST',
+                            'CARSK',
+                            saticiKodlari
+                          )
+                          " class="flex items-center text-sm">
                           <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
                         </a>
                       </div>
                     </template>
 
-                    <vs-select
-                      :options="saticiKodlari"
-                      autocomplete
-                      class="selectExample"
-                      label
-                      v-model="requestKartAdd.ilce"
-                      width="100%"
-                    >
-                      <vs-select-item
-                        :key="index"
-                        :value="item.KOD"
-                        :text="item.AD"
-                        v-for="(item, index) in saticiKodlari"
-                      />
+                    <vs-select :options="saticiKodlari" autocomplete class="selectExample" label
+                      v-model="requestKartAdd.ilce" width="100%">
+                      <vs-select-item :key="index" :value="item.KOD" :text="item.AD"
+                        v-for="(item, index) in saticiKodlari" />
                     </vs-select>
                   </vx-input-group>
                 </div>
@@ -331,43 +182,24 @@
                 </div>
                 <div class="vx-col w-full">
                   <!-- @contextmenu.prevent="" -->
-                  <vx-input-group
-                    class="mb-base"
-                    prependClasses="border border-solid border-grey border-r-0"
-                  >
+                  <vx-input-group class="mb-base" prependClasses="border border-solid border-grey border-r-0">
                     <template slot="prepend">
                       <div class="prepend-text">
-                        <a
-                          href="#"
-                          @click="
-                            popupAc('Şehirler', 'GECOUST', 'SEHIR', sehirler)
-                          "
-                          class="flex items-center text-sm"
-                        >
+                        <a href="#" @click="
+                          popupAc('Şehirler', 'GECOUST', 'SEHIR', sehirler)
+                          " class="flex items-center text-sm">
                           <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
                         </a>
                       </div>
                     </template>
-                    <vs-select
-                      :options="sehirler"
-                      autocomplete
-                      class="selectExample"
-                      label
-                      v-model="requestKartAdd.sehir"
-                      width="100%"
-                    >
-                      <vs-select-item
-                        :key="index"
-                        :value="item.KOD"
-                        :text="item.AD"
-                        v-for="(item, index) in sehirler"
-                      />
+                    <vs-select :options="sehirler" autocomplete class="selectExample" label
+                      v-model="requestKartAdd.sehir" width="100%">
+                      <vs-select-item :key="index" :value="item.KOD" :text="item.AD"
+                        v-for="(item, index) in sehirler" />
                     </vs-select>
                   </vx-input-group>
 
-                  <div
-                    class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
-                  >
+                  <div class="con-text-validation span-text-validation-danger vs-input--text-validation-span">
                     <span class="span-text-validation">.</span>
                   </div>
                 </div>
@@ -378,12 +210,7 @@
                   <span>Telefon</span>
                 </div>
                 <div class="w-full">
-                  <vs-input
-                    v-model="requestKartAdd.telefon"
-                    label
-                    class="w-full"
-                    autocomplete="nope"
-                  />
+                  <vs-input v-model="requestKartAdd.telefon" label class="w-full" autocomplete="nope" />
                 </div>
               </div>
               <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
@@ -391,12 +218,7 @@
                   <span>Cep Telefonu</span>
                 </div>
                 <div class="w-full">
-                  <vs-input
-                    v-model="requestKartAdd.ceptelefon"
-                    label
-                    class="w-full"
-                    autocomplete="nope"
-                  />
+                  <vs-input v-model="requestKartAdd.ceptelefon" label class="w-full" autocomplete="nope" />
                 </div>
               </div>
               <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
@@ -404,12 +226,7 @@
                   <span>Fax</span>
                 </div>
                 <div class="w-full">
-                  <vs-input
-                    v-model="requestKartAdd.fax"
-                    label
-                    class="w-full"
-                    autocomplete="nope"
-                  />
+                  <vs-input v-model="requestKartAdd.fax" label class="w-full" autocomplete="nope" />
                 </div>
               </div>
             </div>
@@ -420,32 +237,72 @@
                   <span>Firma Yetkilisi</span>
                 </div>
                 <div class="w-full">
-                  <vs-input
-                    v-model="requestKartAdd.firmaYetkilisi"
-                    label
-                    class="w-full"
-                    autocomplete="nope"
-                  />
+                  <vs-input v-model="requestKartAdd.firmaYetkilisi" label class="w-full" autocomplete="nope" />
+                </div>
+              </div>
+              <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
+                <div class="vx-col w-full">
+                  <span>Sektör</span>
+                </div>
+                <div class="vx-col w-full">
+                  <vx-input-group class="mb-base" prependClasses="border border-solid border-grey border-r-0">
+                    <template slot="prepend">
+                      <div class="prepend-text">
+                        <a href="#" @click="
+                          popupAc(
+                            'Sektorler',
+                            'GECOUST',
+                            'CARGK8',
+                            sektorler
+                          )
+                          " class="flex items-center text-sm">
+                          <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
+                        </a>
+                      </div>
+                    </template>
+
+                    <vs-select :options="sektorler" autocomplete class="selectExample" label
+                      v-model="requestKartAdd.sektor" width="100%">
+                      <vs-select-item :key="index" :value="item.KOD" :text="item.AD"
+                        v-for="(item, index) in sektorler" />
+                    </vs-select>
+                  </vx-input-group>
                 </div>
               </div>
             </div>
+
+            <div class="vx-row sm:w-5/5 w-full" style="margin-left: 0px">
+              <div class="vx-col sm:w-1/5 w-full">
+                <span>Açıklama 1</span>
+                <vs-input v-model="requestKartAdd.textTech1" class="w-full" :maxlength="100" />
+              </div>
+              <div class="vx-col sm:w-1/5 w-full">
+                <span>Açıklama 2</span>
+                <vs-input v-model="requestKartAdd.textTech2" class="w-full" :maxlength="100" />
+              </div>
+              <div class="vx-col sm:w-1/5 w-full">
+                <span>Açıklama 3</span>
+                <vs-input v-model="requestKartAdd.textTech3" class="w-full" :maxlength="100" />
+              </div>
+              <div class="vx-col sm:w-1/5 w-full">
+                <span>Açıklama 4</span>
+                <vs-input v-model="requestKartAdd.textTech4" class="w-full" :maxlength="100" />
+              </div>
+              <div class="vx-col sm:w-1/5 w-full">
+                <span>Açıklama 5</span>
+                <vs-input v-model="requestKartAdd.textTech5" class="w-full" :maxlength="100" />
+              </div>
+            </div>
+
           </div>
-          <div
-            class="vx-row options w-full"
-            style="width: 100%; margin-top: 10px"
-          >
+          <div class="vx-row options w-full" style="width: 100%; margin-top: 10px">
             <div class="vx-row sm:w-5/5 w-full" style="margin-left: 0px">
               <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
                 <div class="w-full">
                   <span>Muhasebe Kodu</span>
                 </div>
                 <div class="w-full">
-                  <vs-input
-                    v-model="requestKartAdd.muhasebeCode"
-                    label
-                    class="w-full"
-                    autocomplete="nope"
-                  />
+                  <vs-input v-model="requestKartAdd.muhasebeCode" label class="w-full" autocomplete="nope" />
                 </div>
               </div>
               <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
@@ -453,13 +310,7 @@
                   <span>Vade Gün</span>
                 </div>
                 <div class="w-full">
-                  <vs-input
-                    v-model="requestKartAdd.vade"
-                    label
-                    class="w-full"
-                    type="number"
-                    autocomplete="nope"
-                  />
+                  <vs-input v-model="requestKartAdd.vade" label class="w-full" type="number" autocomplete="nope" />
                 </div>
               </div>
               <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
@@ -468,24 +319,12 @@
                   <span>Ödeme Türü</span>
                 </div>
                 <div class="vx-col w-full">
-                  <vs-select
-                    :options="odemeTurleri"
-                    autocomplete
-                    class="selectExample"
-                    label
-                    v-model="requestKartAdd.odemeTuru"
-                    width="100%"
-                  >
-                    <vs-select-item
-                      :key="index"
-                      :value="item.KOD"
-                      :text="item.AD"
-                      v-for="(item, index) in odemeTurleri"
-                    />
+                  <vs-select :options="odemeTurleri" autocomplete class="selectExample" label
+                    v-model="requestKartAdd.odemeTuru" width="100%">
+                    <vs-select-item :key="index" :value="item.KOD" :text="item.AD"
+                      v-for="(item, index) in odemeTurleri" />
                   </vs-select>
-                  <div
-                    class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
-                  >
+                  <div class="con-text-validation span-text-validation-danger vs-input--text-validation-span">
                     <span class="span-text-validation">.</span>
                   </div>
                 </div>
@@ -496,46 +335,25 @@
                   <span>Varsayılan İşlem Para Birimi</span>
                 </div>
                 <div class="vx-col w-full">
-                  <vs-select
-                    :options="paraBirimleri"
-                    autocomplete
-                    class="selectExample"
-                    label
-                    v-model="requestKartAdd.paraBirimi"
-                    width="100%"
-                  >
-                    <vs-select-item
-                      :key="index"
-                      :value="item.KOD"
-                      :text="item.AD"
-                      v-for="(item, index) in paraBirimleri"
-                    />
+                  <vs-select :options="paraBirimleri" autocomplete class="selectExample" label
+                    v-model="requestKartAdd.paraBirimi" width="100%">
+                    <vs-select-item :key="index" :value="item.KOD" :text="item.AD"
+                      v-for="(item, index) in paraBirimleri" />
                   </vs-select>
-                  <div
-                    class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
-                  >
+                  <div class="con-text-validation span-text-validation-danger vs-input--text-validation-span">
                     <span class="span-text-validation">.</span>
                   </div>
                 </div>
               </div>
             </div>
           </div>
-          <div
-            class="flex flex-wrap"
-            style="
+          <div class="flex flex-wrap" style="
               width: 170px;
               float: right;
               margin-top: 10px;
               margin-right: 13px;
-            "
-          >
-            <vs-button
-              class="w-full"
-              color="success"
-              type="border"
-              @click="addCariKart()"
-              >Kaydet</vs-button
-            >
+            ">
+            <vs-button class="w-full" color="success" type="border" @click="addCariKart()">Kaydet</vs-button>
           </div>
         </div>
       </div>
@@ -718,12 +536,70 @@ export default {
         },
         {
           visibleIndex: 15,
+          caption: "Sektor Kodu",
+          dataField: "SEKTORKOD",
+          dataType: "string",
+          visible: false,
+          width: "100px",
+        },
+        {
+          visibleIndex: 15,
+          caption: "Sektor",
+          dataField: "SEKTORAD",
+          dataType: "string",
+          visible: true,
+          width: "100px",
+        },
+        {
+          visibleIndex: 15,
           caption: "Para Birimi",
           dataField: "PARABIRIMI",
           dataType: "string",
           visible: true,
           width: "100px",
         },
+        {
+          visibleIndex: 25,
+          caption: "Açıklama 1",
+          dataField: "TEXT_TECH_1",
+          dataType: "string",
+          visible: true,
+          width: "100px",
+        },
+        {
+          visibleIndex: 26,
+          caption: "Açıklama 2",
+          dataField: "TEXT_TECH_2",
+          dataType: "string",
+          visible: true,
+          width: "100px",
+        },
+        {
+          visibleIndex: 27,
+          caption: "Açıklama 3",
+          dataField: "TEXT_TECH_3",
+          dataType: "string",
+          visible: true,
+          width: "100px",
+        },
+        {
+          visibleIndex: 28,
+          caption: "Açıklama 4",
+          dataField: "TEXT_TECH_4",
+          dataType: "string",
+          visible: true,
+          width: "100px",
+        },
+        {
+          visibleIndex: 29,
+          caption: "Açıklama 5",
+          dataField: "TEXT_TECH_5",
+          dataType: "string",
+          visible: true,
+          width: "100px",
+        },
+
+
         {
           visibleIndex: 16,
           dataField: "ACTION_CARIKART",
@@ -767,6 +643,7 @@ export default {
       ulkeler: null,
       sehirler: null,
       saticiKodlari: null,
+      sektorler: null,
       nakliyeSekilleri: null,
       odemeTurleri: null,
       paraBirimleri: null,
@@ -776,6 +653,7 @@ export default {
         firmaKodu: "",
         firmaAdi: "",
         firmaTipi: {},
+        sektor: {},
         ulke: {},
         sehir: {},
         ilce: {},
@@ -790,6 +668,11 @@ export default {
         paraBirimi: {},
         veritipi: "",
         vade: 0,
+        textTech1: "",
+        textTech2: "",
+        textTech3: "",
+        textTech4: "",
+        textTech5: "",
       },
       popupActivo: false,
       popupAdd: false,
@@ -899,10 +782,16 @@ export default {
       this.requestKartAdd.muhasebeCode = deger.data.MUHASEBECODE;
       this.requestKartAdd.vade = deger.data.VADE;
 
+      this.requestKartAdd.textTech1 = deger.data.TEXT_TECH_1;
+      this.requestKartAdd.textTech2 = deger.data.TEXT_TECH_2;
+      this.requestKartAdd.textTech3 = deger.data.TEXT_TECH_3;
+      this.requestKartAdd.textTech4 = deger.data.TEXT_TECH_4;
+      this.requestKartAdd.textTech5 = deger.data.TEXT_TECH_5;
+
       this.getUlkeler(deger.data.ULKEKOD !== "" ? deger.data.ULKEKOD : null);
       this.getSehirler(deger.data.SEHIRKOD !== "" ? deger.data.SEHIRKOD : null);
       this.getIlceler(deger.data.ILCEKOD !== "" ? deger.data.ILCEKOD : null);
-
+      this.getSektorler(deger.data.SEKTORKOD !== "" ? deger.data.SEKTORKOD : null);
       this.getOdemeTurleri(
         deger.data.ODEMETURUKOD !== "" ? deger.data.ODEMETURUKOD : null
       );
@@ -935,6 +824,7 @@ export default {
         this.getUlkeler(null);
         this.getSehirler(null);
         this.getIlceler(null);
+        this.getSektorler(null);
 
         this.getOdemeTurleri(null);
         this.getParaBirimleri(null);
@@ -988,6 +878,7 @@ export default {
         );
 
         this.odemeTurleri = JSON.parse(response.data.data.dataJson);
+        this.odemeTurleri = [{ KOD: "", AD: " " }, ...this.odemeTurleri];
       }
       if (x !== null) {
         this.requestKartAdd.odemeTuru = this.odemeTurleri.filter(
@@ -1006,6 +897,7 @@ export default {
         );
 
         this.paraBirimleri = JSON.parse(response.data.data.dataJson);
+        this.paraBirimleri = [{ KOD: "", AD: " " }, ...this.paraBirimleri];
       }
       if (x !== null) {
         this.requestKartAdd.paraBirimi = this.paraBirimleri.filter(
@@ -1024,6 +916,7 @@ export default {
         );
 
         this.ulkeler = JSON.parse(response.data.data.dataJson);
+        this.ulkeler = [{ KOD: "", AD: " " }, ...this.ulkeler];
       }
       if (x !== null) {
         this.requestKartAdd.ulke = this.ulkeler.filter(
@@ -1042,6 +935,7 @@ export default {
         );
 
         this.sehirler = JSON.parse(response.data.data.dataJson);
+        this.sehirler = [{ KOD: "", AD: " " }, ...this.sehirler];
       }
       if (x !== null) {
         this.requestKartAdd.sehir = this.sehirler.filter(
@@ -1059,6 +953,8 @@ export default {
           this.kriterler1
         );
         this.saticiKodlari = JSON.parse(response.data.data.dataJson);
+
+        this.saticiKodlari = [{ KOD: "", AD: " " }, ...this.saticiKodlari];
       }
       if (x !== null) {
         this.requestKartAdd.ilce = this.saticiKodlari.filter(
@@ -1066,6 +962,30 @@ export default {
         )[0].KOD;
       }
     },
+    async getSektorler(x) {
+      if (this.sektorler == null) {
+        this.kriterler1 = {
+          queryKey: "TexCariKartTanimlariSektorGetir",
+        };
+        var response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
+        );
+
+        // Gelen sektör listesini al
+        this.sektorler = JSON.parse(response.data.data.dataJson);
+
+        // Başına "temizle" seçeneğini ekle
+        this.sektorler = [{ KOD: "", AD: " " }, ...this.sektorler];
+      }
+
+      if (x !== null) {
+        this.requestKartAdd.sektor = this.sektorler.filter(
+          (s) => s.KOD == x
+        )[0].KOD;
+      }
+    },
+
     async saveLayout(state) {
       state.columns.forEach((element) => {
         var column_custom_ref = this.columns.filter(
@@ -1119,6 +1039,7 @@ export default {
       this.requestKartAdd.firmaTipi = "";
       this.requestKartAdd.ulke = "";
       this.requestKartAdd.sehir = "";
+      this.requestKartAdd.sektor = "";
       this.requestKartAdd.ilce = "";
       this.requestKartAdd.adres = "";
       this.requestKartAdd.telefon = "";
@@ -1130,6 +1051,12 @@ export default {
       this.requestKartAdd.odemeTuru = "";
       this.requestKartAdd.paraBirimi = "";
       this.requestKartAdd.vade = 0;
+
+      this.requestKartAdd.textTech1 = "";
+      this.requestKartAdd.textTech2 = "";
+      this.requestKartAdd.textTech3 = "";
+      this.requestKartAdd.textTech4 = "";
+      this.requestKartAdd.textTech5 = "";
     },
     async addCariKart() {
       if (
@@ -1149,6 +1076,7 @@ export default {
         ulke: this.requestKartAdd.ulke,
         sehir: this.requestKartAdd.sehir,
         ilce: this.requestKartAdd.ilce,
+        sektorkodu: this.requestKartAdd.sektor,
         adres: this.requestKartAdd.adres,
         telefon: this.requestKartAdd.telefon,
         ceptelefon: this.requestKartAdd.ceptelefon,
@@ -1159,7 +1087,18 @@ export default {
         odemeTuru: this.requestKartAdd.odemeTuru,
         paraBirimi: this.requestKartAdd.paraBirimi,
         veritipi: this.requestKartAdd.veritipi,
+        GRUPKODU: "",
+        textTech1: this.requestKartAdd.textTech1,
+        textTech2: this.requestKartAdd.textTech2,
+        textTech3: this.requestKartAdd.textTech3,
+        textTech4: this.requestKartAdd.textTech4,
+        textTech5: this.requestKartAdd.textTech5,
       };
+
+
+      const sec = (this.sektorler || []).find(s => s.KOD == this.requestKartAdd.sektor) || {};
+      const sektorKod = (sec.KOD || "").trim();
+      const sektorAd = sec.AD || "";
 
       var grideklemodel = {
         ID: this.requestKartAdd.firmaKodu,
@@ -1170,21 +1109,23 @@ export default {
         ULKE:
           this.requestKartAdd.ulke !== ""
             ? this.ulkeler.filter((s) => s.KOD == this.requestKartAdd.ulke)[0]
-                .AD
+              .AD
             : "",
         ULKEKOD: this.requestKartAdd.ulke,
         SEHIR:
           this.requestKartAdd.sehir !== ""
             ? this.sehirler.filter((s) => s.KOD == this.requestKartAdd.sehir)[0]
-                .AD
+              .AD
             : "",
         SEHIRKOD: this.requestKartAdd.sehir,
         ILCE:
           this.requestKartAdd.ilce !== ""
             ? this.saticiKodlari.filter(
-                (s) => s.KOD == this.requestKartAdd.ilce
-              )[0].AD
+              (s) => s.KOD == this.requestKartAdd.ilce
+            )[0].AD
             : "",
+        SEKTORKOD: sektorKod,
+        SEKTORAD: sektorAd,
         ILCEKOD: this.requestKartAdd.ilce,
         ADRES: this.requestKartAdd.adres,
         TELEFON: this.requestKartAdd.telefon,
@@ -1197,10 +1138,16 @@ export default {
         PARABIRIMI:
           this.requestKartAdd.paraBirimi !== ""
             ? this.paraBirimleri.filter(
-                (s) => s.KOD == this.requestKartAdd.paraBirimi
-              )[0].AD
+              (s) => s.KOD == this.requestKartAdd.paraBirimi
+            )[0].AD
             : "",
         PARABIRIMIKOD: this.requestKartAdd.paraBirimi,
+
+        TEXT_TECH_1: this.requestKartAdd.textTech1,
+        TEXT_TECH_2: this.requestKartAdd.textTech2,
+        TEXT_TECH_3: this.requestKartAdd.textTech3,
+        TEXT_TECH_4: this.requestKartAdd.textTech4,
+        TEXT_TECH_5: this.requestKartAdd.textTech5,
       };
 
       var jsonconvert = JSON.stringify(jsonmodel);
