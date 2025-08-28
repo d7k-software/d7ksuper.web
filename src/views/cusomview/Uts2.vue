@@ -11,7 +11,7 @@
             <div class="vx-row">
               <div class="vx-col w-full lg:w-10/12">
                 <div class="vx-row">
-                  <div class="vx-col w-full lg:w-4/12">
+                  <div class="vx-col w-full lg:w-3/12">
                     <small for="">Barkod Okut</small>
                     <vx-input-group
                       class="mb-base"
@@ -36,16 +36,31 @@
                       />
                     </vx-input-group>
                   </div>
-                  <div class="vx-col w-full lg:w-2/12 mt-2">
-                    <vs-button
-                      class="w-full mt-6"
-                      color="success"
-                      @click="getJobs()"
-                      style="padding: 5px"
-                    >
-                      İş Emri Seç
-                    </vs-button>
+                  <div class="vx-col w-full lg:w-3/12 mt-2">
+                    <div class="vx-row">
+                      <div class="vx-col w-full lg:w-6/12">
+                        <vs-button
+                          class="w-full mt-6"
+                          color="success"
+                          @click="getJobs()"
+                          style="padding: 3px"
+                        >
+                          İş Emri Seç
+                        </vs-button>
+                      </div>
+                      <div class="vx-col w-full lg:w-6/12">
+                        <vs-button
+                          class="w-full mt-6"
+                          color="warning"
+                          @click="operatorSec()"
+                          style="padding: 3px"
+                        >
+                          Opr.Bul
+                        </vs-button>
+                      </div>
+                    </div>
                   </div>
+
                   <div class="vx-col w-full lg:w-2/12">
                     <small for="">İstasyon</small>
                     <vs-input
@@ -57,7 +72,7 @@
                       class="w-full"
                     />
                   </div>
-                  <div class="vx-col w-full lg:w-2/12">
+                  <div class="vx-col w-full lg:w-1/12">
                     <small for="">Vardiya</small>
                     <vs-input
                       style="color: red"
@@ -68,8 +83,10 @@
                       class="w-full"
                     />
                   </div>
-                  <div class="vx-col w-full lg:w-2/12">
-                    <small for="">Operator</small>
+                  <div class="vx-col w-full lg:w-3/12">
+                    <small for="">
+                      {{ requestModel.PERSAD || "Operator" }}
+                    </small>
                     <vs-input
                       style="color: red"
                       disabled
@@ -1007,8 +1024,16 @@
                             :allow-sorting="false"
                             :visible="true"
                           />
+
                           <DxColumn
                             data-field="MKOD"
+                            caption="Müş.Kod"
+                            :allow-editing="false"
+                            :allow-sorting="false"
+                            :visible="true"
+                          />
+                          <DxColumn
+                            data-field="AD"
                             caption="Ad"
                             :allow-editing="false"
                             :allow-sorting="false"
@@ -1674,6 +1699,48 @@
         </div>
       </div>
     </vs-popup>
+
+    <vs-popup title="Operator Seç" :active.sync="operatorPopup">
+      <div class="vx-row mt-2 mb-6" style="height: 40vh">
+        <div class="vx-col w-full lg:w-2/12"></div>
+        <div class="vx-col w-full lg:w-6/12">
+          <small>Operator</small>
+
+          <v-select
+            class="w-full"
+            label="KOD"
+            :filterable="false"
+            :options="kontrolEdenler"
+            v-model="operatorSecim"
+            :reduce="(item) => item.KOD"
+            :getOptionLabel="(kontrolEdenler) => kontrolEdenler.KOD"
+            @search="onSearch"
+          >
+            <template slot="no-options">Ara..</template>
+
+            <template slot="option" slot-scope="option">
+              <div class="d-center">{{ option.KOD }} - {{ option.AD }}</div>
+            </template>
+
+            <template slot="selected-option" slot-scope="option">
+              <div class="selected d-center">
+                {{ option.KOD }} - {{ option.AD }}
+              </div>
+            </template>
+          </v-select>
+        </div>
+        <div class="vx-col w-full lg:w-4/12 mt-4">
+          <vs-button
+            style="height: 40px"
+            color="dark"
+            class="w-full"
+            @click="operatorOnay()"
+          >
+            Operator Seç
+          </vs-button>
+        </div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -1725,8 +1792,10 @@ import kucukEtiket from "./UTS2Component/kucukEtiket.vue";
 import etiketBolme from "./UTS2Component/etiketBolme.vue";
 import etiketGoruntule from "./UTS2Component/etiketGoruntule.vue";
 import urunBul from "./UTS2Component/urunBul.vue";
+import vSelect from "vue-select";
 export default {
   components: {
+    vSelect,
     urunBul,
     etiketGoruntule,
     etiketBolme,
@@ -1921,6 +1990,10 @@ export default {
       etiketGoruntuleTezgah: null,
       urunBulTransferTezgah: null,
       urunBulTransferSatirlar: null,
+      //
+      operatorPopup: false,
+      kontrolEdenler: [],
+      operatorSecim: null,
     };
   },
   created() {
@@ -1928,6 +2001,35 @@ export default {
     this.user = JSON.parse(localStorage.getItem("UserData"));
   },
   methods: {
+    async operatorOnay() {
+      this.barcodeCode = this.operatorSecim;
+      this.listele();
+      this.operatorPopup = false;
+    },
+    async operatorSec() {
+      this.operatorPopup = true;
+      this.operatorSecim = null;
+    },
+    onSearch(search, loading) {
+      if (search.length >= 4) {
+        loading(true);
+        this.search(loading, search);
+      }
+    },
+    search(loading, search) {
+      this.kriterler1 = {
+        metin1: search,
+        queryKey: "Uts2OprtList",
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((res) => {
+          this.kontrolEdenler = JSON.parse(res.data.data.dataJson);
+
+          loading(false);
+        });
+    },
+    //
     async redBildirimMethod() {
       this.digerPopup = false;
       this.activeTabIndex = 6;
@@ -2354,6 +2456,8 @@ export default {
           acceptText: "Bitir",
           cancelText: "İptal",
           accept: async () => {
+            var listeTezgah = this.requestModel.TEZGAHKOD;
+            var listeMps = satirlar[0].EVRAKNO;
             this.$vs.loading();
             var req = {
               queryKey: "Uts1IsEmriBitir",
@@ -2410,9 +2514,28 @@ export default {
             this.$http
               .post("v1/Dynamic/GetAllWithParams", req)
               .then(async (response) => {
+                this.$vs.loading.close();
                 if (response.status == 200) {
+                  this.$vs.dialog({
+                    type: "confirm",
+                    color: "warning",
+                    title: `İş Emri Listesi`,
+                    text: "İş Emrini İş Listesinden Çıkarmak İstiyor musunuz?",
+                    acceptText: "Çıkart",
+                    cancelText: "Hayır",
+                    accept: async () => {
+                      this.isListesindenCikar(listeTezgah, listeMps);
+                    },
+                  });
+                  // bu ve is listesi çıkar donuse bakmayacakk..
+                  if (
+                    listeTezgah.substring(0, 3) === "CNC" ||
+                    listeTezgah.substring(0, 3) === "VAK"
+                  ) {
+                    this.kalanMalzemeGeriAlOto(listeTezgah);
+                  }
+
                   await this.ekranTemizle();
-                  this.$vs.loading.close();
                 }
               })
               .catch((error) => {
@@ -2427,6 +2550,16 @@ export default {
           },
         });
       } else {
+        var satirlar = this.dataSource.store()._array;
+        if (satirlar.length == 0) {
+          this.$vs.notify({
+            title: "Uyarı",
+            text: "Başlatılacak İş Emri Seçili Değil..!",
+            color: "danger",
+            position: "top-center",
+          });
+          return;
+        }
         this.$vs.dialog({
           type: "confirm",
           color: "success",
@@ -2436,7 +2569,7 @@ export default {
           cancelText: "İptal",
           accept: async () => {
             this.$vs.loading();
-            var satirlar = this.dataSource.store()._array;
+
             var syc = await this.sayac();
             this.requestModel.SAYAC = syc.toString();
 
@@ -2542,7 +2675,7 @@ export default {
                     };
                     if (tezgahSatirlar.length > 0) {
                       tezgahSatirlar.forEach((or) => {
-                        or.BAKIYE = or.TOPLAM - (or.TOPURT + or.TOPFIRE);
+                        or.BAKIYE = or.TOPLAM - or.TOPURT + or.TOPFIRE;
                         this.dataSource
                           .store()
                           .insert(or)
@@ -2566,6 +2699,30 @@ export default {
           },
         });
       }
+    },
+    async kalanMalzemeGeriAlOto(tezgah) {
+      var kriterler = {
+        TEZGAH: tezgah,
+      };
+      var request = {
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
+        JsonParams: JSON.stringify(kriterler),
+        MacroKey: "Uts2MlzGeriAl",
+      };
+
+      var response0 = await this.$http.post("Com/RunMacroWithAuth", request);
+    },
+    async isListesindenCikar(tezgah, mps) {
+      this.kriterler1 = {
+        queryKey: "Uts2IsListesindenCikar",
+        metin1: tezgah,
+        metin2: mps,
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
     },
     async uretimGiris() {
       if (this.requestModel.TEZGAHKOD == "") {
@@ -2904,7 +3061,7 @@ export default {
             );
             if (tezgahSatirlar.length > 0) {
               tezgahSatirlar.forEach((or) => {
-                or.BAKIYE = or.TOPLAM - (or.TOPURT + or.TOPFIRE);
+                or.BAKIYE = or.TOPLAM - or.TOPURT + or.TOPFIRE;
                 this.dataSource
                   .store()
                   .insert(or)
@@ -3169,7 +3326,7 @@ export default {
             );
             if (tezgahSatirlar.length > 0) {
               tezgahSatirlar.forEach((or) => {
-                or.BAKIYE = or.TOPLAM - (or.TOPURT + or.TOPFIRE);
+                or.BAKIYE = or.TOPLAM - or.TOPURT + or.TOPFIRE;
                 this.dataSource
                   .store()
                   .insert(or)
@@ -3402,7 +3559,7 @@ export default {
                   };
                   if (tezgahSatirlar.length > 0) {
                     tezgahSatirlar.forEach((or) => {
-                      or.BAKIYE = or.TOPLAM - (or.TOPURT + or.TOPFIRE);
+                      or.BAKIYE = or.TOPLAM - or.TOPURT + or.TOPFIRE;
                       this.dataSource
                         .store()
                         .insert(or)
@@ -3537,7 +3694,7 @@ export default {
                   };
                   if (tezgahSatirlar.length > 0) {
                     tezgahSatirlar.forEach((or) => {
-                      or.BAKIYE = or.TOPLAM - (or.TOPURT + or.TOPFIRE);
+                      or.BAKIYE = or.TOPLAM - or.TOPURT + or.TOPFIRE;
                       this.dataSource
                         .store()
                         .insert(or)
@@ -3816,7 +3973,7 @@ export default {
                 );
                 if (tezgahSatirlar.length > 0) {
                   tezgahSatirlar.forEach((or) => {
-                    or.BAKIYE = or.TOPLAM - (or.TOPURT + or.TOPFIRE);
+                    or.BAKIYE = or.TOPLAM - or.TOPURT + or.TOPFIRE;
                     this.dataSource
                       .store()
                       .insert(or)
@@ -3890,7 +4047,7 @@ export default {
               };
               if (tezgahSatirlar.length > 0) {
                 tezgahSatirlar.forEach((or) => {
-                  or.BAKIYE = or.TOPLAM - (or.TOPURT + or.TOPFIRE);
+                  or.BAKIYE = or.TOPLAM - or.TOPURT + or.TOPFIRE;
                   this.dataSource
                     .store()
                     .insert(or)
@@ -4061,9 +4218,8 @@ export default {
             .filter((url) => url && url.trim() !== "")
             .map((url) => {
               // UNC yolunu HTTP URL'e dönüştür (örnek: \\SERVER\ -> http://SERVER/)
-              return (
-                "http://" + url.trim().replace(/^\\\\/, "").replace(/\\/g, "/")
-              );
+              return url.trim().replace(/^\\\\/, "").replace(/\\/g, "/");
+              // return ("http://" + url.trim().replace(/^\\\\/, "").replace(/\\/g, "/")); eski versiyon..
             });
         })
         .catch((error) => {
@@ -4294,7 +4450,7 @@ export default {
         .then((response) => {
           var satirlar = JSON.parse(response.data.data.dataJson);
           satirlar[0].BAKIYE =
-            satirlar[0].TOPLAM - (satirlar[0].TOPURT + satirlar[0].TOPFIRE);
+            satirlar[0].TOPLAM - satirlar[0].TOPURT + satirlar[0].TOPFIRE;
 
           this.dataSource = new DataSource({
             store: new ArrayStore({

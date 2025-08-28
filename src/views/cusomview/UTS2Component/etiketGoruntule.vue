@@ -399,6 +399,18 @@ export default {
 
     async etiketAl() {
       var evrak = this.evrakList[this.selectedIndex];
+
+      if (evrak.FIRE != null) {
+        if (evrak.FIRE > 0) {
+          this.$vs.dialog({
+            title: "Uyarı",
+            text: "Fire Kayıtlarından Etiket Alınamaz..!",
+            color: "warning",
+            acceptText: "Tamam",
+          });
+          return;
+        }
+      }
       this.$vs.dialog({
         type: "confirm",
         color: "success",

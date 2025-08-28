@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div class="vx-row mt-1">
+    <div class="vx-row">
       <div class="vx-col w-full lg:w-3/12 mt-2">
         <small for="">Barkod Okut</small>
         <vx-input-group
@@ -56,14 +56,23 @@
         </vs-select>
       </div>
       <div class="vx-col w-full lg:w-1/12 mt-6"></div>
-      <div class="vx-col w-full lg:w-2/12 mt-6"></div>
       <div class="vx-col w-full lg:w-2/12 mt-6">
-        <vs-button color="success" class="w-full mt-2" @click="clearPage()"
-          >Temizle
+        <vs-button
+          color="warning"
+          class="w-full mt-2"
+          @click="topluTransfer()"
+          :disabled="transferSelected.length == 0"
+        >
+          Toplu Transfer ( {{ transferSelected.length || 0 }} )
+        </vs-button>
+      </div>
+      <div class="vx-col w-full lg:w-2/12 mt-6">
+        <vs-button color="success" class="w-full mt-2" @click="clearPage()">
+          Temizle
         </vs-button>
       </div>
     </div>
-    <div class="vx-row mt-3">
+    <div class="vx-row">
       <div class="vx-col w-full">
         <DxDataGrid
           :data-source="dataSource"
@@ -156,7 +165,9 @@
           :column-auto-width="true"
           column-resizing-mode="widget"
           height="20vh"
+          @selection-changed="onSelectionChanged"
         >
+          <DxSelection mode="multiple" :allowSelectAll="true" :width="40" />
           <DxEditing
             :allow-updating="false"
             :allow-adding="false"
@@ -368,6 +379,8 @@ export default {
       selectedAsama: "",
       asamalar: [],
       selectedDepo: "",
+      transferSelected: [],
+      selectedRows: [],
     };
   },
   created() {
@@ -375,6 +388,88 @@ export default {
     this.asamaGetir();
   },
   methods: {
+    async topluTransfer() {
+      var seriler = "";
+      if (this.transferSelected == null || this.transferSelected.length == 0) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Toplu Gönderim İçin Satır Seçmelisiniz..!",
+          color: "Warning",
+          position: "top-center",
+          time: 6000,
+        });
+        return;
+      }
+
+      seriler = this.transferSelected.map((x) => x.SERINO).join("_");
+
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: `Toplu Transfer`,
+        text: "Toplu Malzeme Transferi Yapmak İstediğinizden Eminmisiniz ?",
+        acceptText: "Evet",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          this.$vs.loading();
+          var jsonmodel = {
+            TEZGAH: this.makine.TEZGAHKOD,
+            MPSNO: this.veri.EVRAKNO,
+            SERINO: seriler,
+          };
+
+          var jsonconvert = JSON.stringify(jsonmodel);
+          var request = {
+            FunctionName: "d7kRun",
+            MacroName: "PLS-082",
+            JsonParams: jsonconvert,
+            MacroKey: "Uts2TopluMlzTransfer",
+          };
+          await this.$http
+            .post("Com/RunMacroWithAuth", request)
+            .then(async (response0) => {
+              this.$vs.loading.close();
+              var response = JSON.parse(response0.data.data);
+              if (response.result == true) {
+                this.$vs.notify({
+                  title: "Başarılı",
+                  text: "İşlem Başarılı",
+                  color: "success",
+                  position: "top-center",
+                });
+                this.$emit("some-event");
+              } else {
+                this.$vs.loading.close();
+                this.$vs.notify({
+                  title: "Hata",
+                  text:
+                    "İşlem Hatalı Lütfen Tekrar Deneyiniz !!" +
+                    response.message,
+                  color: "danger",
+                  position: "top-center",
+                  time: 6000,
+                });
+                return;
+              }
+            })
+            .catch((response) => {
+              this.$vs.loading.close();
+              this.$vs.notify({
+                title: "Hata",
+                text:
+                  "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
+                color: "danger",
+                position: "top-center",
+              });
+            });
+
+          this.$vs.loading.close();
+        },
+      });
+    },
+    async onSelectionChanged(e) {
+      this.transferSelected = e.selectedRowsData;
+    },
     async malzemeTransferSend(satir) {
       this.$vs.dialog({
         type: "confirm",

@@ -394,8 +394,18 @@ export default {
           var jsonmodel = {
             TEZGAH: this.makine.TEZGAHKOD,
             MPSNO: this.mps.EVRAKNO,
-            KUTUMIK: this.form.kutuSayisi,
-            KUTUICIMIK: this.form.kutuIciMiktar,
+            KUTUMIK:
+              this.form.kutuSayisi === null ||
+              this.form.kutuSayisi === "" ||
+              this.form.kutuSayisi === undefined
+                ? 0
+                : this.form.kutuSayisi,
+            KUTUICIMIK:
+              this.form.kutuIciMiktar === null ||
+              this.form.kutuIciMiktar === "" ||
+              this.form.kutuIciMiktar === undefined
+                ? 0
+                : this.form.kutuIciMiktar,
             FIREMIK:
               this.form.retMiktar === null ||
               this.form.retMiktar === undefined ||
