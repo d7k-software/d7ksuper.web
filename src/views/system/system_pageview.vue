@@ -76,7 +76,7 @@
                     type="filled"
                     icon-pack="feather"
                     icon="icon-edit"
-                    @click="shopPopup(data)"
+                    @click="duzenle(data)"
                   ></vs-button>
                 </vx-tooltip>
                 <vx-tooltip text="Ekle">
@@ -117,19 +117,38 @@
       height="auto"
       :active.sync="popupActivo"
     >
+      <vs-select
+        class="selectExample"
+        label="Menü Tipi"
+        v-model="selectedPage.menuType"
+      >
+        <vs-select-item :value="0" text="TÜMÜ" />
+        <vs-select-item :value="1" text="MOBİL" />
+        <vs-select-item :value="2" text="WEB" />
+      </vs-select>
       <vs-input
-        style="width: 100%"
+        class="w-full mt-3"
         label="Başlık"
         v-model="selectedPage.caption"
       />
       <vs-input
-        style="width: 100%"
+        class="w-full mt-2"
         label="Sayfa Anahtarı"
         disabled
         v-model="selectedPage.pageKey"
       />
-      <br />
-      <label>Örnek: ActivityIcon</label>
+      <vs-input
+        class="w-full mt-2"
+        label="Video Başlığı"
+        v-model="selectedPage.videoTitle"
+      />
+      <vs-input
+        class="w-full mt-2"
+        label="Video Linki"
+        v-model="selectedPage.videoLink"
+      />
+
+      <label class="mt-2">Örnek: ActivityIcon</label>
       <vx-input-group class="mb-base">
         <vs-input
           title="Simge"
@@ -150,9 +169,9 @@
           </div>
         </template>
       </vx-input-group>
-      <label
-        >Örnek: & #xf2ab; Baştaki & den sonra boşluğu kaldırıp kullan</label
-      >
+      <label>
+        Örnek: & #xf2ab; Baştaki & den sonra boşluğu kaldırıp kullan
+      </label>
       <vx-input-group class="mb-base">
         <vs-input
           title="Mobil Simge"
@@ -170,23 +189,15 @@
           </div>
         </template>
       </vx-input-group>
-      <vs-select
-        class="selectExample"
-        label="Menü Tipi"
-        v-model="selectedPage.menuType"
-      >
-        <vs-select-item :value="0" text="TÜMÜ" />
-        <vs-select-item :value="1" text="MOBİL" />
-        <vs-select-item :value="2" text="WEB" />
-      </vs-select>
 
       <vs-button
         style="width: 100%; margin-top: 10px"
         color="success"
         type="border"
         @click="updatePage()"
-        >Düzenle</vs-button
       >
+        Düzenle
+      </vs-button>
     </vs-popup>
 
     <vs-popup
@@ -194,13 +205,24 @@
       title="Yeni Sayfa Ekle"
       :active.sync="addPagePopup"
     >
+      <vs-select
+        class="selectExample"
+        label="Menü Tipi"
+        autocomplate
+        v-model="pageRequestAdd.menuType"
+      >
+        <vs-select-item :value="0" text="TÜMÜ" />
+        <vs-select-item :value="1" text="MOBİL" />
+        <vs-select-item :value="2" text="WEB" />
+        <vs-select-item :value="3" text="MASAÜSTÜ" />
+      </vs-select>
       <vs-input
         label="Başlık"
         placeholder="Başlık"
         v-model="pageRequestAdd.caption"
         name="email"
         icon-no-border
-        class="w-full"
+        class="w-full mt-3"
         icon="icon icon-user"
         icon-pack="feather"
       />
@@ -213,6 +235,24 @@
         icon-no-border
         class="w-full"
         icon="icon icon-user"
+        icon-pack="feather"
+      />
+      <vs-input
+        label="Video Title"
+        placeholder="Video Title"
+        v-model="pageRequestAdd.videoTitle"
+        icon-no-border
+        class="w-full mt-2"
+        icon="icon icon-type"
+        icon-pack="feather"
+      />
+      <vs-input
+        label="Video Link"
+        placeholder="Video Link"
+        v-model="pageRequestAdd.videoLink"
+        icon-no-border
+        class="w-full mt-2"
+        icon="icon icon-youtube"
         icon-pack="feather"
       />
 
@@ -257,16 +297,6 @@
         </template>
       </vx-input-group>
 
-      <vs-select
-        class="selectExample"
-        label="Menü Tipi"
-        v-model="pageRequestAdd.menuType"
-      >
-        <vs-select-item :value="0" text="TÜMÜ" />
-        <vs-select-item :value="1" text="MOBİL" />
-        <vs-select-item :value="2" text="WEB" />
-        <vs-select-item :value="3" text="MASAÜSTÜ" />
-      </vs-select>
       <vs-button
         style="width: 100%; margin-top: 10px"
         color="success"
@@ -323,6 +353,8 @@ export default {
         icon: "",
         menuType: 0,
         iconMobile: "",
+        videoTitle: "",
+        videoLink: "",
       },
       pages: [],
       isNavOpen: false,
@@ -443,7 +475,7 @@ export default {
         this
       );
     },
-    shopPopup(data) {
+    duzenle(data) {
       this.popupActivo = true;
       this.selectedPage = data.data;
 
@@ -492,6 +524,8 @@ export default {
       this.pageRequestAdd.pageKey = "";
       this.pageRequestAdd.icon = "";
       this.pageRequestAdd.iconMobile = "";
+      this.pageRequestAdd.videoLink = "";
+      this.pageRequestAdd.videoTitle = "";
       this.addPagePopup = false;
       this.getData();
     },
