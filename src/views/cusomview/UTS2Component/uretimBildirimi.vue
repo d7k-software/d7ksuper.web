@@ -459,6 +459,8 @@ export default {
                       evraklar
                     );
                     await this.etiketYaz(etiketler);
+
+                    //  location.reload();
                   } else {
                     this.$vs.notify({
                       title: "Başarılı",

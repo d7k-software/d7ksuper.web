@@ -2683,6 +2683,7 @@ export default {
                       });
                     }
                     this.getForStatus(this.requestModel.DURUM);
+                    this.altMalzemeGetir();
                     this.$vs.loading.close();
                   }
                 }
@@ -2749,46 +2750,41 @@ export default {
         return;
       }
       this.$vs.loading();
-      var jsonmodel = {
-        TEZGAH: this.requestModel.TEZGAHKOD,
-      };
 
-      var jsonconvert = JSON.stringify(jsonmodel);
-      var request = {
-        FunctionName: "d7kRun",
-        MacroName: "PLS-082",
-        JsonParams: jsonconvert,
-        MacroKey: "Uts2UretimYapKontroller",
+      this.kriterler1 = {
+        metin1: this.requestModel.TEZGAHKOD,
+        queryKey: "Uts2MpsBaslaKontroller",
       };
       await this.$http
-        .post("Com/RunMacroWithAuth", request)
-        .then(async (response0) => {
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((response) => {
           this.$vs.loading.close();
-          var response = JSON.parse(response0.data.data);
-          if (response.result == true) {
-            var satirlar = this.dataSource.store()._array;
-            this.uretimMakine = this.requestModel;
-            this.uretimMps = satirlar[0];
-            this.activeTabIndex = 7;
-          } else {
-            this.$vs.loading.close();
-            this.$vs.notify({
-              title: "Hata",
-              text:
-                "İşlem Hatalı Lütfen Tekrar Deneyiniz !!" + response.message,
-              color: "danger",
-              position: "top-center",
-              time: 6000,
-            });
-            return;
+          if (response.status == 200) {
+            var satirlar = JSON.parse(response.data.data.dataJson);
+            if (satirlar.length > 0) {
+              var satir = satirlar[0];
+              if (satir.SONUC == 1) {
+                this.uretimMakine = this.requestModel;
+                this.uretimMps = satirlar[0];
+                this.activeTabIndex = 7;
+              } else if (satir.SONUC == 0) {
+                this.$vs.notify({
+                  title: "Uyarı",
+                  text: satir.ACIKLAMA,
+                  color: "danger",
+                  position: "top-center",
+                  time: 6000,
+                });
+              }
+            }
           }
         })
-        .catch((response) => {
+        .catch((error) => {
           this.$vs.loading.close();
           this.$vs.notify({
             title: "Hata",
-            text: "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
-            color: "danger",
+            text: error.response.data.Message,
+            color: "red",
             position: "top-center",
           });
         });

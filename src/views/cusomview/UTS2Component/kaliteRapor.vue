@@ -515,8 +515,14 @@ export default {
           this.selectedTezgah && this.selectedTezgah.KOD
             ? this.selectedTezgah.KOD
             : "",
-        metin5: this.tarih && this.tarih.bas ? this.tarih.bas : "",
-        metin6: this.tarih && this.tarih.bit ? this.tarih.bit : "",
+        metin5:
+          this.tarih && this.tarih.bas
+            ? moment(this.tarih.bas).format("YYYY/MM/DD")
+            : "",
+        metin6:
+          this.tarih && this.tarih.bit
+            ? moment(this.tarih.bit).format("YYYY/MM/DD")
+            : "",
         metin7: this.selectedCode || "",
         queryKey: "Uts2KltRaporOzet",
       };
