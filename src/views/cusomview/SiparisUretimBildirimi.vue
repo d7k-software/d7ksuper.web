@@ -1931,6 +1931,13 @@ export default {
       }
     },
     async urtBildir(data) {
+
+      if (data.ACIKKAPALI.trim() == "K") {
+          notify("Kapalı Sipariş Satırına Üretim Bildirimi Yapamazsınız.", "error", 2000);
+          return;
+      }
+        
+      console.log(data);
       if (this.sktYetkisi == "var") {
         this.urtSktModel = {
           urtTarih: new Date(), // Üretim tarihini al
