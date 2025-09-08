@@ -382,6 +382,7 @@ export default {
         });
         return;
       }
+      console.log(this.mps);
       this.$vs.dialog({
         type: "confirm",
         color: "success",
@@ -459,8 +460,7 @@ export default {
                       evraklar
                     );
                     await this.etiketYaz(etiketler);
-
-                    //  location.reload();
+                    this.$emit("some-event");
                   } else {
                     this.$vs.notify({
                       title: "Başarılı",

@@ -1008,6 +1008,10 @@
     <uts-1 v-if="type == 0 && comp.key == 'Uts1'" :comp="comp" />
 
     <uts-2 v-if="type == 0 && comp.key == 'Uts2'" :comp="comp" />
+    <adresleme-web
+      v-if="type == 0 && comp.key == 'AdreslemeWeb'"
+      :comp="comp"
+    />
 
     <uts-3 v-if="type == 0 && comp.key == 'Uts3'" :comp="comp" />
     <montaj-urt-sis
@@ -1205,6 +1209,11 @@ export default {
     "uts-1": () => import(/*webpackChunkName:"Uts1"*/ "../cusomview/Uts1.vue"),
     "uts-2": () => import(/*webpackChunkName:"Uts2"*/ "../cusomview/Uts2.vue"),
     "uts-3": () => import(/*webpackChunkName:"Uts3"*/ "../cusomview/Uts3.vue"),
+
+    "adresleme-web": () =>
+      import(
+        /*webpackChunkName:"AdreslemeWeb"*/ "../cusomview/AdreslemeWeb.vue"
+      ),
 
     "vakum-is-emri": () =>
       import(

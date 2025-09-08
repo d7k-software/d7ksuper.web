@@ -2105,6 +2105,9 @@ export default {
                   position: "top-center",
                 });
                 this.malzemePopup = false;
+
+                this.barcodeCode = this.requestModel.TEZGAHKOD;
+                await this.listele();
               } else {
                 this.$vs.loading.close();
                 this.$vs.notify({
@@ -2765,7 +2768,8 @@ export default {
               var satir = satirlar[0];
               if (satir.SONUC == 1) {
                 this.uretimMakine = this.requestModel;
-                this.uretimMps = satirlar[0];
+                var rows = this.dataSource.store()._array;
+                this.uretimMps = rows[0];
                 this.activeTabIndex = 7;
               } else if (satir.SONUC == 0) {
                 this.$vs.notify({
@@ -3370,6 +3374,9 @@ export default {
       this.etiketGoruntuleTezgah = null;
       this.urunBulTransferTezgah = null;
       this.urunBulTransferSatirlar = null;
+
+      this.barcodeCode = this.requestModel.TEZGAHKOD;
+      await this.listele();
     },
     // VARDIYA BASLANGIC
     async vardiyaBaslatBitir() {
