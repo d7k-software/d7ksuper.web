@@ -715,7 +715,13 @@ export default {
               this.$vs.loading.close();
               var response = JSON.parse(response0.data.data);
               if (response.result == true) {
-                //
+                this.$vs.notify({
+                  title: "Başarılı",
+                  text: "Adresleme Başarı ile Tamamlandı...",
+                  color: "success",
+                  position: "top-center",
+                });
+                this.temizle();
               } else {
                 this.$vs.loading.close();
                 this.$vs.notify({

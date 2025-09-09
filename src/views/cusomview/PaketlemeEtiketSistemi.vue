@@ -252,7 +252,6 @@
         <!-- Sağ Kolon: Görsel/Önizleme -->
         <div class="vx-col w-full lg:w-7/12">
           <div class="rounded-lg bg-white p-4 shadow">
-            <div class="text-2xl mb-2 font-semibold">Isometrie 1:2</div>
             <img
               :src="previewUrl"
               alt="parça"
