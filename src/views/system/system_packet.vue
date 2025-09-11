@@ -42,14 +42,14 @@
         v-for="packet in packets"
         :key="packet.id"
       >
-        <vs-card class="h-full">
+        <vs-card class="h-full flex flex-col">
           <div slot="header">
             <h4 class="text-lg font-semibold text-center">
               {{ packet.paketAdi }}
             </h4>
           </div>
 
-          <div class="p-4">
+          <div class="p-4 flex-1 flex flex-col">
             <!-- FİYATLAR -->
             <div class="mb-4 pb-4" style="border-bottom: 1px solid #f0f0f0">
               <div class="flex items-center justify-between mb-3">
@@ -94,14 +94,23 @@
                 ></feather-icon>
                 <span class="text-sm">Teknik Destek Yok</span>
               </div>
-              <div class="flex items-center mb-3" v-if="packet.aciklama">
+              <div class="flex items-center mb-3" v-if="packet.oturumSiniri">
                 <feather-icon
-                  icon="InfoIcon"
+                  icon="ShieldIcon"
+                  size="16"
+                  class="mr-2 text-warning"
+                ></feather-icon>
+                <span class="text-sm">Oturum Sınırı Var</span>
+              </div>
+              <div class="flex items-center mb-3" v-else>
+                <feather-icon
+                  icon="ShieldIcon"
                   size="16"
                   class="mr-2 text-grey"
                 ></feather-icon>
-                <span class="text-sm text-grey">{{ packet.aciklama }}</span>
+                <span class="text-sm">Oturum Sınırı Yok</span>
               </div>
+              
               <div class="flex items-center" v-if="packet.user">
                 <feather-icon
                   icon="UserIcon"
@@ -113,6 +122,28 @@
                 </span>
               </div>
             </div>
+            
+            <!-- Açıklama - En alta taşındı -->
+            <div class="mb-4">
+              <div class="flex items-start" v-if="packet.aciklama">
+                <feather-icon
+                  icon="InfoIcon"
+                  size="16"
+                  class="mr-2 text-grey flex-shrink-0"
+                  style="margin-top: 2px;"
+                ></feather-icon>
+                <div class="text-sm text-grey rich-content-fixed" v-html="packet.aciklama"></div>
+              </div>
+              <div class="flex items-start" v-else>
+                <feather-icon
+                  icon="InfoIcon"
+                  size="16"
+                  class="mr-2 text-grey flex-shrink-0"
+                  style="margin-top: 2px;"
+                ></feather-icon>
+                <div class="text-sm text-grey text-opacity-50 italic">Açıklama yok</div>
+              </div>
+            </div>
           </div>
 
           <div class="flex">
@@ -121,7 +152,6 @@
               type="filled"
               icon-pack="feather"
               icon="icon-edit"
-              size="small"
               class="w-full mr-1"
               @click="duzenle(packet)"
             >
@@ -133,7 +163,6 @@
               type="filled"
               icon-pack="feather"
               icon="icon-trash"
-              size="small"
               class="w-full ml-1"
               @click="deletePacket(packet)"
             >
@@ -180,21 +209,26 @@
           />
         </div>
         <div class="vx-col w-full lg:w-6/12 pl-3">
-          <vs-input
-            style="width: 100%"
+          <vs-select
+            autocomplete
+            class="selectExample w-full"
             label="Para Birimi"
-            v-if="selectedPacket"
             v-model="selectedPacket.paraBirimi"
-          />
+            v-if="selectedPacket"
+          >
+            <vs-select-item value="USD" text="USD" />
+            <vs-select-item value="TL" text="TL" />
+            <vs-select-item value="EURO" text="EURO" />
+          </vs-select>
         </div>
       </div>
       <div class="vx-row mb-4">
         <div class="vx-col w-full">
-          <vs-textarea
-            style="width: 100%"
-            label="Açıklama"
+          <label class="vs-label">Açıklama</label>
+          <RichTextEditor
             v-if="selectedPacket"
             v-model="selectedPacket.aciklama"
+            placeholder="Paket açıklaması girin..."
           />
         </div>
       </div>
@@ -240,12 +274,19 @@
           />
         </div>
       </div>
-      <div class="vx-row mb-6">
-        <div class="vx-col w-full">
+      <div class="vx-row mb-4">
+        <div class="vx-col w-full lg:w-6/12 pr-3">
           <label for="">Teknik Destek Dahil</label>
           <vs-switch
             v-if="selectedPacket"
             v-model="selectedPacket.destekVarMi"
+          />
+        </div>
+        <div class="vx-col w-full lg:w-6/12 pl-3">
+          <label for="">Oturum Sınırı</label>
+          <vs-switch
+            v-if="selectedPacket"
+            v-model="selectedPacket.oturumSiniri"
           />
         </div>
       </div>
@@ -276,21 +317,24 @@
           />
         </div>
         <div class="vx-col w-full lg:w-6/12 pl-3">
-          <vs-input
-            class="w-full"
+          <vs-select
+            autocomplete
+            class="selectExample w-full"
             label="Para Birimi"
-            placeholder="TL, USD, EUR"
             v-model="requestPacket.paraBirimi"
-          />
+          >
+            <vs-select-item value="USD" text="USD" />
+            <vs-select-item value="TL" text="TL" />
+            <vs-select-item value="EURO" text="EURO" />
+          </vs-select>
         </div>
       </div>
       <div class="vx-row mb-4">
         <div class="vx-col w-full">
-          <vs-textarea
-            class="w-full"
-            label="Açıklama"
-            placeholder="Paket açıklaması..."
+          <label class="vs-label">Açıklama</label>
+          <RichTextEditor
             v-model="requestPacket.aciklama"
+            placeholder="Paket açıklaması girin..."
           />
         </div>
       </div>
@@ -333,9 +377,13 @@
         </div>
       </div>
       <div class="vx-row mb-6">
-        <div class="vx-col w-full">
+        <div class="vx-col w-full lg:w-6/12 pr-3">
           <label for="">Teknik Destek Dahil</label>
           <vs-switch v-model="requestPacket.destekVarMi" />
+        </div>
+        <div class="vx-col w-full lg:w-6/12 pl-3">
+          <label for="">Oturum Sınırı</label>
+          <vs-switch v-model="requestPacket.oturumSiniri" />
         </div>
       </div>
       <div class="vx-row">
@@ -352,8 +400,12 @@
 <script>
 import axios from "axios";
 import { locale, loadMessages } from "devextreme/localization";
+import RichTextEditor from "@/components/RichTextEditor.vue";
 
 export default {
+  components: {
+    RichTextEditor
+  },
   data() {
     return {
       selectedPacket: null,
@@ -367,6 +419,7 @@ export default {
         paraBirimi: "TL",
         kullaniciSayisi: 1,
         destekVarMi: false,
+        oturumSiniri: false,
         taslakUserId: 1,
       },
       popupActivo: false,
@@ -394,6 +447,7 @@ export default {
         paraBirimi: "TL",
         kullaniciSayisi: 1,
         destekVarMi: false,
+        oturumSiniri: false,
         taslakUserId: 1,
       };
       this.popupAdd = true;
@@ -661,6 +715,7 @@ export default {
               paraBirimi: "TL",
               kullaniciSayisi: 1,
               destekVarMi: false,
+              oturumSiniri: false,
               taslakUserId: 1,
             };
             this.getData();
@@ -752,3 +807,95 @@ export default {
   },
 };
 </script>
+
+<style scoped>
+.rich-content {
+  line-height: 1.4;
+  flex: 1;
+  min-width: 0; /* Prevents flex item from overflowing */
+}
+
+.rich-content-fixed {
+  line-height: 1.4;
+  flex: 1;
+  min-width: 0;
+  height: 100px; /* Sabit yükseklik - artırıldı */
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 5; /* Maksimum 5 satır - artırıldı */
+  line-clamp: 5; /* Standard property for compatibility */
+  -webkit-box-orient: vertical;
+  text-overflow: ellipsis;
+}
+
+.rich-content p {
+  margin: 0 0 4px 0;
+}
+
+.rich-content p:last-child {
+  margin-bottom: 0;
+}
+
+.rich-content ul, .rich-content ol {
+  margin: 4px 0;
+  padding-left: 16px;
+}
+
+.rich-content li {
+  margin: 2px 0;
+}
+
+.rich-content strong {
+  font-weight: 600;
+}
+
+.rich-content em {
+  font-style: italic;
+}
+
+.rich-content u {
+  text-decoration: underline;
+}
+
+/* Rich content fixed styles */
+.rich-content-fixed p {
+  margin: 0 0 4px 0;
+}
+
+.rich-content-fixed p:last-child {
+  margin-bottom: 0;
+}
+
+.rich-content-fixed ul, .rich-content-fixed ol {
+  margin: 4px 0;
+  padding-left: 16px;
+}
+
+.rich-content-fixed li {
+  margin: 2px 0;
+}
+
+.rich-content-fixed strong {
+  font-weight: 600;
+}
+
+.rich-content-fixed em {
+  font-style: italic;
+}
+
+.rich-content-fixed u {
+  text-decoration: underline;
+}
+
+/* Ensure proper alignment for all icon-text pairs */
+.flex.items-start .feather-icon {
+  flex-shrink: 0;
+}
+
+/* Paket kartları sabit yükseklik */
+.vs-card {
+  min-height: 400px;
+  display: flex;
+  flex-direction: column;
+}
+</style>
