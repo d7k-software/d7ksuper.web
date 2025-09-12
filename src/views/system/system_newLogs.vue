@@ -70,7 +70,9 @@
             <DxColumn data-field="platform" caption="Platform" :width="200" />
             <DxColumn data-field="menu" caption="Menü" :width="200" />
             <DxColumn data-field="miktar" caption="Miktar" :width="200" />
+            <DxColumn data-field="ipAdres" caption="Ip Adres" :width="120" />
             <DxColumn data-field="kullanıcı" caption="Kullanıcı" :width="200" />
+
             <DxColumn data-field="email" caption="Email" />
             <DxColumn
               data-field="zaman"
