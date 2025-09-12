@@ -355,6 +355,32 @@
         </div>
       </div>
 
+      <div class="vx-row mb-4">
+        <div class="vx-col w-full lg:w-6/12 pr-3">
+          <vs-select
+            autocomplete
+            class="selectExample w-full"
+            label="Taslak Kullanıcı"
+            v-model="requestLicense.taslakUserId"
+          >
+            <vs-select-item 
+              v-for="user in demoUsers" 
+              :key="user.id" 
+              :value="user.id" 
+              :text="`${user.email} - ID: ${user.id}`" 
+            />
+          </vs-select>
+        </div>
+        <div class="vx-col w-full lg:w-6/12 pl-3">
+          <vs-input
+            v-model="requestLicense.kullaniciSayisi"
+            label="Kullanıcı Sayısı"
+            type="number"
+            class="w-full"
+          />
+        </div>
+      </div>
+
       <div class="vx-row mb-6">
         <div class="vx-col w-full lg:w-6/12 pr-3">
           <label class="vs-label">Oturum Sınırı</label>
@@ -496,6 +522,27 @@
         </div>
       </div>
 
+      <div class="vx-row mb-4">
+        <div class="vx-col w-full lg:w-6/12 pr-3">
+          <vs-input
+            :value="getTaslakUserDisplay(selectedLicense)"
+            label="Taslak Kullanıcı"
+            class="w-full"
+            v-if="selectedLicense"
+            disabled
+          />
+        </div>
+        <div class="vx-col w-full lg:w-6/12 pl-3">
+          <vs-input
+            v-model="selectedLicense.kullaniciSayisi"
+            label="Kullanıcı Sayısı"
+            type="number"
+            class="w-full"
+            v-if="selectedLicense"
+          />
+        </div>
+      </div>
+
       <div class="vx-row mb-6">
         <div class="vx-col w-full lg:w-4/12 pr-3">
           <label class="vs-label">Oturum Sınırı</label>
@@ -601,6 +648,7 @@ export default {
       licenses: [],
       customers: [],
       packages: [],
+      demoUsers: [],
       filteredLicenses: [],
       searchQuery: "",
       statusFilter: "",
@@ -650,6 +698,62 @@ export default {
     
     formatDate(date) {
       return new Date(date).toLocaleDateString("tr-TR");
+    },
+    
+    getTaslakUserDisplay(license) {
+      if (!license || !license.taslakUserId) {
+        return "Taslak kullanıcı seçilmemiş";
+      }
+      
+      // demoUsers listesinden ID ile eşleştir
+      const user = this.demoUsers.find(u => u.id === license.taslakUserId);
+      
+      if (user) {
+        return user.email;
+      }
+      
+      // Bulunamazsa ID göster
+      return `ID: ${license.taslakUserId}`;
+    },
+    
+    async getDemoUsers() {
+      this.$vs.loading();
+      var token = localStorage.getItem("UserToken");
+
+      try {
+        await axios
+          .get("https://adminapi.d7ksuper.com/api/Packet/DemoUsers", {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              ApiKey: "2120C63E-E82C-42C6-B222-820601C50647",
+            },
+          })
+          .then((response) => {
+            this.$vs.loading.close();
+            if (response.data.succeeded == true) {
+              this.demoUsers = response.data.data;
+            } else {
+              this.$vs.notify({
+                title: "Hata",
+                text: response.data.message,
+                color: "danger",
+                position: "top-center",
+              });
+            }
+          })
+          .catch((error) => {
+            this.$vs.loading.close();
+            this.$vs.notify({
+              title: "Hata",
+              text: error.response.data.Message || "Demo kullanıcılar alınırken hata oluştu",
+              color: "danger",
+              position: "top-center",
+            });
+          });
+      } catch (err) {
+        this.$vs.loading.close();
+        console.error("getDemoUsers error:", err);
+      }
     },
     
     getStatusClass(license) {
@@ -736,7 +840,8 @@ export default {
       }
     },
     
-    addNew() {
+    async addNew() {
+      await this.getDemoUsers();
       this.requestLicense = {
         customerId: null,
         lisansPaketId: null,
@@ -757,7 +862,8 @@ export default {
       this.popupAdd = true;
     },
     
-    editLicense(license) {
+    async editLicense(license) {
+      await this.getDemoUsers();
       this.selectedLicense = { ...license };
       
       // Tarih formatını düzenle (YYYY-MM-DD formatına çevir)
@@ -769,6 +875,22 @@ export default {
       if (this.selectedLicense.bitisTarihi) {
         const endDate = new Date(this.selectedLicense.bitisTarihi);
         this.selectedLicense.bitisTarihi = endDate.toISOString().split('T')[0];
+      }
+      
+      // Taslak User ID'yi number'a çevir
+      if (this.selectedLicense.taslakUserId) {
+        this.selectedLicense.taslakUserId = parseInt(this.selectedLicense.taslakUserId);
+        
+        // Eğer demoUsers listesinde bu kullanıcı yoksa, lisans verisindeki user'ı ekle
+        const existingUser = this.demoUsers.find(u => u.id === this.selectedLicense.taslakUserId);
+        if (!existingUser && this.selectedLicense.user) {
+          this.demoUsers.push({
+            id: this.selectedLicense.user.id,
+            email: this.selectedLicense.user.email,
+            firstName: this.selectedLicense.user.firstName,
+            lastName: this.selectedLicense.user.lastName
+          });
+        }
       }
       
       this.popupEdit = true;
@@ -804,6 +926,20 @@ export default {
         this.requestLicense.oturumSiniri = selectedPackage.oturumSiniri;
         this.requestLicense.destekVarMi = selectedPackage.destekVarMi;
         this.requestLicense.taslakUserId = selectedPackage.taslakUserId;
+        
+        // Eğer demoUsers listesinde bu kullanıcı yoksa, paket verisindeki user'ı ekle
+        if (selectedPackage.taslakUserId && selectedPackage.user) {
+          const existingUser = this.demoUsers.find(u => u.id === selectedPackage.taslakUserId);
+          if (!existingUser) {
+            this.demoUsers.push({
+              id: selectedPackage.user.id,
+              email: selectedPackage.user.email,
+              firstName: selectedPackage.user.firstName,
+              lastName: selectedPackage.user.lastName
+            });
+          }
+        }
+        
         this.calculateNetPrice();
         this.setDefaultDates();
       }
@@ -1101,7 +1237,7 @@ export default {
     }
   },
   
-  mounted() {
+  async mounted() {
     const uData = JSON.parse(localStorage.getItem("UserData"));
     switch (uData.email) {
       case "becoca_25@hotmail.com":
@@ -1113,6 +1249,7 @@ export default {
         this.$vs.loading.close();
         return;
     }
+    await this.getDemoUsers();
     this.getData();
   },
 };

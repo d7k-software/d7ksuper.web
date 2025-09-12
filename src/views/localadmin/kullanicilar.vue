@@ -69,6 +69,8 @@
                   <DxItem data-field="erpPassword" :visible="!d7kVeriTutma">
                     <DxRequiredRule />
                   </DxItem>
+                  <DxItem data-field="b2bCariCode" caption="B2B Cari Kodu" />
+                  <DxItem data-field="b2bCariName" caption="B2B Cari Adı" />
                 </DxItem>
 
                 <DxItem
@@ -107,6 +109,8 @@
               caption="ERP Pass"
               :visible="!d7kVeriTutma"
             />
+            <DxColumn data-field="b2bCariCode" caption="B2B Cari Kodu" />
+            <DxColumn data-field="b2bCariName" caption="B2B Cari Adı" />
 
             <DxColumn data-field="isActive" caption="Aktif" :width="100" />
             <DxColumn
@@ -320,18 +324,21 @@ export default {
         ErpStaffNo: "",
         ErpUserName: e.data.erpUserName,
         Gender: 0,
-        IsActive: true,
-        IsVerification: true,
+        IsActive: e.data.isActive || true,
+        IsVerification: e.data.isVerification || true,
         Title: e.data.title,
         RoleId: e.data.role.id,
         ProfileImgUrl: "https://link.d7ksuper.com/linkal/user.png",
         PhoneNumber: e.data.phoneNumber,
         Password: e.data.password,
+        B2BCariCode: e.data.b2bCariCode || "",
+        B2BCariName: e.data.b2bCariName || "",
       };
 
       this.$http
         .post("Management/AddUser", newRecordRequest)
         .then((response) => {
+          this.$vs.loading.close();
           this.$vs.notify({
             title: "Başarılı",
             text: "Kullanıcı kaydı başarılı.",
@@ -341,9 +348,10 @@ export default {
           this.InitUsers();
         })
         .catch((error) => {
+          this.$vs.loading.close();
           this.$vs.notify({
             title: "Hata",
-            text: error.response.data,
+            text: (error.response && error.response.data) || "Bir hata oluştu",
             color: "danger",
             position: "top-center",
           });
@@ -360,19 +368,22 @@ export default {
         ErpStaffNo: "",
         ErpUserName: e.data.erpUserName,
         Gender: 0,
-        IsActive: true,
-        IsVerification: true,
+        IsActive: e.data.isActive || true,
+        IsVerification: e.data.isVerification || true,
         Title: e.data.title,
         RoleId: e.data.role.id,
         ProfileImgUrl: "https://link.d7ksuper.com/linkal/user.png",
         PhoneNumber: e.data.phoneNumber,
         Password: e.data.password,
+        B2BCariCode: e.data.b2bCariCode || "",
+        B2BCariName: e.data.b2bCariName || "",
       };
 
       this.$vs.loading();
       this.$http
         .post("Management/UpdateUser", newRecordRequest)
         .then((response) => {
+          this.$vs.loading.close();
           this.$vs.notify({
             title: "Başarılı",
             text: "Kullanıcı güncellendi.",
@@ -382,12 +393,13 @@ export default {
           this.InitUsers();
         })
         .catch((error) => {
+          this.$vs.loading.close();
           window.setTimeout(function () {
             e.component.cancelEditData();
           }, 0);
           this.$vs.notify({
             title: "Hata",
-            text: error.response.data,
+            text: (error.response && error.response.data) || "Bir hata oluştu",
             color: "danger",
             position: "top-center",
           });
@@ -399,6 +411,7 @@ export default {
       this.$http
         .get("Management/DeleteUser?userId=" + e.data.id)
         .then((response) => {
+          this.$vs.loading.close();
           this.$vs.notify({
             title: "Başarılı",
             text: "Kullanıcı silindi.",
@@ -408,9 +421,10 @@ export default {
           this.InitUsers();
         })
         .catch((error) => {
+          this.$vs.loading.close();
           this.$vs.notify({
             title: "Hata",
-            text: error.response.data,
+            text: (error.response && error.response.data) || "Bir hata oluştu",
             color: "danger",
             position: "top-center",
           });

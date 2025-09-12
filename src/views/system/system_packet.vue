@@ -265,13 +265,21 @@
           />
         </div>
         <div class="vx-col w-full lg:w-6/12 pl-3">
-          <vs-input
-            style="width: 100%"
-            label="Taslak User ID"
-            type="number"
-            v-if="selectedPacket"
+          <vs-select
+            autocomplete
+            class="selectExample w-full"
+            label="Taslak Kullanıcı"
             v-model="selectedPacket.taslakUserId"
-          />
+            v-if="selectedPacket"
+            :key="`edit-${selectedPacket.id || 'new'}`"
+          >
+            <vs-select-item 
+              v-for="user in demoUsers" 
+              :key="user.id" 
+              :value="user.id" 
+              :text="`${user.email} - ID: ${user.id}`" 
+            />
+          </vs-select>
         </div>
       </div>
       <div class="vx-row mb-4">
@@ -368,12 +376,20 @@
           />
         </div>
         <div class="vx-col w-full lg:w-6/12 pl-3">
-          <vs-input
-            label="Taslak User ID"
-            class="w-full"
-            type="number"
+          <vs-select
+            autocomplete
+            class="selectExample w-full"
+            label="Taslak Kullanıcı"
             v-model="requestPacket.taslakUserId"
-          />
+            key="add-packet"
+          >
+            <vs-select-item 
+              v-for="user in demoUsers" 
+              :key="user.id" 
+              :value="user.id" 
+              :text="`${user.email} - ID: ${user.id}`" 
+            />
+          </vs-select>
         </div>
       </div>
       <div class="vx-row mb-6">
@@ -410,6 +426,7 @@ export default {
     return {
       selectedPacket: null,
       packets: [],
+      demoUsers: [],
       wasSidebarOpen: null,
       requestPacket: {
         paketAdi: "",
@@ -420,7 +437,7 @@ export default {
         kullaniciSayisi: 1,
         destekVarMi: false,
         oturumSiniri: false,
-        taslakUserId: 1,
+        taslakUserId: null,
       },
       popupActivo: false,
       popupAdd: false,
@@ -438,7 +455,46 @@ export default {
         maximumFractionDigits: 2,
       }).format(price);
     },
-    async addNew() {
+    async getDemoUsers() {
+      this.$vs.loading();
+      var token = localStorage.getItem("UserToken");
+
+      try {
+        await axios
+          .get("https://adminapi.d7ksuper.com/api/Packet/DemoUsers", {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              ApiKey: "2120C63E-E82C-42C6-B222-820601C50647",
+            },
+          })
+          .then((response) => {
+            this.$vs.loading.close();
+            if (response.data.succeeded == true) {
+              this.demoUsers = response.data.data;
+            } else {
+              this.$vs.notify({
+                title: "Hata",
+                text: response.data.message,
+                color: "danger",
+                position: "top-center",
+              });
+            }
+          })
+          .catch((error) => {
+            this.$vs.loading.close();
+            this.$vs.notify({
+              title: "Hata",
+              text: error.response.data.Message || "Demo kullanıcılar alınırken hata oluştu",
+              color: "danger",
+              position: "top-center",
+            });
+          });
+      } catch (err) {
+        this.$vs.loading.close();
+        console.error("getDemoUsers error:", err);
+      }
+    },
+    addNew() {
       this.requestPacket = {
         paketAdi: "",
         aciklama: "",
@@ -448,7 +504,7 @@ export default {
         kullaniciSayisi: 1,
         destekVarMi: false,
         oturumSiniri: false,
-        taslakUserId: 1,
+        taslakUserId: null,
       };
       this.popupAdd = true;
     },
@@ -456,6 +512,28 @@ export default {
       this.selectedPacket = null;
       this.popupActivo = true;
       this.selectedPacket = { ...packet };
+      // Taslak User ID'yi number'a çevir
+      if (this.selectedPacket.taslakUserId) {
+        this.selectedPacket.taslakUserId = parseInt(this.selectedPacket.taslakUserId);
+      }
+      
+      // Eğer demoUsers listesinde bu kullanıcı yoksa, paket verisindeki user'ı ekle
+      if (this.selectedPacket.taslakUserId && this.selectedPacket.user) {
+        const existingUser = this.demoUsers.find(u => u.id === this.selectedPacket.taslakUserId);
+        if (!existingUser) {
+          this.demoUsers.push({
+            id: this.selectedPacket.user.id,
+            email: this.selectedPacket.user.email,
+            firstName: this.selectedPacket.user.firstName,
+            lastName: this.selectedPacket.user.lastName
+          });
+        }
+      }
+      
+      console.log("Düzenleme - Seçili paket:", this.selectedPacket);
+      console.log("Düzenleme - Demo kullanıcılar:", this.demoUsers);
+      console.log("Düzenleme - Taslak User ID:", this.selectedPacket.taslakUserId);
+      console.log("Düzenleme - Demo users'da bu ID var mı:", this.demoUsers.find(u => u.id === this.selectedPacket.taslakUserId));
     },
     async getData() {
       this.$vs.loading();
@@ -559,10 +637,7 @@ export default {
         return;
       }
 
-      if (
-        !this.selectedPacket.taslakUserId ||
-        this.selectedPacket.taslakUserId <= 0
-      ) {
+      if (!this.selectedPacket.taslakUserId) {
         this.$vs.notify({
           title: "Uyarı",
           text: "Taslak kullanıcı seçilmelidir.",
@@ -674,10 +749,7 @@ export default {
         return;
       }
 
-      if (
-        !this.requestPacket.taslakUserId ||
-        this.requestPacket.taslakUserId <= 0
-      ) {
+      if (!this.requestPacket.taslakUserId) {
         this.$vs.notify({
           title: "Uyarı",
           text: "Taslak kullanıcı seçilmelidir.",
@@ -791,7 +863,7 @@ export default {
       });
     },
   },
-  mounted() {
+  async mounted() {
     const uData = JSON.parse(localStorage.getItem("UserData"));
     switch (uData.email) {
       case "becoca_25@hotmail.com":
@@ -803,6 +875,7 @@ export default {
         this.$vs.loading.close();
         return;
     }
+    await this.getDemoUsers();
     this.getData();
   },
 };
