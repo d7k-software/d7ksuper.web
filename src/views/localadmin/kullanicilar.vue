@@ -422,7 +422,7 @@ export default {
       try {
         var response = await this.$http.get("Management/MyUsers");
         if (response.status == 200) {
-          this.users = response.data;
+          this.users = response.data.data;
         } else {
           this.$vs.notify({
             title: "Hata",

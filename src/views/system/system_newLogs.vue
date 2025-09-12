@@ -183,6 +183,7 @@ export default {
       var date = moment(this.baslangicTarihi).format("YYYY/MM/DD");
 
       var datetime = date + "T00:00:00.000Z";
+      this.$vs.loading();
       axios
         .post(
           "https://dev-api.d7ksuper.com/api/Hareket/TimeList?oncesi=" + datetime
@@ -204,6 +205,7 @@ export default {
         });
     },
     async getList() {
+      this.$vs.loading();
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
@@ -229,6 +231,7 @@ export default {
         });
     },
     async getMenu() {
+      this.$vs.loading();
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
@@ -264,6 +267,7 @@ export default {
       });
       var date = moment(this.Tarihi).format("YYYY/MM/DD");
       var datetime = date + "T00:00:00.000Z";
+      this.$vs.loading();
       axios
         .get(
           " https://dev-api.d7ksuper.com/api/Hareket/FirmaMenuBazliEnCokKullanilan?oncesi=" +

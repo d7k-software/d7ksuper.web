@@ -549,12 +549,7 @@ export default {
         icon: "CpuIcon",
         items: [],
       };
-      var sub_menu_itemsLog1 = {
-        url: "/system/logs",
-        name: "SİSTEM LOGLARI",
-        slug: "/system/logs",
-        icon: "CpuIcon",
-      };
+
       var sub_menu_itemsLog2 = {
         url: "/system/requestlogs",
         name: "SİSTEM İSTEK LOGLARI",
@@ -592,7 +587,6 @@ export default {
         icon: "XIcon",
       };
 
-      menu_addedBecoca.items.push(sub_menu_itemsLog1);
       menu_addedBecoca.items.push(sub_menu_itemsLog2);
       menu_addedBecoca.items.push(sub_menu_itemsLog3);
       menu_addedBecoca.items.push(sub_menu_itemsLog4);
