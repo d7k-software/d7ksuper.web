@@ -94,7 +94,7 @@
                   </tr>
                 </thead>
                 <tbody>
-                  <tr v-for="license in filteredLicenses" :key="license.id">
+                  <tr v-for="license in filteredLicenses" :key="license.id" :class="getRowClass(license)">
                     <td>
                       <div class="flex items-center">
                         <div>
@@ -382,13 +382,21 @@
       </div>
 
       <div class="vx-row mb-6">
-        <div class="vx-col w-full lg:w-6/12 pr-3">
+        <div class="vx-col w-full lg:w-3/12 pr-3">
           <label class="vs-label">Oturum Sınırı</label>
           <vs-switch v-model="requestLicense.oturumSiniri" />
         </div>
-        <div class="vx-col w-full lg:w-6/12 pl-3">
+        <div class="vx-col w-full lg:w-3/12 pr-3">
           <label class="vs-label">Teknik Destek</label>
           <vs-switch v-model="requestLicense.destekVarMi" />
+        </div>
+        <div class="vx-col w-full lg:w-3/12 pr-3">
+          <label class="vs-label">Ödeme Durumu</label>
+          <vs-switch v-model="requestLicense.odemeDurum" />
+        </div>
+        <div class="vx-col w-full lg:w-3/12 pl-3">
+          <label class="vs-label">Lisans Kontrolü</label>
+          <vs-switch v-model="requestLicense.lisansKontrolVar" />
         </div>
       </div>
 
@@ -448,6 +456,7 @@
             type="date"
             class="w-full"
             v-if="selectedLicense"
+            disabled
           />
         </div>
         <div class="vx-col w-full lg:w-6/12 pl-3">
@@ -457,6 +466,7 @@
             type="date"
             class="w-full"
             v-if="selectedLicense"
+            disabled
           />
         </div>
       </div>
@@ -544,15 +554,26 @@
       </div>
 
       <div class="vx-row mb-6">
-        <div class="vx-col w-full lg:w-4/12 pr-3">
+        <div class="vx-col w-full lg:w-3/12 pr-3">
           <label class="vs-label">Oturum Sınırı</label>
           <vs-switch v-model="selectedLicense.oturumSiniri" v-if="selectedLicense" />
         </div>
-        <div class="vx-col w-full lg:w-4/12 pr-3">
+        <div class="vx-col w-full lg:w-3/12 pr-3">
           <label class="vs-label">Teknik Destek</label>
           <vs-switch v-model="selectedLicense.destekVarMi" v-if="selectedLicense" />
         </div>
-        <div class="vx-col w-full lg:w-4/12 pl-3">
+        <div class="vx-col w-full lg:w-3/12 pr-3">
+          <label class="vs-label">Ödeme Durumu</label>
+          <vs-switch v-model="selectedLicense.odemeDurum" v-if="selectedLicense" />
+        </div>
+        <div class="vx-col w-full lg:w-3/12 pl-3">
+          <label class="vs-label">Lisans Kontrolü</label>
+          <vs-switch v-model="selectedLicense.lisansKontrolVar" v-if="selectedLicense" />
+        </div>
+      </div>
+
+      <div class="vx-row mb-6">
+        <div class="vx-col w-full lg:w-6/12 pr-3">
           <label class="vs-label">Lisans Durdur</label>
           <vs-switch v-model="selectedLicense.lisansDurdur" v-if="selectedLicense" />
         </div>
@@ -641,6 +662,7 @@
 
 <script>
 import axios from "axios";
+import moment from "moment";
 
 export default {
   data() {
@@ -674,7 +696,8 @@ export default {
         destekVarMi: false,
         lisansDurdur: false,
         lisansKontrolVar: true,
-        taslakUserId: null
+        taslakUserId: null,
+        odemeDurum: false
       },
       
       selectedLicense: null,
@@ -760,9 +783,33 @@ export default {
       const now = new Date();
       const endDate = new Date(license.bitisTarihi);
       
-      if (license.lisansDurdur) return "badge-danger";
+      if (license.lisansDurdur) return "badge-dark"; // Durdurulmuş - siyah
       if (endDate < now) return "badge-warning";
-      return "badge-success";
+      
+      // Aktif lisanslar için kalan gün sayısına göre renk
+      const diffTime = endDate - now;
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      
+      if (diffDays <= 0) return "badge-warning";
+      if (diffDays <= 7) return "badge-danger"; // Kritik - kırmızı
+      if (diffDays <= 15) return "badge-warning"; // Yakın - sarı
+      return "badge-success"; // Normal - yeşil
+    },
+    
+    getRowClass(license) {
+      const now = new Date();
+      const endDate = new Date(license.bitisTarihi);
+      
+      if (license.lisansDurdur) return "table-danger"; // Durdurulmuş - kırmızı
+      if (endDate < now) return "table-secondary"; // Süresi dolmuş - gri
+      
+      // Aktif lisanslar için kalan gün sayısına göre renk
+      const diffTime = endDate - now;
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      
+      if (diffDays <= 0) return "table-secondary"; // Süresi dolmuş - gri
+      if (diffDays <= 7) return "table-warning"; // Kritik - turuncu
+      return "table-light"; // Aktif - beyaz
     },
     
     getStatusText(license) {
@@ -771,7 +818,15 @@ export default {
       
       if (license.lisansDurdur) return "Durdurulmuş";
       if (endDate < now) return "Süresi Dolmuş";
-      return "Aktif";
+      
+      // Aktif lisanslar için kalan gün sayısını hesapla
+      const diffTime = endDate - now;
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      
+      if (diffDays <= 0) return "Süresi Dolmuş";
+      if (diffDays <= 7) return `Aktif/${diffDays} (Kritik)`;
+      if (diffDays <= 15) return `Aktif/${diffDays} (Yakın)`;
+      return `Aktif/${diffDays}`;
     },
     
     async getData() {
@@ -857,7 +912,8 @@ export default {
         destekVarMi: false,
         lisansDurdur: false,
         lisansKontrolVar: true,
-        taslakUserId: null
+        taslakUserId: null,
+        odemeDurum: false
       };
       this.popupAdd = true;
     },
@@ -866,15 +922,13 @@ export default {
       await this.getDemoUsers();
       this.selectedLicense = { ...license };
       
-      // Tarih formatını düzenle (YYYY-MM-DD formatına çevir)
+      // Tarih formatını düzenle (YYYY-MM-DD formatına çevir) - Moment.js ile
       if (this.selectedLicense.baslangicTarihi) {
-        const startDate = new Date(this.selectedLicense.baslangicTarihi);
-        this.selectedLicense.baslangicTarihi = startDate.toISOString().split('T')[0];
+        this.selectedLicense.baslangicTarihi = moment(this.selectedLicense.baslangicTarihi).format('YYYY-MM-DD');
       }
       
       if (this.selectedLicense.bitisTarihi) {
-        const endDate = new Date(this.selectedLicense.bitisTarihi);
-        this.selectedLicense.bitisTarihi = endDate.toISOString().split('T')[0];
+        this.selectedLicense.bitisTarihi = moment(this.selectedLicense.bitisTarihi).format('YYYY-MM-DD');
       }
       
       // Taslak User ID'yi number'a çevir

@@ -287,7 +287,7 @@ export default {
           "Management/CheckEmail?email=" + e.data.email
         );
         e.cancel = response.data;
-        if (!response.data) {
+        if (!response.data.succeeded) {
           this.$vs.loading.close();
           this.$vs.notify({
             title: "Kontrol",

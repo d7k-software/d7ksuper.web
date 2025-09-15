@@ -43,10 +43,16 @@
         :key="packet.id"
       >
         <vs-card class="h-full flex flex-col">
-          <div slot="header">
+          <div slot="header" class="relative">
             <h4 class="text-lg font-semibold text-center">
               {{ packet.paketAdi }}
             </h4>
+            <div v-if="packet.ozelMi" class="absolute top-2 right-2">
+              <vs-chip color="warning" size="small">
+                <feather-icon icon="StarIcon" size="12" class="mr-1"></feather-icon>
+                Özel
+              </vs-chip>
+            </div>
           </div>
 
           <div class="p-4 flex-1 flex flex-col">
@@ -283,18 +289,25 @@
         </div>
       </div>
       <div class="vx-row mb-4">
-        <div class="vx-col w-full lg:w-6/12 pr-3">
+        <div class="vx-col w-full lg:w-4/12 pr-3">
           <label for="">Teknik Destek Dahil</label>
           <vs-switch
             v-if="selectedPacket"
             v-model="selectedPacket.destekVarMi"
           />
         </div>
-        <div class="vx-col w-full lg:w-6/12 pl-3">
+        <div class="vx-col w-full lg:w-4/12 pr-3">
           <label for="">Oturum Sınırı</label>
           <vs-switch
             v-if="selectedPacket"
             v-model="selectedPacket.oturumSiniri"
+          />
+        </div>
+        <div class="vx-col w-full lg:w-4/12 pl-3">
+          <label for="">Özel Paket</label>
+          <vs-switch
+            v-if="selectedPacket"
+            v-model="selectedPacket.ozelMi"
           />
         </div>
       </div>
@@ -393,13 +406,17 @@
         </div>
       </div>
       <div class="vx-row mb-6">
-        <div class="vx-col w-full lg:w-6/12 pr-3">
+        <div class="vx-col w-full lg:w-4/12 pr-3">
           <label for="">Teknik Destek Dahil</label>
           <vs-switch v-model="requestPacket.destekVarMi" />
         </div>
-        <div class="vx-col w-full lg:w-6/12 pl-3">
+        <div class="vx-col w-full lg:w-4/12 pr-3">
           <label for="">Oturum Sınırı</label>
           <vs-switch v-model="requestPacket.oturumSiniri" />
+        </div>
+        <div class="vx-col w-full lg:w-4/12 pl-3">
+          <label for="">Özel Paket</label>
+          <vs-switch v-model="requestPacket.ozelMi" />
         </div>
       </div>
       <div class="vx-row">
@@ -438,6 +455,7 @@ export default {
         destekVarMi: false,
         oturumSiniri: false,
         taslakUserId: null,
+        ozelMi: false,
       },
       popupActivo: false,
       popupAdd: false,
@@ -505,6 +523,7 @@ export default {
         destekVarMi: false,
         oturumSiniri: false,
         taslakUserId: null,
+        ozelMi: false,
       };
       this.popupAdd = true;
     },
