@@ -314,7 +314,7 @@ export default {
         })
         .catch((error) => {
           this.$vs.loading.close();
-          notify(error.response.data.Message, "error", 1500);
+          notify(error.response.data.Message, "error", 5000);
         });
     },
     cancelSms() {
@@ -335,11 +335,11 @@ export default {
             notify(
               "Hesap askıya alınmıştır.Lütfen yetkili ile iletişime geçiniz.",
               "error",
-              1500
+              3000
             );
           } else {
             if (data.data.succeeded == true) {
-              notify("Sms doğrulama kodunuz doğru.", "success", 1500);
+              notify("Sms doğrulama kodunuz doğru.", "success", 3000);
               this.cancelSms();
               this.$vs.loading.close();
 
@@ -384,14 +384,14 @@ export default {
               notify(
                 "Sms doğrulama kodunuz hatalı lütfen tekrar deneyiniz.",
                 "error",
-                1500
+                3000
               );
             }
           }
         })
         .catch((error) => {
           this.$vs.loading.close();
-          notify(error.response.data.Message, "error", 1500);
+          notify(error.response.data.Message, "error", 3000);
         });
     },
     countDownTimer() {
@@ -411,7 +411,7 @@ export default {
         password: this.tempPassword,
         PlatformId: this.platformId,
       });
-      notify("Kodunuz gönderildi.", "success", 1500);
+      notify("Kodunuz gönderildi.", "success", 3000);
     },
     getAuthentication() {
       return {
@@ -584,7 +584,7 @@ export default {
         })
         .catch((error) => {
           this.errorMessage = error.message;
-          notify(error, "error", 1500);
+          notify(error, "error", 3000);
         });
     },
   },
