@@ -1277,6 +1277,15 @@
             >PLAKA LİSTESİ
           </vs-button>
         </div>
+        <div class="vx-col w-full lg:w-2/12">
+          <vs-button
+            class="w-full flex items-center justify-center text-center"
+            @click="operasyonDurdur()"
+            color="danger"
+            style="height: 75px"
+            >KİTLİ TEZGAHTAKİ İŞİ DURDUR
+          </vs-button>
+        </div>
       </div>
     </vs-popup>
     <vs-popup
@@ -1696,6 +1705,67 @@ export default {
     this.startTimer();
   },
   methods: {
+    async operasyonDurdur() {
+      if (this.admin == 1) {
+        this.$vs.dialog({
+          title: "Uyarı",
+          text: "Bu işlemi yapmaya yetkiniz yoktur. Vardiya amirinden destek isteyiniz..",
+          color: "danger",
+          acceptText: "Tamam",
+        });
+        return;
+      }
+      if (this.EVRAK.TEZGAH == "" || this.EVRAK.TEZGAH == null) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Lütfen Tezgah Seçiniz..!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: `KİLİTLENMİŞ TEZGAHTAKİ İŞİ DURDUR`,
+        text:
+          "Bu işlemi yaparsanız; " +
+          this.EVRAK.TEZGAH +
+          " kodlu tezgahtaki operasyon zorla kapatılacak ,operasyonu tekrar başlatığınızda lot numarası değişecektir.İşlemi Onaylıyor musunuz?",
+        acceptText: "Evet",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          this.$vs.loading();
+          this.kriterler1 = {
+            metin1: this.EVRAK.TEZGAH,
+            queryKey: "Uts3TzgDurmayaZorla",
+          };
+          this.$http
+            .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+            .then(async (response) => {
+              this.$vs.loading.close();
+              this.butonlarPopup = false;
+              this.EkranVerileriniGetir();
+              this.$vs.notify({
+                title: "Başarılı",
+                text: "İşlem Başarılı..!",
+                color: "success",
+                position: "top-center",
+              });
+            })
+            .catch((error) => {
+              this.$vs.loading.close();
+              this.$vs.notify({
+                title: "Hata",
+                text: error.response.data,
+                color: "danger",
+                position: "top-center",
+              });
+            });
+        },
+      });
+    },
     async tezgahDegistirYetki() {
       this.kriterler1 = {
         queryKey: "Uts3EkranSabitleme",

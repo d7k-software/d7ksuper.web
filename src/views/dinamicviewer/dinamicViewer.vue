@@ -1060,6 +1060,11 @@
       :comp="comp"
     />
 
+    <satistan-iade
+      v-if="type == 0 && comp.key == 'SatistanIade'"
+      :comp="comp"
+    />
+
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle
       v-if="type == 0 && comp.key == 'B2BKullanicilar'"
@@ -1204,6 +1209,11 @@ export default {
     "satislarin-dibb-tuketimi": () =>
       import(
         /*webpackChunkName:"SatislarinDIBBTuketimi"*/ "../cusomview/SatislarinDIBBTuketimi.vue"
+      ),
+
+    "satistan-iade": () =>
+      import(
+        /*webpackChunkName:"ProjeTanimlari"*/ "../cusomview/SatistanIade.vue"
       ),
 
     "uts-1": () => import(/*webpackChunkName:"Uts1"*/ "../cusomview/Uts1.vue"),
