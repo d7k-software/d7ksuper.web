@@ -1060,6 +1060,11 @@
       :comp="comp"
     />
 
+    <tezgah-planlama
+      v-if="type == 0 && comp.key == 'TezgahPlanlama'"
+      :comp="comp"
+    />
+
     <satistan-iade
       v-if="type == 0 && comp.key == 'SatistanIade'"
       :comp="comp"
@@ -1214,6 +1219,11 @@ export default {
     "satistan-iade": () =>
       import(
         /*webpackChunkName:"ProjeTanimlari"*/ "../cusomview/SatistanIade.vue"
+      ),
+
+      "tezgah-planlama": () =>
+      import(
+        /*webpackChunkName:"TezgahPlanlama"*/ "../cusomview/TezgahPlanlama.vue"
       ),
 
     "uts-1": () => import(/*webpackChunkName:"Uts1"*/ "../cusomview/Uts1.vue"),
