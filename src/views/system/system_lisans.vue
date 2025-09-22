@@ -51,6 +51,7 @@
                   placeholder="Müşteri adı ile ara..."
                   icon-pack="feather"
                   icon="icon-search"
+                  @input="applyFilters()"
                 />
               </div>
               <div class="vx-col w-full md:w-1/5">
@@ -103,7 +104,7 @@
             </div>
 
             <!-- TABLO -->
-            <div class="table-responsive">
+            <div class="table-responsive license-table-container">
               <table class="table table-striped">
                 <thead>
                   <tr>
@@ -1411,12 +1412,11 @@ export default {
     
     
     applyFilters() {
-      let filtered = [...this.licenses];
-      
+      let filtered = [...this.licenses]; 
       // Arama filtresi
       if (this.searchQuery) {
         filtered = filtered.filter(license => 
-          (license.customer && license.customer.name && license.customer.name.toLowerCase().includes(this.searchQuery.toLowerCase())) ||
+          (license.customer && license.customer.description && license.customer.caption.toLowerCase().includes(this.searchQuery.toLowerCase())) ||
           (license.customer && license.customer.email && license.customer.email.toLowerCase().includes(this.searchQuery.toLowerCase()))
         );
       }
@@ -1481,6 +1481,10 @@ export default {
 
 <style scoped>
 /* Modern Package Selector */
+.license-table-container {
+  max-height: 60vh;
+  overflow-y: auto;
+}
 .package-selector-container {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   border-radius: 20px;

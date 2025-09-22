@@ -71,7 +71,7 @@
             />
             <DxColumn data-field="caption" caption="Müşteri Adı" :width="150" />
             <DxColumn data-field="partnerName" caption="Partner Adı" />
-
+            <DxColumn data-field="email" caption="Email" />
             <DxColumn data-field="description" caption="Açıklama" />
 
             <DxColumn
@@ -254,6 +254,16 @@
         <div class="vx-col w-full">
           <vs-input
             class="w-full"
+            label="Email"
+            v-if="selectedCustomer"
+            v-model="selectedCustomer.email"
+          />
+        </div>
+      </div>
+      <div class="vx-row mt-6">
+        <div class="vx-col w-full">
+          <vs-input
+            class="w-full"
             label="Müşteri Logo"
             v-if="selectedCustomer"
             v-model="selectedCustomer.logoUrl"
@@ -324,6 +334,15 @@
             class="w-full"
             label="Müşteri Tam Adı"
             v-model="requestCustomer.description"
+          />
+        </div>
+      </div>
+      <div class="vx-row mt-6">
+        <div class="vx-col w-full">
+          <vs-input
+            class="w-full"
+            label="Email"
+            v-model="requestCustomer.email"
           />
         </div>
       </div>
@@ -439,6 +458,7 @@ export default {
         customerCode: "",
         description: "",
         logoUrl: "",
+        email: "",
         isActive: true,
         oturumSiniri: false,
       },
@@ -467,6 +487,7 @@ export default {
         customerCode: "",
         description: "",
         logoUrl: "",
+        email: "",
         isActive: true,
         oturumSiniri: false,
       };
@@ -668,6 +689,7 @@ export default {
               customerCode: "",
               description: "",
               logoUrl: "",
+              email: "",
               isActive: true,
               oturumSiniri: false,
             };

@@ -641,6 +641,8 @@ export default {
         { id: 21, text: "Logları Temizle Günlük" },
         { id: 22, text: "Sorgu Çalıştır Data Yoksa Uyarı Maili Gönder" },
         { id: 23, text: "Hareketler Log Temizle(Son 30 Hariç)" },
+        { id: 24, text: "Lisans Süresi Bitiyor Maili Gönder" },
+        { id: 25, text: "Lisans Süresi Uzat" }, 
       ],
       specialTypes: [
         { id: 0, text: "Tekrar Eden" },
