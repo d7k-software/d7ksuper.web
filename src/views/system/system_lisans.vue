@@ -45,7 +45,7 @@
           <div class="p-4">
             <!-- FİLTRELEME -->
             <div class="vx-row mb-4">
-              <div class="vx-col w-full md:w-1/3">
+              <div class="vx-col w-full md:w-1/5">
                 <vs-input
                   v-model="searchQuery"
                   placeholder="Müşteri adı ile ara..."
@@ -53,7 +53,7 @@
                   icon="icon-search"
                 />
               </div>
-              <div class="vx-col w-full md:w-1/3">
+              <div class="vx-col w-full md:w-1/5">
                 <vs-select
                   v-model="statusFilter"
                   placeholder="Durum Filtresi"
@@ -66,7 +66,31 @@
                   <vs-select-item value="stopped" text="Durdurulmuş" />
                 </vs-select>
               </div>
-              <div class="vx-col w-full md:w-1/3">
+              <div class="vx-col w-full md:w-1/5">
+                <vs-select
+                  v-model="platformFilter"
+                  placeholder="Platform"
+                  class="w-full"
+                  autocomplete
+                >
+                  <vs-select-item value="" text="Tümü" />
+                  <vs-select-item value="D7K" text="D7K" />
+                  <vs-select-item value="Diji" text="Diji" />
+                </vs-select>
+              </div>
+              <div class="vx-col w-full md:w-1/5">
+                <vs-select
+                  v-model="odemeDurumFilter"
+                  placeholder="Ödeme Durumu"
+                  class="w-full"
+                  autocomplete
+                >
+                  <vs-select-item value="" text="Tümü" />
+                  <vs-select-item value="paid" text="Ödendi" />
+                  <vs-select-item value="unpaid" text="Ödenmedi" />
+                </vs-select>
+              </div>
+              <div class="vx-col w-full md:w-1/5">
                 <vs-button
                   color="primary"
                   type="filled"
@@ -83,6 +107,7 @@
               <table class="table table-striped">
                 <thead>
                   <tr>
+                    <th class="text-lg font-semibold">Platform</th>
                     <th class="text-lg font-semibold">Müşteri</th>
                     <th class="text-lg font-semibold">Lisans Paketi</th>
                     <th class="text-lg font-semibold">Başlangıç</th>
@@ -95,6 +120,17 @@
                 </thead>
                 <tbody>
                   <tr v-for="license in filteredLicenses" :key="license.id" :class="getRowClass(license)">
+                    <td>
+                      <div class="flex items-center">
+                        <img
+                          v-if="getPlatformLogo(license.platform)"
+                          :src="getPlatformLogo(license.platform)"
+                          :alt="getPlatformText(license.platform)"
+                          style="width:100px;height:25px;object-fit:contain;"
+                        />
+                        
+                      </div>
+                    </td>
                     <td>
                       <div class="flex items-center">
                         <div>
@@ -400,6 +436,42 @@
         </div>
       </div>
 
+      <!-- Yeni Alanlar: DemoMu, Platform, OdemeKanali, Token -->
+      <div class="vx-row mb-6">
+        <div class="vx-col w-full lg:w-3/12 pr-3">
+          <label class="vs-label">Demo mu?</label>
+          <vs-switch v-model="requestLicense.demoMu" />
+        </div>
+        <div class="vx-col w-full lg:w-3/12 pr-3">
+          <vs-select
+            autocomplete
+            class="selectExample w-full"
+            label="Platform"
+            v-model="requestLicense.platform"
+          >
+            <vs-select-item value="" text="Seçiniz" />
+            <vs-select-item value="D7K" text="D7K" />
+            <vs-select-item value="Diji" text="Diji" />
+          </vs-select>
+        </div>
+        <div class="vx-col w-full lg:w-3/12 pr-3">
+          <vs-input
+            v-model="requestLicense.odemeKanali"
+            label="Ödeme Kanalı"
+            type="text"
+            class="w-full"
+          />
+        </div>
+        <div class="vx-col w-full lg:w-3/12 pl-3">
+          <vs-input
+            v-model="requestLicense.token"
+            label="Token/Referans"
+            type="text"
+            class="w-full"
+          />
+        </div>
+      </div>
+
       <div class="vx-row">
         <div class="vx-col w-full">
           <vs-button
@@ -534,13 +606,20 @@
 
       <div class="vx-row mb-4">
         <div class="vx-col w-full lg:w-6/12 pr-3">
-          <vs-input
-            :value="getTaslakUserDisplay(selectedLicense)"
+          <vs-select
+            autocomplete
+            class="selectExample w-full"
             label="Taslak Kullanıcı"
-            class="w-full"
+            v-model="selectedLicense.taslakUserId"
             v-if="selectedLicense"
-            disabled
-          />
+          >
+            <vs-select-item 
+              v-for="user in demoUsers" 
+              :key="user.id" 
+              :value="user.id" 
+              :text="`${user.email} - ID: ${user.id}`" 
+            />
+          </vs-select>
         </div>
         <div class="vx-col w-full lg:w-6/12 pl-3">
           <vs-input
@@ -569,6 +648,45 @@
         <div class="vx-col w-full lg:w-3/12 pl-3">
           <label class="vs-label">Lisans Kontrolü</label>
           <vs-switch v-model="selectedLicense.lisansKontrolVar" v-if="selectedLicense" />
+        </div>
+      </div>
+
+      <!-- Yeni Alanlar (Güncelleme): DemoMu, Platform, OdemeKanali, Token -->
+      <div class="vx-row mb-6">
+        <div class="vx-col w-full lg:w-3/12 pr-3">
+          <label class="vs-label">Demo mu?</label>
+          <vs-switch v-model="selectedLicense.demoMu" v-if="selectedLicense" />
+        </div>
+        <div class="vx-col w-full lg:w-3/12 pr-3">
+          <vs-select
+            autocomplete
+            class="selectExample w-full"
+            label="Platform"
+            v-model="selectedLicense.platform"
+            v-if="selectedLicense"
+          >
+            <vs-select-item value="" text="Seçiniz" />
+            <vs-select-item value="D7K" text="D7K" />
+            <vs-select-item value="Diji" text="Diji" />
+          </vs-select>
+        </div>
+        <div class="vx-col w-full lg:w-3/12 pr-3">
+          <vs-input
+            v-model="selectedLicense.odemeKanali"
+            label="Ödeme Kanalı"
+            type="text"
+            class="w-full"
+            v-if="selectedLicense"
+          />
+        </div>
+        <div class="vx-col w-full lg:w-3/12 pl-3">
+          <vs-input
+            v-model="selectedLicense.token"
+            label="Token/Referans"
+            type="text"
+            class="w-full"
+            v-if="selectedLicense"
+          />
         </div>
       </div>
 
@@ -674,6 +792,8 @@ export default {
       filteredLicenses: [],
       searchQuery: "",
       statusFilter: "",
+      platformFilter: "",
+      odemeDurumFilter: "",
       
       // Popup states
       popupAdd: false,
@@ -697,7 +817,11 @@ export default {
         lisansDurdur: false,
         lisansKontrolVar: true,
         taslakUserId: null,
-        odemeDurum: false
+        odemeDurum: false,
+        demoMu: false,
+        platform: "",
+        odemeKanali: "",
+        token: ""
       },
       
       selectedLicense: null,
@@ -717,6 +841,17 @@ export default {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
       }).format(price);
+    },
+    getPlatformText(platform) {
+      const value = (platform || '').toString();
+      if (!value) return 'N/A';
+      return value === 'Diji' || value === 'diji' ? 'Diji' : value;
+    },
+    getPlatformLogo(platform) {
+      const value = (platform || '').toString().toLowerCase();
+      if (value === 'd7k') return 'https://link.d7ksuper.com/logo/d7k.png';
+      if (value === 'diji') return 'https://link.d7ksuper.com/logo/diji.png';
+      return '';
     },
     
     formatDate(date) {
@@ -824,9 +959,9 @@ export default {
       const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
       
       if (diffDays <= 0) return "Süresi Dolmuş";
-      if (diffDays <= 7) return `Aktif/${diffDays} (Kritik)`;
-      if (diffDays <= 15) return `Aktif/${diffDays} (Yakın)`;
-      return `Aktif/${diffDays}`;
+      if (diffDays <= 7) return `Aktif / ${diffDays} (Kritik)`;
+      if (diffDays <= 15) return `Aktif / ${diffDays} (Yakın)`;
+      return `Aktif / ${diffDays}`;
     },
     
     async getData() {
@@ -913,7 +1048,11 @@ export default {
         lisansDurdur: false,
         lisansKontrolVar: true,
         taslakUserId: null,
-        odemeDurum: false
+        odemeDurum: false,
+        demoMu: false,
+        platform: "",
+        odemeKanali: "",
+        token: ""
       };
       this.popupAdd = true;
     },
@@ -947,6 +1086,20 @@ export default {
         }
       }
       
+      // Yeni alanlarda boş değerleri varsayılanla doldur
+      if (typeof this.selectedLicense.demoMu === 'undefined' || this.selectedLicense.demoMu === null) {
+        this.selectedLicense.demoMu = false;
+      }
+      if (typeof this.selectedLicense.platform === 'undefined' || this.selectedLicense.platform === null) {
+        this.selectedLicense.platform = '';
+      }
+      if (typeof this.selectedLicense.odemeKanali === 'undefined' || this.selectedLicense.odemeKanali === null) {
+        this.selectedLicense.odemeKanali = '';
+      }
+      if (typeof this.selectedLicense.token === 'undefined' || this.selectedLicense.token === null) {
+        this.selectedLicense.token = '';
+      }
+
       this.popupEdit = true;
     },
     
@@ -1285,6 +1438,23 @@ export default {
               return true;
           }
         });
+      }
+
+      // Platform filtresi
+      if (this.platformFilter) {
+        filtered = filtered.filter(license => {
+          const value = (license.platform || '').toString();
+          return value === this.platformFilter;
+        });
+      }
+
+      // Ödeme Durumu filtresi
+      if (this.odemeDurumFilter) {
+        if (this.odemeDurumFilter === 'paid') {
+          filtered = filtered.filter(license => !!license.odemeDurum);
+        } else if (this.odemeDurumFilter === 'unpaid') {
+          filtered = filtered.filter(license => !license.odemeDurum);
+        }
       }
       
       this.filteredLicenses = filtered;

@@ -33,13 +33,31 @@
           </div>
         </div>
       </div>
+
+  
     </div>
+        <!-- FİLTRELER -->
+    <div class="vx-row mb-4">
+        <div class="vx-col w-full md:w-1/2 lg:w-1/3 xl:w-1/4">
+          <vs-select
+            v-model="ozelFilter"
+            placeholder="Özel Paket Filtresi"
+            class="w-full"
+            autocomplete
+            @change="applyFilters"
+          >
+            <vs-select-item value="" text="Tümü" />
+            <vs-select-item value="ozel" text="Özel Paketler" />
+            <vs-select-item value="normal" text="Özel Olmayan" />
+          </vs-select>
+        </div>
+      </div>
 
     <!-- PAKET KARTLARI -->
     <div class="vx-row">
       <div
         class="vx-col w-full md:w-1/2 lg:w-1/3 xl:w-1/4 mb-6"
-        v-for="packet in packets"
+        v-for="packet in filteredPackets"
         :key="packet.id"
       >
         <vs-card class="h-full flex flex-col">
@@ -179,7 +197,7 @@
       </div>
 
       <!-- EMPTY STATE -->
-      <div class="vx-col w-full" v-if="packets.length === 0">
+      <div class="vx-col w-full" v-if="filteredPackets.length === 0">
         <vs-card class="text-center py-12">
           <div class="p-8">
             <feather-icon
@@ -443,8 +461,10 @@ export default {
     return {
       selectedPacket: null,
       packets: [],
+      filteredPackets: [],
       demoUsers: [],
       wasSidebarOpen: null,
+      ozelFilter: "",
       requestPacket: {
         paketAdi: "",
         aciklama: "",
@@ -472,6 +492,15 @@ export default {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
       }).format(price);
+    },
+    applyFilters() {
+      let filtered = [...this.packets];
+      if (this.ozelFilter === 'ozel') {
+        filtered = filtered.filter(p => !!p.ozelMi);
+      } else if (this.ozelFilter === 'normal') {
+        filtered = filtered.filter(p => !p.ozelMi);
+      }
+      this.filteredPackets = filtered;
     },
     async getDemoUsers() {
       this.$vs.loading();
@@ -570,6 +599,7 @@ export default {
             this.$vs.loading.close();
             if (response.data.succeeded == true) {
               this.packets = response.data.data;
+              this.applyFilters();
               this.$vs.notify({
                 title: "Başarılı",
                 text: `${this.packets.length} paket yüklendi`,
