@@ -166,6 +166,14 @@
                     <td>
                       <div class="flex gap-1">
                         <vs-button
+                          color="primary"
+                          type="filled"
+                          icon-pack="feather"
+                          icon="icon-copy"
+                          size="small"
+                          @click="copyLicense(license)"
+                        />
+                        <vs-button
                           color="warning"
                           type="filled"
                           icon-pack="feather"
@@ -1291,6 +1299,58 @@ export default {
           position: "top-center",
         });
       }
+    },
+    async copyLicense(license) {
+      await this.getDemoUsers();
+      const customerId = license.customerId || (license.customer && license.customer.id) || null;
+      const lisansPaketId = license.lisansPaketId || (license.lisansPaket && license.lisansPaket.id) || null;
+
+      // input type=date alanları için YYYY-MM-DD formatı
+      const baslangic = license.baslangicTarihi
+        ? moment(license.baslangicTarihi).format('YYYY-MM-DD')
+        : '';
+      const bitis = license.bitisTarihi
+        ? moment(license.bitisTarihi).format('YYYY-MM-DD')
+        : '';
+
+      this.requestLicense = {
+        customerId: customerId,
+        lisansPaketId: lisansPaketId,
+        baslangicTarihi: baslangic,
+        bitisTarihi: bitis,
+        orFiyat: license.orFiyat || 0,
+        iskontoTutar: license.iskontoTutar || 0,
+        netFiyat: (license.orFiyat || 0) - (license.iskontoTutar || 0),
+        paraBirimi: license.paraBirimi || 'TL',
+        odemePeriodu: license.odemePeriodu || 'Aylık',
+        kullaniciSayisi: license.kullaniciSayisi || 1,
+        oturumSiniri: !!license.oturumSiniri,
+        destekVarMi: !!license.destekVarMi,
+        lisansDurdur: false,
+        lisansKontrolVar: !!license.lisansKontrolVar,
+        taslakUserId: license.taslakUserId || (license.user && license.user.id) || null,
+        odemeDurum: !!license.odemeDurum,
+        demoMu: !!license.demoMu,
+        platform: license.platform || '',
+        odemeKanali: license.odemeKanali || '',
+        token: license.token || ''
+      };
+
+      // Eğer seçili taslak kullanıcı listede yoksa ekle
+      if (this.requestLicense.taslakUserId && license.user) {
+        const exists = this.demoUsers.find(u => u.id === this.requestLicense.taslakUserId);
+        if (!exists) {
+          this.demoUsers.push({
+            id: license.user.id,
+            email: license.user.email,
+            firstName: license.user.firstName,
+            lastName: license.user.lastName,
+          });
+        }
+      }
+
+      // Create popup'unu aç
+      this.popupAdd = true;
     },
     
     async updateLicense() {
