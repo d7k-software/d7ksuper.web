@@ -6471,7 +6471,7 @@ export default {
         To: "omerturker@ucantay.com",
         IsBcc: false,
         Bcc: "",
-        Tos: ["ismailyasin@ucantay.com"],
+        Tos: ["mehmetalpergulle@ucantay.com"],
         Subject: this.seciliSatir.ISEMRI_NO + " Nolu İş Emrinde Fazla Tüketim",
         Body: printContent,
         From: "",
