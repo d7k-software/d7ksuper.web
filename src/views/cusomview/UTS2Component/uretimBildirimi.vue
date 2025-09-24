@@ -382,7 +382,26 @@ export default {
         });
         return;
       }
-      console.log(this.mps);
+
+      if (this.makine && this.makine.TEZGAHKOD && this.makine.TEZGAHKOD.startsWith("AMB")) {
+      const musteriSecili = !!this.form.musteri;
+      const lokasyonSecili = this.form.adres1 || this.form.adres2 || this.form.adres3;
+
+      if (!musteriSecili || !lokasyonSecili) {
+        this.$vs.notify({
+          title: "Eksik Bilgi",
+          text: "AMB tezgahlarında müşteri ve en az 1 lokasyon seçilmelidir..!",
+          color: "danger",
+          position: "top-center",
+          time: 4000,
+        });
+        return;
+      } 
+    }
+
+
+
+ 
       this.$vs.dialog({
         type: "confirm",
         color: "success",
