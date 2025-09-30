@@ -4,50 +4,24 @@
     <div class="vx-row">
       <!-- COL 2 -->
       <div class="vx-col w-full">
-        <vs-button
-          style="margin-left: 5px; float: right; margin-top: -12px !important"
-          width="100%"
-          @click="ListeleClick()"
-          >LİSTELE</vs-button
-        >
+        <vs-button style="margin-left: 5px; float: right; margin-top: -12px !important" width="100%"
+          @click="ListeleClick()">LİSTELE</vs-button>
       </div>
       <!-- COL 2 -->
     </div>
     <div class="vx-row mt-3">
       <div class="vx-col w-full">
-        <DxDataGrid
-          :data-source="dataSource"
-          width="100%"
-          :word-wrap-enabled="false"
-          :columns="columns"
-          :selected-row-keys="selectedRowKeys"
-          :show-borders="true"
-          :show-row-lines="true"
-          :row-alternation-enabled="true"
-          :allow-column-reordering="true"
-          :allow-column-resizing="true"
-          :column-auto-width="true"
-          :remote-operations="false"
-          column-resizing-mode="widget"
-          :column-min-width="50"
-          @context-menu-preparing="onContextMenuPreparing"
-          @exporting="onExporting"
-        >
+        <DxDataGrid :data-source="dataSource" width="100%" :word-wrap-enabled="false" :columns="columns"
+          :selected-row-keys="selectedRowKeys" :show-borders="true" :show-row-lines="true"
+          :row-alternation-enabled="true" :allow-column-reordering="true" :allow-column-resizing="true"
+          :column-auto-width="true" :remote-operations="false" column-resizing-mode="widget" :column-min-width="50"
+          @context-menu-preparing="onContextMenuPreparing" @exporting="onExporting">
           <DxPaging :page-size="10" />
           <!-- <DxPaging :enabled="false" /> -->
           <DxScrolling column-rendering-mode="virtual" />
-          <DxPager
-            :show-page-size-selector="true"
-            :allowed-page-sizes="pageSizes"
-            :show-info="true"
-          />
+          <DxPager :show-page-size-selector="true" :allowed-page-sizes="pageSizes" :show-info="true" />
           <DxColumnFixing :enabled="true" />
-          <DxStateStoring
-            :enabled="true"
-            type="custom"
-            storage-key="storage"
-            :customSave="saveLayout"
-          />
+          <DxStateStoring :enabled="true" type="custom" storage-key="storage" :customSave="saveLayout" />
           <DxColumnChooser :enabled="true" />
           <DxGroupPanel :visible="true" />
           <DxHeaderFilter :visible="true" />
@@ -58,20 +32,12 @@
 
           <template #cariKartTemplate="{ data }">
             <div class="flex flex-wrap">
-              <vs-button
-                color="success"
-                style="
+              <vs-button color="success" style="
                   padding: 0.15rem 2rem !important;
                   padding-left: 0px !important;
                   width: 40px;
-                "
-              >
-                <vs-avatar
-                  style="height: 100%"
-                  icon-pack="feather"
-                  icon="icon-upload"
-                  @click="ErpAktar(data)"
-                />
+                ">
+                <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-upload" @click="ErpAktar(data)" />
               </vs-button>
             </div>
           </template>
@@ -281,53 +247,42 @@ export default {
       var jsonmodel = {
         EVRAKNO: data.data.EVRAKNO,
       };
-      var jsonconvert = JSON.stringify(jsonmodel);
-
-      var request = {
-        FunctionName: "d7kRun",
-        MacroName: "D7KSUP007",
-        JsonParams: jsonconvert,
-        MacroKey: "SatinalmaIrsaliyesiErpAktar",
-        };
 
       this.$vs.loading();
-      var response0 = await this.$http.post("Com/RunMacroWithAuth", request);
+      try {
+        var request = {
+          FunctionName: "Aktar",
+          MacroName: "AKT-STOK29",
+          JsonParams: JSON.stringify(jsonmodel)
+        };
+        await this.$http
+          .post("Com/MacroRunnerWithAuth", request)
+          .then(response => {
+            if (response.data.succeeded == false) {
+              this.$vs.dialog({
+                color: "danger",
+                title: "Hata",
+                text: response.data.message,
+                acceptText: "Kapat",
+                accept: null
+              });
+              this.$vs.loading.close();
+              return;
+            }
 
-      this.$vs.loading.close();
-      var response = JSON.parse(response0.data.data);
-      console.log(response);
-      this.$vs.loading.close();
-      if (response == null) {
+            this.$vs.loading.close();
+          });
+      } catch {
         this.$vs.loading.close();
         this.$vs.dialog({
           color: "danger",
           title: "Hata",
-          text: "Evrak İşlenirken Hata Oluştu.!",
+          text: "bir sorun oluştu lütfen tekrar deneyin.!",
           acceptText: "Kapat",
-          accept: null,
+          accept: null
         });
-        return;
       }
 
-      if (response.result == false) {
-        this.$vs.loading.close();
-        this.$vs.dialog({
-          color: "danger",
-          title: "Hata",
-          text: response.message,
-          acceptText: "Kapat",
-          accept: null,
-        });
-      } else {
-        this.$vs.loading.close();
-        this.$vs.dialog({
-          color: "success",
-          title: "Başarılı",
-          text: "İşlem Başarılı Bir Şekilde Gerçekleştirildi",
-          acceptText: "Kapat",
-          accept: null,
-        });
-      }
     },
     async saveLayout(state) {
       var user = JSON.parse(localStorage.getItem("UserData"));
