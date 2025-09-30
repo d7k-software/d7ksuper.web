@@ -302,6 +302,12 @@
       :comp="comp"
     />
 
+        <satinalma-irsaliyesiEvrakAktarim
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'SatinalmaIrsaliyesiEvrakAktarim'"
+      :comp="comp"
+    />
+
     <satinalma-irsaliyesiListele
       :tasinacakveri="tasinacakveri"
       v-if="type == 0 && comp.key == 'SatinalmaIrsaliyesiListele'"
@@ -1167,6 +1173,7 @@ import SevkIrsaliyesiListele from "../cusomview/SevkIrsaliyesiListele";
 
 import SatinalmaIrsaliyesi from "../cusomview/SatinalmaIrsaliyesi";
 import SatinalmaIrsaliyesiSiparisSecimEkrani from "../cusomview/SatinalmaIrsaliyesiSiparisSecimEkrani";
+import SatinalmaIrsaliyesiEvrakAktarim from "../cusomview/SatinalmaIrsaliyesiEvrakAktarim";
 import SatinalmaIrsaliyesiListele from "../cusomview/SatinalmaIrsaliyesiListele";
 
 import StokAcilisFisi from "../cusomview/StokAcilisFisi";
@@ -1986,6 +1993,8 @@ export default {
     "satinalma-irsaliyesi": SatinalmaIrsaliyesi,
     "satinalma-irsaliyesiSiparisSecimEkrani":
       SatinalmaIrsaliyesiSiparisSecimEkrani,
+          "satinalma-irsaliyesiEvrakAktarim":
+      SatinalmaIrsaliyesiEvrakAktarim,
     "satinalma-irsaliyesiListele": SatinalmaIrsaliyesiListele,
     "stok-acilisFisi": StokAcilisFisi,
     "stok-durumRaporu": StokDurumRaporu,
