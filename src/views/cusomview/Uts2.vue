@@ -975,6 +975,7 @@
                             :enabled="false"
                             :allow-export-selected-data="false"
                           />
+
                           <DxColumn
                             :width="105"
                             data-field="SATIRNO"
@@ -1187,6 +1188,14 @@
                           <DxColumn
                             data-field="AD"
                             caption="Ad"
+                            :allow-editing="false"
+                            :visible="true"
+                            :allow-sorting="false"
+                          />
+                          <DxColumn
+                            :width="105"
+                            data-field="PLN"
+                            caption="Baskı Say."
                             :allow-editing="false"
                             :visible="true"
                             :allow-sorting="false"
