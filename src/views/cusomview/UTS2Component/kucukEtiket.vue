@@ -176,7 +176,7 @@ function etiketReplace(etiket, satir) {
     "@FRMTARIH":
       satir.TARIH != null ? moment(satir.TARIH).format("DDMMYYYY") : "",
     "@QMiktar": satir.SF_MIKTAR != null ? satir.SF_MIKTAR : "",
-    "@ParcaKod": satir.KOD != null ? satir.KOD : "",
+    "@ParcaKod": satir.MKOD != null ? satir.MKOD : "",
     "@ParcaAdi": satir.AD != null ? satir.AD : "",
   };
   console.log(replaceMap);
@@ -408,7 +408,7 @@ export default {
       // Burada etiket verisi örüyorum....
       var etiketicerik = {
         MKOD: this.veri.MKOD || "",
-        ZGS: this.veri.ZGS || "",
+        ZGS: this.form.REV || "",
         IZNO: this.veri.IZNO || "",
         NOTTARIH: (this.form.NOT || "") + " " + (this.form.SEVKTARIHI || ""),
       };
