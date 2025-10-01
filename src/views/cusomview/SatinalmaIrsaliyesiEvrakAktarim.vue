@@ -268,7 +268,17 @@ export default {
               });
               this.$vs.loading.close();
               return;
-            }
+            } else
+            {
+                this.$vs.dialog({
+                  color: "success",
+                  title: "Başarılı",
+                  text: "İşlem Başarılı Bir Şekilde Gerçekleştirildi",
+                  acceptText: "Kapat",
+                  accept: null,
+                });
+              this.ListeleClick();
+             }
 
             this.$vs.loading.close();
           });
