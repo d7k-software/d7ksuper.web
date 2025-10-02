@@ -234,7 +234,7 @@
         </div>
       </b-tab>
     </b-tabs>
-    <vs-popup title="Miktar Güncelle" :active.sync="miktarPopup">
+    <vs-popup title="Güncelle" :active.sync="miktarPopup">
       <div v-if="selectedActionRow">
         <div class="vx-row mt-2">
           <div class="vx-col w-full lg:w-4/12"><strong>EVRAKNO</strong></div>
@@ -268,21 +268,32 @@
           <div class="vx-col w-full lg:w-4/12">
             <strong>Yeni Miktar</strong>
           </div>
+          <div class="vx-col w-full lg:w-4/12">
+            <vs-input type="number" class="w-full" v-model="yeniMiktar" />
+          </div>
+          <div class="vx-col w-full lg:w-4/12">
+            <vs-button class="w-full" color="primary" @click="onGuncelleClick">
+              Miktar Güncelle
+            </vs-button>
+          </div>
+        </div>
+        <div class="vx-row mt-5">
           <div class="vx-col w-full lg:w-8/12">
-            <vs-input
-              type="number"
-              class="w-full"
-              v-model="yeniMiktar"
-              placeholder="Yeni miktar"
-            />
+            <strong>Yeni Not</strong>
+            <vs-textarea class="w-full" v-model="yeniNot" />
+          </div>
+          <div class="vx-col w-full lg:w-4/12">
+            <vs-button
+              class="w-full mt-6"
+              color="primary"
+              @click="onGuncelleNot"
+            >
+              Not Güncelle
+            </vs-button>
           </div>
         </div>
         <div class="vx-row mt-6">
-          <div class="vx-col w-full lg:w-6/12">
-            <vs-button class="w-full" color="primary" @click="onGuncelleClick"
-              >Güncelle</vs-button
-            >
-          </div>
+          <div class="vx-col w-full lg:w-6/12"></div>
           <div class="vx-col w-full lg:w-6/12">
             <vs-button
               class="w-full"
@@ -434,6 +445,7 @@ export default {
         ayniGrup: false,
       },
       yeniMiktar: null,
+      yeniNot: "",
     };
   },
   methods: {
@@ -574,6 +586,53 @@ export default {
         zeros[i].SATIRNO = next++;
       }
     },
+    async onGuncelleNot() {
+      this.$vs.dialog({
+        type: "confirm",
+        color: "warning",
+        title: "Not Güncelle",
+        text: "Not Kısmını Güncellemek istiyor musunuz?",
+        acceptText: "Evet",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          this.$vs.loading();
+          this.kriterler1 = {
+            metin1: this.selectedTezgah,
+            metin2: this.selectedActionRow.EVRAKNO,
+            metin3: this.yeniNot,
+            queryKey: "TezgahPlanlamaMpsNotKaydet",
+          };
+          await this.$http
+            .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+            .then((response) => {
+              this.$vs.loading.close();
+              if (response.status == 200) {
+                // Güncelleme başarılı → kaynak satırı güncelle
+                var original = this.selectedActionOriginalRow;
+                if (original) {
+                  original.ACK = this.yeniNot;
+                }
+                this.$vs.notify({
+                  title: "Başarılı",
+                  text: "Not güncellendi.",
+                  color: "success",
+                  position: "top-center",
+                });
+                this.miktarPopup = false;
+              }
+            })
+            .catch((error) => {
+              this.$vs.loading.close();
+              this.$vs.notify({
+                title: "Hata",
+                text: error.response.data.Message,
+                color: "red",
+                position: "top-center",
+              });
+            });
+        },
+      });
+    },
     async onGuncelleClick() {
       if (!this.selectedActionRow) return;
       if (this.yeniMiktar == null || this.yeniMiktar == "") {
@@ -653,6 +712,7 @@ export default {
     },
     async islemTiklandi(row) {
       // Kaynağı ve orijinal referansı tut
+      this.yeniNot = "";
       this.yeniMiktar = 0;
       this.selectedActionOriginalRow = row;
       this.selectedActionSource =

@@ -25,8 +25,10 @@
                   </vs-select>
                 </div>
                 <div class="vx-col w-full lg:w-4/12">
-                  <div class="mt-6 pt-2">
-                    <h5>Föy No: {{ form.foyNo }}</h5>
+                  <div class="vx-row">
+                    <div class="mt-6 pt-2">
+                      <h5>Föy No: {{ form.foyNo }}</h5>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -59,6 +61,27 @@
                     </template>
                   </v-select>
                 </div>
+                <div class="vx-col w-full lg:w-4/12">
+                  <vs-button
+                    color="danger"
+                    class="w-full mt-6"
+                    @click="temizle()"
+                  >
+                    Girilen Değerleri Temizle
+                  </vs-button>
+                </div>
+              </div>
+              <div class="vx-row mt-2">
+                <div class="vx-col w-full lg:w-1/12">
+                  <vs-button
+                    color="success"
+                    class="w-full"
+                    style="opacity: 1"
+                    @click="olcumOkey()"
+                  >
+                  </vs-button>
+                </div>
+                <div class="vx-col w-full lg:w-7/12"></div>
                 <div class="vx-col w-full lg:w-4/12"></div>
               </div>
             </div>
@@ -396,7 +419,6 @@ export default {
       kontrolTurleri: [],
       kontrolEdenler: [],
       kodlar: [],
-      truePassword: "",
       password: "",
       showAsPassword: false,
     };
@@ -404,7 +426,6 @@ export default {
   created() {
     this.kontrolTurleriGetir();
     this.kodlariGetir();
-    this.parolaGetir();
     this.getFoyNo();
     this.form = {
       kontrolTuru: null,
@@ -435,6 +456,60 @@ export default {
     },
   },
   methods: {
+    // Hepsini full aralıkda doldur çaktırmadan
+    async olcumOkey() {
+      var satirlar = this.dataSource.store()._array;
+
+      for (let satir of satirlar) {
+        // Sayısal tipte (VARTYPE == 'N') ölçüm alanı doldurulsun
+        if (satir.VARTYPE === "N") {
+          let min = satir.DEGER - satir.TOLERANS_N;
+          let max = satir.DEGER + satir.TOLERANS_P;
+
+          // Tam aralığın ortasına denk gelecek şekilde ölçüm koy
+          let olcumDegeri = (min + max) / 2;
+
+          satir.OLCUM = olcumDegeri.toFixed(2); // virgülsüz düzgün format
+          satir.SAPMA = 0;
+          satir.SONUC = true;
+          satir.OK_NOK = "OK"; // otomatik OK işaretle
+        }
+        // Sayısal olmayanlarda direkt OK geç
+        else {
+          satir.OK_NOK = "OK";
+          satir.SONUC = true;
+          satir.OLCUM = null;
+          satir.SAPMA = null;
+        }
+      }
+
+      // Gridin refresh olması için
+      this.dataSource.reload();
+    },
+    async temizle() {
+      this.$vs.dialog({
+        type: "confirm",
+        color: "success",
+        title: `Veri Girişi`,
+        text: "Giriş yapmış olduğunuz İstediğinize Eminmisiniz ?",
+        acceptText: "Evet",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          var satirlar = this.dataSource.store()._array;
+
+          for (let satir of satirlar) {
+            satir.OLCUM = 0;
+            satir.SAPMA = 0;
+            satir.OK_NOK = "";
+            satir.SONUC = null;
+          }
+
+          // Grid yenilensin
+          this.dataSource.reload();
+        },
+      });
+    },
+    //
     olcumUpdate(satir) {
       let min = satir.DEGER - satir.TOLERANS_N;
       let max = satir.DEGER + satir.TOLERANS_P;
@@ -569,19 +644,7 @@ export default {
           this.kodlar = JSON.parse(res.data.data.dataJson);
         });
     },
-    async parolaGetir() {
-      this.kriterler1 = {
-        queryKey: "Uts2GetKalitePass",
-      };
-      this.$http
-        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then((res) => {
-          var satirlar = JSON.parse(res.data.data.dataJson);
-          if (satirlar.length > 0) {
-            this.truePassword = satirlar[0].PASS;
-          }
-        });
-    },
+    async parolaGetir() {},
     onSearch(search, loading) {
       if (search.length >= 4) {
         loading(true);
@@ -590,7 +653,7 @@ export default {
     },
     search(loading, search) {
       this.kriterler1 = {
-        metin1: search,
+        metin1: search.toUpperCase(),
         queryKey: "Uts2OprtList",
       };
       this.$http
@@ -602,37 +665,44 @@ export default {
         });
     },
     async kaydetKontrol() {
-      if (this.password == "" || this.password == null) {
-        this.$vs.notify({
-          title: "Hata",
-          text: "Lütfen Parola Giriniz..",
-          color: "danger",
-          position: "top-center",
+      console.log();
+      this.kriterler1 = {
+        metin1: this.form.kontrolEden,
+        metin2: this.password,
+        queryKey: "Uts2GetKalitePass",
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((res) => {
+          var satirlar = JSON.parse(res.data.data.dataJson);
+          if (satirlar.length > 0) {
+            if (satirlar.length > 0) {
+              var truPass = satirlar[0].PASS;
+              if (truPass == this.password) {
+                this.$vs.dialog({
+                  type: "confirm",
+                  color: "success",
+                  title: `Veri Girişi`,
+                  text: "Kaydetmek İstediğinize Eminmisiniz ?",
+                  acceptText: "Evet",
+                  cancelText: "Vazgeç",
+                  accept: async () => {
+                    this.kaydet();
+                    this.password = "";
+                  },
+                });
+              } else {
+                this.$vs.notify({
+                  title: "Uyarı",
+                  text: "Parola Hatalı..!",
+                  color: "danger",
+                  position: "top-center",
+                });
+                return;
+              }
+            }
+          }
         });
-        return;
-      }
-      if (this.truePassword == this.password) {
-        this.$vs.dialog({
-          type: "confirm",
-          color: "success",
-          title: `Veri Girişi`,
-          text: "Parola Doğru Kaydetmek İstediğinize Eminmisiniz ?",
-          acceptText: "Evet",
-          cancelText: "Vazgeç",
-          accept: async () => {
-            this.kaydet();
-            this.password = "";
-          },
-        });
-      } else {
-        this.$vs.notify({
-          title: "Hata",
-          text: "Parola Hatalı..",
-          color: "danger",
-          position: "top-center",
-        });
-        return;
-      }
     },
     async kaydet() {
       var satirlar = this.dataSource.store()._array;

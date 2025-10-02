@@ -2323,19 +2323,19 @@ export default {
         });
         return;
       }
-      if (
-        this.requestModel.DURUM !== "OB" &&
-        this.requestModel.DURUM !== "VB"
-      ) {
-        this.$vs.notify({
-          title: "Uyarı",
-          text: "Tezgah Çalışır Durumda Olmalı..!",
-          color: "warning",
-          position: "top-center",
-          time: 4000,
-        });
-        return;
-      }
+      // if (
+      //   this.requestModel.DURUM !== "OB" &&
+      //   this.requestModel.DURUM !== "VB"
+      // ) {
+      //   this.$vs.notify({
+      //     title: "Uyarı",
+      //     text: "Tezgah Çalışır Durumda Olmalı..!",
+      //     color: "warning",
+      //     position: "top-center",
+      //     time: 4000,
+      //   });
+      //   return;
+      // }
       this.etiketGoruntuleTezgah = this.requestModel;
       this.activeTabIndex = 10;
     },
