@@ -478,8 +478,8 @@ export default {
         else {
           satir.OK_NOK = "OK";
           satir.SONUC = true;
-          satir.OLCUM = null;
-          satir.SAPMA = null;
+          satir.OLCUM = 0;
+          satir.SAPMA = 0;
         }
       }
 
@@ -665,7 +665,32 @@ export default {
         });
     },
     async kaydetKontrol() {
-      console.log();
+      var satirlar = this.dataSource.store()._array;
+      for (var i = 0; i < satirlar.length; i++) {
+        var satir = satirlar[i];
+
+        if (satir.VARTYPE == "N" && (satir.OLCUM == "" || satir.OLCUM == 0)) {
+          this.$vs.dialog({
+            title: "Hata",
+            text: "Ölçüm 0 veya boş olamaz..",
+            color: "danger",
+            acceptText: "Tamam",
+          });
+          return;
+        }
+        if (
+          satir.VARTYPE != "N" &&
+          (satir.OK_NOK == "" || satir.OK_NOK == null)
+        ) {
+          this.$vs.dialog({
+            title: "Hata",
+            text: "OK_NOK alanı boş olamaz..",
+            color: "danger",
+            acceptText: "Tamam",
+          });
+          return;
+        }
+      }
       this.kriterler1 = {
         metin1: this.form.kontrolEden,
         metin2: this.password,
@@ -708,6 +733,7 @@ export default {
       var satirlar = this.dataSource.store()._array;
       for (var i = 0; i < satirlar.length; i++) {
         var satir = satirlar[i];
+
         satir.TRNUM = String(i + 1).padStart(6, "0");
         satir.EVRAKNO = "";
         satir.KONTROL_METOD = "";
