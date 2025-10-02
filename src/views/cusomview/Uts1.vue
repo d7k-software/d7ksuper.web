@@ -242,7 +242,6 @@
                 style="height: 80px"
                 color="#5AA3EF"
                 class="w-full"
-                size="small"
                 @click="isEmriBaslatBitir()"
               >
                 İş Emri Başlat / Bitir
@@ -255,7 +254,6 @@
                 style="height: 80px"
                 class="w-full"
                 color="warning"
-                size="small"
                 @click="vardiyaBaslatBitir()"
               >
                 Vardiya Başlat / Bitir
@@ -268,7 +266,6 @@
                 style="height: 80px"
                 color="success"
                 class="w-full"
-                size="small"
                 @click="uretimGiris()"
               >
                 Üretim Giriş
@@ -281,7 +278,6 @@
                 style="height: 80px"
                 color="black"
                 class="w-full"
-                size="small"
                 @click="uretimFireRapor()"
               >
                 Üretim / Fire Raporu
@@ -294,7 +290,6 @@
                 style="height: 80px"
                 color="danger"
                 class="w-full"
-                size="small"
                 @click="ekranTemizle()"
               >
                 Ekranı Temizle

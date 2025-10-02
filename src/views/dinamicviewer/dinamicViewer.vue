@@ -302,7 +302,7 @@
       :comp="comp"
     />
 
-        <satinalma-irsaliyesiEvrakAktarim
+    <satinalma-irsaliyesiEvrakAktarim
       :tasinacakveri="tasinacakveri"
       v-if="type == 0 && comp.key == 'SatinalmaIrsaliyesiEvrakAktarim'"
       :comp="comp"
@@ -1075,6 +1075,7 @@
       v-if="type == 0 && comp.key == 'SatistanIade'"
       :comp="comp"
     />
+    <siparis-bul v-if="type == 0 && comp.key == 'SiparisBul'" :comp="comp" />
 
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle
@@ -1213,6 +1214,8 @@ export default {
       import(
         /*webpackChunkName:"PaketlemeEtiketSistemi"*/ "../cusomview/PaketlemeEtiketSistemi.vue"
       ),
+    "siparis-bul": () =>
+      import(/*webpackChunkName:"SiparisBul"*/ "../cusomview/SiparisBul.vue"),
 
     "proje-tanimlari": () =>
       import(
@@ -1228,7 +1231,7 @@ export default {
         /*webpackChunkName:"ProjeTanimlari"*/ "../cusomview/SatistanIade.vue"
       ),
 
-      "tezgah-planlama": () =>
+    "tezgah-planlama": () =>
       import(
         /*webpackChunkName:"TezgahPlanlama"*/ "../cusomview/TezgahPlanlama.vue"
       ),
@@ -1993,8 +1996,7 @@ export default {
     "satinalma-irsaliyesi": SatinalmaIrsaliyesi,
     "satinalma-irsaliyesiSiparisSecimEkrani":
       SatinalmaIrsaliyesiSiparisSecimEkrani,
-          "satinalma-irsaliyesiEvrakAktarim":
-      SatinalmaIrsaliyesiEvrakAktarim,
+    "satinalma-irsaliyesiEvrakAktarim": SatinalmaIrsaliyesiEvrakAktarim,
     "satinalma-irsaliyesiListele": SatinalmaIrsaliyesiListele,
     "stok-acilisFisi": StokAcilisFisi,
     "stok-durumRaporu": StokDurumRaporu,
