@@ -97,10 +97,24 @@
                 <div class="vx-col w-full">
                   <div class="vx-row">
                     <div class="vx-col w-full">
+                      <vs-input
+                        :type="showAsPassword ? 'password' : 'text'"
+                        placeholder="Parola"
+                        v-model="password"
+                        icon-no-border
+                        class="w-full"
+                        autocomplete="new-password"
+                        name="parola"
+                        @focus="showAsPassword = true"
+                      />
+                    </div>
+                  </div>
+                  <div class="vx-row mt-6">
+                    <div class="vx-col w-full">
                       <vs-button
                         color="primary"
                         class="mb-2 w-full"
-                        @click="kaydet()"
+                        @click="kaydetKontrol()"
                       >
                         Kaydet
                       </vs-button>
@@ -382,11 +396,15 @@ export default {
       kontrolTurleri: [],
       kontrolEdenler: [],
       kodlar: [],
+      truePassword: "",
+      password: "",
+      showAsPassword: false,
     };
   },
   created() {
     this.kontrolTurleriGetir();
     this.kodlariGetir();
+    this.parolaGetir();
     this.getFoyNo();
     this.form = {
       kontrolTuru: null,
@@ -551,6 +569,19 @@ export default {
           this.kodlar = JSON.parse(res.data.data.dataJson);
         });
     },
+    async parolaGetir() {
+      this.kriterler1 = {
+        queryKey: "Uts2GetKalitePass",
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((res) => {
+          var satirlar = JSON.parse(res.data.data.dataJson);
+          if (satirlar.length > 0) {
+            this.truePassword = satirlar[0].PASS;
+          }
+        });
+    },
     onSearch(search, loading) {
       if (search.length >= 4) {
         loading(true);
@@ -569,6 +600,39 @@ export default {
 
           loading(false);
         });
+    },
+    async kaydetKontrol() {
+      if (this.password == "" || this.password == null) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Lütfen Parola Giriniz..",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+      if (this.truePassword == this.password) {
+        this.$vs.dialog({
+          type: "confirm",
+          color: "success",
+          title: `Veri Girişi`,
+          text: "Parola Doğru Kaydetmek İstediğinize Eminmisiniz ?",
+          acceptText: "Evet",
+          cancelText: "Vazgeç",
+          accept: async () => {
+            this.kaydet();
+            this.password = "";
+          },
+        });
+      } else {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Parola Hatalı..",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
     },
     async kaydet() {
       var satirlar = this.dataSource.store()._array;

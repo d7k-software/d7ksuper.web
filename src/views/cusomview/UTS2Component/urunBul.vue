@@ -389,6 +389,17 @@ export default {
   },
   methods: {
     async topluTransfer() {
+      if (!this.makine.TEZGAHKOD || this.makine.TEZGAHKOD.trim() === "") {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Lütfen tezgah Seçiniz..!",
+          color: "warning", // küçük harfle daha doğru olur
+          position: "top-center",
+          time: 6000,
+        });
+        return;
+      }
+
       var seriler = "";
       if (this.transferSelected == null || this.transferSelected.length == 0) {
         this.$vs.notify({
@@ -471,6 +482,16 @@ export default {
       this.transferSelected = e.selectedRowsData;
     },
     async malzemeTransferSend(satir) {
+      if (!this.makine.TEZGAHKOD || this.makine.TEZGAHKOD.trim() === "") {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Lütfen tezgah Seçiniz..!",
+          color: "warning", // küçük harfle daha doğru olur
+          position: "top-center",
+          time: 6000,
+        });
+        return;
+      }
       this.$vs.dialog({
         type: "confirm",
         color: "danger",

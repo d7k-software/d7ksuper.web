@@ -1507,12 +1507,38 @@
             </vs-button>
           </div>
         </div>
-        <div class="vx-row mt-2" v-if="urunBulTransferTezgah">
-          <div class="vx-col w-full">
+        <div class="vx-row mt-2">
+          <div class="vx-col w-full" v-if="urunBulTransferTezgah">
             <urun-bul
               @some-event="backButton"
               :makine="urunBulTransferTezgah"
               :veri="urunBulTransferSatirlar"
+            />
+          </div>
+        </div>
+      </b-tab>
+      <b-tab title="İs Emri" title-link-class="disabled-tab">
+        <div class="vx-row mt-2">
+          <div class="vx-col w-full lg:w-1/12">
+            <vs-button
+              block
+              @click="backButton()"
+              color="dark"
+              class="w-full"
+              size="small"
+              icon-pack="feather"
+              icon="icon-arrow-left"
+            >
+              Geri
+            </vs-button>
+          </div>
+        </div>
+        <div class="vx-row mt-2">
+          <div class="vx-col w-full" v-if="isEmriDetayMakine">
+            <is-emri-detay
+              @some-event="backButton"
+              :makine="isEmriDetayMakine"
+              :veri="isEmriDetayMps"
             />
           </div>
         </div>
@@ -1706,6 +1732,16 @@
             Ürün Bul Transfer Et
           </vs-button>
         </div>
+        <div class="vx-col w-full lg:w-2/12">
+          <vs-button
+            style="height: 60px"
+            color="dark"
+            class="w-full"
+            @click="isEmriDetay()"
+          >
+            İş Emri Detay
+          </vs-button>
+        </div>
       </div>
     </vs-popup>
 
@@ -1800,12 +1836,14 @@ import uretimBildirimi from "./UTS2Component/uretimBildirimi.vue";
 import kucukEtiket from "./UTS2Component/kucukEtiket.vue";
 import etiketBolme from "./UTS2Component/etiketBolme.vue";
 import etiketGoruntule from "./UTS2Component/etiketGoruntule.vue";
+import isEmriDetay from "./UTS2Component/isEmriDetay.vue";
 import urunBul from "./UTS2Component/urunBul.vue";
 import vSelect from "vue-select";
 export default {
   components: {
     vSelect,
     urunBul,
+    isEmriDetay,
     etiketGoruntule,
     etiketBolme,
     kucukEtiket,
@@ -2003,6 +2041,9 @@ export default {
       operatorPopup: false,
       kontrolEdenler: [],
       operatorSecim: null,
+      //
+      isEmriDetayMakine: null,
+      isEmriDetayMps: null,
     };
   },
   created() {
@@ -2010,6 +2051,16 @@ export default {
     this.user = JSON.parse(localStorage.getItem("UserData"));
   },
   methods: {
+    async isEmriDetay() {
+      this.isEmriDetayMakine = this.requestModel;
+      var satirlar = this.dataSource.store()._array;
+      if (satirlar.length > 0) {
+        this.isEmriDetayMps = satirlar[0];
+      }
+      this.activeTabIndex = 12;
+      this.digerPopup = false;
+    },
+    //
     async operatorOnay() {
       this.barcodeCode = this.operatorSecim;
       this.listele();
@@ -2027,7 +2078,7 @@ export default {
     },
     search(loading, search) {
       this.kriterler1 = {
-        metin1: search,
+        metin1: search.toUpperCase(),
         queryKey: "Uts2OprtList",
       };
       this.$http
@@ -2206,27 +2257,12 @@ export default {
     },
     //
     async urunBulTransfer() {
-      if (this.requestModel.TEZGAHKOD == "") {
-        this.$vs.notify({
-          title: "Uyarı",
-          text: "Tezgah Boş Olamaz...!",
-          color: "warning",
-          position: "top-center",
-        });
-        return;
-      }
-      var satirlar = this.dataSource.store()._array;
-      if (satirlar.length == 0) {
-        this.$vs.notify({
-          title: "Uyarı",
-          text: "Çalışan İş Bulunamadı...!",
-          color: "warning",
-          position: "top-center",
-        });
-        return;
-      }
       this.urunBulTransferTezgah = this.requestModel;
-      this.urunBulTransferSatirlar = satirlar[0];
+      var satirlar = this.dataSource.store()._array;
+      if (satirlar.length > 0) {
+        this.urunBulTransferSatirlar = satirlar[0];
+      }
+
       this.digerPopup = false;
       this.activeTabIndex = 11;
     },
@@ -3383,6 +3419,9 @@ export default {
       this.etiketGoruntuleTezgah = null;
       this.urunBulTransferTezgah = null;
       this.urunBulTransferSatirlar = null;
+
+      this.isEmriDetayMakine = null;
+      this.isEmriDetayMps = null;
 
       this.barcodeCode = this.requestModel.TEZGAHKOD;
       await this.listele();
