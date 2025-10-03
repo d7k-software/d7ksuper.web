@@ -1543,6 +1543,31 @@
           </div>
         </div>
       </b-tab>
+      <b-tab title="Sis. Etk." title-link-class="disabled-tab">
+        <div class="vx-row mt-2">
+          <div class="vx-col w-full lg:w-1/12">
+            <vs-button
+              block
+              @click="backButton()"
+              color="dark"
+              class="w-full"
+              size="small"
+              icon-pack="feather"
+              icon="icon-arrow-left"
+            >
+              Geri
+            </vs-button>
+          </div>
+        </div>
+        <div class="vx-row mt-2">
+          <div class="vx-col w-full" v-if="etiketYazdirmaMakine">
+            <etiket-yazdirma
+              @some-event="backButton"
+              :makine="etiketYazdirmaMakine"
+            />
+          </div>
+        </div>
+      </b-tab>
     </b-tabs>
     <vs-popup title="Malzeme Transfer" :active.sync="malzemePopup">
       <div class="vx-row mt-2 mb-6">
@@ -1737,9 +1762,9 @@
             style="height: 60px"
             color="dark"
             class="w-full"
-            @click="isEmriDetay()"
+            @click="etiketYazdirmaSayfasi()"
           >
-            İş Emri Detay
+            Sistem Etiket Yazdırma
           </vs-button>
         </div>
       </div>
@@ -1839,9 +1864,11 @@ import etiketGoruntule from "./UTS2Component/etiketGoruntule.vue";
 import isEmriDetay from "./UTS2Component/isEmriDetay.vue";
 import urunBul from "./UTS2Component/urunBul.vue";
 import vSelect from "vue-select";
+import etiketYazdirma from "./UTS2Component/etiketYazdirma.vue";
 export default {
   components: {
     vSelect,
+    etiketYazdirma,
     urunBul,
     isEmriDetay,
     etiketGoruntule,
@@ -2044,6 +2071,8 @@ export default {
       //
       isEmriDetayMakine: null,
       isEmriDetayMps: null,
+      //
+      etiketYazdirmaMakine: null,
     };
   },
   created() {
@@ -2051,6 +2080,12 @@ export default {
     this.user = JSON.parse(localStorage.getItem("UserData"));
   },
   methods: {
+    async etiketYazdirmaSayfasi() {
+      this.etiketYazdirmaMakine = this.requestModel;
+
+      this.activeTabIndex = 13;
+      this.digerPopup = false;
+    },
     async isEmriDetay() {
       this.isEmriDetayMakine = this.requestModel;
       var satirlar = this.dataSource.store()._array;

@@ -3,7 +3,16 @@
     <div class="vx-col w-full">
       <vs-card class="w-full">
         <div slot="header">
-          <h4 class="card-title">Demo Talepleri</h4>
+          <div class="flex justify-between items-center">
+            <h4 class="card-title">Demo Talepleri</h4>
+            <vs-button
+              @click="loadDemoRequests"
+              color="primary"
+              icon="refresh"
+            >
+              Listele
+            </vs-button>
+          </div>
         </div>
 
         <!-- Loading State -->
@@ -75,7 +84,6 @@
                       type="filled"
                       size="small"
                       @click="openDraftSelectionModal(tr)"
-                      :disabled="creatingAccount"
                     >
                       Hesap Oluştur
                     </vs-button>
@@ -124,7 +132,6 @@
                       type="filled"
                       size="small"
                       @click="confirmCreateCustomer(tr)"
-                      :disabled="creatingAccount"
                     >
                       Seç
                     </vs-button>
@@ -329,7 +336,6 @@ export default {
       drafts: [],
       loading: false,
       loadingDrafts: false,
-      creatingAccount: false,
       showDraftModal: false,
       showDetailModal: false,
       selectedDemoRequest: null,
@@ -341,7 +347,7 @@ export default {
   },
   methods: {
     async loadDemoRequests() {
-      this.loading = true;
+      this.$vs.loading();
       try {
         const response = await this.$http.get("diji/GetDemoRequests");
         this.demoRequests = response.data;
@@ -353,7 +359,7 @@ export default {
         });
         console.error("Demo requests loading error:", error);
       } finally {
-        this.loading = false;
+        this.$vs.loading.close();
       }
     },
 
@@ -399,7 +405,7 @@ export default {
     },
 
     async createCustomer() {
-      this.creatingAccount = true;
+      this.$vs.loading();
       try {
         const request = {
           id: this.selectedDemoRequest.id,
@@ -445,7 +451,7 @@ export default {
         });
         console.error("Customer creation error:", error);
       } finally {
-        this.creatingAccount = false;
+        this.$vs.loading.close();
       }
     },
 

@@ -506,7 +506,7 @@ export default {
           if (response.status == 200) {
             var satirlar = JSON.parse(response.data.data.dataJson);
             if (satirlar.length > 0) {
-              this.form.MKOD = this.barcode;
+              this.form.MKOD = satirlar[0].MSTOKCODE;
               this.form.AD = satirlar[0].AD;
               this.form.KOD = satirlar[0].STOKCODE;
               this.form.ZGS = satirlar[0].ZGS;
