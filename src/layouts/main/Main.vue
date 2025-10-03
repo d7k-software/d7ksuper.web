@@ -526,6 +526,12 @@ export default {
         slug: "/system/system_activity",
         icon: "ActivityIcon",
       };
+      var sub_menu_items_tasks5 = {
+        url: "/system/system_demo",
+        name: "DEMO TALEPLERİ",
+        slug: "/system/system_demo",
+        icon: "ToolIcon",
+      };
 
       menu_addedCustomer.items.push(sub_menu_itemsCustomer1);
       menu_addedCustomer.items.push(sub_menu_itemsCustomer2);
@@ -534,6 +540,7 @@ export default {
       menu_addedCustomer.items.push(sub_menu_items_tasks2);
       menu_addedCustomer.items.push(sub_menu_items_tasks3);
       menu_addedCustomer.items.push(sub_menu_items_tasks4);
+      menu_addedCustomer.items.push(sub_menu_items_tasks5);
       returnedMenu.push(menu_addedCustomer);
 
       // ESKİ ROL İŞLEMLERİ

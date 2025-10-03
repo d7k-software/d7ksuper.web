@@ -345,6 +345,15 @@ const router = new Router({
             ),
         },
         {
+          path: "/system/system_demo",
+          name: "system_demo",
+          component: () =>
+            import(
+              /*webpackChunkName:"system_demo"*/ "./views/system/system_demo.vue"
+            ),
+        },
+
+        {
           path: "/system/system_modulview",
           name: "system_modulview",
           component: () =>
