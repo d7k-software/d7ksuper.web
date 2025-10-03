@@ -361,19 +361,16 @@ export default {
       } finally {
         this.$vs.loading.close();
       }
-    },
-
+    }, 
     viewDemoRequest(demoRequest) {
       this.selectedDemoRequest = { ...demoRequest };
       this.showDetailModal = true;
-    },
-
+    }, 
     async openDraftSelectionModal(demoRequest) {
       this.selectedDemoRequest = demoRequest;
       this.showDraftModal = true;
       await this.loadDrafts();
-    },
-
+    }, 
     async loadDrafts() {
       this.loadingDrafts = true;
       try {
@@ -389,8 +386,7 @@ export default {
       } finally {
         this.loadingDrafts = false;
       }
-    },
-
+    }, 
     confirmCreateCustomer(selectedDraft) {
       this.selectedDraft = selectedDraft;
       this.$vs.dialog({
@@ -402,14 +398,13 @@ export default {
         cancelText: "İptal",
         accept: this.createCustomer,
       });
-    },
-
+    }, 
     async createCustomer() {
       this.$vs.loading();
       try {
         const request = {
           id: this.selectedDemoRequest.id,
-          packetId: 7,
+          packetId: this.selectedDemoRequest.packetId,
           familyCustomerId: this.selectedDraft.familyCustomerId,
           firstName: this.selectedDemoRequest.firstName,
           lastName: this.selectedDemoRequest.lastName,
@@ -453,8 +448,7 @@ export default {
       } finally {
         this.$vs.loading.close();
       }
-    },
-
+    }, 
     formatDate(dateString) {
       if (!dateString) return "-";
       const date = new Date(dateString);
