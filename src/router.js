@@ -352,7 +352,14 @@ const router = new Router({
               /*webpackChunkName:"system_demo"*/ "./views/system/system_demo.vue"
             ),
         },
-
+        {
+          path: "/system/system_newcustomer",
+          name: "system_newcustomer",
+          component: () =>
+            import(
+              /*webpackChunkName:"system_newcustomer"*/ "./views/system/system_newcustomer.vue"
+            ),
+        },
         {
           path: "/system/system_modulview",
           name: "system_modulview",

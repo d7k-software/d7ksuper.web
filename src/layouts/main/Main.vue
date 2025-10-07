@@ -489,6 +489,12 @@ export default {
         slug: "/system/customer",
         icon: "UsersIcon",
       };
+      var sub_menu_itemsCustomer0 = {
+        url: "/system/system_newcustomer",
+        name: "YENİ MÜŞTERİ",
+        slug: "/system/system_newcustomer",
+        icon: "UserPlusIcon",
+      };
       var sub_menu_itemsCustomer2 = {
         url: "/system/system_alluser",
         name: "KULLANICILAR",
@@ -534,6 +540,7 @@ export default {
       };
 
       menu_addedCustomer.items.push(sub_menu_itemsCustomer1);
+      menu_addedCustomer.items.push(sub_menu_itemsCustomer0);
       menu_addedCustomer.items.push(sub_menu_itemsCustomer2);
       menu_addedCustomer.items.push(sub_menu_itemsCustomer3);
       menu_addedCustomer.items.push(sub_menu_items_tasks);

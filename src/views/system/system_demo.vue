@@ -23,78 +23,63 @@
 
         <!-- Demo Requests Table -->
         <div v-else>
-          <vs-table
-            :data="demoRequests"
-            :max-items="15"
-            pagination
-            search
-            stripe
-            hover-flat
-            class="vs-table-dark"
-            style="height: 67vh; overflow-y: auto"
-          >
-            <template slot="thead">
-              <vs-th sort-key="caption">Firma Adı</vs-th>
-              <vs-th sort-key="firstName">Ad</vs-th>
-              <vs-th sort-key="lastName">Soyad</vs-th>
-              <vs-th sort-key="email">E-posta</vs-th>
-              <vs-th sort-key="phone">Telefon</vs-th>
-              <vs-th sort-key="wherePlatform">Platform</vs-th>
-              <vs-th sort-key="corporate">Kurumsal</vs-th>
-
-              <vs-th sort-key="createdAt">Oluşturulma Tarihi</vs-th>
-              <vs-th>İşlemler</vs-th>
-            </template>
-
-            <template slot-scope="{ data }">
-              <vs-tr :key="indextr" v-for="(tr, indextr) in data">
-                <vs-td :data="tr.caption">{{ tr.caption }}</vs-td>
-                <vs-td :data="tr.firstName">{{ tr.firstName }}</vs-td>
-                <vs-td :data="tr.lastName">{{ tr.lastName }}</vs-td>
-                <vs-td :data="tr.email">{{ tr.email }}</vs-td>
-                <vs-td :data="tr.phone">{{ tr.phone }}</vs-td>
-                <vs-td :data="tr.wherePlatform">{{ tr.wherePlatform }}</vs-td>
-                <vs-td :data="tr.corporate">
-                  <vs-chip
-                    :color="tr.corporate ? 'success' : 'warning'"
-                    size="small"
-                  >
-                    {{ tr.corporate ? "Kurumsal" : "Bireysel" }}
-                  </vs-chip>
-                </vs-td>
-
-                <vs-td :data="tr.createdAt">{{
-                  formatDate(tr.createdAt)
-                }}</vs-td>
-                <vs-td>
-                  <div class="flex">
-                    <vs-button
-                      color="success"
-                      type="border"
-                      size="small"
-                      icon="remove_red_eye"
-                      @click="viewDemoRequest(tr)"
-                      class="mr-2"
-                    >
-                      Detay
-                    </vs-button>
-                    <vs-button
-                      v-if="!tr.isProcessed"
-                      color="primary"
-                      type="filled"
-                      size="small"
-                      @click="openDraftSelectionModal(tr)"
-                    >
-                      Hesap Oluştur
-                    </vs-button>
-                    <vs-chip v-else color="success" size="small"
-                      >Tamamlandı</vs-chip
-                    >
-                  </div>
-                </vs-td>
-              </vs-tr>
-            </template>
-          </vs-table>
+          <div style="height: 67vh; overflow-y: auto">
+            <table class="table table-striped table-hover">
+              <thead>
+                <tr>
+                  <th>Firma Adı</th>
+                  <th>Ad</th>
+                  <th>Soyad</th>
+                  <th>E-posta</th>
+                  <th>Telefon</th>
+                  <th>Platform</th>
+                  <th>Kurumsal</th>
+                  <th>Oluşturulma Tarihi</th>
+                  <th>İşlemler</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(tr, indextr) in demoRequests" :key="indextr">
+                  <td>{{ tr.caption }}</td>
+                  <td>{{ tr.firstName }}</td>
+                  <td>{{ tr.lastName }}</td>
+                  <td>{{ tr.email }}</td>
+                  <td>{{ tr.phone }}</td>
+                  <td>{{ tr.wherePlatform }}</td>
+                  <td>
+                    <vs-chip :color="tr.corporate ? 'success' : 'warning'" size="small">
+                      {{ tr.corporate ? 'Kurumsal' : 'Bireysel' }}
+                    </vs-chip>
+                  </td>
+                  <td>{{ formatDate(tr.createdAt) }}</td>
+                  <td>
+                    <div class="flex">
+                      <vs-button
+                        color="success"
+                        type="border"
+                        size="small"
+                        icon="remove_red_eye"
+                        @click="viewDemoRequest(tr)"
+                        class="mr-2"
+                      >
+                        Detay
+                      </vs-button>
+                      <vs-button
+                        v-if="!tr.isProcessed"
+                        color="primary"
+                        type="filled"
+                        size="small"
+                        @click="openDraftSelectionModal(tr)"
+                      >
+                        Hesap Oluştur
+                      </vs-button>
+                      <vs-chip v-else color="success" size="small">Tamamlandı</vs-chip>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </vs-card>
 
