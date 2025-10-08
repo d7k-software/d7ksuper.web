@@ -44,10 +44,10 @@
     </div>
     <div class="vx-row mb-6">
       <div class="vx-col sm:w-1/3 w-full">
-        <span>KULLANICI</span>
+        <!-- <span>KULLANICI</span> -->
       </div>
       <div class="vx-col sm:w-2/3 w-full">
-        {{ users.erpStaffNo }} - {{ users.erpUserName }}
+        <!-- {{ users.erpStaffNo }} - {{ users.erpUserName }} -->
         <!-- <DxSelectBox :value.sync="kim" :data-source="users" display-expr="AD_SOYAD" value-expr="KOD" field-template="field" item-template="item">
                 <template #field="{ data }">
                     <Field :field-data="data" oneColumn="KOD" twoColumn="AD_SOYAD" />
