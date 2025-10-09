@@ -376,21 +376,8 @@ export default {
 
     async ListeleClick() {
       this.$vs.loading();
-      var seciliKEy = localStorage.getItem("secilenFirmaKeyi");
-      var orgu = "";
-      if (this.acikkapali == "A") {
-        orgu =
-          orgu +
-          ` and (SELECT TOP 1 ACIKKAPALI FROM ${seciliKEy}.dbo.STOK46T WHERE STOK46E.EVRAKNO = STOK46T.EVRAKNO AND STOK46T.ACIKKAPALI <> 'K') IS NOT NULL `;
-      }
-
-      if (this.acikkapali == "K") {
-        orgu =
-          orgu +
-          ` and (SELECT TOP 1 ACIKKAPALI FROM ${seciliKEy}.dbo.STOK46T WHERE STOK46E.EVRAKNO = STOK46T.EVRAKNO AND STOK46T.ACIKKAPALI <> 'K') IS NULL `;
-      }
       this.kriterler1 = {
-        metin1: orgu,
+        metin1: this.acikkapali,
         queryKey: "Stok46eSiparisEvrakGetirListele",
       };
       var response = await this.$http.post(
