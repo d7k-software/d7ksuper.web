@@ -1077,6 +1077,16 @@
     />
     <siparis-bul v-if="type == 0 && comp.key == 'SiparisBul'" :comp="comp" />
 
+    <!-- local admin sayfaları  -->
+    <kullanici-tanimlari
+      v-if="type == 0 && comp.key == 'KullaniciTanimlari'"
+      :comp="comp"
+    />
+    <yetki-tanimlari
+      v-if="type == 0 && comp.key == 'YetkiTanimlari'"
+      :comp="comp"
+    />
+
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle
       v-if="type == 0 && comp.key == 'B2BKullanicilar'"
@@ -1208,6 +1218,14 @@ import FazlaTuketimKontrol from "../cusomview/FazlaTuketimKontrol.vue";
 
 export default {
   components: {
+    // local adminden d7k ya taşınan sayfalar..
+    "kullanici-tanimlari": () =>
+      import(
+        /*webpackChunkName:"KullaniciTanimlari"*/ "../localadmin/kullanicilar.vue"
+      ),
+    "yetki-tanimlari": () =>
+      import(/*webpackChunkName:"YetkiTanimlari"*/ "../localadmin/roller.vue"),
+
     // D7K Sayfaları
 
     "paketleme-etiket-sistemi": () =>

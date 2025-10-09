@@ -1,153 +1,149 @@
 <template>
-  <div id="profile-page">
-    <div class="vx-row">
-      <div class="vx-col w-full">
-        <vx-card class="mt-base">
-          <DxDataGrid
-            :data-source="users"
-            width="100%"
-            :word-wrap-enabled="false"
-            key-expr="id"
-            :remote-operations="false"
-            column-resizing-mode="widget"
-            :column-min-width="50"
-            :show-borders="true"
-            :show-row-lines="true"
-            :row-alternation-enabled="true"
-            :allow-column-reordering="true"
-            @row-inserting="newRecordBefore"
-            @row-inserted="newRecord"
-            @row-updated="editRecord"
-            @row-removed="removeRecord"
-            :allow-column-resizing="true"
-            :column-auto-width="true"
-            @exporting="onExporting"
-          >
-            <DxEditing
-              :allow-updating="true"
-              :allow-adding="true"
-              :allow-deleting="true"
-              mode="popup"
+  <div class="vx-row">
+    <div class="vx-col w-full">
+      <DxDataGrid
+        :data-source="users"
+        width="100%"
+        :word-wrap-enabled="false"
+        key-expr="id"
+        :remote-operations="false"
+        column-resizing-mode="widget"
+        :column-min-width="50"
+        :show-borders="true"
+        :show-row-lines="true"
+        :row-alternation-enabled="true"
+        :allow-column-reordering="true"
+        @row-inserting="newRecordBefore"
+        @row-inserted="newRecord"
+        @row-updated="editRecord"
+        @row-removed="removeRecord"
+        :allow-column-resizing="true"
+        :column-auto-width="true"
+        @exporting="onExporting"
+      >
+        <DxEditing
+          :allow-updating="true"
+          :allow-adding="true"
+          :allow-deleting="true"
+          mode="popup"
+        >
+          <DxPopup
+            :show-title="true"
+            :width="800"
+            :height="600"
+            title="Kullanıcı Bilgileri"
+          />
+          <DxForm>
+            <DxItem :col-count="2" :col-span="2" item-type="group">
+              <DxItem data-field="firstName">
+                <DxRequiredRule />
+              </DxItem>
+              <DxItem data-field="lastName">
+                <DxRequiredRule />
+              </DxItem>
+              <DxItem data-field="email">
+                <DxRequiredRule />
+                <DxEmailRule />
+              </DxItem>
+
+              <DxItem data-field="password">
+                <DxRequiredRule />
+              </DxItem>
+              <DxItem data-field="phoneNumber">
+                <DxPatternRule
+                  :pattern="phonePattern"
+                  message="5551112233 şeklinde giriniz."
+                />
+              </DxItem>
+              <DxItem data-field="role.id">
+                <DxRequiredRule />
+              </DxItem>
+              <DxItem data-field="title">
+                <DxRequiredRule />
+              </DxItem>
+              <DxItem data-field="erpUserName" :visible="!d7kVeriTutma">
+                <DxRequiredRule />
+              </DxItem>
+              <DxItem data-field="erpPassword" :visible="!d7kVeriTutma">
+                <DxRequiredRule />
+              </DxItem>
+              <DxItem data-field="b2bCariCode" caption="B2B Cari Kodu" />
+              <DxItem data-field="b2bCariName" caption="B2B Cari Adı" />
+            </DxItem>
+
+            <DxItem
+              :col-count="2"
+              :col-span="2"
+              item-type="group"
+              caption="Aktivasyonlar"
             >
-              <DxPopup
-                :show-title="true"
-                :width="800"
-                :height="600"
-                title="Kullanıcı Bilgileri"
-              />
-              <DxForm>
-                <DxItem :col-count="2" :col-span="2" item-type="group">
-                  <DxItem data-field="firstName">
-                    <DxRequiredRule />
-                  </DxItem>
-                  <DxItem data-field="lastName">
-                    <DxRequiredRule />
-                  </DxItem>
-                  <DxItem data-field="email">
-                    <DxRequiredRule />
-                    <DxEmailRule />
-                  </DxItem>
+              <DxItem data-field="isActive" />
+              <DxItem data-field="isVerification" />
+            </DxItem>
+          </DxForm>
+        </DxEditing>
+        <DxColumn data-field="customer.caption" caption="Firma" />
+        <DxColumn data-field="firstName" caption="Ad" />
+        <DxColumn data-field="lastName" caption="Soyad" />
+        <DxColumn data-field="email" caption="E-Posta" />
+        <DxColumn data-field="password" caption="Parola" />
+        <DxColumn data-field="role.id" caption="Rol">
+          <DxLookup
+            :data-source="roles"
+            value-expr="id"
+            display-expr="caption"
+          />
+        </DxColumn>
 
-                  <DxItem data-field="password">
-                    <DxRequiredRule />
-                  </DxItem>
-                  <DxItem data-field="phoneNumber">
-                    <DxPatternRule
-                      :pattern="phonePattern"
-                      message="5551112233 şeklinde giriniz."
-                    />
-                  </DxItem>
-                  <DxItem data-field="role.id">
-                    <DxRequiredRule />
-                  </DxItem>
-                  <DxItem data-field="title">
-                    <DxRequiredRule />
-                  </DxItem>
-                  <DxItem data-field="erpUserName" :visible="!d7kVeriTutma">
-                    <DxRequiredRule />
-                  </DxItem>
-                  <DxItem data-field="erpPassword" :visible="!d7kVeriTutma">
-                    <DxRequiredRule />
-                  </DxItem>
-                  <DxItem data-field="b2bCariCode" caption="B2B Cari Kodu" />
-                  <DxItem data-field="b2bCariName" caption="B2B Cari Adı" />
-                </DxItem>
+        <DxColumn data-field="title" caption="Ünvan" />
+        <DxColumn data-field="phoneNumber" caption="Telefon" />
+        <DxColumn
+          data-field="erpUserName"
+          caption="ERP Username"
+          :visible="!d7kVeriTutma"
+        />
+        <DxColumn
+          data-field="erpPassword"
+          caption="ERP Pass"
+          :visible="!d7kVeriTutma"
+        />
+        <DxColumn data-field="b2bCariCode" caption="B2B Cari Kodu" />
+        <DxColumn data-field="b2bCariName" caption="B2B Cari Adı" />
 
-                <DxItem
-                  :col-count="2"
-                  :col-span="2"
-                  item-type="group"
-                  caption="Aktivasyonlar"
-                >
-                  <DxItem data-field="isActive" />
-                  <DxItem data-field="isVerification" />
-                </DxItem>
-              </DxForm>
-            </DxEditing>
-            <DxColumn data-field="customer.caption" caption="Firma" />
-            <DxColumn data-field="firstName" caption="Ad" />
-            <DxColumn data-field="lastName" caption="Soyad" />
-            <DxColumn data-field="email" caption="E-Posta" />
-            <DxColumn data-field="password" caption="Parola" />
-            <DxColumn data-field="role.id" caption="Rol">
-              <DxLookup
-                :data-source="roles"
-                value-expr="id"
-                display-expr="caption"
-              />
-            </DxColumn>
+        <DxColumn data-field="isActive" caption="Aktif" :width="100" />
+        <DxColumn
+          data-field="isVerification"
+          caption="Doğrulama"
+          :width="120"
+        />
 
-            <DxColumn data-field="title" caption="Ünvan" />
-            <DxColumn data-field="phoneNumber" caption="Telefon" />
-            <DxColumn
-              data-field="erpUserName"
-              caption="ERP Username"
-              :visible="!d7kVeriTutma"
-            />
-            <DxColumn
-              data-field="erpPassword"
-              caption="ERP Pass"
-              :visible="!d7kVeriTutma"
-            />
-            <DxColumn data-field="b2bCariCode" caption="B2B Cari Kodu" />
-            <DxColumn data-field="b2bCariName" caption="B2B Cari Adı" />
+        <DxFilterRow :visible="true" />
+        <DxFilterPanel :visible="true" />
+        <DxFilterBuilderPopup :position="filterBuilderPopupPosition" />
+        <DxHeaderFilter :visible="true" />
 
-            <DxColumn data-field="isActive" caption="Aktif" :width="100" />
-            <DxColumn
-              data-field="isVerification"
-              caption="Doğrulama"
-              :width="120"
-            />
+        <DxPaging :page-size="20" />
+        <DxPager
+          :show-page-size-selector="true"
+          :allowed-page-sizes="pageSizes"
+          :show-info="true"
+        />
+        <DxColumnFixing :enabled="true" />
 
-            <DxFilterRow :visible="true" />
-            <DxFilterPanel :visible="true" />
-            <DxFilterBuilderPopup :position="filterBuilderPopupPosition" />
-            <DxHeaderFilter :visible="true" />
+        <DxColumnChooser :enabled="true" />
+        <DxGroupPanel :visible="true" />
+        <DxGrouping :auto-expand-all="true" />
+        <DxExport :enabled="true" :allow-export-selected-data="true" />
 
-            <DxPaging :page-size="20" />
-            <DxPager
-              :show-page-size-selector="true"
-              :allowed-page-sizes="pageSizes"
-              :show-info="true"
-            />
-            <DxColumnFixing :enabled="true" />
-
-            <DxColumnChooser :enabled="true" />
-            <DxGroupPanel :visible="true" />
-            <DxGrouping :auto-expand-all="true" />
-            <DxExport :enabled="true" :allow-export-selected-data="true" />
-
-            <DxGroupPanel :visible="true" />
-            <DxSearchPanel :visible="true" :highlight-case-sensitive="true" />
-            <DxGrouping :auto-expand-all="true" />
-            <DxPager
-              :allowed-page-sizes="pageSizes"
-              :show-page-size-selector="true"
-            />
-            <DxPaging :page-size="100" />
-          </DxDataGrid>
-        </vx-card>
-      </div>
+        <DxGroupPanel :visible="true" />
+        <DxSearchPanel :visible="true" :highlight-case-sensitive="true" />
+        <DxGrouping :auto-expand-all="true" />
+        <DxPager
+          :allowed-page-sizes="pageSizes"
+          :show-page-size-selector="true"
+        />
+        <DxPaging :page-size="100" />
+      </DxDataGrid>
     </div>
   </div>
 </template>
@@ -501,14 +497,6 @@ export default {
       });
       e.cancel = true;
     },
-  },
-  mounted() {
-    const uData = JSON.parse(localStorage.getItem("UserData"));
-    if (uData.isAdmin !== true) {
-      window.location.href = "/";
-      $this.$vs.loading.close();
-      return;
-    }
   },
 };
 </script>

@@ -2,139 +2,129 @@
   <div id="profile-page">
     <div class="vx-row">
       <div class="vx-col w-full">
-        <vx-card class="mt-base">
-          <vs-row>
-            <vs-col
-              vs-type="flex"
-              vs-justify="right"
-              vs-align="right"
-              vs-w="12"
-            >
-              <vs-button
-                style="margin-right: 5px; margin-bottom: 10px"
-                color="success"
-                type="filled"
-                icon-pack="feather"
-                icon="icon-plus"
-                @click="
+        <vs-row>
+          <vs-col vs-type="flex" vs-justify="right" vs-align="right" vs-w="12">
+            <vs-button
+              style="margin-right: 5px; margin-bottom: 10px"
+              color="success"
+              type="filled"
+              icon-pack="feather"
+              icon="icon-plus"
+              @click="
+                {
                   {
-                    {
-                      addTpye = 'insert';
-                      addPermissionPopupActive = true;
-                    }
+                    addTpye = 'insert';
+                    addPermissionPopupActive = true;
                   }
-                "
-                >Rol Oluştur</vs-button
-              >
-              <br />
-            </vs-col>
-
-            <vs-col
-              vs-type="flex"
-              vs-justify="center"
-              vs-align="center"
-              vs-w="12"
+                }
+              "
+              >Rol Oluştur</vs-button
             >
-              <DxDataGrid
-                :data-source="roles"
-                width="100%"
-                :word-wrap-enabled="false"
-                key-expr="id"
-                :remote-operations="false"
-                column-resizing-mode="widget"
-                :column-min-width="50"
-                :show-borders="true"
-                :show-row-lines="true"
-                :row-alternation-enabled="true"
-                :allow-column-reordering="true"
-                :allow-column-resizing="true"
-                :column-auto-width="true"
-                @exporting="onExporting"
-              >
-                <DxColumn data-field="caption" caption="Rol" />
+            <br />
+          </vs-col>
 
-                <DxColumn
-                  :width="130"
-                  data-field="id"
-                  caption="İşlemler"
-                  cell-template="process-cell"
-                />
+          <vs-col
+            vs-type="flex"
+            vs-justify="center"
+            vs-align="center"
+            vs-w="12"
+          >
+            <DxDataGrid
+              :data-source="roles"
+              width="100%"
+              :word-wrap-enabled="false"
+              key-expr="id"
+              :remote-operations="false"
+              column-resizing-mode="widget"
+              :column-min-width="50"
+              :show-borders="true"
+              :show-row-lines="true"
+              :row-alternation-enabled="true"
+              :allow-column-reordering="true"
+              :allow-column-resizing="true"
+              :column-auto-width="true"
+              @exporting="onExporting"
+            >
+              <DxColumn data-field="caption" caption="Rol" />
 
-                <template #process-cell="{ data }">
-                  <vs-row>
-                    <vs-col
-                      vs-type="flex"
-                      vs-justify="center"
-                      vs-align="center"
-                      vs-w="6"
-                    >
-                      <vx-tooltip text="İzinleri Görüntüle">
-                        <vs-button
-                          style="margin-left: 5px"
-                          radius
-                          color="warning"
-                          type="filled"
-                          icon-pack="feather"
-                          icon="icon-eye"
-                          @click="showPermissionPopup(data.data)"
-                        ></vs-button>
-                      </vx-tooltip>
-                    </vs-col>
+              <DxColumn
+                :width="130"
+                data-field="id"
+                caption="İşlemler"
+                cell-template="process-cell"
+              />
 
-                    <vs-col
-                      vs-type="flex"
-                      vs-justify="center"
-                      vs-align="center"
-                      vs-w="6"
-                    >
-                      <vx-tooltip text="Rolü Sil">
-                        <vs-button
-                          style="margin-left: 5px"
-                          radius
-                          color="danger"
-                          type="filled"
-                          icon-pack="feather"
-                          icon="icon-trash"
-                          @click="removeRole(data.data)"
-                        ></vs-button>
-                      </vx-tooltip>
-                    </vs-col>
-                  </vs-row>
-                </template>
+              <template #process-cell="{ data }">
+                <vs-row>
+                  <vs-col
+                    vs-type="flex"
+                    vs-justify="center"
+                    vs-align="center"
+                    vs-w="6"
+                  >
+                    <vx-tooltip text="İzinleri Görüntüle">
+                      <vs-button
+                        style="margin-left: 5px"
+                        radius
+                        color="warning"
+                        type="filled"
+                        icon-pack="feather"
+                        icon="icon-eye"
+                        @click="showPermissionPopup(data.data)"
+                      ></vs-button>
+                    </vx-tooltip>
+                  </vs-col>
 
-                <DxFilterRow :visible="true" />
-                <DxFilterPanel :visible="true" />
-                <DxFilterBuilderPopup :position="filterBuilderPopupPosition" />
-                <DxHeaderFilter :visible="true" />
+                  <vs-col
+                    vs-type="flex"
+                    vs-justify="center"
+                    vs-align="center"
+                    vs-w="6"
+                  >
+                    <vx-tooltip text="Rolü Sil">
+                      <vs-button
+                        style="margin-left: 5px"
+                        radius
+                        color="danger"
+                        type="filled"
+                        icon-pack="feather"
+                        icon="icon-trash"
+                        @click="removeRole(data.data)"
+                      ></vs-button>
+                    </vx-tooltip>
+                  </vs-col>
+                </vs-row>
+              </template>
 
-                <DxPaging :page-size="20" />
-                <DxPager
-                  :show-page-size-selector="true"
-                  :allowed-page-sizes="pageSizes"
-                  :show-info="true"
-                />
-                <DxColumnFixing :enabled="true" />
+              <DxFilterRow :visible="true" />
+              <DxFilterPanel :visible="true" />
+              <DxFilterBuilderPopup :position="filterBuilderPopupPosition" />
+              <DxHeaderFilter :visible="true" />
 
-                <DxColumnChooser :enabled="true" />
-                <DxGroupPanel :visible="true" />
-                <DxGrouping :auto-expand-all="true" />
-                <DxExport :enabled="true" :allow-export-selected-data="true" />
+              <DxPaging :page-size="20" />
+              <DxPager
+                :show-page-size-selector="true"
+                :allowed-page-sizes="pageSizes"
+                :show-info="true"
+              />
+              <DxColumnFixing :enabled="true" />
 
-                <DxGroupPanel :visible="true" />
-                <DxSearchPanel
-                  :visible="true"
-                  :highlight-case-sensitive="true"
-                />
-                <DxGrouping :auto-expand-all="true" />
-                <DxPager
-                  :allowed-page-sizes="pageSizes"
-                  :show-page-size-selector="true"
-                />
-                <DxPaging :page-size="100" />
-              </DxDataGrid>
-            </vs-col>
-          </vs-row>
-        </vx-card>
+              <DxColumnChooser :enabled="true" />
+              <DxGroupPanel :visible="true" />
+              <DxGrouping :auto-expand-all="true" />
+              <DxExport :enabled="true" :allow-export-selected-data="true" />
+
+              <DxGroupPanel :visible="true" />
+              <DxSearchPanel :visible="true" :highlight-case-sensitive="true" />
+              <DxGrouping :auto-expand-all="true" />
+              <DxPager
+                :allowed-page-sizes="pageSizes"
+                :show-page-size-selector="true"
+              />
+              <DxPaging :page-size="100" />
+            </DxDataGrid>
+          </vs-col>
+        </vs-row>
       </div>
     </div>
     <vs-popup
@@ -202,7 +192,7 @@
       :title="addPermissionTitle"
       :active.sync="addPermissionPopupActive"
     >
-      <div>
+      <div class="w-full" style="height: 400px">
         <vs-row>
           <vs-col vs-type="flex" vs-justify="center" vs-align="center" vs-w="8">
             <v-select
@@ -224,6 +214,27 @@
               icon="icon-plus"
               @click="addTempPermission"
               >Seçili İzni Ekle</vs-button
+            >
+          </vs-col>
+        </vs-row>
+        <br />
+
+        <vs-row>
+          <vs-col vs-type="flex" vs-justify="center" vs-align="center" vs-w="8">
+            <vs-input
+              v-model="tempRoleName"
+              class="w-full"
+              placeholder="Rol Adı Giriniz"
+            />
+          </vs-col>
+          <vs-col vs-type="flex" vs-justify="right" vs-align="right" vs-w="4">
+            <vs-button
+              color="primary"
+              type="border"
+              icon-pack="feather"
+              icon="icon-save"
+              @click="saveTempPermission"
+              >Rolü Kaydet</vs-button
             >
           </vs-col>
         </vs-row>
@@ -251,26 +262,6 @@
                 >
               </vs-list-item>
             </vs-list>
-          </vs-col>
-        </vs-row>
-        <br />
-        <vs-row>
-          <vs-col vs-type="flex" vs-justify="center" vs-align="center" vs-w="8">
-            <vs-input
-              v-model="tempRoleName"
-              class="w-full"
-              placeholder="Rol Adı Giriniz"
-            />
-          </vs-col>
-          <vs-col vs-type="flex" vs-justify="right" vs-align="right" vs-w="4">
-            <vs-button
-              color="primary"
-              type="border"
-              icon-pack="feather"
-              icon="icon-save"
-              @click="saveTempPermission"
-              >Rolü Kaydet</vs-button
-            >
           </vs-col>
         </vs-row>
       </div>
@@ -743,14 +734,6 @@ export default {
       e.cancel = true;
     },
     //#endregion
-  },
-  mounted() {
-    const uData = JSON.parse(localStorage.getItem("UserData"));
-    if (uData.isAdmin !== true) {
-      window.location.href = "/";
-      $this.$vs.loading.close();
-      return;
-    }
   },
 };
 </script>
