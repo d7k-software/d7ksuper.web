@@ -16,12 +16,20 @@
               />
             </div>
             <div class="vx-col w-full md:w-3/12 d-flex justify-content-end">
-              <div class="d-flex" style="gap:8px;">
-                <button class="btn btn-outline-primary" style="min-width:140px;" @click="getData()">
+              <div class="d-flex" style="gap: 8px">
+                <button
+                  class="btn btn-outline-primary"
+                  style="min-width: 140px"
+                  @click="getData()"
+                >
                   <i class="fas fa-list me-1"></i>
                   Listele
                 </button>
-                <button class="btn btn-success" style="min-width:140px;" @click="openCreate()">
+                <button
+                  class="btn btn-success"
+                  style="min-width: 140px"
+                  @click="openCreate()"
+                >
                   <i class="fas fa-plus me-1"></i>
                   Yeni Müşteri
                 </button>
@@ -177,10 +185,29 @@
                   </div>
                 </div>
               </div>
-            </div> 
+            </div>
             <!-- 1. Grup -->
             <div class="vx-row mt-2">
-              <div class="vx-col w-full md:w-1/4">
+              <div class="vx-col w-full">
+                <vs-card>
+                  <h5>
+                    <b>Not:</b> Firmanın doğrudan taslak firma seçiminden
+                    oluşumu buradan gerçekleştiriliyor.
+                  </h5>
+                  <h5>
+                    <b>Not:</b> Rol bilgisi seçilmediği taktirde taslak firmanın
+                    demo kullanıcısının rolü kopyalanır. Eğer rol seçilirse o
+                    rol kopyalanır yeni firma için.
+                  </h5>
+                  <h5>
+                    <b>Not:</b> Yeni Db alanı boş geçilirse sıradaki M000xx
+                    firma adı olarak oluşturulur..
+                  </h5>
+                </vs-card>
+              </div>
+            </div>
+            <div class="vx-row mt-2">
+              <div class="vx-col w-full md:w-1/5">
                 <label class="form-label"
                   >Taslak Firma <span class="text-danger">*Zorunlu</span></label
                 >
@@ -198,7 +225,23 @@
                   />
                 </vs-select>
               </div>
-              <div class="vx-col w-full md:w-1/4">
+              <div class="vx-col w-full md:w-1/5">
+                <label class="form-label">Rol Seçim </label>
+                <vs-select
+                  v-model="newCustomer.RoleId"
+                  class="w-full"
+                  placeholder="Seçiniz"
+                  autocomplete
+                >
+                  <vs-select-item
+                    v-for="d in roller"
+                    :key="d.id"
+                    :value="d.id"
+                    :text="d.caption"
+                  />
+                </vs-select>
+              </div>
+              <div class="vx-col w-full md:w-1/5">
                 <label class="form-label"
                   >Platform <span class="text-danger">*Zorunlu</span></label
                 >
@@ -212,7 +255,7 @@
                   <vs-select-item value="Diji" text="Diji" />
                 </vs-select>
               </div>
-              <div class="vx-col w-full md:w-1/4">
+              <div class="vx-col w-full md:w-1/5">
                 <label class="form-label">Yeni DB Adı</label>
                 <input
                   v-model="newCustomer.NewDbName"
@@ -220,7 +263,7 @@
                   placeholder="db_adı"
                 />
               </div>
-              <div class="vx-col w-full md:w-1/4">
+              <div class="vx-col w-full md:w-1/5">
                 <label class="form-label"
                   >Kurumsal mı? <span class="text-danger">*Zorunlu</span></label
                 >
@@ -234,7 +277,7 @@
                   <vs-select-item :value="false" text="Hayır" />
                 </vs-select>
               </div>
-            </div> 
+            </div>
             <!-- 2. Grup -->
             <div class="vx-row mt-2">
               <div class="vx-col w-full md:w-1/4">
@@ -279,7 +322,7 @@
                   <vs-select-item :value="false" text="Ödenmedi" />
                 </vs-select>
               </div>
-            </div> 
+            </div>
             <!-- 3. Grup -->
             <div class="vx-row mt-2">
               <div class="vx-col w-full md:w-1/4">
@@ -310,7 +353,10 @@
             <!-- 5. Grup: Konum, Tarih, Ödeme ve Fiyat -->
             <div class="vx-row mt-4">
               <div class="vx-col w-full md:w-1/4">
-                <label class="form-label">Başlangıç Tarihi <span class="text-danger">*Zorunlu</span></label>
+                <label class="form-label"
+                  >Başlangıç Tarihi
+                  <span class="text-danger">*Zorunlu</span></label
+                >
                 <input
                   type="date"
                   v-model="newCustomer.BaslangicTarihi"
@@ -318,7 +364,9 @@
                 />
               </div>
               <div class="vx-col w-full md:w-1/4">
-                <label class="form-label">Bitiş Tarihi <span class="text-danger">*Zorunlu</span></label>
+                <label class="form-label"
+                  >Bitiş Tarihi <span class="text-danger">*Zorunlu</span></label
+                >
                 <input
                   type="date"
                   v-model="newCustomer.BitisTarihi"
@@ -333,8 +381,7 @@
                 <label class="form-label">Ülke</label>
                 <input v-model="newCustomer.Country" class="form-control" />
               </div>
-            
-            </div> 
+            </div>
             <!-- 4. Grup: Vergi ve Adres Bilgileri -->
             <div class="vx-row mt-4">
               <div class="vx-col w-full md:w-1/4">
@@ -356,7 +403,7 @@
                 <label class="form-label">Adres</label>
                 <input v-model="newCustomer.Address" class="form-control" />
               </div>
-            </div> 
+            </div>
             <div class="vx-row mt-4">
               <div class="vx-col w-full md:w-1/4">
                 <label class="form-label">Para Birimi</label>
@@ -377,8 +424,8 @@
                 <label class="form-label">Token</label>
                 <input v-model="newCustomer.Token" class="form-control" />
               </div>
-            </div> 
-            <div class="vx-row mt-4">
+            </div>
+            <div class="vx-row mt-4 mb-5">
               <div class="vx-col w-full md:w-1/4">
                 <label class="form-label">Ön Fiyat</label>
                 <input
@@ -406,9 +453,9 @@
                   class="form-control"
                 />
               </div>
-            </div> 
+            </div>
             <!-- Alt butonlar: aynı boyutta -->
-            <div class="vx-row mt-3">
+            <div class="vx-row mt-5">
               <div class="vx-col w-full d-flex justify-content-end">
                 <button
                   class="btn btn-secondary"
@@ -435,6 +482,7 @@
 </template>
 
 <script>
+import services from "../../adminServices";
 export default {
   components: {},
   data() {
@@ -444,6 +492,7 @@ export default {
       packages: [],
       showCreateModal: false,
       searchText: "",
+      roller: [],
       newCustomer: {
         PacketId: null,
         FamilyCustomerId: null,
@@ -474,6 +523,7 @@ export default {
         OrFiyat: null,
         IskontoTutar: null,
         NetFiyat: null,
+        RoleId: null,
       },
     };
   },
@@ -482,6 +532,7 @@ export default {
       return {
         PacketId: null,
         FamilyCustomerId: null,
+        RoleId: null,
         FirstName: "",
         LastName: "",
         Caption: "",
@@ -620,6 +671,9 @@ export default {
         this.$vs.loading.close();
       }
     },
+    async getRoles() {
+      this.roller = await services.get("Role/GetRoles", this);
+    },
   },
   computed: {
     isFormValid() {
@@ -652,6 +706,7 @@ export default {
   mounted() {
     this.initialLoad();
     this.getData();
+    this.getRoles();
   },
 };
 </script>
