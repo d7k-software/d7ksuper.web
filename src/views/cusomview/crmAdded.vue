@@ -2,7 +2,7 @@
   <div>
     <div class="vx-row mb-6">
       <div class="vx-col sm:w-1/3 w-full">
-        <span>DAC</span>
+        <span>Aktivite</span>
       </div>
       <div class="vx-col sm:w-2/3 w-full">
         <vs-select
@@ -23,7 +23,7 @@
     </div>
     <div class="vx-row mb-6">
       <div class="vx-col sm:w-1/3 w-full">
-        <span>TÜRÜ</span>
+        <span>Aktivite Türü</span>
       </div>
       <div class="vx-col sm:w-2/3 w-full">
         <vs-select
@@ -60,7 +60,7 @@
     </div>
     <div class="vx-row mb-6">
       <div class="vx-col sm:w-1/3 w-full">
-        <span>MÜŞTERİ</span>
+        <span>Müşteri / Tedarikçi</span>
       </div>
       <div class="vx-col sm:w-2/3 w-full">
         <vs-button
@@ -70,7 +70,7 @@
           @click="openCustomerPopup()"
           type="relief"
         >
-          <span v-if="musterI_KOD == null"> MÜŞTERİ SEÇ</span>
+          <span v-if="musterI_KOD == null"> Müşteri / Tedarikçi Seçiniz</span>
           <span v-else>{{ musterI_KOD }} - {{ musterI_AD }}</span>
         </vs-button>
         <!-- <DxButton width="100%" :text="'MÜŞTERİ SEÇ'" type="success" styling-mode="contained" @click="openCustomerPopup()" /> -->
@@ -78,7 +78,7 @@
     </div>
     <div class="vx-row mb-6">
       <div class="vx-col sm:w-1/3 w-full">
-        <span>KİMİNLE</span>
+        <span>Kiminle Görüşme Sağlanıyor</span>
       </div>
       <div class="vx-col sm:w-2/3 w-full">
         <vs-row>
@@ -145,7 +145,7 @@
     </div>
     <div class="vx-row mb-6">
       <div class="vx-col sm:w-1/3 w-full">
-        <span>SÜREÇ TAMAMLANDI MI ?</span>
+        <span>Aktivite Süreci Tamamlandı mı?</span>
       </div>
       <div class="vx-col sm:w-1/3 w-full">
         <!-- <vs-switch vs-type="success" v-model="isFinish" vs-value="summer">DEVAM EDİYOR</vs-switch> -->
@@ -158,7 +158,7 @@
     </div>
     <div class="vx-row mb-6" v-if="isFinish">
       <div class="vx-col sm:w-1/3 w-full">
-        <span>SÜREÇ DURUMU</span>
+        <span>Süreç Durumu</span>
       </div>
       <div class="vx-col sm:w-2/3 w-full">
         <vs-select
@@ -179,7 +179,7 @@
     </div>
     <div class="vx-row mb-6">
       <div class="vx-col sm:w-1/3 w-full">
-        <span>AÇIKLAMA</span>
+        <span>Aktivite ilave Açıklama</span>
       </div>
       <div class="vx-col sm:w-2/3 w-full">
         <DxTextArea :height="90" :value.sync="aciklama" />
@@ -188,12 +188,12 @@
     <div class="vx-row">
       <div class="vx-col sm:w-2/3 w-full ml-auto">
         <vs-button class="mr-3 mb-2" width="100%" @click="saveCrm()"
-          >KAYDET</vs-button
+          >Aktivite Kayıt</vs-button
         >
       </div>
     </div>
 
-    <vs-popup class="holamundo" title="MÜŞTERİ SEÇ" :active.sync="openCustomer">
+    <vs-popup class="holamundo" title="Müşteri / Tedarikçi Seçiniz" :active.sync="openCustomer">
       <div id="data-list-list-view" class="data-list-container">
         <vs-table
           ref="table"
