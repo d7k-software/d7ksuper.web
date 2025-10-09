@@ -458,21 +458,9 @@ export default {
 
     async ListeleClick() {
       this.$vs.loading();
-      var seciliKEy = localStorage.getItem("secilenFirmaKeyi");
-      var orgu = "";
-      if (this.acikkapali == "A") {
-        orgu =
-          orgu +
-          ` and (SELECT TOP 1 ACIKKAPALI FROM ${seciliKEy}.dbo.STOK40T WHERE STOK40E.EVRAKNO = STOK40T.EVRAKNO AND STOK40T.ACIKKAPALI <> 'K') IS NOT NULL `;
-      }
 
-      if (this.acikkapali == "K") {
-        orgu =
-          orgu +
-          ` and (SELECT TOP 1 ACIKKAPALI FROM ${seciliKEy}.dbo.STOK40T WHERE STOK40E.EVRAKNO = STOK40T.EVRAKNO AND STOK40T.ACIKKAPALI <> 'K') IS NULL `;
-      }
       this.kriterler1 = {
-        metin1: orgu,
+        metin1: this.acikkapali,
         queryKey: "Stok40eSiparisEvrakGetirListele",
       };
       var response = await this.$http.post(
