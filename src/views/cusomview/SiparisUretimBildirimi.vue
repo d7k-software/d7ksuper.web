@@ -377,17 +377,6 @@
               </div>
             </div>
           </div>
-          <!-- Sonradan Devreye Sokulacak -->
-          <!-- <div class="vx-col w-full lg:w-3/12">
-          <vs-button
-            color="success"
-            style="margin-top:18px"
-            icon-pack="feather"
-            icon="icon-plus"
-            class="lg:w-full"
-            @click="urunDeger()"
-          >Listele</vs-button>
-        </div>-->
         </div>
 
         <div class="vx-row mt-4">
@@ -447,11 +436,26 @@
               />
             </vs-select>
           </div>
-          <div class="vx-col lg:w-4/12"></div>
+          <div class="vx-col lg:w-4/12" v-if="operatorSecimVarmi === true">
+            <label>Personel Seç</label>
+            <vs-select
+              autocomplete
+              class="selectExample w-full"
+              v-model="request.personelKod"
+            >
+              <vs-select-item
+                :key="index"
+                :value="item.KOD"
+                :text="item.KOD + ' - ' + item.AD"
+                v-for="(item, index) in getUsers"
+              />
+            </vs-select>
+          </div>
+          <div class="vx-col lg:w-4/12" v-else></div>
           <div class="vx-col lg:w-4/12">
             <vs-button
               color="success"
-              style="margin-bottom: 10px"
+              style="margin-bottom: 20px"
               icon-pack="feather"
               icon="icon-plus"
               class="w-full mt-5"
@@ -864,7 +868,22 @@
               />
             </vs-select>
           </div>
-          <div class="vx-col lg:w-4/12"></div>
+          <div class="vx-col lg:w-4/12" v-if="operatorSecimVarmi === true">
+            <label>Personel Seç</label>
+            <vs-select
+              autocomplete
+              class="selectExample w-full"
+              v-model="request.personelKod"
+            >
+              <vs-select-item
+                :key="index"
+                :value="item.KOD"
+                :text="item.KOD + ' - ' + item.AD"
+                v-for="(item, index) in getUsers"
+              />
+            </vs-select>
+          </div>
+          <div class="vx-col lg:w-4/12" v-else></div>
           <div class="vx-col lg:w-4/12">
             <vs-button
               color="success"
@@ -1276,6 +1295,7 @@ export default {
         paketMiktar: "",
         paketIcerikMiktar: "",
         toplamMiktar: "",
+        personelKod: "",
       },
       selectedRow: "",
       popupAdd: false,
@@ -1318,6 +1338,10 @@ export default {
       manuelEtiketYazdir: false,
       manuelEtiketPopup: false,
       manuelEtiketRow: null,
+      //
+      operatorler: [],
+
+      operatorSecimVarmi: false,
     };
   },
   watch: {
@@ -1701,6 +1725,7 @@ export default {
       // Sorgudan gelen datayı popup içinden seçip aldım.
     },
     async sipGetir() {
+      this.$vs.loading();
       this.ListSource = new DataSource({
         store: new ArrayStore({
           data: null,
@@ -1714,6 +1739,7 @@ export default {
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then((resX) => {
+          this.$vs.loading.close();
           var degerT = JSON.parse(resX.data.data.dataJson);
 
           degerT.forEach((or) => {
@@ -1822,6 +1848,7 @@ export default {
           URT_TARIH: moment(this.urtSktModel.urtTarih).format("YYYY/MM/DD"),
           SKT_TARIH: moment(this.urtSktModel.sktTarih).format("YYYY/MM/DD"),
           RAF_OMRU: this.urtSktModel.rafOmru,
+          PERSONEL: this.request.personelKod,
         };
 
         if (jsonmodel.URT_TARIH == jsonmodel.SKT_TARIH) {
@@ -1846,6 +1873,7 @@ export default {
           ARTNO: this.selectedRow.EVRAKNO + this.selectedRow.TRNUM,
           VARDIYA: this.seciliVardiya,
           SF_VRI_VR_R3: varyant,
+          PERSONEL: this.request.personelKod,
         };
       }
 
@@ -1931,13 +1959,15 @@ export default {
       }
     },
     async urtBildir(data) {
-
       if (data.ACIKKAPALI.trim() == "K") {
-          notify("Kapalı Sipariş Satırına Üretim Bildirimi Yapamazsınız.", "error", 2000);
-          return;
+        notify(
+          "Kapalı Sipariş Satırına Üretim Bildirimi Yapamazsınız.",
+          "error",
+          2000
+        );
+        return;
       }
-        
-      console.log(data);
+
       if (this.sktYetkisi == "var") {
         this.urtSktModel = {
           urtTarih: new Date(), // Üretim tarihini al
@@ -1972,6 +2002,7 @@ export default {
         }
         this.request.paketIcerikMiktar = 0;
         this.seciliVardiya = "";
+        this.request.personelKod = "";
       }
     },
     async basariliSiparisGetir(evrakNo) {
@@ -2159,6 +2190,7 @@ export default {
           URT_TARIH: moment(this.urtSktModel.urtTarih).format("YYYY/MM/DD"),
           SKT_TARIH: moment(this.urtSktModel.sktTarih).format("YYYY/MM/DD"),
           RAF_OMRU: this.urtSktModel.rafOmru,
+          PERSONEL: this.request.personelKod,
         };
 
         if (jsonmodel.URT_TARIH == jsonmodel.SKT_TARIH) {
@@ -2183,6 +2215,7 @@ export default {
           ARTNO: this.selectedRow.EVRAKNO + this.selectedRow.TRNUM,
           VARDIYA: this.seciliVardiya,
           SF_VRI_VR_R3: varyant,
+          PERSONEL: this.request.personelKod,
         };
       }
 
@@ -2282,6 +2315,7 @@ export default {
       this.selectedRow = data;
       //AlternatifUrunKodGetir
       this.alternatifKod = "";
+      this.request.personelKod = "";
 
       this.kriterler1 = {
         metin1: this.selectedRow.KOD.trim(),
@@ -3332,6 +3366,13 @@ export default {
                 this.manuelEtiketYazdir = true;
               } else {
                 this.manuelEtiketYazdir = false;
+              }
+            }
+            if (or.key == "UretimBildirimiPersonelSecim") {
+              if (or.value == "Evet") {
+                this.operatorSecimVarmi = true;
+              } else {
+                this.operatorSecimVarmi = false;
               }
             }
           });
