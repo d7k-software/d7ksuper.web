@@ -1086,6 +1086,10 @@
       v-if="type == 0 && comp.key == 'YetkiTanimlari'"
       :comp="comp"
     />
+    <stok-devir-hizi
+      v-if="type == 0 && comp.key == 'StokDevirHizi'"
+      :comp="comp"
+    />
 
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle
@@ -1253,7 +1257,10 @@ export default {
       import(
         /*webpackChunkName:"TezgahPlanlama"*/ "../cusomview/TezgahPlanlama.vue"
       ),
-
+    "stok-devir-hizi": () =>
+      import(
+        /*webpackChunkName:"StokDevirHizi"*/ "../cusomview/StokDevirHizi.vue"
+      ),
     "uts-1": () => import(/*webpackChunkName:"Uts1"*/ "../cusomview/Uts1.vue"),
     "uts-2": () => import(/*webpackChunkName:"Uts2"*/ "../cusomview/Uts2.vue"),
     "uts-3": () => import(/*webpackChunkName:"Uts3"*/ "../cusomview/Uts3.vue"),
