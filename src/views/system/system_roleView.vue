@@ -41,7 +41,7 @@
                 </span>
               </div>
             </template>
-            <DxColumn caption="İşlem" cell-template="settingTemplate" :width="160" />
+            <DxColumn caption="İşlem" cell-template="settingTemplate" :width="225" />
             <template #settingTemplate="{ data }">
               <div class="flex flex-wrap">
                 <vx-tooltip text="Düzenle">
@@ -90,6 +90,22 @@
                         //popupActivo = true;
                         selectedRole = data.data;
                         gotoPermissionSettingsPage(selectedRole);
+                      }
+                    "
+                  ></vs-button>
+                </vx-tooltip>
+                <vx-tooltip text="Rol Kopyala">
+                  <vs-button
+                    style="margin-left: 5px"
+                    radius
+                    color="success"
+                    type="filled"
+                    icon-pack="feather"
+                    icon="icon-copy"
+                    @click="
+                      () => {
+                        selectedRole = data.data;
+                        popupCopy = true;
                       }
                     "
                   ></vs-button>
@@ -178,6 +194,39 @@
         @click="addRole()"
       >Ekle</vs-button>
     </vs-popup>
+    <vs-popup class="holamundo" title="Rol Kopyala" :active.sync="popupCopy">
+      <vs-input
+        label="Yeni Rol Adı"
+        placeholder="Yeni rol adını girin"
+        v-model="requestRoleCopy.newCaption"
+        name="newCaption"
+        icon-no-border
+        class="w-full"
+        icon="icon icon-user"
+        icon-pack="feather"
+      />
+      <vs-select
+        autocomplete
+        class="selectExample w-full"
+        label="Müşteri (Opsiyonel)"
+        v-model="requestRoleCopy.customerId"
+        placeholder="Müşteri seçin (boş bırakabilirsiniz)"
+      >
+        <vs-select-item :value="null" text="Müşteri Seçme" />
+        <vs-select-item
+          :value="customer.id"
+          :text="customer.caption"
+          v-for="customer in customers"
+          :key="customer.id"
+        />
+      </vs-select>
+      <vs-button
+        style="width: 100%; margin-top: 10px"
+        color="success"
+        type="border"
+        @click="copyRole()"
+      >Rol Kopyala</vs-button>
+    </vs-popup>
   </div>
 </template>
 
@@ -222,8 +271,14 @@ export default {
         roleAccessType: 0,
         customerId: 0
       },
+      requestRoleCopy: {
+        copyRoleId: null,
+        customerId: null,
+        newCaption: ""
+      },
       popupActivo: false,
-      popupAdd: false
+      popupAdd: false,
+      popupCopy: false
     };
   },
   metaInfo() {
@@ -273,6 +328,25 @@ export default {
           roleId: this.selectedRole.id
         }
       });
+    },
+    async copyRole() {
+      if (!this.requestRoleCopy.newCaption) {
+        notify("Yeni rol adı gerekli", "error", 1500);
+        return;
+      }
+      
+      this.requestRoleCopy.copyRoleId = this.selectedRole.id;
+      
+      await services.post("Role/CopyRole", this.requestRoleCopy, this);
+      notify("Rol başarıyla kopyalandı", "success", 1500);
+      
+      // Formu temizle
+      this.requestRoleCopy.newCaption = "";
+      this.requestRoleCopy.customerId = null;
+      this.popupCopy = false;
+      
+      // Rolleri yenile
+      this.getRoles();
     }
   },
   components: {
