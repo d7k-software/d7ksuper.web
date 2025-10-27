@@ -2821,7 +2821,8 @@ export default {
       }
       if (
         this.requestModel.DURUM !== "OB" &&
-        this.requestModel.DURUM !== "VB"
+        this.requestModel.DURUM !== "VB" &&
+        this.requestModel.DURUM !== "DS"
       ) {
         this.$vs.notify({
           title: "Hata",
@@ -2890,7 +2891,8 @@ export default {
       }
       if (
         this.requestModel.DURUM !== "OB" &&
-        this.requestModel.DURUM !== "VB"
+        this.requestModel.DURUM !== "VB" &&
+        this.requestModel.DURUM !== "DS"
       ) {
         this.$vs.notify({
           title: "Hata",
