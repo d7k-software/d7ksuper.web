@@ -15,78 +15,50 @@
           <div class="vx-col w-full lg:w-2/12">
             <div class="vx-row">
               <div class="vx-col w-full">
-                <DxCheckBox
-                  style="float:left"
-                  :value.sync="requestData.siparisler"
-                  text="Siparişler"
-                />
+                <DxCheckBox style="float:left" :value.sync="requestData.siparisler" text="Siparişler" />
               </div>
             </div>
             <div class="vx-row mt-1">
               <div class="vx-col w-full justify-content-start">
-                <DxCheckBox
-                  style="float:left"
-                  :value.sync="requestData.guvenlikStogu"
-                  text="Güvenlik Stoğu"
-                />
+                <DxCheckBox style="float:left" :value.sync="requestData.guvenlikStogu" text="Güvenlik Stoğu" />
               </div>
             </div>
             <div class="vx-row mt-1">
               <div class="vx-col w-full">
-                <DxCheckBox
-                  style="float:left"
-                  :value.sync="requestData.mpsIhtiyac"
-                  text="MPS İhtiyaçları"
-                />
+                <DxCheckBox style="float:left" :value.sync="requestData.mpsIhtiyac" text="MPS İhtiyaçları" />
               </div>
             </div>
           </div>
           <div class="vx-col w-full lg:w-2/12">
             <div class="vx-row">
               <div class="vx-col w-full">
-                <DxCheckBox
-                  :value.sync="requestData.serbestStok"
-                  text="Serbest Stokları Dikkate Al"
-                  style="float:left"
-                />
+                <DxCheckBox :value.sync="requestData.serbestStok" text="Serbest Stokları Dikkate Al"
+                  style="float:left" />
               </div>
             </div>
             <div class="vx-row mt-1">
               <div class="vx-col w-full">
-                <DxCheckBox
-                  style="float:left"
-                  :value.sync="requestData.rezerveStok"
-                  text="Rezerve Stokları Dikkate Al"
-                />
+                <DxCheckBox style="float:left" :value.sync="requestData.rezerveStok"
+                  text="Rezerve Stokları Dikkate Al" />
               </div>
             </div>
             <div class="vx-row mt-1">
               <div class="vx-col w-full">
-                <DxCheckBox
-                  style="float:left"
-                  :value.sync="requestData.isemirleri"
-                  text="İş Emirlerini Dikkate Al"
-                />
+                <DxCheckBox style="float:left" :value.sync="requestData.isemirleri" text="İş Emirlerini Dikkate Al" />
               </div>
             </div>
           </div>
           <div class="vx-col w-full lg:w-2/12">
             <div class="vx-row">
               <div class="vx-col w-full">
-                <DxCheckBox
-                  :value.sync="requestData.satinalmaTalepleri"
-                  text="Satınalma Taleplerini Dikkate Al"
-                  style="float:left"
-                />
+                <DxCheckBox :value.sync="requestData.satinalmaTalepleri" text="Satınalma Taleplerini Dikkate Al"
+                  style="float:left" />
               </div>
             </div>
             <div class="vx-row mt-1">
               <div class="vx-col w-full">
-                <DxCheckBox
-                  style="float:left"
-                  :value.sync="requestData.satinalmaSiparisleri"
-                  text="Satınalma Siparişlerini Dikkate Al"
-                />
+                <DxCheckBox style="float:left" :value.sync="requestData.satinalmaSiparisleri"
+                  text="Satınalma Siparişlerini Dikkate Al" />
               </div>
             </div>
           </div>
@@ -94,53 +66,26 @@
           <div class="vx-col w-full lg:w-2/12">
             <div class="vx-row">
               <div class="vx-col w-full">
-                <vs-button
-                  color="success"
-                  class="w-full"
-                  icon-pack="feather"
-                  icon="icon-refresh-ccw"
-                  @click="Listele()"
-                >Listele</vs-button>
+                <vs-button color="success" class="w-full" icon-pack="feather" icon="icon-refresh-ccw"
+                  @click="Listele()">Listele</vs-button>
               </div>
             </div>
             <div class="vx-row mt-3">
               <div class="vx-col w-full">
-                <vs-button
-                  color="danger"
-                  class="w-full"
-                  icon-pack="feather"
-                  icon="icon-grid"
-                  @click="sendData()"
-                >Hesapla</vs-button>
+                <vs-button color="danger" class="w-full" icon-pack="feather" icon="icon-grid"
+                  @click="sendData()">Hesapla</vs-button>
               </div>
             </div>
           </div>
         </div>
         <div class="vx-row mt-5">
           <div class="vx-col w-full">
-            <DxDataGrid
-              id="gridContainer"
-              :data-source="dataSource"
-              :show-borders="true"
-              :remote-operations="false"
-              column-resizing-mode="widget"
-              :column-min-width="50"
-              :row-alternation-enabled="false"
-              :show-row-lines="true"
-              :allow-column-reordering="true"
-              :allow-column-resizing="true"
-              :word-wrap-enabled="true"
-              height="78vh"
-              :columns="columns"
-              @selection-changed="onSelectionChanged"
-              @context-menu-preparing="onContextMenuPreparing"
-            >
-              <DxEditing
-                :allow-updating="false"
-                :allow-adding="false"
-                :allow-deleting="false"
-                mode="cell"
-              />
+            <DxDataGrid id="gridContainer" :data-source="dataSource" :show-borders="true" :remote-operations="false"
+              column-resizing-mode="widget" :column-min-width="50" :row-alternation-enabled="false"
+              :show-row-lines="true" :allow-column-reordering="true" :allow-column-resizing="true"
+              :word-wrap-enabled="true" height="78vh" :columns="columns" @selection-changed="onSelectionChanged"
+              @context-menu-preparing="onContextMenuPreparing">
+              <DxEditing :allow-updating="false" :allow-adding="false" :allow-deleting="false" mode="cell" />
               <DxFilterPanel :visible="true" />
               <DxFilterRow :visible="true" />
               <DxColumnFixing :enabled="true" />
@@ -151,62 +96,38 @@
 
               <template #karttipiTemplate="{ data }">
                 <div class="vx-row">
-                  <div class="vx-col" v-if="data.data.KART_TIPI=='U'">
+                  <div class="vx-col" v-if="data.data.KART_TIPI == 'U'">
                     <vx-tooltip text="Üretilen" style="margin-left: 5px; margin-right: 5px">
-                      <img
-                        src="https://document.d7ksuper.com\Dokuman\icon\uretilen.png"
-                        style="witdh:25px;height:25px"
-                      />
+                      <img src="https://document.d7ksuper.com\Dokuman\icon\uretilen.png"
+                        style="witdh:25px;height:25px" />
                     </vx-tooltip>
                   </div>
-                  <div class="vx-col" v-if="data.data.KART_TIPI=='S'">
+                  <div class="vx-col" v-if="data.data.KART_TIPI == 'S'">
                     <vx-tooltip text="Satınalınan" style="margin-left: 5px; margin-right: 5px">
-                      <img
-                        src="https://document.d7ksuper.com\Dokuman\icon\satinalinan.png"
-                        style="witdh:25px;height:25px"
-                      />
+                      <img src="https://document.d7ksuper.com\Dokuman\icon\satinalinan.png"
+                        style="witdh:25px;height:25px" />
                     </vx-tooltip>
                   </div>
-                  <div class="vx-col" v-if="data.data.KART_TIPI=='T'">
+                  <div class="vx-col" v-if="data.data.KART_TIPI == 'T'">
                     <vx-tooltip text="Tümden Gelen" style="margin-left: 5px; margin-right: 5px">
-                      <img
-                        src="https://document.d7ksuper.com\Dokuman\icon\tumdengelen.png"
-                        style="witdh:25px;height:25px"
-                      />
+                      <img src="https://document.d7ksuper.com\Dokuman\icon\tumdengelen.png"
+                        style="witdh:25px;height:25px" />
                     </vx-tooltip>
                   </div>
-                  <div class="vx-col" v-if="data.data.KART_TIPI=='F'">
+                  <div class="vx-col" v-if="data.data.KART_TIPI == 'F'">
                     <vx-tooltip text="Fason" style="margin-left: 5px; margin-right: 5px">
-                      <img
-                        src="https://document.d7ksuper.com\Dokuman\icon\fason.png"
-                        style="witdh:25px;height:25px"
-                      />
+                      <img src="https://document.d7ksuper.com\Dokuman\icon\fason.png" style="witdh:25px;height:25px" />
                     </vx-tooltip>
                   </div>
                 </div>
               </template>
               <DxSummary>
-                <DxTotalItem
-                  column="SF_MIKTAR"
-                  value-format="#,##0.###"
-                  summary-type="sum"
-                  display-format="{0}"
-                  alignment="right"
-                />
-                <DxTotalItem
-                  column="OR_TUTAR"
-                  value-format="#,##0.##"
-                  summary-type="sum"
-                  display-format="{0}"
-                  alignment="right"
-                />
-                <DxTotalItem
-                  column="TL_TUTAR"
-                  value-format="#,##0.##"
-                  summary-type="sum"
-                  display-format="{0}"
-                  alignment="right"
-                />
+                <DxTotalItem column="SF_MIKTAR" value-format="#,##0.###" summary-type="sum" display-format="{0}"
+                  alignment="right" />
+                <DxTotalItem column="OR_TUTAR" value-format="#,##0.##" summary-type="sum" display-format="{0}"
+                  alignment="right" />
+                <DxTotalItem column="TL_TUTAR" value-format="#,##0.##" summary-type="sum" display-format="{0}"
+                  alignment="right" />
               </DxSummary>
             </DxDataGrid>
           </div>
@@ -216,36 +137,18 @@
         <div class="vx-row mt-5">
           <div class="vx-col w-full lg:w-10/12"></div>
           <div class="vx-col w-full lg:w-2/12">
-            <vs-button
-              color="danger"
-              class="w-full"
-              icon-pack="feather"
-              icon="icon-grid"
-              @click="isEmriOlustur()"
-            >İş Emri Oluştur</vs-button>
+            <vs-button color="danger" class="w-full" icon-pack="feather" icon="icon-grid" @click="isEmriOlustur()">İş
+              Emri
+              Oluştur</vs-button>
           </div>
         </div>
         <div class="vx-row mt-5">
           <div class="vx-col w-full">
-            <DxDataGrid
-              :data-source="uretilecekler"
-              :show-row-lines="true"
-              :show-borders="true"
-              :column-auto-width="true"
-              :word-wrap-enabled="true"
-              :row-alternation-enabled="true"
-              :allow-column-reordering="true"
-              :allow-column-resizing="true"
-              :remote-operations="false"
-              height="75vh"
-              @selection-changed="changedUretilecekler"
-              @context-menu-preparing="onContextMenuPreparing"
-            >
-              <DxPager
-                :show-page-size-selector="true"
-                :allowed-page-sizes="pageSizes"
-                :show-info="true"
-              />
+            <DxDataGrid :data-source="uretilecekler" :show-row-lines="true" :show-borders="true"
+              :column-auto-width="true" :word-wrap-enabled="true" :row-alternation-enabled="true"
+              :allow-column-reordering="true" :allow-column-resizing="true" :remote-operations="false" height="75vh"
+              @selection-changed="changedUretilecekler" @context-menu-preparing="onContextMenuPreparing">
+              <DxPager :show-page-size-selector="true" :allowed-page-sizes="pageSizes" :show-info="true" />
               <DxSelection mode="multiple" :allowSelectAll="true" :width="40" />
               <DxExport :enabled="true" :allow-export-selected-data="true" />
               <DxPaging :enabled="true" />
@@ -254,48 +157,21 @@
               <DxHeaderFilter :visible="true" />
               <DxFilterRow :visible="true" />
               <DxFilterPanel :visible="true" />
-              <DxEditing
-                :allow-updating="true"
-                :allow-adding="false"
-                mode="cell"
-                :allow-deleting="false"
-                :use-icons="true"
-              />
+              <DxEditing :allow-updating="true" :allow-adding="false" mode="cell" :allow-deleting="false"
+                :use-icons="true" />
               <DxGroupPanel :visible="false" />
               <DxGrouping :auto-expand-all="false" />
               <DxColumn data-field="ID" caption="ID" :visible="false" />
-              <DxColumn
-                data-field="modul"
-                :width="180"
-                caption="İhtiyaç Tipi"
-                :allow-editing="false"
-              />
-              <DxColumn
-                data-field="evrakno"
-                :width="130"
-                caption="Evrak No"
-                :allow-editing="false"
-              />
+              <DxColumn data-field="modul" :width="180" caption="İhtiyaç Tipi" :allow-editing="false" />
+              <DxColumn data-field="evrakno" :width="130" caption="Evrak No" :allow-editing="false" />
               <DxColumn data-field="artno" :width="180" caption="Satır ID" :allow-editing="false" />
-              <DxColumn
-                data-field="tarih"
-                caption="Tarih"
-                data-type="date"
-                format="dd/MM/yyyy"
-                :width="110"
-                :allow-editing="false"
-              />
+              <DxColumn data-field="tarih" caption="Tarih" data-type="date" format="dd/MM/yyyy" :width="110"
+                :allow-editing="false" />
               <DxColumn data-field="kod" :width="130" caption="Stok Kodu" :allow-editing="false" />
               <DxColumn data-field="ad" caption="Stok Adı" :allow-editing="false" />
-              <DxColumn
-                :width="120"
-                data-field="kalan"
-                caption="Miktar"
-                alignment="right"
-                format="#,##0.###"
-                data-type="number"
-                :allow-editing="true"
-              ></DxColumn>
+              <DxColumn :width="120" data-field="kalan" caption="Miktar" alignment="right" format="#,##0.###"
+                data-type="number" :allow-editing="true"></DxColumn>
+              <DxColumn data-field="musteri" :width="130" caption="Müşteri" :allow-editing="false" />
             </DxDataGrid>
           </div>
         </div>
@@ -305,60 +181,28 @@
           <div class="vx-col w-full lg:w-6/12"></div>
           <div class="vx-col w-full lg:w-2/12">
             <vs-select autocomplete label="Bölüm Seçimi" class="w-full" v-model="satinalmaBolum">
-              <vs-select-item
-                :key="index"
-                :value="item.KOD"
-                :text="item.KOD + ' - '+item.AD"
-                v-for="(item, index) in bolumler"
-              />
+              <vs-select-item :key="index" :value="item.KOD" :text="item.KOD + ' - ' + item.AD"
+                v-for="(item, index) in bolumler" />
             </vs-select>
           </div>
           <div class="vx-col w-full lg:w-2/12">
-            <vs-select
-              autocomplete
-              label="Personel Seçimi"
-              class="w-full"
-              v-model="satinalmaPersonel"
-            >
-              <vs-select-item
-                :key="index"
-                :value="item.KOD"
-                :text="item.KOD + ' - '+item.AD"
-                v-for="(item, index) in personeller"
-              />
+            <vs-select autocomplete label="Personel Seçimi" class="w-full" v-model="satinalmaPersonel">
+              <vs-select-item :key="index" :value="item.KOD" :text="item.KOD + ' - ' + item.AD"
+                v-for="(item, index) in personeller" />
             </vs-select>
           </div>
           <div class="vx-col w-full lg:w-2/12">
-            <vs-button
-              color="danger"
-              class="w-full mt-6"
-              icon-pack="feather"
-              icon="icon-grid"
-              @click="satinalmatalepOlustur()"
-            >Satınalma Talebi Oluştur</vs-button>
+            <vs-button color="danger" class="w-full mt-6" icon-pack="feather" icon="icon-grid"
+              @click="satinalmatalepOlustur()">Satınalma Talebi Oluştur</vs-button>
           </div>
         </div>
         <div class="vx-row mt-5">
           <div class="vx-col w-full">
-            <DxDataGrid
-              :data-source="satinalinacaklar"
-              :show-row-lines="true"
-              :show-borders="true"
-              :column-auto-width="true"
-              :word-wrap-enabled="true"
-              :row-alternation-enabled="true"
-              :allow-column-reordering="true"
-              :allow-column-resizing="true"
-              :remote-operations="false"
-              height="75vh"
-              @selection-changed="changedSatinalinacaklar"
-              @context-menu-preparing="onContextMenuPreparing"
-            >
-              <DxPager
-                :show-page-size-selector="true"
-                :allowed-page-sizes="pageSizes"
-                :show-info="true"
-              />
+            <DxDataGrid :data-source="satinalinacaklar" :show-row-lines="true" :show-borders="true"
+              :column-auto-width="true" :word-wrap-enabled="true" :row-alternation-enabled="true"
+              :allow-column-reordering="true" :allow-column-resizing="true" :remote-operations="false" height="75vh"
+              @selection-changed="changedSatinalinacaklar" @context-menu-preparing="onContextMenuPreparing">
+              <DxPager :show-page-size-selector="true" :allowed-page-sizes="pageSizes" :show-info="true" />
               <DxSelection mode="multiple" :allowSelectAll="true" :width="40" />
               <DxExport :enabled="true" :allow-export-selected-data="true" />
               <DxPaging :enabled="true" />
@@ -367,48 +211,21 @@
               <DxHeaderFilter :visible="true" />
               <DxFilterRow :visible="true" />
               <DxFilterPanel :visible="true" />
-              <DxEditing
-                :allow-updating="true"
-                :allow-adding="false"
-                mode="cell"
-                :allow-deleting="false"
-                :use-icons="true"
-              />
+              <DxEditing :allow-updating="true" :allow-adding="false" mode="cell" :allow-deleting="false"
+                :use-icons="true" />
               <DxGroupPanel :visible="false" />
               <DxGrouping :auto-expand-all="false" />
               <DxColumn data-field="ID" caption="ID" :visible="false" />
-              <DxColumn
-                data-field="modul"
-                :width="180"
-                caption="İhtiyaç Tipi"
-                :allow-editing="false"
-              />
-              <DxColumn
-                data-field="evrakno"
-                :width="130"
-                caption="Evrak No"
-                :allow-editing="false"
-              />
+              <DxColumn data-field="modul" :width="180" caption="İhtiyaç Tipi" :allow-editing="false" />
+              <DxColumn data-field="evrakno" :width="130" caption="Evrak No" :allow-editing="false" />
               <DxColumn data-field="artno" :width="180" caption="Satır ID" :allow-editing="false" />
-              <DxColumn
-                data-field="tarih"
-                caption="Tarih"
-                data-type="date"
-                format="dd/MM/yyyy"
-                :width="110"
-                :allow-editing="false"
-              />
+              <DxColumn data-field="tarih" caption="Tarih" data-type="date" format="dd/MM/yyyy" :width="110"
+                :allow-editing="false" />
               <DxColumn data-field="kod" :width="130" caption="Stok Kodu" :allow-editing="false" />
               <DxColumn data-field="ad" caption="Stok Adı" :allow-editing="false" />
-              <DxColumn
-                :width="120"
-                data-field="kalan"
-                caption="Miktar"
-                alignment="right"
-                format="#,##0.###"
-                data-type="number"
-                :allow-editing="false"
-              ></DxColumn>
+              <DxColumn :width="120" data-field="kalan" caption="Miktar" alignment="right" format="#,##0.###"
+                data-type="number" :allow-editing="false"></DxColumn>
+              <DxColumn data-field="musteri" :width="130" caption="Müşteri" :allow-editing="false" />
             </DxDataGrid>
           </div>
         </div>
@@ -416,24 +233,11 @@
       <vs-tab label="Hesaplama Analizi">
         <div class="vx-row mt-5">
           <div class="vx-col w-full">
-            <DxDataGrid
-              :data-source="analizSource"
-              :show-row-lines="true"
-              :show-borders="true"
-              :column-auto-width="true"
-              :word-wrap-enabled="true"
-              :row-alternation-enabled="true"
-              :allow-column-reordering="true"
-              :allow-column-resizing="true"
-              :remote-operations="false"
-              height="75vh"
-              @context-menu-preparing="onContextMenuPreparing"
-            >
-              <DxPager
-                :show-page-size-selector="true"
-                :allowed-page-sizes="pageSizes"
-                :show-info="true"
-              />
+            <DxDataGrid :data-source="analizSource" :show-row-lines="true" :show-borders="true"
+              :column-auto-width="true" :word-wrap-enabled="true" :row-alternation-enabled="true"
+              :allow-column-reordering="true" :allow-column-resizing="true" :remote-operations="false" height="75vh"
+              @context-menu-preparing="onContextMenuPreparing">
+              <DxPager :show-page-size-selector="true" :allowed-page-sizes="pageSizes" :show-info="true" />
               <DxExport :enabled="true" :allow-export-selected-data="true" />
               <DxPaging :enabled="true" />
               <DxColumnFixing :enabled="true" />
@@ -441,200 +245,67 @@
               <DxHeaderFilter :visible="true" />
               <DxFilterRow :visible="true" />
               <DxFilterPanel :visible="true" />
-              <DxEditing
-                :allow-updating="true"
-                :allow-adding="false"
-                mode="cell"
-                :allow-deleting="false"
-                :use-icons="true"
-              />
+              <DxEditing :allow-updating="true" :allow-adding="false" mode="cell" :allow-deleting="false"
+                :use-icons="true" />
               <DxGroupPanel :visible="false" />
               <DxGrouping :auto-expand-all="false" />
               <DxColumn data-field="ID" caption="ID" :visible="false" />
-              <DxColumn
-                data-field="modul"
-                :width="180"
-                caption="İhtiyaç Tipi"
-                :allow-editing="false"
-              />
-              <DxColumn
-                data-field="evrakno"
-                :width="130"
-                caption="Evrak No"
-                :allow-editing="false"
-              />
+              <DxColumn data-field="modul" :width="180" caption="İhtiyaç Tipi" :allow-editing="false" />
+              <DxColumn data-field="evrakno" :width="130" caption="Evrak No" :allow-editing="false" />
               <DxColumn data-field="artno" :width="180" caption="Satır ID" :allow-editing="false" />
-              <DxColumn
-                data-field="tarih"
-                caption="Tarih"
-                data-type="date"
-                format="dd/MM/yyyy"
-                :width="110"
-                :allow-editing="false"
-              />
+              <DxColumn data-field="tarih" caption="Tarih" data-type="date" format="dd/MM/yyyy" :width="110"
+                :allow-editing="false" />
               <DxColumn data-field="kod" :width="130" caption="Stok Kodu" :allow-editing="false" />
               <DxColumn data-field="ad" caption="Stok Adı" :allow-editing="false" />
-              <DxColumn
-                :width="120"
-                data-field="rezerve_stok_dagitim"
-                caption="Rezerve Dağıtım"
-                alignment="right"
-                format="#,##0.###"
-                data-type="number"
-                :allow-editing="false"
-              ></DxColumn>
-              <DxColumn
-                :width="120"
-                data-field="serbest_stok_dagitim"
-                caption="Serbest Stok Dağıtım"
-                alignment="right"
-                format="#,##0.###"
-                data-type="number"
-                :allow-editing="false"
-              ></DxColumn>
-              <DxColumn
-                :width="120"
-                data-field="rezerve_mps_dagitim"
-                caption="Rezerve Mps Dağıtım"
-                alignment="right"
-                format="#,##0.###"
-                data-type="number"
-                :allow-editing="false"
-              ></DxColumn>
-              <DxColumn
-                :width="120"
-                data-field="serbest_mps_dagitim"
-                caption="Serbest Mps Dağıtım"
-                alignment="right"
-                format="#,##0.###"
-                data-type="number"
-                :allow-editing="false"
-              ></DxColumn>
-              <DxColumn
-                :width="120"
-                data-field="satinalma_siparisi_dagitim"
-                caption="Satınalma Sipariş Dağıtım"
-                alignment="right"
-                format="#,##0.###"
-                data-type="number"
-                :allow-editing="false"
-              ></DxColumn>
-              <DxColumn
-                :width="120"
-                data-field="satinalma_talebi_dagitim"
-                caption="Satınalma Talebi Dağıtım"
-                alignment="right"
-                format="#,##0.###"
-                data-type="number"
-                :allow-editing="false"
-              ></DxColumn>
-              <DxColumn
-                :width="120"
-                data-field="miktar"
-                caption="Miktar"
-                alignment="right"
-                format="#,##0.###"
-                data-type="number"
-                :allow-editing="false"
-              ></DxColumn>
-              <DxColumn
-                :width="120"
-                data-field="kalan"
-                caption="Kalan"
-                alignment="right"
-                format="#,##0.###"
-                data-type="number"
-                :allow-editing="false"
-              ></DxColumn>
+              <DxColumn :width="120" data-field="rezerve_stok_dagitim" caption="Rezerve Dağıtım" alignment="right"
+                format="#,##0.###" data-type="number" :allow-editing="false"></DxColumn>
+              <DxColumn :width="120" data-field="serbest_stok_dagitim" caption="Serbest Stok Dağıtım" alignment="right"
+                format="#,##0.###" data-type="number" :allow-editing="false"></DxColumn>
+              <DxColumn :width="120" data-field="rezerve_mps_dagitim" caption="Rezerve Mps Dağıtım" alignment="right"
+                format="#,##0.###" data-type="number" :allow-editing="false"></DxColumn>
+              <DxColumn :width="120" data-field="serbest_mps_dagitim" caption="Serbest Mps Dağıtım" alignment="right"
+                format="#,##0.###" data-type="number" :allow-editing="false"></DxColumn>
+              <DxColumn :width="120" data-field="satinalma_siparisi_dagitim" caption="Satınalma Sipariş Dağıtım"
+                alignment="right" format="#,##0.###" data-type="number" :allow-editing="false"></DxColumn>
+              <DxColumn :width="120" data-field="satinalma_talebi_dagitim" caption="Satınalma Talebi Dağıtım"
+                alignment="right" format="#,##0.###" data-type="number" :allow-editing="false"></DxColumn>
+              <DxColumn :width="120" data-field="miktar" caption="Miktar" alignment="right" format="#,##0.###"
+                data-type="number" :allow-editing="false"></DxColumn>
+              <DxColumn :width="120" data-field="kalan" caption="Kalan" alignment="right" format="#,##0.###"
+                data-type="number" :allow-editing="false"></DxColumn>
             </DxDataGrid>
           </div>
         </div>
       </vs-tab>
     </vs-tabs>
 
-    <vs-popup
-      fullscreen
-      title="Sipariş Detay"
-      :active.sync="detayPopup"
-      style="z-index: 90 !important;background-color:grey;"
-    >
+    <vs-popup fullscreen title="Sipariş Detay" :active.sync="detayPopup"
+      style="z-index: 90 !important;background-color:grey;">
       <div class="vx-row" style="z-index: 90 !important">
         <div class="vx-col w-full" style="z-index: 90 !important">
-          <DxDataGrid
-            id="gridContainer"
-            :data-source="analizSource"
-            :show-borders="true"
-            :remote-operations="false"
-            :column-min-width="100"
-            :show-row-lines="true"
-            :word-wrap-enabled="true"
-          >
+          <DxDataGrid id="gridContainer" :data-source="analizSource" :show-borders="true" :remote-operations="false"
+            :column-min-width="100" :show-row-lines="true" :word-wrap-enabled="true">
             <DxEditing :allow-adding="false" mode="cell" :use-icons="true" />
 
             <DxPager :show-page-size-selector="true" allowed-page-sizes="20" :show-info="true" />
             <DxHeaderFilter :visible="true" />
             <DxFilterRow :visible="true" />
             <DxFilterPanel :visible="true" />
-            <DxColumn
-              :width="150"
-              data-field="KOD"
-              caption="Stok Kodu"
-              :allow-editing="false"
-              :visible="true"
-            ></DxColumn>
+            <DxColumn :width="150" data-field="KOD" caption="Stok Kodu" :allow-editing="false" :visible="true">
+            </DxColumn>
 
             <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" />
-            <DxColumn
-              cssClass="ColumnsColor"
-              data-field="NOTE0"
-              caption="Açıklama"
-              :allow-editing="false"
-            />
-            <DxColumn
-              cssClass="ColumnsColor"
-              :width="120"
-              data-field="SF_MIKTAR"
-              caption="Miktar"
-              alignment="right"
-              format="#,##0.###"
-              data-type="number"
-            ></DxColumn>
-            <DxColumn
-              :width="120"
-              data-field="KAPANAN"
-              caption="Sevk Miktar"
-              alignment="right"
-              format="#,##0.###"
-              data-type="number"
-              :allow-editing="false"
-            ></DxColumn>
-            <DxColumn
-              :width="120"
-              data-field="URTMIKTAR"
-              caption="Üretim Miktarı"
-              alignment="right"
-              format="#,##0.###"
-              data-type="number"
-              :allow-editing="false"
-            ></DxColumn>
-            <DxColumn
-              cssClass="ColumnsColor"
-              :width="120"
-              data-field="URETIMBAKIYE"
-              caption="Üretim Bakiye"
-              alignment="right"
-              format="#,##0.###"
-              data-type="number"
-            ></DxColumn>
-            <DxColumn
-              cssClass="ColumnsColor"
-              :width="120"
-              data-field="SEVKBAKIYE"
-              caption="Sevk Bakiye"
-              alignment="right"
-              format="#,##0.###"
-              data-type="number"
-            ></DxColumn>
+            <DxColumn cssClass="ColumnsColor" data-field="NOTE0" caption="Açıklama" :allow-editing="false" />
+            <DxColumn cssClass="ColumnsColor" :width="120" data-field="SF_MIKTAR" caption="Miktar" alignment="right"
+              format="#,##0.###" data-type="number"></DxColumn>
+            <DxColumn :width="120" data-field="KAPANAN" caption="Sevk Miktar" alignment="right" format="#,##0.###"
+              data-type="number" :allow-editing="false"></DxColumn>
+            <DxColumn :width="120" data-field="URTMIKTAR" caption="Üretim Miktarı" alignment="right" format="#,##0.###"
+              data-type="number" :allow-editing="false"></DxColumn>
+            <DxColumn cssClass="ColumnsColor" :width="120" data-field="URETIMBAKIYE" caption="Üretim Bakiye"
+              alignment="right" format="#,##0.###" data-type="number"></DxColumn>
+            <DxColumn cssClass="ColumnsColor" :width="120" data-field="SEVKBAKIYE" caption="Sevk Bakiye"
+              alignment="right" format="#,##0.###" data-type="number"></DxColumn>
           </DxDataGrid>
         </div>
       </div>
@@ -1384,10 +1055,11 @@ export default {
   }
 };
 </script>
-<style >
+<style>
 .ColumnsAutomatic {
   background-color: #ecf2ff !important;
 }
+
 .ColumnsAutomatic2 {
   background-color: #fbffec !important;
 }
