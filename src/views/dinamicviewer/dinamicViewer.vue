@@ -786,6 +786,10 @@
       v-if="type == 0 && comp.key == 'IcSatinAlmaTalebi'"
       :comp="comp"
     />
+    <hammadde-maliyet-tanimi
+      v-if="type == 0 && comp.key == 'HammaddeMaliyetTanimi'"
+      :comp="comp"
+    />
     <periyodik-sayim-mukayese
       v-if="type == 0 && comp.key == 'PeriyodikSayimMukayese'"
       :comp="comp"
@@ -1538,6 +1542,10 @@ export default {
     "ic-satin-alma-talebi": () =>
       import(
         /*webpackChunkName:"IcSatinAlmaTalebi"*/ "../cusomview/IcSatinAlmaTalebi.vue"
+      ),
+    "hammadde-maliyet-tanimi": () =>
+      import(
+        /*webpackChunkName:"HammaddeMaliyetTanimi"*/ "../cusomview/HammaddeMaliyetTanimi.vue"
       ),
     "periyodik-sayim-mukayese": () =>
       import(
