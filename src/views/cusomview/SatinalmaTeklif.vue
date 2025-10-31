@@ -701,17 +701,24 @@
           height="auto"
           :active.sync="chKodPop"
         >
-          <div class="vx-row" style="height: 25vh">
-            <div class="vx-col sm:w-3/12 w-full"></div>
-            <div class="vx-col sm:w-6/12 w-full">
+          <div class="vx-row">
+            <div class="vx-col w-full">
               <vs-select autocomplete class="w-full" v-model="selectChkod">
                 <vs-select-item
                   :key="index"
                   :value="item.KOD"
-                  :text="item.KOD + ' - ' + item.AD"
+                  :text="item.KOD + ' - ' + item.AD + ' - ' + item.EMAIL"
                   v-for="(item, index) in chKods"
                 />
               </vs-select>
+            </div>
+          </div>
+          <div class="vx-row mt-6" style="height: 25vh">
+            <div class="vx-col sm:w-6/12 w-full"></div>
+            <div class="vx-col sm:w-3/12 w-full">
+              <vs-button color="success" class="w-full" @click="emailGonder()">
+                Email Gönder
+              </vs-button>
             </div>
             <div class="vx-col sm:w-3/12 w-full">
               <vs-button color="dark" class="w-full" @click="pdfYazdir()">
@@ -921,6 +928,68 @@ export default {
     });
   },
   methods: {
+    async emailGonder() {
+      var cari = this.chKods.filter((s) => s.KOD == this.selectChkod);
+      if (cari != null) {
+        if (cari.length > 0) {
+          var email = cari[0].EMAIL;
+          if (email == "") {
+            this.$vs.dialog({
+              title: "Hata",
+              text: "Email Adresi Boş Olamaz..",
+              color: "danger",
+              acceptText: "Tamam",
+            });
+            return;
+          }
+        }
+      }
+
+      this.$vs.dialog({
+        type: "confirm",
+        color: "success",
+        title: `Talep Formu`,
+        text: "Talep Formunu Müşteri Mail Adresine İletmek İstediğinize Emin misiniz ?",
+        acceptText: "Evet",
+        cancelText: "İptal",
+        accept: async () => {
+          var request = {
+            expireDay: 3, // teklif toplama gün süresi
+            targetModule: "TeklifToplama",
+            subject: "Yeni Teklif Talebi",
+            description:
+              "Firmamız tarafından satın alınacak ürünler için sizden fiyat teklifi talep edilmektedir. Aşağıdaki butona tıklayarak açılan form üzerinden teklifinizi bize iletebilirsiniz.",
+            email: cari[0].EMAIL,
+            platform: "D7K",
+            evrakNo: this.ZU_TEK10E.EVRAKNO,
+          };
+
+          this.$vs.loading();
+          await this.$http
+            .post("DynamicLink/Create", request)
+            .then(async (response) => {
+              this.$vs.loading.close();
+              if (response.status == 200) {
+                this.chKodPop = false;
+                this.$vs.notify({
+                  title: "Başarılı",
+                  text: "Talep başarıyla iletildi..",
+                  color: "success",
+                });
+              }
+            })
+            .catch((response) => {
+              this.$vs.loading.close();
+              this.$vs.dialog({
+                title: "Hata",
+                text: response.message,
+                color: "danger",
+                acceptText: "Tamam",
+              });
+            });
+        },
+      });
+    },
     async onOptionChanged(e) {
       const keysToTrack = [
         "columns",
@@ -992,6 +1061,7 @@ export default {
       for (let i = 0; i < satirlar.length; i++) {
         const kod = satirlar[i].CH_KODU && satirlar[i].CH_KODU.trim();
         const ad = satirlar[i].CH_AD && satirlar[i].CH_AD.trim();
+        const email = satirlar[i].CH_EMAIL && satirlar[i].CH_EMAIL.trim();
 
         // Hem kod hem ad dolu olacak ve chKods içinde daha önce eklenmemiş olacak
         if (kod && ad) {
@@ -1002,11 +1072,11 @@ export default {
             this.chKods.push({
               KOD: kod,
               AD: ad,
+              EMAIL: email,
             });
           }
         }
       }
-
       // Popup aç
       this.chKodPop = true;
     },
