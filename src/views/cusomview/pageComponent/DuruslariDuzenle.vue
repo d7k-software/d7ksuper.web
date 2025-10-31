@@ -102,6 +102,7 @@
       <div class="vx-col w-full mt-4">
         <DxDataGrid
           id="gridContainer"
+          ref="grid"
           :data-source="dataSource"
           :show-borders="true"
           :show-row-lines="true"
@@ -696,13 +697,7 @@ export default {
       var sendBastarih = basTarih + " " + this.searcKriter.basVardiya.SAAT;
       var sendBittarih = bitTarih + " " + this.searcKriter.bitVardiya.SAAT;
       this.$vs.loading();
-      //TezgahinDuruslariniGetirKriterli
-      //{
-      //   "queryKey": "OEE_Planli_Duruslar",
-      //   "metin1": "CB.BOX.01",
-      //   "metin2": "2025-02-12 07:00",
-      //   "metin3": "2025-02-14 07:00"
-      // }
+
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
@@ -800,6 +795,9 @@ export default {
             }
             this.durusPopup = false;
             this.dataSource.reload();
+            // 🔹 Seçimleri sıfırla
+            this.$refs.grid.instance.clearSelection();
+            this.seciliSatirlar = [];
           }
         })
         .catch((error) => {
@@ -824,9 +822,9 @@ export default {
       this.durusPopup = true;
     },
     async onSelectionChanged(e) {
+      console.log(e);
       this.seciliSatirlar = e.selectedRowsData;
     },
-
     async tezgahKodListele() {
       this.seciliSatirlar = [];
       this.dataSource = new DataSource({
