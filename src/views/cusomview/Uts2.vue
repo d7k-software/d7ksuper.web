@@ -36,26 +36,43 @@
                       />
                     </vx-input-group>
                   </div>
-                  <div class="vx-col w-full lg:w-3/12 mt-2">
+                  <div class="vx-col w-full lg:w-3/12">
                     <div class="vx-row">
                       <div class="vx-col w-full lg:w-6/12">
-                        <vs-button
-                          class="w-full mt-6"
-                          color="success"
-                          @click="getJobs()"
-                          style="padding: 3px"
-                        >
-                          İş Emri Seç
-                        </vs-button>
+                        <div class="vx-row">
+                          <div class="vx-col w-full">
+                            <vs-button
+                              class="w-full"
+                              color="success"
+                              @click="getJobs()"
+                              style="padding: 3px"
+                            >
+                              İş Emri Seç
+                            </vs-button>
+                          </div>
+                        </div>
+                        <div class="vx-row">
+                          <div class="vx-col w-full">
+                            <vs-button
+                              class="w-full mt-6"
+                              color="warning"
+                              @click="operatorSec()"
+                              style="padding: 3px"
+                            >
+                              Opr.Bul
+                            </vs-button>
+                          </div>
+                        </div>
                       </div>
                       <div class="vx-col w-full lg:w-6/12">
                         <vs-button
-                          class="w-full mt-6"
-                          color="warning"
-                          @click="operatorSec()"
+                          class="w-full"
+                          color="danger"
+                          @click="getHataGoster()"
                           style="padding: 3px"
+                          v-if="ikazMusteriBut == true"
                         >
-                          Opr.Bul
+                          Müşteri İkazı
                         </vs-button>
                       </div>
                     </div>
@@ -1811,6 +1828,26 @@
         </div>
       </div>
     </vs-popup>
+
+    <vs-popup title="Hata Mesaj" :active.sync="ikazPopup">
+      <div class="vx-row mt-2 mb-6" style="height: 30vh">
+        <div class="vx-col w-full mt-4">
+          <h4 style="color: red">{{ ikazHataMsg }}</h4>
+        </div>
+      </div>
+      <div class="vx-row mt-2 mb-6">
+        <div class="vx-col w-full mt-4">
+          <vs-button
+            style="height: 40px"
+            color="dark"
+            class="w-full"
+            @click="() => (ikazPopup = false)"
+          >
+            Kapat
+          </vs-button>
+        </div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -2073,6 +2110,10 @@ export default {
       isEmriDetayMps: null,
       //
       etiketYazdirmaMakine: null,
+      //
+      ikazMusteriBut: false,
+      ikazHataMsg: "",
+      ikazPopup: false,
     };
   },
   created() {
@@ -2080,6 +2121,68 @@ export default {
     this.user = JSON.parse(localStorage.getItem("UserData"));
   },
   methods: {
+    async getHataGoster() {
+      this.ikazPopup = true;
+    },
+    async getHataGetir(tur) {
+      var satirlar = this.dataSource.store()._array;
+      this.$vs.loading();
+      this.ikazHataMsg = "";
+      this.kriterler1 = {
+        metin1: this.requestModel.TEZGAHKOD,
+        metin2: satirlar[0].EVRAKNO,
+        metin3: tur.toString(),
+        queryKey: "Uts2GetHataBildirim",
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(async (response) => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            var satirlar = JSON.parse(response.data.data.dataJson);
+            if (satirlar.length > 0) {
+              var satir = satirlar[0];
+              if (satir != null) {
+                if (satir.HATA != "") {
+                  this.ikazMusteriBut = true;
+                  this.ikazHataMsg = satir.HATA;
+                  if (satir.TOMAIL != "" && satir.HATA != "") {
+                    this.ikazPopup = true;
+                    this.ikazHataMsg = satir.HATA;
+                    this.sendMail(satir.TOMAIL, satir.BASLIK, satir.HATA);
+                  }
+                } else if (satir.HATA == "") {
+                  this.ikazMusteriBut = false;
+                }
+              }
+            }
+          }
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
+          });
+        });
+    },
+    async sendMail(toMail, baslik, body) {
+      this.kriterler1 = {
+        metin1: toMail,
+        metin2: "",
+        metin3: "",
+        metin4: baslik,
+        metin5: body,
+        queryKey: "Uts2MailGonder",
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((res) => {
+          console.log(res);
+        });
+    },
     async etiketYazdirmaSayfasi() {
       this.etiketYazdirmaMakine = this.requestModel;
 
@@ -2768,6 +2871,8 @@ export default {
                     this.getForStatus(this.requestModel.DURUM);
                     this.altMalzemeGetir();
                     this.$vs.loading.close();
+                    var tur = 1;
+                    this.getHataGetir(tur);
                   }
                 }
               })
@@ -3516,12 +3621,7 @@ export default {
         return;
       }
       this.requestModel.OPRTSAYI = 1;
-      // if (this.requestModel.OPRTSAYI == 0) {
-      //  // this.operatorPopVardiya = true;
-      //   return;
-      // } else {
-      //   this.operatorPopVardiya = false;
-      // }
+
       this.vardiyaSatir = null;
 
       var satirlar = this.dataSource.store()._array;
@@ -3738,8 +3838,7 @@ export default {
                 var tezgahSatirlar = await this.getWorkRows(
                   this.requestModel.TEZGAHKOD
                 );
-                //  console.log("Evrak Bilgisi", tezgahAktifJob);
-                // console.log("Satır Bilgisi", tezgahSatirlar);
+
                 await this.ekranTemizle();
 
                 this.dataSource = new DataSource({
@@ -3791,6 +3890,8 @@ export default {
                   }
                   this.getForStatus(this.requestModel.DURUM);
                   this.$vs.loading.close();
+                  var tur = 1;
+                  this.getHataGetir(tur);
                 }
               }
             })
@@ -4240,7 +4341,8 @@ export default {
           this.requestModel.PERSKOD = personelBilgileri[0].KOD;
           this.requestModel.PERSAD = personelBilgileri[0].AD;
         }
-
+        var tur = 2;
+        await this.getHataGetir(tur);
         await this.altMalzemeGetir();
         await this.vardiyaUrtListGetir();
         await this.aciklamaGetir();
