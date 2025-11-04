@@ -312,8 +312,14 @@
 
             <DxColumn
               :width="350"
-              data-field="ACK1"
-              caption="Açıklama"
+              data-field="ACK_EVRAK"
+              caption="Evr Ack"
+              :allow-editing="false"
+            />
+            <DxColumn
+              :width="350"
+              data-field="ACK"
+              caption="Str Ack"
               :allow-editing="false"
             />
           </DxDataGrid>

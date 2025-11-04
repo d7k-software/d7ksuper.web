@@ -1308,6 +1308,7 @@
               @some-event="backButton"
               :makine="kaliteModel"
               :mps="kaliteMPS"
+              :ikaz="kaliteIkaz"
             />
           </div>
         </div>
@@ -2070,6 +2071,7 @@ export default {
       form2Miktar: 0,
       //Kalite Ekranı
       kaliteModel: null,
+      kaliteIkaz: false,
       kaliteMPS: null,
       kaliteRaporModel: null,
       kaliteRaporMPS: null,
@@ -2445,6 +2447,7 @@ export default {
         } else {
           this.kaliteMPS = satirlar[0];
           this.kaliteModel = this.requestModel;
+          this.kaliteIkaz = this.ikazMusteriBut;
           this.activeTabIndex = 2;
         }
       }
@@ -3549,6 +3552,7 @@ export default {
       this.activeTabIndex = 0;
       this.kaliteMPS = null;
       this.kaliteModel = null;
+      this.kaliteIkaz = false;
       this.kaliteRaporModel = null;
       this.kaliteRaporMPS = null;
       this.urunAgaciMakine = null;
