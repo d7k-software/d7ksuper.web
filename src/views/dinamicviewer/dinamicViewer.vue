@@ -932,7 +932,10 @@
       v-if="type == 0 && comp.key == 'IcSatinalmaSiparisiListesi'"
       :comp="comp"
     />
-
+    <siparis-maliyet-analizi
+      v-if="type == 0 && comp.key == 'SiparisMaliyetAnalizi'"
+      :comp="comp"
+    />
     <temsilci-degerlendirme-yonetimi
       v-if="type == 0 && comp.key == 'TemsilciDegerlendirmeYonetimi'"
       :comp="comp"
@@ -1379,7 +1382,10 @@ export default {
       import(
         /*webpackChunkName:"IcSatinalmaSiparisiListesi"*/ "../cusomview/IcSatinalmaSiparisiListesi.vue"
       ),
-
+    "siparis-maliyet-analizi": () =>
+      import(
+        /*webpackChunkName:"SiparisMaliyetAnalizi"*/ "../cusomview/SiparisMaliyetAnalizi.vue"
+      ),
     "plastik-maliyet-hesaplama": () =>
       import(
         /*webpackChunkName:"PlastikMaliyetHesaplama"*/ "../cusomview/PlastikMaliyetHesaplama.vue"
