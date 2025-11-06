@@ -697,14 +697,16 @@ export default {
       }
 
       if (this.ikaz == true) {
-        if (this.form.aciklama.length < 10) {
-          this.$vs.dialog({
-            title: "Hata",
-            text: "Açıklama 10 Karakterden Az Olamaz..",
-            color: "danger",
-            acceptText: "Tamam",
-          });
-          return;
+        if (this.form.kontrolTuru == "ILKAYAR") {
+          if (this.form.aciklama.length < 10) {
+            this.$vs.dialog({
+              title: "Hata",
+              text: "Açıklama 10 Karakterden Az Olamaz..",
+              color: "danger",
+              acceptText: "Tamam",
+            });
+            return;
+          }
         }
       }
 

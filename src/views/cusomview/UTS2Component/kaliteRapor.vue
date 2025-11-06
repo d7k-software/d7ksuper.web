@@ -73,8 +73,8 @@
                 :filterable="false"
                 :options="tezgahlar"
                 v-model="selectedTezgah"
-                :reduce="(item) => item.KOD"
-                :getOptionLabel="(tezgahlar) => tezgahlar.KOD"
+                :reduce="(item) => item"
+                :getOptionLabel="(tezgahlar) => tezgahlar"
                 @search="onSearch"
               >
                 <template slot="no-options">Ara..</template>
@@ -507,6 +507,7 @@ export default {
         });
     },
     async listele() {
+      console.log(this.selectedTezgah);
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
