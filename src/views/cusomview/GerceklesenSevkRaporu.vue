@@ -11,11 +11,12 @@
           icon-pack="feather"
           icon="icon-refresh-ccw"
           @click="Listele()"
-        >Listele</vs-button>
+          >Listele</vs-button
+        >
       </div>
     </div>
 
-    <div class="vx-row" style="margin-top:10px">
+    <div class="vx-row" style="margin-top: 10px">
       <div class="vx-col w-full">
         <DxDataGrid
           :data-source="dataSource"
@@ -55,21 +56,33 @@
             :group-index="0"
             group-cell-template="groupCellTemplate"
           />
+ 
+          <DxColumn
+            data-field="MUSTERIADI"
+            caption="Müşteri"
+            :visible="false"
+            :allow-editing="false"
+          />
           <template #groupCellTemplate="{ data }">
             <div class="vx-row">
-              <div class="vx-col">EvrakNo:{{ data.value }}</div>
+              <div class="vx-col">
+                EvrakNo: {{ data.value }}
+                <span v-if="musteriAdi(data)">— {{ musteriAdi(data) }}</span>
+              </div>
               <div class="vx-col w-full lg:w-1/12">
                 <vs-button
                   color="success"
                   icon="icon-printer"
                   icon-pack="feather"
                   class="w-full"
-                  style="float: right !important; padding: 3px;"
+                  style="float: right !important; padding: 3px"
                   @click="evrakYazdir(data)"
-                >Yazdir</vs-button>
+                  >Yazdir</vs-button
+                >
               </div>
             </div>
           </template>
+
           <DxColumn
             data-field="TARIH"
             caption="Tarih"
@@ -77,19 +90,35 @@
             format="dd/MM/yyyy"
             :allow-editing="false"
           />
-          <DxColumn data-field="KOD" caption="Stok Kodu" :allow-editing="false" />
+          <DxColumn
+            data-field="KOD"
+            caption="Stok Kodu"
+            :allow-editing="false"
+          />
           <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" />
-          <DxColumn data-field="SERINO" caption="SeriNo" :allow-editing="false" />
+          <DxColumn
+            data-field="SERINO"
+            caption="SeriNo"
+            :allow-editing="false"
+          />
           <DxColumn
             data-field="MIKTAR"
-            caption="Stok Miktar"
+            caption="Sevk Miktarı"
             data-type="number"
             format="#,##0.###"
             :allow-editing="false"
           />
           <DxColumn data-field="BIRIM" caption="Birim" :allow-editing="false" />
-          <DxColumn data-field="GONDEPO" caption="Gönderen Depo" :allow-editing="false" />
-          <DxColumn data-field="ACIKLAMA" caption="Açıklama" :allow-editing="false" />
+          <DxColumn
+            data-field="GONDEPO"
+            caption="Gönderen Depo"
+            :allow-editing="false"
+          />
+          <DxColumn
+            data-field="ACIKLAMA"
+            caption="Açıklama"
+            :allow-editing="false"
+          />
         </DxDataGrid>
       </div>
     </div>
@@ -121,7 +150,7 @@ import {
   DxFormat,
   DxLookup,
   DxToolbar,
-  DxItem
+  DxItem,
 } from "devextreme-vue/data-grid";
 import { FormWizard, TabContent } from "vue-form-wizard";
 import "vue-form-wizard/dist/vue-form-wizard.min.css";
@@ -155,7 +184,7 @@ import {
   DxPatternRule,
   DxStringLengthRule,
   DxRangeRule,
-  DxAsyncRule
+  DxAsyncRule,
 } from "devextreme-vue/validator";
 import vSelect from "vue-select";
 
@@ -216,7 +245,7 @@ export default {
     DxRangeRule,
     DxAsyncRule,
     moment,
-    notify
+    notify,
   },
   data() {
     return {
@@ -224,40 +253,50 @@ export default {
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
-      })
+          key: "ID",
+        }),
+      }),
     };
   },
 
   methods: {
+    musteriAdi(cell) {
+      const items =
+        cell && cell.data && Array.isArray(cell.data.items)
+          ? cell.data.items
+          : [];
+      if (items.length && items[0] && items[0].MUSTERIADI) {
+        return items[0].MUSTERIADI;
+      }
+      return "";
+    },
     async Listele() {
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       });
 
       this.$vs.loading();
 
       this.kriterler1 = {
-        queryKey: "GerceklesenSevkRaporu"
+        queryKey: "GerceklesenSevkRaporu",
       };
 
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then(async response => {
+        .then(async (response) => {
           if (response.status == 200) {
             this.$vs.notify({
               color: "success",
               title: "Başarılı",
-              text: "İşlem Başarılı"
+              text: "İşlem Başarılı",
             });
 
             var satirlar = JSON.parse(response.data.data.dataJson);
 
-            satirlar.forEach(or => {
+            satirlar.forEach((or) => {
               this.dataSource
                 .store()
                 .insert(or)
@@ -267,13 +306,13 @@ export default {
             this.$vs.loading.close();
           }
         })
-        .catch(error => {
+        .catch((error) => {
           this.$vs.loading.close();
           this.$vs.notify({
             title: "Hata",
             text: error.response.data.Message,
             color: "red",
-            position: "top-center"
+            position: "top-center",
           });
         });
     },
@@ -296,8 +335,8 @@ export default {
       var satirTexts = "";
 
       var groupedData = [];
-      satirlar.forEach(function(current) {
-        var existingItem = groupedData.find(item => item.KOD === current.KOD);
+      satirlar.forEach(function (current) {
+        var existingItem = groupedData.find((item) => item.KOD === current.KOD);
 
         if (existingItem) {
           existingItem.MIKTAR += current.MIKTAR;
@@ -308,17 +347,17 @@ export default {
             AD: current.AD,
             MIKTAR: current.MIKTAR,
             BIRIM: current.BIRIM,
-            KASA: 1
+            KASA: 1,
           });
         }
       });
-      var veriConvert = groupedData.map(function(item, index) {
+      var veriConvert = groupedData.map(function (item, index) {
         return {
           KOD: item.KOD,
           AD: item.AD,
           MIKTAR: item.MIKTAR,
           BIRIM: item.BIRIM,
-          KASA: item.KASA
+          KASA: item.KASA,
         };
       });
 
@@ -380,9 +419,9 @@ export default {
       } else {
         return "HATA";
       }
-    }
+    },
   },
-  created() {}
+  created() {},
 };
 </script>
 

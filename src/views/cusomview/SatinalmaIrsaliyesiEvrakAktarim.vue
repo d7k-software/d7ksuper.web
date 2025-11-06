@@ -1,27 +1,66 @@
 <template>
   <div id="profile-page">
     <!-- COL AREA -->
-    <div class="vx-row">
-      <!-- COL 2 -->
-      <div class="vx-col w-full">
-        <vs-button style="margin-left: 5px; float: right; margin-top: -12px !important" width="100%"
-          @click="ListeleClick()">LİSTELE</vs-button>
-      </div>
-      <!-- COL 2 -->
-    </div>
+<div class="vx-row" >
+  <!-- Radyo buton grubu -->
+
+    <div class="vx-col w-full lg:w-8/12 ">
+
+  </div>
+  <div class="vx-col w-full lg:w-2/12  ">
+    <vs-radio color="success" v-model="acikkapali" vs-value="A" class="mr-2">Açık</vs-radio>
+    <vs-radio color="danger" v-model="acikkapali" vs-value="K" class="mr-2">Kapalı</vs-radio>
+    <vs-radio color="dark" v-model="acikkapali" vs-value="T">Tümü</vs-radio>
+  </div>
+
+  <!-- Listele butonu -->
+  <div class="vx-col w-full lg:w-2/12 ">
+    <vs-button
+      color="success"
+      icon="icon-refresh-ccw"
+      icon-pack="feather"
+      style="margin-top: -5px;"
+      @click="ListeleClick()"
+    >
+      LİSTELE
+    </vs-button>
+  </div>
+</div>
     <div class="vx-row mt-3">
       <div class="vx-col w-full">
-        <DxDataGrid :data-source="dataSource" width="100%" :word-wrap-enabled="false" :columns="columns"
-          :selected-row-keys="selectedRowKeys" :show-borders="true" :show-row-lines="true"
-          :row-alternation-enabled="true" :allow-column-reordering="true" :allow-column-resizing="true"
-          :column-auto-width="true" :remote-operations="false" column-resizing-mode="widget" :column-min-width="50"
-          @context-menu-preparing="onContextMenuPreparing" @exporting="onExporting">
+        <DxDataGrid
+          :data-source="dataSource"
+          width="100%"
+          :word-wrap-enabled="false"
+          :columns="columns"
+          :selected-row-keys="selectedRowKeys"
+          :show-borders="true"
+          :show-row-lines="true"
+          :row-alternation-enabled="true"
+          :allow-column-reordering="true"
+          :allow-column-resizing="true"
+          :column-auto-width="true"
+          :remote-operations="false"
+          column-resizing-mode="widget"
+          :column-min-width="50"
+          @context-menu-preparing="onContextMenuPreparing"
+          @exporting="onExporting"
+        >
           <DxPaging :page-size="10" />
           <!-- <DxPaging :enabled="false" /> -->
           <DxScrolling column-rendering-mode="virtual" />
-          <DxPager :show-page-size-selector="true" :allowed-page-sizes="pageSizes" :show-info="true" />
+          <DxPager
+            :show-page-size-selector="true"
+            :allowed-page-sizes="pageSizes"
+            :show-info="true"
+          />
           <DxColumnFixing :enabled="true" />
-          <DxStateStoring :enabled="true" type="custom" storage-key="storage" :customSave="saveLayout" />
+          <DxStateStoring
+            :enabled="true"
+            type="custom"
+            storage-key="storage"
+            :customSave="saveLayout"
+          />
           <DxColumnChooser :enabled="true" />
           <DxGroupPanel :visible="true" />
           <DxHeaderFilter :visible="true" />
@@ -32,12 +71,20 @@
 
           <template #cariKartTemplate="{ data }">
             <div class="flex flex-wrap">
-              <vs-button color="success" style="
+              <vs-button
+                color="success"
+                style="
                   padding: 0.15rem 2rem !important;
                   padding-left: 0px !important;
                   width: 40px;
-                ">
-                <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-upload" @click="ErpAktar(data)" />
+                "
+              >
+                <vs-avatar
+                  style="height: 100%"
+                  icon-pack="feather"
+                  icon="icon-upload"
+                  @click="ErpAktar(data)"
+                />
               </vs-button>
             </div>
           </template>
@@ -111,6 +158,7 @@ export default {
   },
   data() {
     return {
+      acikkapali: "A",
       columns: [
         {
           visibleIndex: 0,
@@ -128,14 +176,32 @@ export default {
           width: "100px",
         },
         {
+          visibleIndex: 2,
+          caption: "İrsaliye No",
+          dataField: "XIRSALIYENO",
+          dataType: "string",
+          visible: true,
+          width: "200px",
+        },
+        {
           visibleIndex: 3,
+          caption: "Tarih",
+          dataField: "XIRSALIYETARIH",
+          dataType: "date",
+          format: "dd/MM/yyyy",
+          visible: true,
+          width: "100px",
+        },
+        {
+          visibleIndex: 4,
           caption: "Tedarikçi Adı",
           dataField: "CH_KODU_AD",
           dataType: "string",
           visible: true,
+          width: "400px",
         },
         {
-          visibleIndex: 4,
+          visibleIndex: 5,
           caption: "Açıklama",
           dataField: "ACIKLAMA",
           dataType: "string",
@@ -253,32 +319,31 @@ export default {
         var request = {
           FunctionName: "Aktar",
           MacroName: "AKT-STOK29",
-          JsonParams: JSON.stringify(jsonmodel)
+          JsonParams: JSON.stringify(jsonmodel),
         };
         await this.$http
           .post("Com/MacroRunnerWithAuth", request)
-          .then(response => {
+          .then((response) => {
             if (response.data.succeeded == false) {
               this.$vs.dialog({
                 color: "danger",
                 title: "Hata",
                 text: response.data.message,
                 acceptText: "Kapat",
-                accept: null
+                accept: null,
               });
               this.$vs.loading.close();
               return;
-            } else
-            {
-                this.$vs.dialog({
-                  color: "success",
-                  title: "Başarılı",
-                  text: "İşlem Başarılı Bir Şekilde Gerçekleştirildi",
-                  acceptText: "Kapat",
-                  accept: null,
-                });
+            } else {
+              this.$vs.dialog({
+                color: "success",
+                title: "Başarılı",
+                text: "İşlem Başarılı Bir Şekilde Gerçekleştirildi",
+                acceptText: "Kapat",
+                accept: null,
+              });
               this.ListeleClick();
-             }
+            }
 
             this.$vs.loading.close();
           });
@@ -289,10 +354,9 @@ export default {
           title: "Hata",
           text: "bir sorun oluştu lütfen tekrar deneyin.!",
           acceptText: "Kapat",
-          accept: null
+          accept: null,
         });
       }
-
     },
     async saveLayout(state) {
       var user = JSON.parse(localStorage.getItem("UserData"));
@@ -326,6 +390,7 @@ export default {
       this.$vs.loading();
 
       this.kriterler1 = {
+        metin1:this.acikkapali,
         queryKey: "SatinalmaIrsaliyesiAktarimBekleyenListele",
       };
       var response = await this.$http.post(
