@@ -1077,6 +1077,10 @@
       v-if="type == 0 && comp.key == 'TezgahPlanlama'"
       :comp="comp"
     />
+    <is-emri-olusturma
+      v-if="type == 0 && comp.key == 'IsEmriOlusturma'"
+      :comp="comp"
+    />
 
     <satistan-iade
       v-if="type == 0 && comp.key == 'SatistanIade'"
@@ -1238,6 +1242,11 @@ export default {
       import(/*webpackChunkName:"YetkiTanimlari"*/ "../localadmin/roller.vue"),
 
     // D7K Sayfaları
+
+    "is-emri-olusturma": () =>
+      import(
+        /*webpackChunkName:"IsEmriOlusturma"*/ "../cusomview/IsEmriOlusturma.vue"
+      ),
 
     "paketleme-etiket-sistemi": () =>
       import(
