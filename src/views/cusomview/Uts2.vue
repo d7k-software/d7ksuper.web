@@ -4346,6 +4346,7 @@ export default {
           this.requestModel.PERSAD = personelBilgileri[0].AD;
         }
         var tur = 2;
+        this.barcodeCode = "";
         await this.getHataGetir(tur);
         await this.altMalzemeGetir();
         await this.vardiyaUrtListGetir();
@@ -4353,7 +4354,6 @@ export default {
         await this.resimleriGetir();
         await this.kaliplariGetir();
 
-        this.barcodeCode = "";
         this.$vs.loading.close();
       } catch (error) {
         this.$vs.loading.close();
