@@ -891,7 +891,7 @@ export default {
         } else {
           etiket = etiket.replaceAll(
             "@FasonTedarikci1",
-            satir.MusteriAd == undefined ? "" : satir.MusteriAd
+            satir.FasonTedarikci == undefined ? "" : satir.FasonTedarikci
           );
           etiket = etiket.replaceAll("@FasonTedarikci2", "");
         }

@@ -150,7 +150,7 @@
 
           <template #KartTemplate="{ data }">
             <div class="vx-row">
-              <div class="vx-col w-full sm:w-4/12">
+              <div class="vx-col w-full sm:w-3/12">
                 <vx-tooltip text="Palet Etiketi" position="top">
                   <vs-button
                     color="success"
@@ -170,7 +170,7 @@
                 </vx-tooltip>
               </div>
               <div
-                class="vx-col w-full sm:w-4/12"
+                class="vx-col w-full sm:w-3/12"
                 v-if="manuelEtiketYazdir == false"
               >
                 <vx-tooltip text="Logosuz" position="top">
@@ -191,12 +191,31 @@
                   </vs-button>
                 </vx-tooltip>
               </div>
-              <div class="vx-col w-full sm:w-4/12">
+              <div class="vx-col w-full sm:w-3/12">
                 <vx-tooltip text="Koli Etiketi" position="top">
                   <vs-button
                     v-if="manuelEtiketYazdir == true"
                     color="danger"
                     @click="manuelEtiketSelect(data.data)"
+                    style="
+                      padding: 0.2rem 1rem !important;
+                      padding-left: 0px !important;
+                      width: 40px;
+                    "
+                  >
+                    <vs-avatar
+                      style="height: 100%"
+                      icon-pack="feather"
+                      icon="icon-printer"
+                    />
+                  </vs-button>
+                </vx-tooltip>
+              </div>
+              <div class="vx-col w-full sm:w-3/12">
+                <vx-tooltip text="Fason Yazdır" position="top">
+                  <vs-button
+                    color="warning"
+                    @click="fasonEtiket(data.data)"
                     style="
                       padding: 0.2rem 1rem !important;
                       padding-left: 0px !important;
@@ -726,7 +745,7 @@ export default {
           dataField: "ACTION_CARIKART",
           caption: "İşlemler",
           dataType: "string",
-          width: 175,
+          width: 225,
           visible: true,
           fixed: true,
           fixedPosition: "right",
@@ -751,6 +770,19 @@ export default {
     },
   },
   methods: {
+    async fasonEtiket(data) {
+      var evrakNo = this.MMPS10E.EVRAKNO;
+      etiketServisi.evrakSec(
+        "",
+        "MMPS10GetStok20E",
+        "GetStok20T",
+        "",
+        "GetStok20TFason",
+        "pasif",
+        evrakNo
+      );
+      emitter.emit("EvrakGoruntuleAc", evrakNo.trim());
+    },
     async urtBildir(data) {
       this.selectedRow = data;
 
