@@ -70,6 +70,10 @@ Vue.prototype.$http = axios;
 import VueMask from "v-mask";
 Vue.use(VueMask);
 
+import Vue2OrgTree from "vue2-org-tree";
+
+Vue.use(Vue2OrgTree);
+
 axios.interceptors.request.use((config) => {
   //Token Bilgisi Global Olarak
   var token = localStorage.getItem("UserToken");
