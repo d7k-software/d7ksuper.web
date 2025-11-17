@@ -425,25 +425,33 @@
           </template>
 
           <DxColumn
-            :width="250"
+            :width="180"
             data-field="KOD"
             caption="Stok Kodu"
             :allow-editing="false"
           ></DxColumn>
           <DxColumn
+          :width="260"
             data-field="KOD_STOK00_AD"
             caption="Stok Adı"
             :allow-editing="false"
           ></DxColumn>
           <DxColumn
-            :width="320"
+            :width="280"
             data-field="NOTE0"
             caption="Açıklama"
             :allow-editing="true"
             cssClass="ColumnsAutomatic"
           ></DxColumn>
           <DxColumn
-            :width="250"
+            :width="260"
+            data-field="NONSTOK_AD"
+            caption="Stoksuz Ürün Adı"
+            :allow-editing="true"
+            cssClass="ColumnsAutomatic"
+          />
+          <DxColumn
+            :width="120"
             data-field="SF_MIKTAR"
             caption="Miktar"
             alignment="right"
@@ -452,13 +460,13 @@
             cssClass="ColumnsAutomatic"
           ></DxColumn>
           <DxColumn
-            :width="120"
+            :width="80"
             data-field="SF_SF_UNIT"
             caption="Birim"
             :allow-editing="false"
           />
           <DxColumn
-            :width="250"
+            :width="140"
             data-field="RTALEPEDILENTESTARIH"
             caption="Teslim Tarihi"
             data-type="date"
@@ -468,7 +476,7 @@
             cssClass="ColumnsAutomatic"
           />
           <DxColumn
-            :width="120"
+            :width="100"
             data-field="SATISSIPNO"
             caption="Satış Sipariş Numarası"
             :allow-editing="true"
@@ -488,7 +496,7 @@
           </DxColumn>
           <!-- :editor-options="dateEditorOptions" -->
           <DxColumn
-            :width="120"
+            :width="110"
             :fixed="true"
             fixedPosition="right"
             caption="İşlemler"
@@ -848,6 +856,7 @@ export default {
           SATISSIPNO: "",
           SF_SF_UNIT: "",
           NOTE0: "",
+          NONSTOK_AD: "",
         },
       ],
       /* grup popup için */
@@ -1261,6 +1270,7 @@ export default {
           SATISSIPNO: or.SATISSIPNO,
           SF_SF_UNIT: or.SF_SF_UNIT,
           NOTE0: or.NOTE0,
+          NONSTOK_AD: or.NONSTOK_AD,
           CHPROJENO: or.PROJENO,
         };
         req.push(reqItem);
@@ -1617,6 +1627,7 @@ export default {
           SATISSIPNO: "",
           SF_SF_UNIT: or.IUNIT,
           NOTE0: "",
+          NONSTOK_AD: "",
           ORT_GUN: or.ORT_GUN,
         });
       }
