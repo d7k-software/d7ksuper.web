@@ -1586,6 +1586,34 @@
           </div>
         </div>
       </b-tab>
+
+      <b-tab title="Otonom" title-link-class="disabled-tab">
+        <div class="vx-row mt-2">
+          <div class="vx-col w-full lg:w-1/12">
+            <vs-button
+              block
+              @click="backButton()"
+              color="dark"
+              class="w-full"
+              size="small"
+              icon-pack="feather"
+              icon="icon-arrow-left"
+            >
+              Geri
+            </vs-button>
+          </div>
+        </div>
+        <div class="vx-row mt-2">
+          <div class="vx-col w-full" v-if="otobakimMakine">
+            <otonom-bakim
+              @some-event="backButton"
+              :makine="otobakimMakine"
+              :veri="otobakimMps"
+              :degerler="otobakimBilgi" 
+            />
+          </div>
+        </div>
+      </b-tab>
     </b-tabs>
     <vs-popup title="Malzeme Transfer" :active.sync="malzemePopup">
       <div class="vx-row mt-2 mb-6">
@@ -1899,12 +1927,14 @@ import uretimBildirimi from "./UTS2Component/uretimBildirimi.vue";
 import kucukEtiket from "./UTS2Component/kucukEtiket.vue";
 import etiketBolme from "./UTS2Component/etiketBolme.vue";
 import etiketGoruntule from "./UTS2Component/etiketGoruntule.vue";
+import otonomBakim from "./UTS2Component/otonomBakim.vue";
 import isEmriDetay from "./UTS2Component/isEmriDetay.vue";
 import urunBul from "./UTS2Component/urunBul.vue";
 import vSelect from "vue-select";
 import etiketYazdirma from "./UTS2Component/etiketYazdirma.vue";
 export default {
   components: {
+    otonomBakim,
     vSelect,
     etiketYazdirma,
     urunBul,
@@ -2116,6 +2146,10 @@ export default {
       ikazMusteriBut: false,
       ikazHataMsg: "",
       ikazPopup: false,
+      //
+      otobakimMakine: null,
+      otobakimMps: null,
+      otobakimBilgi: null, 
     };
   },
   created() {
@@ -2941,6 +2975,17 @@ export default {
         });
         return;
       }
+
+      // Otonom Kontrol
+
+      var otoKontrol = await this.otoKontrolMethod();
+
+      // Eğer otonom kontrol başarısız ise (otBakimKnt == 0), işlemi durdur
+
+      if (!otoKontrol) {
+        return;
+      }
+
       this.$vs.loading();
 
       this.kriterler1 = {
@@ -2981,6 +3026,64 @@ export default {
             position: "top-center",
           });
         });
+    },
+    async otoKontrolMethod() {
+      this.$vs.loading();
+      var satirlar = this.dataSource.store()._array;
+
+      this.kriterler1 = {
+        metin1: this.requestModel.TEZGAHKOD,
+        metin2: satirlar[0].EVRAKNO,
+        metin3: this.requestModel.VARD,
+        metin4: this.requestModel.PERSKOD,
+        queryKey: "Uts2OtonomBakimKontrol",
+      };
+
+      return new Promise((resolve, reject) => {
+        this.$http
+          .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+          .then((response) => {
+            this.$vs.loading.close();
+            if (response.status == 200) {
+              var satirlar = JSON.parse(response.data.data.dataJson);
+              if (satirlar.length > 0) {
+                var satir = satirlar[0];
+                if (satir.otBakimKnt == 0) {
+                  this.$vs.notify({
+                    title: "Uyarı",
+                    text: satir.mtn,
+                    color: "danger",
+                    position: "top-center",
+                    time: 6000,
+                  });
+                  this.activeTabIndex = 14;
+                  this.otobakimMakine = this.requestModel;
+                  this.otobakimMps = satir;
+                  this.otobakimBilgi = satir.degerler; 
+                  resolve(false); // Bakım gerekli, false döndür
+                } else if (satir.otBakimKnt == 1) {
+                  resolve(true); // Kontrol başarılı, true döndür
+                } else {
+                  resolve(true); // Varsayılan olarak devam et
+                }
+              } else {
+                resolve(true); // Satır yoksa devam et
+              }
+            } else {
+              resolve(true); // Başarılı response ama satır yoksa devam et
+            }
+          })
+          .catch((error) => {
+            this.$vs.loading.close();
+            this.$vs.notify({
+              title: "Hata",
+              text: error.response.data.Message,
+              color: "red",
+              position: "top-center",
+            });
+            reject(error); // Hata durumunda reject
+          });
+      });
     },
     async etiketBolmeMethod() {
       this.bolmeEtiket = this.requestModel;
@@ -3568,6 +3671,10 @@ export default {
 
       this.isEmriDetayMakine = null;
       this.isEmriDetayMps = null;
+
+      this.otobakimMakine = null;
+      this.otobakimMps = null;
+      this.otobakimBilgi = null; 
 
       this.barcodeCode = this.requestModel.TEZGAHKOD;
       await this.listele();
