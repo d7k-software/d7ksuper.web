@@ -1585,7 +1585,7 @@
                               style="cursor: pointer"
                               icon="icon-eye"
                               @click="
-                                openFileUpload(doc.FULLFILENAME, doc, asama)
+                                openFileUpload(  doc, asama)
                               "
                             ></vs-button>
                           </div>
@@ -1818,7 +1818,7 @@
                               class="ml-2"
                               style="cursor: pointer"
                               icon="icon-eye"
-                              @click="openFileUpload(doc.FULLFILENAME, doc)"
+                              @click="openFileUpload( doc)"
                             ></vs-button>
                             <vs-button
                               size="small"
@@ -1860,7 +1860,7 @@
                     class="vs-con-loading__container"
                     @click="triggerFileInput(index)"
                     :disabled="uploadButton"
-                  ></vs-button>
+                  >x</vs-button>
                   <input
                     type="file"
                     @change="handleFileChange($event, row.TRNUM)"
@@ -2635,44 +2635,58 @@
       </DxDataGrid>
     </vs-popup>
     <vs-popup title="Dosya Görüntüle" :active.sync="fileUploadPopUp">
-      <div
-        v-if="fileType == 'image' && !asamaGoster"
-        class="flex flex-row w-full justify-between"
-      >
-        <button
-          @click="surfImage('prev')"
-          style="border: none; background-color: none"
+      <!-- Resim gösterimi -->
+      <div v-if="fileType == 'image'" class="d-flex w-full justify-center flex-col">
+        <!-- Navigasyon butonları (birden fazla resim varsa) -->
+        <div
+          v-if="filteredImages && filteredImages.length > 1 && !asamaGoster"
+          class="flex flex-row w-full justify-between mb-2"
         >
-          <feather-icon icon="ArrowLeftIcon" svgClasses="h-8 w-8" class="" />
-        </button>
-
-        <button
-          @click="surfImage('next')"
-          style="border: none; background-color: none"
-        >
-          <feather-icon icon="ArrowRightIcon" svgClasses="h-8 w-8" class="" />
-        </button>
+          <button
+            @click="surfImage('prev')"
+            style="border: none; background: none; cursor: pointer"
+          >
+            <feather-icon icon="ArrowLeftIcon" svgClasses="h-8 w-8" />
+          </button>
+          <button
+            @click="surfImage('next')"
+            style="border: none; background: none; cursor: pointer"
+          >
+            <feather-icon icon="ArrowRightIcon" svgClasses="h-8 w-8" />
+          </button>
+        </div>
+        <!-- Resim -->
+        <div class="d-flex w-full justify-center items-center" style="min-height: 400px">
+          <img
+            :src="fileUrl"
+            alt="Dosya Görüntüle"
+            @error="setDefaultIcon"
+            @click="handleZoom"
+            :style="{
+              maxHeight: '70vh',
+              maxWidth: '90%',
+              cursor: 'pointer',
+              transform: `scale(${scale})`,
+              transition: 'transform 0.3s',
+            }"
+          />
+        </div>
+        <div class="vx-col w-full text-center mt-2">
+          <small style="color: #666">Resme tıklayarak yakınlaştırabilirsiniz</small>
+        </div>
       </div>
-      <div v-else class="d-flex w-full justify-center">
-        <img
-          :src="fileUrl"
-          alt=""
-          class=""
-          style="width: min-content"
-          @click="handleZoom"
-          :style="{
-            transform: `scale(${scale})`,
-            transition: 'transform 0.3s',
-          }"
-        />
-      </div>
-      <div v-if="fileType == 'pdf'" class="d-flex w-full justify-center">
+      <!-- PDF gösterimi -->
+      <div v-else-if="fileType == 'pdf'" class="d-flex w-full justify-center">
         <iframe
           class="w-full"
           style="height: 70vh"
           :src="fileUrl"
           frameborder="0"
         ></iframe>
+      </div>
+      <!-- Diğer dosya tipleri -->
+      <div v-else class="d-flex w-full justify-center items-center">
+        <p>Dosya görüntülenemiyor. Yeni sekmede açmak için <a :href="fileUrl" target="_blank" style="color: blue; text-decoration: underline">tıklayın</a>.</p>
       </div>
     </vs-popup>
   </div>
@@ -3090,10 +3104,17 @@ export default {
         this.zoomCount = 0;
       }
     },
+    setDefaultIcon(event) {
+      event.target.src = "https://link.d7ksuper.com/linkal/noimage.png";
+    },
     surfImage(proccess) {
       if (proccess == "next") {
+        const currentUrl = this.filePath || this.fileUrl;
         this.fileIndex = this.filteredImages.findIndex(
-          (item) => item.FULLFILENAME.trim() === this.filePath.trim()
+          (item) => {
+            const itemUrl = item.FULLFILENAME || item.reftexT04 || item.refTEXT04 || item.url || item.filePath || "";
+            return itemUrl.trim() === currentUrl.trim();
+          }
         );
         if (
           this.fileIndex < this.filteredImages.length - 1 &&
@@ -3102,14 +3123,16 @@ export default {
           this.fileIndex += 1;
           const veri = this.filteredImages[this.fileIndex];
           if (veri) {
-            this.openFileUpload(veri.FULLFILENAME, veri);
+            this.openFileUpload(veri);
           }
         }
       } else {
         this.fileIndex = this.fileIndex - 1;
-        const veri = this.filteredImages[this.fileIndex];
-        if (veri) {
-          this.openFileUpload(veri.FULLFILENAME, veri);
+        if (this.fileIndex >= 0) {
+          const veri = this.filteredImages[this.fileIndex];
+          if (veri) {
+            this.openFileUpload(veri);
+          }
         }
       }
     },
@@ -3290,7 +3313,7 @@ export default {
           await this.$store.dispatch("d7kWorkListStore/deleteSelectedDoc", {
             ID: trnum,
           });
-          await this.$store.dispatch("fileUploadStore/deleteFile", filePath);
+          // fileUploadStore/deleteFile çağrısı kaldırıldı - diğer silme API'si çalışıyor
           await this.$store.dispatch(
             "d7kWorkListStore/fetchDokumanProject",
             this.projectRowInfo[0].EVRAKNO
@@ -3312,75 +3335,88 @@ export default {
       }
       event.target.value = "";
     },
-    async openFileUpload(fileName, docs, asama = []) {
-      let dokumanlar = [];
+    async openFileUpload(docs, asama = []) {
+      // docs objesinden direkt URL'yi al (API'den gelen reftexT04 veya transform edilmiş FULLFILENAME)
+      const fileUrl = 
+        docs.FULLFILENAME || 
+        docs.reftexT04 || 
+        docs.refTEXT04 || 
+        docs.url || 
+        docs.filePath;
+      
+      console.log("openFileUpload - docs:", docs);
+      console.log("openFileUpload - fileUrl:", fileUrl);
+      
+      if (!fileUrl) {
+        console.error("Dosya URL'si bulunamadı:", docs);
+        this.$vs.notify({
+          title: "Hata",
+          text: "Dosya URL'si bulunamadı!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+
+      // Dosya tipini belirle
+      const fileExtension = fileUrl
+        .substring(fileUrl.lastIndexOf(".") + 1)
+        .toLowerCase()
+        .trim();
+
+      this.fileUrl = fileUrl;
+      this.filePath = fileUrl;
+      
+      console.log("openFileUpload - fileExtension:", fileExtension);
+      console.log("openFileUpload - fileType will be set to:", 
+        ["jpg", "jpeg", "png", "gif", "bmp", "webp"].includes(fileExtension) ? "image" : 
+        fileExtension === "pdf" ? "pdf" : "other"
+      );
+
+      // Birden fazla resim varsa filtrele (asama listesi için)
       if (asama.EVRAKNO) {
-        dokumanlar = this.asamaListDoc[asama.EVRAKNO].filter((doc) => {
+        const dokumanlar = this.asamaListDoc[asama.EVRAKNO].filter((doc) => {
           return doc.OR_TRNUM == asama.TRNUM;
         });
-      } else {
-        dokumanlar = this.dokumanlar[this.projectRowInfo[0].EVRAKNO].filter(
+        const imageExtensions = [".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp"];
+        this.filteredImages = dokumanlar.filter((item) => {
+          const itemUrl = item.FULLFILENAME || item.reftexT04 || item.refTEXT04 || item.url || item.filePath || "";
+          return imageExtensions.some((ext) =>
+            itemUrl.trim().toLowerCase().endsWith(ext)
+          );
+        });
+      } else if (this.projectRowInfo[0]) {
+        const dokumanlar = this.dokumanlar[this.projectRowInfo[0].EVRAKNO].filter(
           (doc) => {
             return doc.OR_TRNUM == docs.OR_TRNUM;
           }
         );
-      }
-
-      const imageExtensions = [
-        ".png",
-        ".jpg",
-        ".jpeg",
-        ".gif",
-        ".bmp",
-        ".webp",
-      ];
-
-      this.filteredImages = dokumanlar.filter((item) =>
-        imageExtensions.some((ext) =>
-          item.FULLFILENAME.trim().toLowerCase().endsWith(ext)
-        )
-      );
-
-      this.fileUrl = null;
-      this.filePath = null;
-      this.$store.commit("d7kWorkListStore/resetFileUrl");
-      if (asama.EVRAKNO) {
-        await this.$store.dispatch(
-          "d7kWorkListStore/fetchDokumanProject",
-          asama.EVRAKNO
-        );
-      } else {
-        await this.$store.dispatch(
-          "d7kWorkListStore/fetchDokumanProject",
-          this.projectRowInfo[0].EVRAKNO
-        );
-      }
-
-      this.$store
-        .dispatch("teklifToplamaStore/fetchFileUrl", fileName)
-        .then((res) => {
-          this.fileUrl = res;
-          this.filePath = fileName;
-          const fileExtension = fileName
-            .substring(fileName.lastIndexOf(".") + 1)
-            .toLowerCase()
-            .trim();
-          if (["jpg", "jpeg", "png", "gif"].includes(fileExtension)) {
-            this.fileType = "image";
-          } else if (fileExtension === "pdf") {
-            this.fileType = "pdf";
-          } else {
-            this.fileType = "other";
-            window.open(this.fileUrl, "_blank");
-          }
-
-          if (this.fileType == "image" || this.fileType == "pdf") {
-            this.fileUploadPopUp = true;
-          }
+        const imageExtensions = [".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp"];
+        this.filteredImages = dokumanlar.filter((item) => {
+          const itemUrl = item.FULLFILENAME || item.reftexT04 || item.refTEXT04 || item.url || item.filePath || "";
+          return imageExtensions.some((ext) =>
+            itemUrl.trim().toLowerCase().endsWith(ext)
+          );
         });
+      }
+
+      // Dosya tipine göre işlem yap
+      if (["jpg", "jpeg", "png", "gif", "bmp", "webp"].includes(fileExtension)) {
+        this.fileType = "image";
+        this.fileUploadPopUp = true;
+      } else if (fileExtension === "pdf") {
+        this.fileType = "pdf";
+        this.fileUploadPopUp = true;
+      } else {
+        this.fileType = "other";
+        window.open(this.fileUrl, "_blank");
+      }
     },
     async handleFileChange(event, index) {
       if (event.target.files.length > 0) {
+        const file = event.target.files[0];
+        if (!file) return;
+
         this.uploadButton = true;
         this.$vs.loading({
           background: this.backgroundLoading,
@@ -3388,41 +3424,75 @@ export default {
           container: "#uploadButton",
           scale: 0.45,
         });
+
         try {
+          // Klasör ve dosya adı belirleme
+          const folderPath = "ProjeDokumanlari"; // Proje dokümanları klasörü
+          const fileName = `${this.projectRowInfo[0].EVRAKNO}_${index}_${Date.now()}`;
+
+          // FormData ile API'ye gönder
+          const formData = new FormData();
+          formData.append("file", file);
+          formData.append("folderPath", folderPath);
+          formData.append("fileName", fileName);
+
+          // v2/image/UploadImageOther API'sini kullan
+          const response = await this.$http.post(
+            "v2/image/UploadImageOther",
+            formData,
+            {
+              headers: { "Content-Type": "multipart/form-data" },
+            }
+          );
+
+          event.target.value = "";
+          this.uploadButton = false;
+          this.$vs.loading.close("#uploadButton > .con-vs-loading");
+
+          // Response'dan gelen URL'yi kullanarak doküman ekle
+          const dokumanData = {
+            filePath: response.data.url,
+            url: response.data.url,
+          };
+
           await this.$store
-            .dispatch("fileUploadStore/uploadFile", {
-              file: event.target.files[0],
-              appKey: this.projectRowInfo[0].EVRAKNO,
+            .dispatch("d7kWorkListStore/addDokumanProject", {
+              TRNUM: index,
+              EVRAKNO: this.projectRowInfo[0].EVRAKNO,
+              DOKUMAN: dokumanData,
             })
-            .then(async (res) => {
-              event.target.value = "";
-              this.uploadButton = false;
-              this.$vs.loading.close("#uploadButton > .con-vs-loading");
-              await this.$store
-                .dispatch("d7kWorkListStore/addDokumanProject", {
-                  TRNUM: index,
-                  EVRAKNO: this.projectRowInfo[0].EVRAKNO,
-                  DOKUMAN: res,
-                })
-                .then((res) => {
-                  // this.$vs.notify(res)
-                  this.$store.commit("d7kWorkListStore/setDokumanlar", {
-                    TRNUM: index,
-                    EVRAKNO: this.projectRowInfo[0].EVRAKNO,
-                    DOKUMAN: res,
-                    ID: res.data.id,
-                  });
-                })
-                .catch((e) => {
-                  this.$vs.notify(e);
-                });
-              this.$store.dispatch(
-                "d7kWorkListStore/fetchDokumanProject",
-                this.projectRowInfo[0].EVRAKNO
-              );
+            .then((res) => {
+              this.$store.commit("d7kWorkListStore/setDokumanlar", {
+                TRNUM: index,
+                EVRAKNO: this.projectRowInfo[0].EVRAKNO,
+                DOKUMAN: res,
+                ID: res.data.id,
+              });
+              this.$vs.notify({
+                title: "Başarılı",
+                text: "Dosya başarıyla yüklendi.",
+                color: "success",
+                position: "top-center",
+              });
+            })
+            .catch((e) => {
+              this.$vs.notify(e);
             });
+
+          this.$store.dispatch(
+            "d7kWorkListStore/fetchDokumanProject",
+            this.projectRowInfo[0].EVRAKNO
+          );
         } catch (error) {
+          this.uploadButton = false;
+          this.$vs.loading.close("#uploadButton > .con-vs-loading");
           console.error("Upload failed:", error);
+          this.$vs.notify({
+            title: "Hata",
+            text: "Dosya yükleme başarısız!",
+            color: "danger",
+            position: "top-center",
+          });
         }
       }
     },
@@ -3654,10 +3724,7 @@ export default {
         accept: async () => {
           this.dokumanlar[this.projectRowInfo[0].EVRAKNO].forEach((doc) => {
             if (doc.OR_TRNUM == String(TRNUM)) {
-              this.$store.dispatch(
-                "fileUploadStore/deleteFile",
-                doc.FULLFILENAME
-              );
+              // fileUploadStore/deleteFile çağrısı kaldırıldı - diğer silme API'si çalışıyor
               this.$store.dispatch("d7kWorkListStore/deleteSelectedDoc", {
                 ID: doc.TRNUM,
               });
