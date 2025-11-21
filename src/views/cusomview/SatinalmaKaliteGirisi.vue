@@ -102,7 +102,7 @@
     <div class="vx-row mb-5" v-else>
       <div class="vx-col w-full">
         <div class="vx-row">
-          <div class="vx-col w-full lg:w-3/12">
+          <div class="vx-col w-full lg:w-4/12">
             <b-card>
               <h5>
                 <b
@@ -112,7 +112,7 @@
               </h5>
             </b-card>
           </div>
-          <div class="vx-col w-full lg:w-2/12">
+          <div class="vx-col w-full lg:w-3/12">
             <b-card>
               <h5>
                 <b>
@@ -122,7 +122,7 @@
               </h5>
             </b-card>
           </div>
-          <div class="vx-col w-full lg:w-2/12">
+          <div class="vx-col w-full lg:w-3/12">
             <b-card>
               <h5>
                 <b>
@@ -137,7 +137,7 @@
               </h5>
             </b-card>
           </div>
-          <div class="vx-col w-full lg:w-3/12"></div>
+        
           <div class="vx-col w-full lg:w-2/12">
             <vs-button
               color="success"
@@ -153,13 +153,25 @@
         <div class="vx-row mt-3">
           <div class="vx-col w-full lg:w-3/12">
             <b-card>
+              <!-- Arama Alanı -->
+              <div class="mb-3">
+                <b-form-group label="Ad ile Ara:" label-for="search-input">
+                  <b-form-input
+                    id="search-input"
+                    v-model="searchText"
+                    placeholder="Kalite parametresi adı ile arama yapın..."
+                    type="text"
+                    size="sm"
+                  ></b-form-input>
+                </b-form-group>
+              </div>
               <div class="table-container">
                 <b-table
                   :busy="isBusy"
                   class="fixed-height-table"
                   :striped="false"
                   :bordered="true"
-                  :items="kaliteParameters"
+                  :items="filteredKaliteParameters"
                   :fields="kaliteColumns"
                   responsive
                   :sticky-header="stickyHeader"
@@ -643,6 +655,7 @@ export default {
       irsaliyeList: [], // irsaliye kodadsource listesi search
       irsaliyeSatirlari: [], // burası da irsaliye seçilince listesi ??
       kaliteParameters: [],
+      searchText: "", // Arama metni için
       kaliteColumns: [
         {
           key: "KOD",
@@ -657,6 +670,17 @@ export default {
       ],
       selectedRow: null,
     };
+  },
+
+  computed: {
+    filteredKaliteParameters() {
+      if (!this.searchText) {
+        return this.kaliteParameters;
+      }
+      return this.kaliteParameters.filter(item => 
+        item.AD && item.AD.toLowerCase().includes(this.searchText.toLowerCase())
+      );
+    }
   },
 
   methods: {

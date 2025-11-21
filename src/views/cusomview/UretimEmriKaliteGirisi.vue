@@ -10,6 +10,7 @@
           label="Ürün Kod"
         />
       </div>
+  
       <div class="vx-col w-full lg:w-2/12">
         <vs-input
           class="w-full"
@@ -19,8 +20,8 @@
           label="Tezgah"
         />
       </div>
-      <div class="vx-col w-full lg:w-3/12"></div>
-      <div class="vx-col w-full lg:w-3/12">
+      <div class="vx-col w-full lg:w-2/12"></div>
+      <div class="vx-col w-full lg:w-4/12">
         <label>İş Emri Ara</label>
         <v-select
           @input="kodAdSourceCikis"
@@ -53,7 +54,16 @@
       </div>
     </div>
     <div class="vx-row">
-      <div class="vx-col w-full lg:w-10/12"></div>
+      <div class="vx-col w-full lg:w-4/12">
+        <vs-input
+          class="w-full"
+          disabled
+          v-model="uretimAd"
+          style="color: red"
+          label="Ürün Ad"
+        />
+      </div>
+      <div class="vx-col w-full lg:w-6/12"></div>
       <div class="vx-col w-full lg:w-2/12">
         <vs-button
           color="success"
@@ -69,13 +79,25 @@
     <div class="vx-row mt-3">
       <div class="vx-col w-full lg:w-3/12">
         <b-card>
+          <!-- Arama Alanı -->
+          <div class="mb-3">
+            <b-form-group label="Ad ile Ara:" label-for="search-input">
+              <b-form-input
+                id="search-input"
+                v-model="searchText"
+                placeholder="Kalite parametresi adı ile arama yapın..."
+                type="text"
+                size="sm"
+              ></b-form-input>
+            </b-form-group>
+          </div>
           <div class="table-container">
             <b-table
               :busy="isBusy"
               class="fixed-height-table"
               :striped="false"
               :bordered="true"
-              :items="kaliteParameters"
+              :items="filteredKaliteParameters"
               :fields="kaliteColumns"
               responsive
               :sticky-header="stickyHeader"
@@ -480,6 +502,7 @@ export default {
       selectedQuality: null,
       uretimDetay: "",
       uretimKod: "",
+      uretimAd: "",
       tezgah: "",
       //
       QtypeModal0: false,
@@ -514,6 +537,7 @@ export default {
       //
       uretimEmriList: [],
       kaliteParameters: [],
+      searchText: "", // Arama metni için
       kaliteColumns: [
         {
           key: "KOD",
@@ -528,6 +552,18 @@ export default {
       ],
     };
   },
+
+  computed: {
+    filteredKaliteParameters() {
+      if (!this.searchText) {
+        return this.kaliteParameters;
+      }
+      return this.kaliteParameters.filter(item => 
+        item.AD && item.AD.toLowerCase().includes(this.searchText.toLowerCase())
+      );
+    }
+  },
+
   methods: {
     getFilter(deger) {
       const item = this.QtypeRequestList.find(
@@ -929,6 +965,7 @@ export default {
         return;
       }
       this.uretimKod = this.uretimDetay.KOD;
+      this.uretimAd = this.uretimDetay.AD || "";
       this.tezgah = this.uretimDetay.TEZGAH;
       this.isBusy = true;
       this.kriterler1 = {
@@ -963,6 +1000,7 @@ export default {
       this.selectedQuality = null;
       this.QtypeRequestList = [];
       this.uretimKod = "";
+      this.uretimAd = "";
       this.tezgah = "";
       this.dataSource = new DataSource({
         store: new ArrayStore({
