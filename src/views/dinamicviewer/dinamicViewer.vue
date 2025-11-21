@@ -1101,7 +1101,11 @@
       v-if="type == 0 && comp.key == 'StokDevirHizi'"
       :comp="comp"
     />
-
+    <web-satis-siparisleri
+      v-if="type == 0 && comp.key == 'WebSatisSiparisleri'"
+      :comp="comp"
+    />
+ 
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle
       v-if="type == 0 && comp.key == 'B2BKullanicilar'"
@@ -1241,7 +1245,12 @@ export default {
     "yetki-tanimlari": () =>
       import(/*webpackChunkName:"YetkiTanimlari"*/ "../localadmin/roller.vue"),
 
-    // D7K Sayfaları
+    // D7K Sayfaları 
+
+    "web-satis-siparisleri": () =>
+      import(
+        /*webpackChunkName:"WebSatisSiparisleri"*/ "../cusomview/WebSatisSiparisleri.vue"
+      ),
 
     "is-emri-olusturma": () =>
       import(
