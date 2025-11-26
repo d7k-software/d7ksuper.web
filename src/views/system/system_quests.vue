@@ -642,7 +642,7 @@ export default {
         { id: 22, text: "Sorgu Çalıştır Data Yoksa Uyarı Maili Gönder" },
         { id: 23, text: "Hareketler Log Temizle(Son 30 Hariç)" },
         { id: 24, text: "Lisans Süresi Bitiyor Maili Gönder" },
-        { id: 25, text: "Lisans Süresi Uzat" }, 
+        { id: 25, text: "Lisans Durdur" }, 
       ],
       specialTypes: [
         { id: 0, text: "Tekrar Eden" },
