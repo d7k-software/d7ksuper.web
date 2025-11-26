@@ -238,14 +238,14 @@
                           </td>
                           <td>{{ urun.AD }}</td>
                           <td class="text-right">
-                            {{ formatNumber(urun.SF_MIKTAR, 3) }}
+                            {{ formatStok(urun.SF_MIKTAR) }}
                           </td>
                           <td class="text-right">
                             <span
                               v-if="urun.MF_MIKTAR > 0"
                               class="badge badge-info"
                             >
-                              {{ formatNumber(urun.MF_MIKTAR, 3) }}
+                              {{ formatStok(urun.MF_MIKTAR) }}
                               {{ urun.IUNIT }}
                             </span>
                             <span v-else class="text-muted">-</span>
@@ -256,7 +256,7 @@
                             }}</span>
                           </td>
                           <td class="text-right">
-                            {{ formatNumber(urun.OR_FIYAT, 4) }}
+                            {{ formatNumber(urun.OR_FIYAT, 2) }}
                           </td>
                           <td class="text-right">
                             <strong>{{
@@ -303,13 +303,13 @@
                             TOPLAM:
                           </td>
                           <td class="text-right font-weight-bold">
-                            {{ formatNumber(toplamMiktar, 3) }}
+                            {{ formatStok(toplamMiktar) }}
                           </td>
                           <td></td>
                           <td></td>
                           <td></td>
                           <td class="text-right font-weight-bold text-success">
-                            {{ formatNumber(tutar, 4) }} {{ priceUnit }}
+                            {{ formatNumber(tutar, 2) }} {{ priceUnit }}
                           </td>
                           <td colspan="4"></td>
                         </tr>
@@ -519,10 +519,7 @@
                 </p>
               </div>
               <div class="vx-col w-full lg:w-3/12">
-                <h6 class="mb-1 text-muted small">Para Birimi</h6>
-                <p class="mb-0 font-weight-bold">
-                  {{ secilenEvrak.PRICEUNIT }}
-                </p>
+               
               </div>
             </div>
             <div class="vx-row mt-3">
@@ -571,36 +568,36 @@
                     <span v-else class="text-muted">-</span>
                   </td>
                   <td class="text-right">
-                    <span v-if="detay.SF_MIKTAR > 0">{{
-                      formatNumber(detay.SF_MIKTAR, 3)
-                    }}</span>
-                    <span v-else class="text-muted">-</span>
+                    <span >{{
+                      formatStok(detay.SF_MIKTAR) 
+                    }}</span> 
                   </td>
                   <td>
                     <span
                       v-if="detay.SF_SF_UNIT"
                       class="badge badge-secondary"
-                      >{{ detay.SF_SF_UNIT }}</span
-                    >
+                      >{{ detay.SF_SF_UNIT }}
+                      </span  >
                     <span v-else class="text-muted">-</span>
                   </td>
                   <td class="text-right">
-                    <span v-if="detay.OR_FIYAT > 0">{{
-                      formatNumber(detay.OR_FIYAT, 4)
-                    }}</span>
+                    <span v-if="detay.OR_FIYAT > 0">{{  formatNumber(detay.OR_FIYAT, 2)  }} {{detay.PRICEUNIT}}
+                    </span>
                     <span v-else class="text-muted">0,00</span>
                   </td>
                   <td class="text-right">
-                    <strong v-if="detay.OR_TUTAR > 0">{{
-                      formatNumber(detay.OR_TUTAR, 2)
-                    }}</strong>
+                    <strong v-if="detay.OR_TUTAR > 0">
+                      {{ formatNumber(detay.OR_TUTAR, 2) }} {{detay.PRICEUNIT}}
+                    </strong>
                     <span v-else class="text-muted">0,00</span>
                   </td>
                   <td class="text-right">
                     <strong
                       v-if="detay.OR_ISKONTOLU_TUTAR > 0"
                       class="text-success"
-                      >{{ formatNumber(detay.OR_ISKONTOLU_TUTAR, 2) }}</strong
+                      >{{ formatNumber(detay.OR_ISKONTOLU_TUTAR, 2) }} 
+                      {{detay.PRICEUNIT}}
+                      </strong
                     >
                     <span v-else class="text-muted">0,00</span>
                   </td>
@@ -608,8 +605,8 @@
                     <strong
                       v-if="detay.OR_KDVDAHILTUTAR > 0"
                       class="text-primary"
-                      >{{ formatNumber(detay.OR_KDVDAHILTUTAR, 2) }}</strong
-                    >
+                      >{{ formatNumber(detay.OR_KDVDAHILTUTAR, 2) }}  {{detay.PRICEUNIT}}
+                      </strong >
                     <span v-else class="text-muted">0,00</span>
                   </td>
                   <td>{{ formatDate(detay.RTESTARIH) }}</td>
@@ -621,7 +618,7 @@
                     TOPLAM:
                   </td>
                   <td class="text-right font-weight-bold">
-                    {{ formatNumber(toplamDetayMiktar, 3) }}
+                    {{ formatStok(toplamDetayMiktar) }}
                   </td>
                   <td></td>
                   <td></td>
@@ -733,7 +730,7 @@
                       {{ formatStok(urun.STOKMIKTAR) }}
                     </td>
                     <td class="text-right">
-                      {{ formatNumber(urun.OR_FIYAT || 0, 4) }}
+                      {{ formatNumber(urun.OR_FIYAT || 0, 2) }}
                     </td>
                     <td>
                       <span class="badge badge-primary">{{
@@ -1148,6 +1145,7 @@ export default {
       );
     },
     toplamMiktar() {
+      console.log(this.eklenmisUrunler);
       return this.eklenmisUrunler.reduce(
         (sum, u) =>
           sum + parseFloat(u.SF_MIKTAR || 0) + parseFloat(u.MF_MIKTAR || 0),
@@ -1190,10 +1188,8 @@ export default {
       );
     },
     filtrelenmisDetaylar() {
-      // Null/boş KOD ve AD olan kayıtları filtrele
-      return this.evrakDetayVerileri.filter(
-        (detay) => detay.KOD && detay.AD && detay.SF_MIKTAR > 0
-      );
+      // Tüm satırları göster
+      return this.evrakDetayVerileri;
     },
     toplamDetayMiktar() {
       return this.filtrelenmisDetaylar.reduce(
@@ -1210,18 +1206,6 @@ export default {
     toplamDetayKdvDahilTutar() {
       return this.filtrelenmisDetaylar.reduce(
         (sum, detay) => sum + parseFloat(detay.OR_KDVDAHILTUTAR || 0),
-        0
-      );
-    },
-    filtrelenmisDetaylar() {
-      // Null/boş KOD ve AD olan kayıtları filtrele
-      return this.evrakDetayVerileri.filter(
-        (detay) => detay.KOD && detay.AD && detay.SF_MIKTAR > 0
-      );
-    },
-    toplamMiktar() {
-      return this.filtrelenmisDetaylar.reduce(
-        (sum, detay) => sum + parseFloat(detay.SF_MIKTAR || 0),
         0
       );
     },
@@ -1485,8 +1469,7 @@ export default {
           MF_MIKTAR_YUZDE: this.secilenUrunPopup.MF_MIKTAR_YUZDE,
           STOKMIKTAR: this.secilenUrunPopup.STOKMIKTAR,
           IMAGE_URL: this.secilenUrunPopup.IMAGE_URL || "",
-          BEDELSIZ: this.miktarFiyatForm.BEDELSIZ || false,
-          AddingDate: new Date(),
+          BEDELSIZ: this.miktarFiyatForm.BEDELSIZ || false, 
         };
         this.eklenmisUrunler.push(yeniUrun);
       }
@@ -1774,28 +1757,35 @@ export default {
         });
     },
     formatNumber(value, decimals = 2) {
-      if (!value && value !== 0) return "0";
+      if (!value && value !== 0) return "0,00";
       // Para birimi formatı: binlik ayırıcı nokta, ondalık ayırıcı virgül (1.234,56)
       const num = parseFloat(value);
-      if (isNaN(num)) return "0";
+      if (isNaN(num)) return "0,00";
       // Yuvarlama yapmadan göster (truncate)
       const multiplier = Math.pow(10, decimals);
       const truncated = Math.floor(num * multiplier) / multiplier;
       const parts = truncated.toFixed(decimals).split(".");
       const integerPart = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-      const decimalPart = parts[1] || "";
-      if (decimalPart && parseFloat(decimalPart) > 0) {
-        return integerPart + "," + decimalPart;
-      }
-      return integerPart;
+      const decimalPart = parts[1] || "00";
+      return integerPart + "," + decimalPart;
     },
     formatStok(value) {
       if (value === null || value === undefined || value === "") return "0";
       const num = parseFloat(value);
       if (isNaN(num)) return "0";
-      // Stok formatı: virgül yok, sadece nokta ile ondalık, gereksiz sıfırları kaldır
       if (num === 0) return "0";
-      return num.toString().replace(/\.?0+$/, "");
+      // Küsürat varsa göster, yoksa tam sayı (Türkçe format: binlik nokta, ondalık virgül)
+      const isInteger = num % 1 === 0;
+      if (isInteger) {
+        // Tam sayı - sadece binlik ayırıcı
+        return Math.floor(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+      } else {
+        // Küsüratlı - virgülden sonra gereksiz sıfırları kaldır
+        const parts = num.toString().split(".");
+        const integerPart = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        const decimalPart = parts[1] ? parts[1].replace(/0+$/, "") : "";
+        return decimalPart ? integerPart + "," + decimalPart : integerPart;
+      }
     },
 
     // ==========================================
