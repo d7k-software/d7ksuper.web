@@ -519,7 +519,8 @@
                 </p>
               </div>
               <div class="vx-col w-full lg:w-3/12">
-               
+                <h6 class="mb-1 text-muted small">Özel Kod</h6>
+                <p class="mb-0 font-weight-bold">{{ secilenEvrak.SPECODE }}</p>
               </div>
             </div>
             <div class="vx-row mt-3">
@@ -549,6 +550,7 @@
                   <th>Birim</th>
                   <th class="text-right">Birim Fiyat</th>
                   <th class="text-right">Tutar</th>
+                  <th class="text-right">İndirim</th>
                   <th class="text-right">İskontolu Tutar</th>
                   <th class="text-right">KDV Dahil Tutar</th>
                   <th>Tarih</th>
@@ -592,6 +594,12 @@
                     <span v-else class="text-muted">0,00</span>
                   </td>
                   <td class="text-right">
+                    <span v-if="detay.INDIRIM" class="badge badge-warning">
+                      %{{ detay.INDIRIM }}
+                    </span>
+                    <span v-else class="text-muted">-</span>
+                  </td>
+                  <td class="text-right">
                     <strong
                       v-if="detay.OR_ISKONTOLU_TUTAR > 0"
                       class="text-success"
@@ -625,6 +633,7 @@
                   <td class="text-right font-weight-bold text-success">
                     {{ formatNumber(toplamDetayTutar, 2) }}
                   </td>
+                  <td></td>
                   <td class="text-right font-weight-bold text-success">
                     {{ formatNumber(toplamDetayIskontoluTutar, 2) }}
                   </td>
