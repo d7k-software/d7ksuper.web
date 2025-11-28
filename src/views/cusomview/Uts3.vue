@@ -826,6 +826,34 @@
             </div>
           </div>
         </b-tab>
+        <b-tab title="Polivalans" title-link-class="disabled-tab">
+          <div class="vx-row mt-3" v-if="polivalansEvrak">
+            <div class="vx-col w-full md:w-2/12">
+              <vs-button
+                block
+                @click="backButton()"
+                color="dark"
+                class="w-full"
+                size="small"
+                icon-pack="feather"
+                icon="icon-arrow-left"
+              >
+                Geri
+              </vs-button>
+            </div>
+          </div>
+          <div class="vx-row mt-3" v-if="polivalansEvrak">
+            <div class="vx-col w-full">
+              <polivalans
+                :evrak="polivalansEvrak"
+                :mps1="polivalansMps1"
+                :mps2="polivalansMps2"
+                class="mt-2"
+                @some-event="backButton"
+              />
+            </div>
+          </div>
+        </b-tab>
       </b-tabs>
     </div>
     <vs-popup
@@ -1286,6 +1314,15 @@
             >KİTLİ TEZGAHTAKİ İŞİ DURDUR
           </vs-button>
         </div>
+        <div class="vx-col w-full lg:w-2/12 mt-3">
+          <vs-button
+            class="w-full flex items-center justify-center text-center"
+            @click="polivalansAc()"
+            color="dark"
+            style="height: 75px"
+            >POLİVALANS TABLOSU
+          </vs-button>
+        </div>
       </div>
     </vs-popup>
     <vs-popup
@@ -1503,6 +1540,7 @@ import manuelEtiket2 from "./UTS3Component/manuelEtiket2.vue";
 import manuelEtiket3 from "./UTS3Component/manuelEtiket3.vue";
 import etiketislem from "./UTS3Component/etiketislemleri.vue";
 import otonomKontrol from "./UTS3Component/otonomKontrol.vue";
+import polivalans from "./UTS3Component/polivalans.vue";
 export default {
   props: ["comp"],
   components: {
@@ -1513,6 +1551,7 @@ export default {
     malTransfer, // Malzeme transfer
     isListesi, // İş Listesi sayfası
     otonomKontrol, // Otonom Kontrol Sayfası
+    polivalans, // Polivalans Sayfası
     DxCheckBox,
     DxPopup,
     DxScrollView,
@@ -1562,6 +1601,10 @@ export default {
       formEvrak: null,
       formMps1: null,
       formMps2: null,
+      //
+      polivalansEvrak: null,
+      polivalansMps1: null,
+      polivalansMps2: null,
       //
       tezgahPopup: false,
       selectedTezgah: null,
@@ -5511,6 +5554,9 @@ export default {
       this.formMps1 = null;
       this.formMps2 = null;
       this.etiketIslemleriEvrak = null; // Etiket İşlemleri
+      this.polivalansEvrak = null;
+      this.polivalansMps1 = null;
+      this.polivalansMps2 = null;
     },
     async getJobList() {
       if (this.EVRAK.TEZGAH == "") {
@@ -5540,6 +5586,14 @@ export default {
       this.malMps1 = this.MPS1;
       this.malMps2 = this.MPS2;
       this.activeTabIndex = 2;
+    },
+    polivalansAc() {
+      this.butonlarPopup = false;
+      this.polivalansEvrak = this.EVRAK;
+      this.polivalansMps1 = this.MPS1;
+      this.polivalansMps2 = this.MPS2;
+      // Polivalans tab index'ini bul (7. tab olacak - 0'dan başlıyor)
+      this.activeTabIndex = 7;
     },
   },
 };
