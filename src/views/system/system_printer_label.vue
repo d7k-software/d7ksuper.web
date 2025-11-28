@@ -219,6 +219,7 @@
           >
             <vs-select-item value="A4" text="A4" />
             <vs-select-item value="A5" text="A5" />
+            <vs-select-item value="65X40" text="65X40" />
             <vs-select-item value="100X40" text="100X40" />
             <vs-select-item value="100X70" text="100X70" />
             <vs-select-item value="100X80" text="100X80" />
@@ -333,6 +334,7 @@
           >
             <vs-select-item value="A4" text="A4" />
             <vs-select-item value="A5" text="A5" />
+            <vs-select-item value="65X40" text="65X40" />
             <vs-select-item value="100X40" text="100X40" />
             <vs-select-item value="100X70" text="100X70" />
             <vs-select-item value="100X80" text="100X80" />

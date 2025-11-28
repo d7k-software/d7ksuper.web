@@ -614,6 +614,9 @@ export default {
           } else if (ticket.etiketBoyut == "100X40") {
             data.width = 100;
             data.height = 40;
+          } else if (ticket.etiketBoyut == "65X40") {
+            data.width = 65;
+            data.height = 40;
           }
 
           const zpl = etiketReplace(ticket, satirlar[i]);

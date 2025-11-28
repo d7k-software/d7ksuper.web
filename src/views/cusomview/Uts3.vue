@@ -1448,6 +1448,23 @@
     >
       <p class="h4 mb-0" v-if="hata">{{ hata.Hata }}</p>
     </b-modal>
+
+    <!-- Otonom Kontrol Popup -->
+    <vs-popup
+      fullscreen
+      class="holamundo"
+      title="Otonom Kontrol"
+      :active="otonomPopup"
+      button-close-hidden
+    >
+      <otonomKontrol
+        v-if="otonomPopup"
+        :makine="EVRAK"
+        :mps="getOtonomMps()"
+        :degerler="otonomDegerler"
+        @some-event="closeOtonomPopup"
+      />
+    </vs-popup>
   </div>
 </template>
 
@@ -1485,6 +1502,7 @@ import manuelEtiket from "./UTS3Component/manuelEtiket.vue";
 import manuelEtiket2 from "./UTS3Component/manuelEtiket2.vue";
 import manuelEtiket3 from "./UTS3Component/manuelEtiket3.vue";
 import etiketislem from "./UTS3Component/etiketislemleri.vue";
+import otonomKontrol from "./UTS3Component/otonomKontrol.vue";
 export default {
   props: ["comp"],
   components: {
@@ -1494,6 +1512,7 @@ export default {
     manuelEtiket, // Manuel Etiket Sayfası
     malTransfer, // Malzeme transfer
     isListesi, // İş Listesi sayfası
+    otonomKontrol, // Otonom Kontrol Sayfası
     DxCheckBox,
     DxPopup,
     DxScrollView,
@@ -1663,6 +1682,10 @@ export default {
 
       // Tezgah değişme yetkisi
       tezgahChange: 0,
+      // otonom kontrol
+      otonomPopup: false,
+      otonomDegerler: "",
+      otonomMetin:""
     };
   },
   async created() {
@@ -1676,24 +1699,23 @@ export default {
     //this.admin = 1;
     this.tezgahlariGetir();
     this.operatorleriGetir();
-    this.EkranVerileriniGetir();
+    await this.EkranVerileriniGetir();
     this.hatalariGetir();
     this.femBilgisiGetir();
-    this.tezgahDegistirYetki();
+    this.tezgahDegistirYetki();  
   },
   beforeDestroy() {
     // Zamanlayıcıyı iptal et
 
     if (this.timerId) {
-      clearTimeout(this.timerId); // 🔥 doğru timer iptali
-      this.timerId = null; // ayrıca sıfırlamak da iyi olur
+      clearTimeout(this.timerId); //  timer iptali
+      this.timerId = null; //  sıfırla
     }
 
     // Listener'ları temizle
     window.removeEventListener("mousemove", this.updateInteractionTime);
     window.removeEventListener("keydown", this.updateInteractionTime);
     window.removeEventListener("mousedown", this.updateInteractionTime);
-    console.log("Zaman Takibi Kapalı..!");
   },
   mounted() {
     // Herhangi bir kullanıcı etkileşiminde zamanı güncelle
@@ -1705,6 +1727,78 @@ export default {
     this.startTimer();
   },
   methods: {
+    async otonomKontrolMethod() { 
+      if(this.otonomPopup){
+        return;
+      }
+      if (this.EVRAK.TEZGAH != "" && this.EVRAK.TEZGAH != null) {
+        if (this.EVRAK.VRDDEVAM != "1") {
+          return;  
+        }
+        if (this.MPS1.MPSNO != "" && this.MPS1.MPSNO != null) {
+          this.kriterler1 = {
+            metin1: this.EVRAK.TEZGAH,
+            metin2: this.MPS1.MPSNO,
+            metin3: this.EVRAK.VARDIYA,
+            queryKey: "Uts3OtonomBakimKontrol",
+          };
+        } else if (this.MPS2.MPSNO != "" && this.MPS2.MPSNO != null) {
+          this.kriterler1 = {
+            metin1: this.EVRAK.TEZGAH,
+            metin2: this.MPS2.MPSNO,
+            metin3: this.EVRAK.VARDIYA,
+            queryKey: "Uts3OtonomBakimKontrol",
+          };
+        } else {
+          return;
+        }
+      } else { 
+        return;
+      }
+      
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(async (response) => {
+          this.$vs.loading.close();
+
+          var satirlar = JSON.parse(response.data.data.dataJson);
+          if (satirlar.length > 0) { 
+            if (satirlar[0].otonomBakimKnt == 0) { 
+              this.otonomDegerler = satirlar[0].degerler;
+              this.otonomMetin = satirlar[0].mtn;
+              this.otonomPopup = true;   
+            } else {
+              this.otonomDegerler = "";
+              this.otonomMetin = "";
+              this.otonomPopup = false;
+            }
+          }
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
+          });
+        });
+    },
+    getOtonomMps() {
+      // Sorguda kullanılan MPS'i döndür (MPS1.KOD varsa MPS1, yoksa MPS2)
+      if (this.MPS1.KOD != "" && this.MPS1.KOD != null) {
+        return this.MPS1;
+      } else if (this.MPS2.KOD != "" && this.MPS2.KOD != null) {
+        return this.MPS2;
+      }
+      return null;
+    },
+    closeOtonomPopup() {
+      // Otonom kontrol tamamlandığında popup'ı kapat
+      this.otonomPopup = false;
+    },
+
+    //
     async operasyonDurdur() {
       if (this.admin == 1) {
         this.$vs.dialog({
@@ -1804,9 +1898,11 @@ export default {
         if (secondsSinceLastInteraction >= 25) {
           if (this.EVRAK.TEZGAH != "" && this.EVRAK.TEZGAH != null) {
             if (this.activeTabIndex == 0) {
-              this.EkranVerileriniGetir();
-              this.hatalariGetir();
-              this.femBilgisiGetir();
+              if(!this.otonomPopup){
+                this.EkranVerileriniGetir();
+                this.hatalariGetir();
+                this.femBilgisiGetir();
+              } 
             }
           }
         }
@@ -4711,6 +4807,7 @@ export default {
               await this.redUretimMiktarGetir();
               await this.plakaVeriGetir();
               await this.kesimMakineListesiGetir();
+              await this.otonomKontrolMethod();
             }
           }
           this.operatorAdEsle();
