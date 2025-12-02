@@ -131,8 +131,8 @@
                   </div>
                 </div>
               </div>
-              <div class="vx-row mt-3">
-                <div class="vx-col w-full">
+              <div class="vx-row">
+                <div class="vx-col w-full lg:w-6/12">
                   <small>Müşteri</small>
 
                   <vs-select
@@ -146,6 +146,26 @@
                       :value="item.KOD"
                       :text="item.KOD"
                       v-for="(item, index) in musteriListesi"
+                    />
+                  </vs-select>
+                </div>
+                <div
+                  class="vx-col w-full lg:w-6/12"
+                  v-if="gormeYetkisi == true"
+                >
+                  <small>Alt Kod</small>
+
+                  <vs-select
+                    class="w-full"
+                    autocomplete
+                    v-model="seciliAltkod"
+                    :options="altkodlar"
+                  >
+                    <vs-select-item
+                      :key="index"
+                      :value="item.KOD"
+                      :text="item.KOD"
+                      v-for="(item, index) in altkodlar"
                     />
                   </vs-select>
                 </div>
@@ -342,16 +362,23 @@ export default {
       hatalar: [],
       turlerPopup: false,
       prodPopup: false,
+      //
+      altkodlar: [],
+      seciliAltkod: null,
+      gormeYetkisi: false,
     };
   },
   created() {
     this.tezgahStatu =
       (this.makine.TEZGAHKOD || "").substring(0, 3) !== "AMB" ? true : false;
+
+    this.gormeYetkisiKontrol();
     this.adresGetir1();
     this.adresGetir2();
     this.adresGetir3();
     this.musteriGetir();
     this.stokList();
+    this.altkodlarıGetir();
   },
   methods: {
     async onayla() {
@@ -383,25 +410,27 @@ export default {
         return;
       }
 
-      if (this.makine && this.makine.TEZGAHKOD && this.makine.TEZGAHKOD.startsWith("AMB")) {
-      const musteriSecili = !!this.form.musteri;
-      const lokasyonSecili = this.form.adres1 || this.form.adres2 || this.form.adres3;
+      if (
+        this.makine &&
+        this.makine.TEZGAHKOD &&
+        this.makine.TEZGAHKOD.startsWith("AMB")
+      ) {
+        const musteriSecili = !!this.form.musteri;
+        const lokasyonSecili =
+          this.form.adres1 || this.form.adres2 || this.form.adres3;
 
-      if (!musteriSecili || !lokasyonSecili) {
-        this.$vs.notify({
-          title: "Eksik Bilgi",
-          text: "AMB tezgahlarında müşteri ve en az 1 lokasyon seçilmelidir..!",
-          color: "danger",
-          position: "top-center",
-          time: 4000,
-        });
-        return;
-      } 
-    }
+        if (!musteriSecili || !lokasyonSecili) {
+          this.$vs.notify({
+            title: "Eksik Bilgi",
+            text: "AMB tezgahlarında müşteri ve en az 1 lokasyon seçilmelidir..!",
+            color: "danger",
+            position: "top-center",
+            time: 4000,
+          });
+          return;
+        }
+      }
 
-
-
- 
       this.$vs.dialog({
         type: "confirm",
         color: "success",
@@ -437,6 +466,7 @@ export default {
             L1: this.form.adres1,
             L2: this.form.adres2,
             L3: this.form.adres3,
+            ALTKOD: this.seciliAltkod,
           };
 
           var jsonconvert = JSON.stringify(jsonmodel);
@@ -463,6 +493,7 @@ export default {
                   hataKod: "",
                   hataAd: "",
                 };
+                this.seciliAltkod = null;
                 this.$vs.notify({
                   title: "Başarılı",
                   text: "Üretim Bildirimi Başarılı",
@@ -695,7 +726,17 @@ export default {
         });
     },
 
-    // Etiket Aralığı
+    // Etiket Aralığı Uts2AltKodSec
+    async altkodlarıGetir() {
+      this.kriterler1 = {
+        queryKey: "Uts2AltKodSec",
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((res) => {
+          this.altkodlar = JSON.parse(res.data.data.dataJson);
+        });
+    },
     async musteriGetir() {
       this.kriterler1 = {
         queryKey: "Ust2UrtFirmaList",
@@ -795,6 +836,23 @@ export default {
     },
     async cikis() {
       this.$emit("some-event");
+    },
+    async gormeYetkisiKontrol() {
+      var userData = JSON.parse(localStorage.getItem("UserData"));
+      var customerIdCode = userData.companies[0].customerId;
+      this.$http
+        .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
+        .then((cevapYetkisi) => {
+          var yetkiKontrol = cevapYetkisi.data.data;
+          yetkiKontrol.forEach((or) => {
+            if (or.key == "ALTKODALANIGOR") {
+              if (or.value == "EVET") {
+                this.gormeYetkisi = true;
+              }
+            }
+          });
+        });
+      return;
     },
   },
 };
