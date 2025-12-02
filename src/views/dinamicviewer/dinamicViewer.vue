@@ -936,6 +936,12 @@
       v-if="type == 0 && comp.key == 'SiparisMaliyetAnalizi'"
       :comp="comp"
     />
+
+       <siparis-ihtiyac-planlama
+      v-if="type == 0 && comp.key == 'SiparisIhtiyacPlanlama'"
+      :comp="comp"
+    />
+
     <temsilci-degerlendirme-yonetimi
       v-if="type == 0 && comp.key == 'TemsilciDegerlendirmeYonetimi'"
       :comp="comp"
@@ -1403,6 +1409,11 @@ export default {
     "siparis-maliyet-analizi": () =>
       import(
         /*webpackChunkName:"SiparisMaliyetAnalizi"*/ "../cusomview/SiparisMaliyetAnalizi.vue"
+      ),
+
+          "siparis-ihtiyac-planlama": () =>
+      import(
+        /*webpackChunkName:"SiparisIhtiyacPlanlama"*/ "../cusomview/SiparisIhtiyacPlanlama.vue"
       ),
     "plastik-maliyet-hesaplama": () =>
       import(
