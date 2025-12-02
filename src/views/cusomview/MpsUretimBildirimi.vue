@@ -775,7 +775,7 @@ export default {
       etiketServisi.evrakSec(
         "",
         "MMPS10GetStok20E",
-        "GetStok20T",
+        "MpsGetStok20T",
         "",
         "GetStok20TFason",
         "pasif",
@@ -1314,7 +1314,7 @@ export default {
       etiketServisi.evrakSec(
         "",
         "MMPS10GetStok20E",
-        "GetStok20T",
+        "MpsGetStok20T",
         "",
         "GetStok20T_Logolu",
         "pasif",
@@ -1328,7 +1328,7 @@ export default {
       etiketServisi.evrakSec(
         "",
         "MMPS10GetStok20E",
-        "GetStok20T",
+        "MpsGetStok20T",
         "",
         "GetStok20T_Logosuz",
         "pasif",
@@ -1372,10 +1372,8 @@ export default {
         });
 
       return;
-    },
-    //
-    // manuel Etiket Alanı
-
+    }, 
+    // manuel Etiket Alanı 
     async manuelEtiketSelect(row) {
       this.manuelEtiketRow = row;
       var user = JSON.parse(localStorage.getItem("UserData"));

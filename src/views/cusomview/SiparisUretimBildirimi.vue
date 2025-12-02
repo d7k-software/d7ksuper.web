@@ -52,11 +52,10 @@
             </div>
           </div>
         </div>
-
         <div class="vx-col w-full sm:w-3/12">
           <div class="vx-row">
             <div class="vx-col w-full lg:w-6/12">
-              <label>Sipariş No</label>
+              <span>Sipariş No</span>
               <vs-input disabled class="w-full" v-model="STOK40E.EVRAKNO" />
             </div>
             <div class="vx-col w-full lg:w-1/12">
@@ -65,18 +64,18 @@
                 icon="icon-list"
                 icon-pack="feather"
                 class="w-full"
-                style="margin-top: 30px; padding: 15px"
+                style="margin-top: 25px; padding: 18px"
                 @click="sipGetir()"
               ></vs-button>
             </div>
             <div class="vx-col w-full lg:w-5/12">
-              <label>Tarih</label>
+              <span>Tarih</span>
               <vs-input disabled class="w-full" v-model="STOK40E.TARIHG" />
             </div>
           </div>
           <div class="vx-row">
             <div class="vx-col w-full">
-              <label>Müşteri</label>
+              <span>Müşteri</span>
               <vs-input
                 v-model="secilenMusteri.AD"
                 disabled
@@ -87,28 +86,28 @@
           </div>
         </div>
         <div class="vx-col w-full sm:w-7/12">
-          <div class="vx-row w-full" style="margin-top: 5px">
+          <div class="vx-row w-full"  >
             <div class="vx-col sm:w-5/12 w-full">
-              <div class="w-full">
-                <label>Not1</label>
+           
+                <span>Not1</span>
                 <vs-textarea
                   v-model="STOK40E.SIPLEILGILINOTLAR_1"
                   height="90px"
                   class="w-full"
                   disabled
                 />
-              </div>
+             
             </div>
             <div class="vx-col sm:w-5/12 w-full">
-              <div class="w-full">
-                <label>Not2</label>
+               
+                <span>Not2</span>
                 <vs-textarea
                   v-model="STOK40E.SIPLEILGILINOTLAR_2"
                   class="w-full"
                   disabled
                   height="90px"
                 />
-              </div>
+        
             </div>
             <div class="vx-col sm:w-2/12 w-full">
               <div class="vx-row mt-4">
@@ -141,8 +140,7 @@
 
       <div class="vx-row mt-3">
         <div class="vx-col w-full">
-          <DxDataGrid
-            id="gridContainer"
+          <DxDataGrid 
             :data-source="dataSource"
             :columns="columns"
             :show-borders="true"
@@ -474,7 +472,7 @@
         <div class="vx-row" style="z-index: 9 !important">
           <div class="vx-col w-full" style="z-index: 9 !important">
             <DxDataGrid
-              id="gridContainer"
+              
               :data-source="ListSource"
               :show-borders="true"
               :remote-operations="false"
@@ -595,8 +593,7 @@
       >
         <div class="vx-row" style="z-index: 90 !important">
           <div class="vx-col w-full" style="z-index: 90 !important">
-            <DxDataGrid
-              id="gridContainer"
+            <DxDataGrid 
               :data-source="DetaySource"
               :show-borders="true"
               :remote-operations="false"
