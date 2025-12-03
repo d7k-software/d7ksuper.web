@@ -211,7 +211,7 @@
                   </vs-button>
                 </vx-tooltip>
               </div>
-              <div class="vx-col w-full sm:w-3/12">
+              <div class="vx-col w-full sm:w-3/12" v-if="fasonbutonyetkisi == true">
                 <vx-tooltip text="Fason Yazdır" position="top">
                   <vs-button
                     color="warning"
@@ -602,7 +602,8 @@ export default {
   },
   data() {
     return {
-      barkodyetkiBilgisi: "yok",
+      barkodyetkiBilgisi: "yok", 
+      fasonbutonyetkisi: false,
       manuelEtiketYazdir: false,
       dataSource: new DataSource({
         store: new ArrayStore({
@@ -760,6 +761,7 @@ export default {
     this.butonbasmaYetkisi();
     this.manuelYazdirmaYetkisi();
     this.getPersonel();
+    this.fasonbutonbasmaYetkisi();
   },
   computed: {
     toplamMik() {
@@ -1346,6 +1348,24 @@ export default {
           yetkiKontrol.forEach((or) => {
             if (or.key == "BarkodOkutmaAlanıAktif") {
               this.barkodyetkiBilgisi = "var";
+            }
+          });
+        });
+
+      return;
+    },
+    async fasonbutonbasmaYetkisi() {
+      var userData = JSON.parse(localStorage.getItem("UserData"));
+      var customerIdCode = userData.companies[0].customerId;
+      this.$http
+        .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
+        .then((cevapYetkisi) => {
+          var yetkiKontrol = cevapYetkisi.data.data;
+          yetkiKontrol.forEach((or) => {
+            if (or.key == "FasonYazdirGozuksun") {
+              if (or.value == "Evet") {
+                this.fasonbutonyetkisi = true;
+              }
             }
           });
         });
