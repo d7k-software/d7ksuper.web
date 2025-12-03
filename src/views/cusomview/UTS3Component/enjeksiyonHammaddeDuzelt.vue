@@ -1,0 +1,353 @@
+<template>
+  <div class="enjeksiyon-hammadde-container">
+    <div class="vx-row mb-4">
+      <div class="vx-col w-full md:w-2/12">
+        <span>Hammadde 1</span>
+      </div>
+      <div class="vx-col w-full md:w-6/12">
+        <vs-select
+          v-model="hammadde1"
+          class="w-full"
+          placeholder="Seçiniz"
+          autocomplete
+        >
+          <vs-select-item
+            v-for="(hm, idx) in hmList"
+            :key="idx"
+            :value="hm"
+            :text="`${hm.KOD} - ${hm.AD}`"
+          />
+        </vs-select>
+      </div>
+      <div class="vx-col w-full md:w-2/12">
+        <vs-input
+          v-model.number="hammadde1Oran"
+          type="number"
+          placeholder="Oran"
+        />
+      </div>
+      <div class="vx-col w-full md:w-2/12">
+        <vs-button
+          class="w-full"
+          color="warning"
+          type="border"
+          @click="clearHammadde1"
+        >
+          Temizle
+        </vs-button>
+      </div>
+    </div>
+
+    <div class="vx-row">
+      <div class="vx-col w-full md:w-2/12">
+        <span>Hammadde 2</span>
+      </div>
+      <div class="vx-col w-full md:w-6/12">
+        <vs-select
+        autocomplete
+          v-model="hammadde2"
+          class="w-full"
+          placeholder="Seçiniz"
+        >
+          <vs-select-item
+            v-for="(hm, idx) in hmList"
+            :key="`hm2-${idx}`"
+            :value="hm"
+            :text="`${hm.KOD} - ${hm.AD}`"
+          />
+        </vs-select>
+      </div>
+      <div class="vx-col w-full md:w-2/12">
+        <vs-input
+          v-model.number="hammadde2Oran"
+          type="number"
+          placeholder="Oran"
+        />
+      </div>
+      <div class="vx-col w-full md:w-2/12">
+        <vs-button
+          class="w-full"
+          color="warning"
+          type="border"
+          @click="clearHammadde2"
+        >
+          Temizle
+        </vs-button>
+      </div>
+    </div>
+
+    <div class="vx-row mt-4">
+      <div class="vx-col w-full md:w-10/12"></div>
+      <div class="vx-col w-full md:w-2/12">
+        <vs-button
+          class="w-full"
+          color="success"
+          type="filled"
+          :disabled="!canSave"
+          @click="kaydetConfirm"
+        >
+          Kaydet
+        </vs-button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+export default {
+  name: "EnjeksiyonHammaddeDuzelt",
+  props: {
+    evrak: {
+      type: Object,
+      required: true,
+    },
+    mps: {
+      type: Object,
+      required: false,
+    },
+  },
+  data() {
+    return {
+      mpsHammaddeList: [],
+      hmList: [],
+      hammadde1: null,
+      hammadde2: null,
+      hammadde1Oran: null,
+      hammadde2Oran: null,
+    };
+  },
+  async created() {
+    // Uts3EnjMpsHammaddeGetir -> metin1: mps.MPSNO
+    if (this.mps && this.mps.MPSNO) {
+      try {
+        const kriterler1 = {
+          metin1: this.mps.MPSNO,
+          queryKey: "Uts3EnjMpsHammaddeGetir",
+        };
+        const response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          kriterler1
+        );
+        if (response && response.status === 200) {
+          const satirlar = JSON.parse(response.data.data.dataJson);
+          this.mpsHammaddeList = satirlar;
+          console.log("Uts3EnjMpsHammaddeGetir ->", satirlar);
+          this.applyMpsHammaddeDefaults();
+        }
+      } catch (error) {
+        console.error("Uts3EnjMpsHammaddeGetir hata:", error);
+      }
+    }
+
+    // Uts3GetHmList -> metin1: evrak.TEZGAH
+    if (this.evrak && this.evrak.TEZGAH) {
+      try {
+        const kriterler2 = {
+          metin1: this.evrak.TEZGAH,
+          queryKey: "Uts3GetHmList",
+        };
+        const response2 = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          kriterler2
+        );
+        if (response2 && response2.status === 200) {
+          const satirlar2 = JSON.parse(response2.data.data.dataJson);
+          this.hmList = satirlar2;
+          console.log("Uts3GetHmList ->", satirlar2);
+          this.applyMpsHammaddeDefaults();
+        }
+      } catch (error) {
+        console.error("Uts3GetHmList hata:", error);
+      }
+    }
+  },
+  methods: {
+    applyMpsHammaddeDefaults() {
+      // Her iki liste de dolu olmadan çalıştırma 
+      if (
+        !this.mpsHammaddeList ||
+        this.mpsHammaddeList.length === 0 ||
+        !this.hmList ||
+        this.hmList.length === 0
+      ) {
+        return;
+      }
+
+      const findHammaddeInList = (kod) => {
+        const targetKod = (kod || "").trim();
+        if (!targetKod) return null;
+        return this.hmList.find(
+          (hm) => (hm.KOD || "").trim() === targetKod
+        );
+      };
+
+      // 1 satır dönerse: Hammadde 1 + oran
+      const first = this.mpsHammaddeList[0];
+      if (first) {
+        const hm1 = findHammaddeInList(first.KOD);
+        this.hammadde1 = hm1 || null;
+        this.hammadde1Oran =
+          first.ORAN !== undefined && first.ORAN !== null ? first.ORAN : null;
+      }
+
+      // 2 satır dönerse: Hammadde 1 ve 2 + oranları
+      const second = this.mpsHammaddeList[1];
+      if (second) {
+        const hm2 = findHammaddeInList(second.KOD);
+        this.hammadde2 = hm2 || null;
+        this.hammadde2Oran =
+          second.ORAN !== undefined && second.ORAN !== null ? second.ORAN : null;
+      } else {
+        // İkinci satır yoksa 2. hammaddeyi temizle
+        this.hammadde2 = null;
+        this.hammadde2Oran = null;
+      }
+    },
+    clearHammadde1() {
+      this.hammadde1 = null;
+      this.hammadde1Oran = null;
+    },
+    clearHammadde2() {
+      this.hammadde2 = null;
+      this.hammadde2Oran = null;
+    },
+    kaydetConfirm() {
+      if (!this.canSave) return;
+
+      this.$vs.dialog({
+        type: "confirm",
+        color: "success",
+        title: "Onay",
+        text: "Enjeksiyon hammadde düzeltme işlemini yapmak istediğinize emin misiniz?",
+        acceptText: "Evet",
+        cancelText: "Vazgeç",
+        accept: () => {
+          this.kaydet();
+        },
+      });
+    },
+    async kaydet() {
+      // Validasyon
+      const errors = [];
+
+      const oran1 = this.hammadde1Oran || 0;
+      const oran2 = this.hammadde2Oran || 0;
+      const toplam = oran1 + oran2;
+
+      if (!this.hammadde1 && !this.hammadde2) {
+        errors.push("En az bir hammadde seçmelisiniz.");
+      }
+
+      if (this.hammadde1 && (this.hammadde1Oran == null || this.hammadde1Oran === "")) {
+        errors.push("Hammadde 1 için oran girilmelidir.");
+      }
+
+      if (!this.hammadde1 && (this.hammadde1Oran != null && this.hammadde1Oran !== "")) {
+        errors.push("Hammadde 1 oranı girilmiş, lütfen kod seçiniz veya oranı temizleyin.");
+      }
+
+      if (this.hammadde2 && (this.hammadde2Oran == null || this.hammadde2Oran === "")) {
+        errors.push("Hammadde 2 için oran girilmelidir.");
+      }
+
+      if (!this.hammadde2 && (this.hammadde2Oran != null && this.hammadde2Oran !== "")) {
+        errors.push("Hammadde 2 oranı girilmiş, lütfen kod seçiniz veya oranı temizleyin.");
+      }
+
+      if (toplam !== 100) {
+        errors.push("Oranların toplamı 100 olmalıdır.");
+      }
+
+      if (errors.length > 0) {
+        this.$vs.dialog({
+          title: "Uyarı",
+          text: errors.join("\\n"),
+          color: "warning",
+          acceptText: "Tamam",
+        });
+        return;
+      }
+
+      const kod1 = this.hammadde1 ? (this.hammadde1.KOD || "").trim() : "";
+      const kod2 = this.hammadde2 ? (this.hammadde2.KOD || "").trim() : "";
+
+      const jsonmodel = {
+        MPSNO: this.mps && this.mps.MPSNO ? this.mps.MPSNO : "",
+        KOD1: kod1,
+        ORAN1: oran1,
+        KOD2: kod2,
+        ORAN2: oran2,
+      };
+
+      const jsonconvert = JSON.stringify(jsonmodel);
+      const request = {
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
+        JsonParams: jsonconvert,
+        MacroKey: "Uts3EnjHammaddeDuzelt",
+      };
+
+      try {
+        this.$vs.loading();
+        const response = await this.$http.post("Com/RunMacroWithAuth", request);
+        this.$vs.loading.close();
+        if (response && response.data && response.data.succeeded === false) {
+          this.$vs.dialog({
+            color: "danger",
+            title: "Makro Hatası",
+            text: response.data.message || "İşlem sırasında hata oluştu.",
+            acceptText: "Kapat",
+          });
+          return;
+        }
+
+        this.$vs.notify({
+          title: "Başarılı",
+          text: "Enjeksiyon hammadde düzeltme işlemi tamamlandı.",
+          color: "success",
+          position: "top-center",
+        });
+      } catch (e) {
+        this.$vs.loading.close();
+        this.$vs.notify({
+          title: "Hata",
+          text: "Makro çağrısı sırasında hata oluştu.",
+          color: "danger",
+          position: "top-center",
+        });
+      }
+    },
+  },
+  computed: {
+    canSave() {
+      const hasHm1 = !!this.hammadde1;
+      const hasHm2 = !!this.hammadde2;
+      const oran1 = this.hammadde1Oran || 0;
+      const oran2 = this.hammadde2Oran || 0;
+
+      // En az bir hammadde seçilmiş olmalı
+      if (!hasHm1 && !hasHm2) return false;
+
+      // Kod seçilmişse oran zorunlu
+      if (hasHm1 && (this.hammadde1Oran == null || this.hammadde1Oran === "")) return false;
+      if (hasHm2 && (this.hammadde2Oran == null || this.hammadde2Oran === "")) return false;
+
+      // Oran girilmişse kod seçili olmalı
+      if (!hasHm1 && (this.hammadde1Oran != null && this.hammadde1Oran !== "")) return false;
+      if (!hasHm2 && (this.hammadde2Oran != null && this.hammadde2Oran !== "")) return false;
+
+      // Toplam 100 olmalı
+      if (oran1 + oran2 !== 100) return false;
+
+      return true;
+    },
+  },
+};
+</script>
+
+<style scoped>
+.enjeksiyon-hammadde-container {
+  padding: 20px;
+}
+</style>
+

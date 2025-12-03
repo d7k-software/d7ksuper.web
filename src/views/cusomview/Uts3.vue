@@ -854,6 +854,33 @@
             </div>
           </div>
         </b-tab>
+        <b-tab title="Enjeksiyon Hammadde Düzelt" title-link-class="disabled-tab">
+          <div class="vx-row mt-3" v-if="enjeksiyonHammaddeDuzeltEvrak">
+            <div class="vx-col w-full md:w-2/12">
+              <vs-button
+                block
+                @click="backButton()"
+                color="dark"
+                class="w-full"
+                size="small"
+                icon-pack="feather"
+                icon="icon-arrow-left"
+              >
+                Geri
+              </vs-button>
+            </div>
+          </div>
+          <div class="vx-row mt-3" v-if="enjeksiyonHammaddeDuzeltEvrak">
+            <div class="vx-col w-full">
+              <enjeksiyonHammaddeDuzelt
+                :evrak="enjeksiyonHammaddeDuzeltEvrak"
+                :mps="getEnjeksiyonMps()"
+                class="mt-2"
+                @some-event="backButton"
+              />
+            </div>
+          </div>
+        </b-tab>
       </b-tabs>
     </div>
     <vs-popup
@@ -1323,6 +1350,15 @@
             >POLİVALANS TABLOSU
           </vs-button>
         </div>
+        <div class="vx-col w-full lg:w-2/12 mt-3">
+          <vs-button
+            class="w-full flex items-center justify-center text-center"
+            @click="enjeksiyonHammaddeDuzeltAc()"
+            color="dark"
+            style="height: 75px"
+            >ENJEKSİYON HAMMADDE DÜZELT
+          </vs-button>
+        </div>
       </div>
     </vs-popup>
     <vs-popup
@@ -1541,6 +1577,7 @@ import manuelEtiket3 from "./UTS3Component/manuelEtiket3.vue";
 import etiketislem from "./UTS3Component/etiketislemleri.vue";
 import otonomKontrol from "./UTS3Component/otonomKontrol.vue";
 import polivalans from "./UTS3Component/polivalans.vue";
+import enjeksiyonHammaddeDuzelt from "./UTS3Component/enjeksiyonHammaddeDuzelt.vue";
 export default {
   props: ["comp"],
   components: {
@@ -1552,6 +1589,7 @@ export default {
     isListesi, // İş Listesi sayfası
     otonomKontrol, // Otonom Kontrol Sayfası
     polivalans, // Polivalans Sayfası
+    enjeksiyonHammaddeDuzelt, // Enjeksiyon Hammadde Düzelt Sayfası
     DxCheckBox,
     DxPopup,
     DxScrollView,
@@ -1582,6 +1620,7 @@ export default {
     return {
       user: null,
       admin: 0, //1 ise Admin 0 ise Değil
+      urtAdmin: 0, //1 ise URT Admin 0 ise Değil
       superUserDesc: "",
       lastInteractionTime: Date.now(),
       timerId: null,
@@ -1605,6 +1644,8 @@ export default {
       polivalansEvrak: null,
       polivalansMps1: null,
       polivalansMps2: null,
+      //
+      enjeksiyonHammaddeDuzeltEvrak: null,
       //
       tezgahPopup: false,
       selectedTezgah: null,
@@ -1737,8 +1778,9 @@ export default {
     var admKontrol = await this.adminKontrol();
     if (admKontrol.length > 0) {
       this.admin = admKontrol[0].ISADMIN;
+      this.urtAdmin = admKontrol[0].URTADMIN;
     }
-    // console.log(this.admin);
+     console.log(this.admin);
     //this.admin = 1;
     this.tezgahlariGetir();
     this.operatorleriGetir();
@@ -5557,6 +5599,7 @@ export default {
       this.polivalansEvrak = null;
       this.polivalansMps1 = null;
       this.polivalansMps2 = null;
+      this.enjeksiyonHammaddeDuzeltEvrak = null;
     },
     async getJobList() {
       if (this.EVRAK.TEZGAH == "") {
@@ -5594,6 +5637,65 @@ export default {
       this.polivalansMps2 = this.MPS2;
       // Polivalans tab index'ini bul (7. tab olacak - 0'dan başlıyor)
       this.activeTabIndex = 7;
+    },
+    getEnjeksiyonMps() {
+      // Önce MPS1 doluysa onu, değilse MPS2'yi döndür
+      if (this.MPS1 && this.MPS1.MPSNO && this.MPS1.MPSNO !== "") {
+        return this.MPS1;
+      }
+      if (this.MPS2 && this.MPS2.MPSNO && this.MPS2.MPSNO !== "") {
+        return this.MPS2;
+      }
+      return null;
+    },
+    enjeksiyonHammaddeDuzeltAc() {
+      if (!this.EVRAK.TEZGAH.startsWith("EN"))
+      {
+        this.$vs.dialog({
+          title: "Uyarı",
+          text: `${this.EVRAK.TEZGAH} tezgahı için bu özellik çalışmıyor.`,
+          color: "warning",
+          acceptText: "Tamam",
+        });
+        return;
+      }
+      // İş aktif mi kontrol et
+      if (!this.EVRAK || !this.EVRAK.TEZGAH || this.EVRAK.TEZGAH === "") {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "İş aktif değil. Lütfen önce bir tezgah seçiniz.",
+          color: "warning",
+          position: "top-center",
+        });
+        this.butonlarPopup = false;
+        return;
+      }
+      if(this.EVRAK.VRDDEVAM != "1")
+      {
+        this.$vs.dialog({
+          title: "Uyarı",
+          text: "İş aktif değil.",
+          color: "warning",
+          acceptText: "Tamam",
+        });
+        this.butonlarPopup = false;
+        return;
+      }
+      if (this.urtAdmin == 0 && this.admin == 0)
+      {
+        this.$vs.dialog({
+          title: "Uyarı",
+          text: "Bu özellik sadece Admin ve URT Admin'ler için çalışır.",
+          color: "warning",
+          acceptText: "Tamam",
+        });
+        return;
+      }
+
+      this.butonlarPopup = false;
+      this.enjeksiyonHammaddeDuzeltEvrak = this.EVRAK;
+      // Enjeksiyon Hammadde Düzelt tab index'ini bul (8. tab olacak - 0'dan başlıyor)
+      this.activeTabIndex = 8;
     },
   },
 };
