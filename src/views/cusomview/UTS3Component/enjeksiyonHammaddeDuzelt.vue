@@ -77,7 +77,17 @@
     </div>
 
     <div class="vx-row mt-4">
-      <div class="vx-col w-full md:w-10/12"></div>
+      <div class="vx-col w-full md:w-6/12"></div>
+      <div class="vx-col w-full md:w-4/12">
+        <vs-button
+          class="w-full"
+          color="warning"
+          type="filled" 
+          @click="urunAgaciHammaddeGetir"
+        >
+          Ürün Ağacından Hammadde Getir
+        </vs-button>
+      </div>
       <div class="vx-col w-full md:w-2/12">
         <vs-button
           class="w-full"
@@ -117,6 +127,7 @@ export default {
     };
   },
   async created() {
+     
     // Uts3EnjMpsHammaddeGetir -> metin1: mps.MPSNO
     if (this.mps && this.mps.MPSNO) {
       try {
@@ -131,7 +142,7 @@ export default {
         if (response && response.status === 200) {
           const satirlar = JSON.parse(response.data.data.dataJson);
           this.mpsHammaddeList = satirlar;
-          console.log("Uts3EnjMpsHammaddeGetir ->", satirlar);
+        
           this.applyMpsHammaddeDefaults();
         }
       } catch (error) {
@@ -152,8 +163,7 @@ export default {
         );
         if (response2 && response2.status === 200) {
           const satirlar2 = JSON.parse(response2.data.data.dataJson);
-          this.hmList = satirlar2;
-          console.log("Uts3GetHmList ->", satirlar2);
+          this.hmList = satirlar2; 
           this.applyMpsHammaddeDefaults();
         }
       } catch (error) {
@@ -345,6 +355,128 @@ export default {
         this.$vs.dialog({
           title: "Hata",
           text: e.message || "Makro çağrısı sırasında hata oluştu.",
+          color: "danger",
+          acceptText: "Tamam",
+        });
+      }
+    },
+    async urunAgaciHammaddeGetir() {
+      // Uts3EnjBomHammaddeGetir -> metin1: mps.KOD
+      if (!this.mps || !this.mps.KOD) {
+        this.$vs.dialog({
+          title: "Uyarı",
+          text: "Ürün ağacından hammadde getirmek için MPS kaydı bulunamadı.",
+          color: "warning",
+          acceptText: "Tamam",
+        });
+        return;
+      }
+
+      // Hammadde listesi (hmList) henüz yüklenmediyse uyar
+      if (!this.hmList || this.hmList.length === 0) {
+        this.$vs.dialog({
+          title: "Uyarı",
+          text: "Hammadde listesi yüklenemedi. Lütfen sayfayı yenileyin veya tekrar deneyin.",
+          color: "warning",
+          acceptText: "Tamam",
+        });
+        return;
+      }
+
+      const kriterler = {
+        metin1: this.mps.KOD,
+        queryKey: "Uts3EnjBomHammaddeGetir",
+      };
+
+      try {
+        this.$vs.loading();
+
+        const response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          kriterler
+        );
+
+        if (!response || response.status !== 200) {
+          throw new Error("Sunucudan geçerli bir cevap alınamadı.");
+        }
+
+        const satirlar = JSON.parse(
+          (response.data &&
+            response.data.data &&
+            response.data.data.dataJson) ||
+            "[]"
+        );
+
+        // Boş dönerse: Hammadde 1 ve 2 + oranlarını temizle
+        if (!satirlar || satirlar.length === 0) {
+          this.clearHammadde1();
+          this.clearHammadde2();
+
+          this.$vs.loading.close();
+          this.$vs.notify({
+            color: "warning",
+            title: "Bilgi..",
+            text: "Ürün ağacında hammadde bulunamadı.",
+            position: "top-center",
+          });
+          return;
+        }
+
+        const findHammaddeInList = (kod) => {
+          const targetKod = (kod || "").trim();
+          if (!targetKod) return null;
+          return this.hmList.find(
+            (hm) => (hm.KOD || "").trim() === targetKod
+          );
+        };
+
+        // 1. satır: sadece Hammadde 1
+        const first = satirlar[0];
+        if (first) {
+          const hm1 = findHammaddeInList(first.KOD);
+          this.hammadde1 = hm1 || null;
+          this.hammadde1Oran =
+            first.ORAN !== undefined && first.ORAN !== null
+              ? first.ORAN
+              : null;
+        } else {
+          this.clearHammadde1();
+        }
+
+        // 2. satır varsa: Hammadde 2, yoksa temizle
+        const second = satirlar[1];
+        if (second) {
+          const hm2 = findHammaddeInList(second.KOD);
+          this.hammadde2 = hm2 || null;
+          this.hammadde2Oran =
+            second.ORAN !== undefined && second.ORAN !== null
+              ? second.ORAN
+              : null;
+        } else {
+          this.clearHammadde2();
+        }
+
+        this.$vs.loading.close();
+        this.$vs.notify({
+          color: "success",
+          title: "Başarılı..",
+          text: "Ürün ağacından hammadde bilgileri getirildi.",
+          position: "top-center",
+        });
+
+        // 2 satırdan fazlası gelirse sadece ilk iki satır kullanılıyor,
+        // diğer satırlar şu an için önemsenmiyor (istem gereği).
+      } catch (error) {
+        console.error("Uts3EnjBomHammaddeGetir hata:", error);
+        this.$vs.loading.close();
+        this.$vs.dialog({
+          title: "Hata",
+          text:
+            (error.response &&
+              error.response.data &&
+              error.response.data.message) ||
+            error.message ||
+            "Ürün ağacından hammadde getirilirken hata oluştu.",
           color: "danger",
           acceptText: "Tamam",
         });
