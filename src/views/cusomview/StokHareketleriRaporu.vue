@@ -248,6 +248,14 @@ export default {
           format: "dd/MM/yyyy",
           caption: "Tarih",
         },
+                {
+          visibleIndex: 2,
+          dataField: "SAAT",
+          name: "SAAT",
+          dataType: "string",
+          visible: true,
+          caption: "Saat",
+        },
         {
           visibleIndex: 3,
           dataField: "EVRAKNO",
