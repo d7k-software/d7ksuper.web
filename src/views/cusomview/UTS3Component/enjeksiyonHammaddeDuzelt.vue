@@ -289,31 +289,64 @@ export default {
 
       try {
         this.$vs.loading();
-        const response = await this.$http.post("Com/RunMacroWithAuth", request);
-        this.$vs.loading.close();
-        if (response && response.data && response.data.succeeded === false) {
-          this.$vs.dialog({
-            color: "danger",
-            title: "Makro Hatası",
-            text: response.data.message || "İşlem sırasında hata oluştu.",
-            acceptText: "Kapat",
-          });
-          return;
-        }
+        await this.$http
+          .post("Com/RunMacroWithAuth", request)
+          .then((response0) => {
+            const response = JSON.parse(response0.data.data);
 
-        this.$vs.notify({
-          title: "Başarılı",
-          text: "Enjeksiyon hammadde düzeltme işlemi tamamlandı.",
-          color: "success",
-          position: "top-center",
-        });
+            if (response.result == true) {
+              this.$vs.loading.close();
+
+              // sonuc alanı varsa 0/1 kontrol et
+              if (response.data && typeof response.data.sonuc !== "undefined") {
+                if (response.data.sonuc == 0) {
+                  this.$vs.dialog({
+                    color: "danger",
+                    title: "Hata..",
+                    text: response.message || "İşlem sırasında hata oluştu.",
+                    acceptText: "Tamam",
+                  });
+                  return;
+                }
+              }
+
+              this.$vs.notify({
+                color: "success",
+                title: "Başarılı..",
+                text: "İşlem başarılı oldu.",
+                position: "top-center",
+              });
+            } else {
+              this.$vs.loading.close();
+              this.$vs.dialog({
+                color: "danger",
+                title: "Hata..",
+                text: response.message || "İşlem sırasında hata oluştu.",
+                acceptText: "Tamam",
+              });
+            }
+          })
+          .catch((error) => {
+            this.$vs.loading.close();
+            this.$vs.dialog({
+              title: "Hata",
+              text:
+                (error.response &&
+                  error.response.data &&
+                  error.response.data.message) ||
+                error.message ||
+                "Makro çağrısı sırasında hata oluştu.",
+              color: "danger",
+              acceptText: "Tamam",
+            });
+          });
       } catch (e) {
         this.$vs.loading.close();
-        this.$vs.notify({
+        this.$vs.dialog({
           title: "Hata",
-          text: "Makro çağrısı sırasında hata oluştu.",
+          text: e.message || "Makro çağrısı sırasında hata oluştu.",
           color: "danger",
-          position: "top-center",
+          acceptText: "Tamam",
         });
       }
     },
