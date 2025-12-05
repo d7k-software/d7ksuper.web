@@ -1012,6 +1012,12 @@ export default {
       this.companys = await services.get("Company/GetCompany", this);
     },
     async deleteQuery() {
+      notify(
+        "Macro Silmek Geçici olarak Devre Dışı Bırakıldı...",
+        "success",
+        1500
+      );
+      return;
       this.$vs.loading();
       await services.get("NewMacro/DeleteMacro/" + this.selectedQuery.id, this);
       notify("Makro Başarıyla Silindi", "success", 1500);

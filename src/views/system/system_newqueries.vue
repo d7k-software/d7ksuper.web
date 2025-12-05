@@ -1555,6 +1555,12 @@ export default {
       this.companys = await services.get("Company/GetCompany", this);
     },
     async deleteQuery() {
+      notify(
+        "Sorgu Silmek Geçici olarak Devre Dışı Bırakıldı...",
+        "success",
+        1500
+      );
+      return;
       this.$vs.loading();
       await services.get("Query/DeleteQuery/" + this.selectedQuery.id, this);
       notify("Sorgu Başarıyla Silindi", "success", 1500);
