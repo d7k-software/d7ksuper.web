@@ -1503,24 +1503,29 @@
       </div>
     </vs-popup>
 
-    <b-modal
-      id="tek-hata-modal"
-      ref="tekHataModal"
-      size="xl"
+    <vs-popup 
+      fullscreen
+      class="holamundo"
       title="HATA"
-      button-size="xl"
-      ok-only
-      ok-title="TAMAM"
-      ok-variant="danger"
-      centered
-      no-close-on-backdrop
-      no-close-on-esc
-      hide-header-close
-      @ok="handleHataOnayla"
-      body-class="bg-danger text-white text-center font-weight-bold"
+      :active="tekHataModalActive"  
+      button-close-hidden
     >
-      <p class="h4 mb-0" v-if="hata">{{ hata.Hata }}</p>
-    </b-modal>
+      <div 
+        class="bg-danger text-white text-center font-weight-bold" 
+        style="padding: 20px;"
+        @click.stop
+      >
+        <p class="h4 mb-4" v-if="hata">{{ hata.Hata }}</p>
+        <vs-button
+          color="success"
+          size="xl"
+          class="mt-4"
+          @click="handleHataOnayla"
+        >
+          TAMAM
+        </vs-button>
+      </div>
+    </vs-popup>
 
     <!-- Otonom Kontrol Popup -->
     <vs-popup
@@ -1757,6 +1762,7 @@ export default {
       makineParametreleriList: [],
       makineParametreleriPopup: false,
       hata: null,
+      tekHataModalActive: false,
       // fem alanı
       femModel: {
         sonuc: 0,
@@ -2017,11 +2023,11 @@ export default {
 
           var satirlar = JSON.parse(response.data.data.dataJson);
           if (satirlar.length > 0) {
-            this.$refs.tekHataModal.hide(); // önce varsa kapat
+            this.tekHataModalActive = false; // önce varsa kapat
 
             this.hata = satirlar[0];
             this.$nextTick(() => {
-              this.$refs.tekHataModal.show();
+              this.tekHataModalActive = true;
             });
           }
         })
@@ -2035,7 +2041,9 @@ export default {
           });
         });
     },
+   
     handleHataOnayla() {
+      this.tekHataModalActive = false;
       this.kriterler1 = {
         metin1: this.hata.Id.toString(),
         queryKey: "Uts3HataBildirimiUpdate",
