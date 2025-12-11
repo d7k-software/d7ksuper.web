@@ -4,10 +4,22 @@
       <vs-card class="w-full">
         <div slot="header">
           <div class="vx-row align-items-center w-full">
-            <div class="vx-col w-full md:w-3/12">
+            <div class="vx-col w-full md:w-2/12">
               <h5 class="mb-0">Müşteri Listesi</h5>
             </div>
-            <div class="vx-col w-full md:w-6/12 d-flex justify-content-center">
+            <div class="vx-col w-full md:w-2/12">
+              <vs-select
+                v-model="selectedBrandType"
+                class="w-full"
+                placeholder="Marka Seç"
+                autocomplete 
+              >
+                <vs-select-item :value="null" text="Tüm Markalar" />
+                <vs-select-item :value="0" text="D7K" />
+                <vs-select-item :value="1" text="Diji" />
+              </vs-select>
+            </div>
+            <div class="vx-col w-full md:w-5/12 d-flex justify-content-center">
               <input
                 v-model="searchText"
                 type="text"
@@ -49,6 +61,7 @@
               >
                 <tr>
                   <th style="width: 60px">Id</th>
+                  <th style="width: 100px">Marka</th>
                   <th style="width: 120px">Logo</th>
                   <th style="width: 130px">Müşteri Kodu</th>
                   <th style="width: 150px">Müşteri Adı</th>
@@ -63,6 +76,10 @@
               <tbody>
                 <tr v-for="(row, idx) in filteredCustomers" :key="idx">
                   <td>{{ row.id }}</td>
+                  <td>
+                    <span v-if="row.brandType === 1" class="badge bg-primary text-white" style="font-size: 14px; padding: 6px 12px;">Diji</span>
+                    <span v-else class="badge bg-danger text-white" style="font-size: 14px; padding: 6px 12px;">D7K</span>
+                  </td>
                   <td>
                     <img
                       :src="row.logoUrl"
@@ -89,6 +106,7 @@
                   </td>
                   <td>
                     <button
+                      v-if="row.brandType === 1"
                       class="btn btn-danger btn-sm"
                       @click="deleteCustomer(row)"
                       title="Sil"
@@ -607,6 +625,7 @@ export default {
       showCreateModal: false,
       showDeleteModal: false,
       searchText: "",
+      selectedBrandType: null,
       roller: [],
       selectedCustomerForDelete: null,
       deletePassword: "",
@@ -1025,16 +1044,26 @@ export default {
       );
     },
     filteredCustomers() {
-      if (!this.searchText || this.searchText.trim() === "")
-        return this.customers;
-      const q = this.searchText.toLowerCase();
-      return (this.customers || []).filter((c) => {
-        return (
-          (c.caption && c.caption.toLowerCase().includes(q)) ||
-          (c.customerCode && c.customerCode.toLowerCase().includes(q)) ||
-          (c.email && c.email.toLowerCase().includes(q))
-        );
-      });
+      let filtered = this.customers || [];
+      
+      // Marka filtresi
+      if (this.selectedBrandType !== null) {
+        filtered = filtered.filter((c) => c.brandType === this.selectedBrandType);
+      }
+      
+      // Arama filtresi
+      if (this.searchText && this.searchText.trim() !== "") {
+        const q = this.searchText.toLowerCase();
+        filtered = filtered.filter((c) => {
+          return (
+            (c.caption && c.caption.toLowerCase().includes(q)) ||
+            (c.customerCode && c.customerCode.toLowerCase().includes(q)) ||
+            (c.email && c.email.toLowerCase().includes(q))
+          );
+        });
+      }
+      
+      return filtered;
     },
   },
   mounted() {
