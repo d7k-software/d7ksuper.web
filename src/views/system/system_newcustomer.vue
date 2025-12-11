@@ -57,6 +57,7 @@
                   <th>Açıklama</th>
                   <th style="width: 100px">Aktif</th>
                   <th style="width: 135px">Oturum Sınırı</th>
+                  <th style="width: 100px">İşlemler</th>
                 </tr>
               </thead>
               <tbody>
@@ -85,6 +86,15 @@
                       >✓ Açık</span
                     >
                     <span v-else class="text-danger">✗ Kapalı</span>
+                  </td>
+                  <td>
+                    <button
+                      class="btn btn-danger btn-sm"
+                      @click="deleteCustomer(row)"
+                      title="Sil"
+                    >
+                      <i class="fas fa-trash"></i> Sil
+                    </button>
                   </td>
                 </tr>
               </tbody>
@@ -243,16 +253,16 @@
               </div>
               <div class="vx-col w-full md:w-1/5">
                 <label class="form-label"
-                  >Platform <span class="text-danger">*Zorunlu</span></label
+                  >Marka <span class="text-danger">*Zorunlu</span></label
                 >
                 <vs-select
-                  v-model="newCustomer.Platform"
+                  v-model="newCustomer.BrandType"
                   class="w-full"
                   placeholder="Seçiniz"
                   autocomplete
                 >
-                  <vs-select-item value="D7K" text="D7K" />
-                  <vs-select-item value="Diji" text="Diji" />
+                  <vs-select-item :value="0" text="D7K" />
+                  <vs-select-item :value="1" text="Diji" />
                 </vs-select>
               </div>
               <div class="vx-col w-full md:w-1/5">
@@ -260,7 +270,7 @@
                 <input
                   v-model="newCustomer.NewDbName"
                   class="form-control"
-                  placeholder="db_adı"
+                  placeholder="Marifet"
                 />
               </div>
               <div class="vx-col w-full md:w-1/5">
@@ -373,16 +383,44 @@
                   class="form-control"
                 />
               </div>
-              <div class="vx-col w-full md:w-1/4">
-                <label class="form-label">Şehir</label>
-                <input v-model="newCustomer.City" class="form-control" />
+               <div class="vx-col w-full md:w-1/4">
+                <label class="form-label">Ödeme Periyodu <span class="text-danger">*Zorunlu</span></label>
+                <vs-select
+                  v-model="newCustomer.PaymentPeriodType"
+                  class="w-full"
+                  placeholder="Seçiniz"
+                  autocomplete
+                >
+                  <vs-select-item :value="0" text="Aylık" />
+                  <vs-select-item :value="1" text="Yıllık" />
+                </vs-select>
               </div>
               <div class="vx-col w-full md:w-1/4">
-                <label class="form-label">Ülke</label>
-                <input v-model="newCustomer.Country" class="form-control" />
+                <label class="form-label">Ödeme Kanalı</label>
+                <input v-model="newCustomer.OdemeKanali" class="form-control" />
               </div>
             </div>
             <!-- 4. Grup: Vergi ve Adres Bilgileri -->
+            <div class="vx-row mt-4">
+          
+          <div class="vx-col w-full md:w-1/4">
+            <label class="form-label">Şehir</label>
+            <input v-model="newCustomer.City" class="form-control" />
+          </div>
+          <div class="vx-col w-full md:w-1/4">
+            <label class="form-label">Ülke</label>
+            <input v-model="newCustomer.Country" class="form-control" />
+          </div>       
+          <div class="vx-col w-full md:w-1/4">
+            <label class="form-label">Adres</label>
+            <input v-model="newCustomer.Address" class="form-control" />
+          </div>      
+        
+          <div class="vx-col w-full md:w-1/4">
+            <label class="form-label">Token</label>
+            <input v-model="newCustomer.Token" class="form-control" />
+          </div>
+        </div>
             <div class="vx-row mt-4">
               <div class="vx-col w-full md:w-1/4">
                 <label class="form-label">Vergi No / TC</label>
@@ -399,35 +437,34 @@
                   class="form-control"
                 />
               </div>
-              <div class="vx-col w-full md:w-1/4">
-                <label class="form-label">Adres</label>
-                <input v-model="newCustomer.Address" class="form-control" />
-              </div>
+              
             </div>
-            <div class="vx-row mt-4">
-              <div class="vx-col w-full md:w-1/4">
-                <label class="form-label">Para Birimi</label>
-                <input v-model="newCustomer.ParaBirimi" class="form-control" />
-              </div>
-              <div class="vx-col w-full md:w-1/4">
-                <label class="form-label">Ödeme Periyodu</label>
-                <input
-                  v-model="newCustomer.OdemePeriodu"
-                  class="form-control"
-                />
-              </div>
-              <div class="vx-col w-full md:w-1/4">
-                <label class="form-label">Ödeme Kanalı</label>
-                <input v-model="newCustomer.OdemeKanali" class="form-control" />
-              </div>
-              <div class="vx-col w-full md:w-1/4">
-                <label class="form-label">Token</label>
-                <input v-model="newCustomer.Token" class="form-control" />
-              </div>
-            </div>
+       
             <div class="vx-row mt-4 mb-5">
               <div class="vx-col w-full md:w-1/4">
-                <label class="form-label">Ön Fiyat</label>
+                <label class="form-label">
+                  Para Birimi
+                  <span class="badge bg-info ms-2" v-if="newCustomer.PacketId">
+                    <i class="fas fa-info-circle me-1"></i>Paket'ten
+                  </span>
+                </label>
+                <div class="input-group">
+                  <input
+                    v-model="newCustomer.ParaBirimi"
+                    class="form-control"
+                    :readonly="!!newCustomer.PacketId"
+                    :placeholder="newCustomer.PacketId ? 'Paket seçiminden gelir' : 'Paket seçiniz'"
+                  />
+                  <span class="input-group-text" v-if="newCustomer.PacketId">
+                    <i class="fas fa-lock text-muted"></i>
+                  </span>
+                </div>
+                <small class="text-muted" v-if="newCustomer.PacketId">
+                  Paket seçiminden otomatik gelir
+                </small>
+              </div>
+              <div class="vx-col w-full md:w-1/4">
+                <label class="form-label">Fiyat</label>
                 <input
                   type="number"
                   step="0.01"
@@ -477,6 +514,83 @@
           </div>
         </div>
       </vs-popup>
+
+      <!-- Silme Popup -->
+      <vs-popup
+        :active.sync="showDeleteModal"
+        title="Müşteri Silme Onayı"
+        class="holamundo"
+      >
+        <div class="vx-row">
+          <div class="vx-col w-full">
+            <div class="mb-4">
+              <h5 class="mb-3">Firma Bilgileri</h5>
+              <div class="card p-3">
+                <table class="table table-sm table-borderless mb-0">
+                  <tr>
+                    <td class="fw-bold" style="width: 120px">ID:</td>
+                    <td>{{ selectedCustomerForDelete && selectedCustomerForDelete.id }}</td>
+                  </tr>
+                  <tr>
+                    <td class="fw-bold">Müşteri Kodu:</td>
+                    <td>{{ selectedCustomerForDelete && selectedCustomerForDelete.customerCode }}</td>
+                  </tr>
+                  <tr>
+                    <td class="fw-bold">Müşteri Adı:</td>
+                    <td>{{ selectedCustomerForDelete && selectedCustomerForDelete.caption }}</td>
+                  </tr>
+                  <tr>
+                    <td class="fw-bold">Email:</td>
+                    <td>{{ selectedCustomerForDelete && selectedCustomerForDelete.email }}</td>
+                  </tr>
+                  <tr>
+                    <td class="fw-bold">Partner:</td>
+                    <td>{{ selectedCustomerForDelete && selectedCustomerForDelete.partnerName }}</td>
+                  </tr>
+                  <tr>
+                    <td class="fw-bold">Açıklama:</td>
+                    <td>{{ selectedCustomerForDelete && selectedCustomerForDelete.description }}</td>
+                  </tr>
+                </table>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <p class="text-danger fw-bold">
+                Bu firmayı silmek istediğinizden emin misiniz?
+              </p>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-bold">Şifre:</label>
+              <input
+                type="password"
+                v-model="deletePassword"
+                class="form-control"
+                placeholder="Şifreyi giriniz"
+                autocomplete="off"
+                @keyup.enter="validatePasswordAndDelete"
+              />
+            </div>
+
+            <div class="d-flex justify-content-end" style="gap: 8px">
+              <button
+                class="btn btn-secondary"
+                @click="closeDeleteModal"
+              >
+                İptal
+              </button>
+              <button
+                class="btn btn-danger"
+                @click="validatePasswordAndDelete"
+                :disabled="!deletePassword || deletePassword.trim() === ''"
+              >
+                Şifreyi Doğrula ve Sil
+              </button>
+            </div>
+          </div>
+        </div>
+      </vs-popup>
     </div>
   </div>
 </template>
@@ -491,18 +605,22 @@ export default {
       drafts: [],
       packages: [],
       showCreateModal: false,
+      showDeleteModal: false,
       searchText: "",
       roller: [],
+      selectedCustomerForDelete: null,
+      deletePassword: "",
+      DELETE_PASSWORD: "159263",
       newCustomer: {
-        PacketId: null,
-        FamilyCustomerId: null,
+        PacketId: 0,
+        FamilyCustomerId: 0,
         FirstName: "",
         LastName: "",
         Caption: "",
         Email: "",
         Phone: "",
         Description: "",
-        Corporate: null,
+        Corporate: false,
         TaxNumber: "",
         TaxOffice: "",
         WebSiteAddress: "",
@@ -510,36 +628,35 @@ export default {
         City: "",
         Country: "",
         NewDbName: "",
-        Platform: "",
-        Platforms: [],
-        Demomu: null,
+        BrandType: 0,
+        Demomu: true,
         BaslangicTarihi: "",
         BitisTarihi: "",
-        OdemePeriodu: "",
-        OdemeDurum: null,
+        PaymentPeriodType: 0,
+        OdemeDurum: false,
         ParaBirimi: "",
         OdemeKanali: "",
         Token: "",
-        OrFiyat: null,
-        IskontoTutar: null,
-        NetFiyat: null,
-        RoleId: null,
+        OrFiyat: 0,
+        IskontoTutar: 0,
+        NetFiyat: 0,
+        RoleId: 0,
       },
     };
   },
   methods: {
     getEmptyNewCustomer() {
       return {
-        PacketId: null,
-        FamilyCustomerId: null,
-        RoleId: null,
+        PacketId: 0,
+        FamilyCustomerId: 0,
+        RoleId: 0,
         FirstName: "",
         LastName: "",
         Caption: "",
         Email: "",
         Phone: "",
         Description: "",
-        Corporate: null,
+        Corporate: false,
         TaxNumber: "",
         TaxOffice: "",
         WebSiteAddress: "",
@@ -547,19 +664,18 @@ export default {
         City: "",
         Country: "",
         NewDbName: "",
-        Platform: "",
-        Platforms: [],
-        Demomu: null,
+        BrandType: 0,
+        Demomu: true,
         BaslangicTarihi: "",
         BitisTarihi: "",
-        OdemePeriodu: "",
-        OdemeDurum: null,
+        PaymentPeriodType: 0,
+        OdemeDurum: false,
         ParaBirimi: "",
         OdemeKanali: "",
         Token: "",
-        OrFiyat: null,
-        IskontoTutar: null,
-        NetFiyat: null,
+        OrFiyat: 0,
+        IskontoTutar: 0,
+        NetFiyat: 0,
       };
     },
     getPackageIcon(index) {
@@ -638,8 +754,76 @@ export default {
       this.newCustomer = this.getEmptyNewCustomer();
       this.showCreateModal = true;
     },
+    validateForm() {
+      const errors = [];
+      
+      if (!this.newCustomer.FamilyCustomerId) {
+        errors.push("Taslak Firma seçilmelidir");
+      }
+      if (this.newCustomer.BrandType !== 0 && this.newCustomer.BrandType !== 1) {
+        errors.push("Marka seçilmelidir (D7K veya Diji)");
+      }
+      if (this.newCustomer.Corporate === null || this.newCustomer.Corporate === undefined) {
+        errors.push("Kurumsal mı? seçilmelidir");
+      }
+      if (!this.newCustomer.Caption || this.newCustomer.Caption.trim() === "") {
+        errors.push("Kısa Ad (Caption) doldurulmalıdır");
+      }
+      if (!this.newCustomer.Description || this.newCustomer.Description.trim() === "") {
+        errors.push("Uzun Ad (Description) doldurulmalıdır");
+      }
+      if (this.newCustomer.Demomu === null || this.newCustomer.Demomu === undefined) {
+        errors.push("Demo mu? seçilmelidir");
+      }
+      if (this.newCustomer.OdemeDurum === null || this.newCustomer.OdemeDurum === undefined) {
+        errors.push("Ödeme Durumu seçilmelidir");
+      }
+      if (!this.newCustomer.FirstName || this.newCustomer.FirstName.trim() === "") {
+        errors.push("Ad doldurulmalıdır");
+      }
+      if (!this.newCustomer.LastName || this.newCustomer.LastName.trim() === "") {
+        errors.push("Soyad doldurulmalıdır");
+      }
+      if (!this.newCustomer.Email || this.newCustomer.Email.trim() === "") {
+        errors.push("Email doldurulmalıdır");
+      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.newCustomer.Email)) {
+        errors.push("Geçerli bir email adresi girilmelidir");
+      }
+      if (!this.newCustomer.Phone || this.newCustomer.Phone.trim() === "") {
+        errors.push("Telefon doldurulmalıdır");
+      }
+      if (!this.newCustomer.BaslangicTarihi) {
+        errors.push("Başlangıç Tarihi seçilmelidir");
+      }
+      if (!this.newCustomer.BitisTarihi) {
+        errors.push("Bitiş Tarihi seçilmelidir");
+      }
+      if (this.newCustomer.BaslangicTarihi && this.newCustomer.BitisTarihi) {
+        const baslangic = new Date(this.newCustomer.BaslangicTarihi);
+        const bitis = new Date(this.newCustomer.BitisTarihi);
+        if (bitis <= baslangic) {
+          errors.push("Bitiş Tarihi, Başlangıç Tarihinden sonra olmalıdır");
+        }
+      }
+      
+      return errors;
+    },
     createCustomer() {
-      // Confirm dialog before creating
+      // Önce validasyon yap
+      const validationErrors = this.validateForm();
+      
+      if (validationErrors.length > 0) {
+        this.$vs.notify({
+          title: "Form Validasyon Hatası",
+          text: validationErrors.join("\n"),
+          color: "danger",
+          position: "top-center",
+          time: 5000,
+        });
+        return;
+      }
+      
+      // Validasyon başarılı ise onay dialog'u göster
       this.$vs.dialog({
         type: "confirm",
         color: "primary",
@@ -650,10 +834,34 @@ export default {
         accept: this.doCreateCustomer,
       });
     },
+    cleanNullValues(obj) {
+      // Null değerleri temizle ve default değerlere çevir
+      const cleaned = { ...obj };
+      
+      // Null olan değerleri default değerlere çevir
+      if (cleaned.PacketId === null) cleaned.PacketId = 0;
+      if (cleaned.FamilyCustomerId === null) cleaned.FamilyCustomerId = 0;
+      if (cleaned.RoleId === null) cleaned.RoleId = 0;
+      if (cleaned.Corporate === null) cleaned.Corporate = false;
+      if (cleaned.BrandType === null) cleaned.BrandType = 0;
+      if (cleaned.Demomu === null) cleaned.Demomu = true;
+      if (cleaned.PaymentPeriodType === null) cleaned.PaymentPeriodType = 0;
+      if (cleaned.OdemeDurum === null) cleaned.OdemeDurum = false;
+      if (cleaned.OrFiyat === null) cleaned.OrFiyat = 0;
+      if (cleaned.IskontoTutar === null) cleaned.IskontoTutar = 0;
+      if (cleaned.NetFiyat === null) cleaned.NetFiyat = 0;
+      
+      // Boş string olan nullable alanları null yap (eğer API null bekliyorsa)
+      // Ama kullanıcı hiçbir alan null gönderilemez dedi, o yüzden boş string bırakıyoruz
+      
+      return cleaned;
+    },
     async doCreateCustomer() {
       this.$vs.loading();
       try {
-        await this.$http.post("diji/NewCustomerManuel", this.newCustomer);
+        // Null değerleri temizle
+        const cleanedData = this.cleanNullValues(this.newCustomer);
+        await this.$http.post("diji/NewCustomerManuel", cleanedData);
         this.$vs.notify({
           title: "Başarılı",
           text: "Yeni müşteri oluşturuldu",
@@ -662,11 +870,32 @@ export default {
         this.showCreateModal = false;
         await this.getData();
       } catch (error) {
+        let errorMessage = "Müşteri oluşturulamadı";
+        
+        // API'den gelen hata mesajını al
+        if (error.response && error.response.data) {
+          if (error.response.data.message) {
+            errorMessage = error.response.data.message;
+          } else if (error.response.data.error) {
+            errorMessage = error.response.data.error;
+          } else if (typeof error.response.data === "string") {
+            errorMessage = error.response.data;
+          } else if (error.response.data.title) {
+            errorMessage = error.response.data.title;
+          }
+        } else if (error.message) {
+          errorMessage = error.message;
+        }
+        
         this.$vs.notify({
           title: "Hata",
-          text: "Müşteri oluşturulamadı",
+          text: errorMessage,
           color: "danger",
+          position: "top-center",
         });
+        
+        // Console'a da yazdır (debug için)
+        console.error("Müşteri oluşturma hatası:", error);
       } finally {
         this.$vs.loading.close();
       }
@@ -674,14 +903,119 @@ export default {
     async getRoles() {
       this.roller = await services.get("Role/GetRoles", this);
     },
+    deleteCustomer(row) {
+      this.selectedCustomerForDelete = row;
+      this.deletePassword = "";
+      this.showDeleteModal = true;
+    },
+    closeDeleteModal() {
+      this.showDeleteModal = false;
+      this.selectedCustomerForDelete = null;
+      this.deletePassword = "";
+    },
+    validatePasswordAndDelete() {
+      if (!this.deletePassword || this.deletePassword.trim() === "") {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Lütfen şifreyi giriniz",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+
+      if (this.deletePassword.trim() !== this.DELETE_PASSWORD) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Şifre yanlış!",
+          color: "danger",
+          position: "top-center",
+        });
+        this.deletePassword = "";
+        return;
+      }
+
+      // Şifre doğru, son onay iste
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: "Son Onay",
+        text: "Silmek istediğinizden emin misiniz?",
+        acceptText: "Evet, Sil",
+        cancelText: "İptal",
+        accept: () => this.doDeleteCustomer(this.selectedCustomerForDelete.id),
+      });
+    },
+    async doDeleteCustomer(customerId) {
+      this.$vs.loading();
+      try {
+        await this.$http.post("diji/DijiDeleteCustomer", {
+          customerId: customerId,
+        });
+        
+        // Başarılı mesaj göster
+        this.$vs.notify({
+          title: "Başarılı",
+          text: "Müşteri başarıyla silindi",
+          color: "success",
+          position: "top-center",
+        });
+        
+        // Popup'ı kapat
+        this.closeDeleteModal();
+        
+        // Listeden kaldır (API'den tekrar çekmek yerine direkt listeden kaldırıyoruz)
+        const index = this.customers.findIndex(c => c.id === customerId);
+        if (index !== -1) {
+          this.customers.splice(index, 1);
+        }
+      } catch (error) {
+        let errorMessage = "Müşteri silinirken bir hata oluştu";
+        
+        if (error.response && error.response.data) {
+          if (error.response.data.message) {
+            errorMessage = error.response.data.message;
+          } else if (error.response.data.error) {
+            errorMessage = error.response.data.error;
+          } else if (typeof error.response.data === "string") {
+            errorMessage = error.response.data;
+          } else if (error.response.data.title) {
+            errorMessage = error.response.data.title;
+          }
+        } else if (error.message) {
+          errorMessage = error.message;
+        }
+        
+        this.$vs.notify({
+          title: "Hata",
+          text: errorMessage,
+          color: "danger",
+          position: "top-center",
+        });
+        
+        console.error("Müşteri silme hatası:", error);
+      } finally {
+        this.$vs.loading.close();
+      }
+    },
   },
   computed: {
     isFormValid() {
       return (
         this.newCustomer.FamilyCustomerId &&
-        this.newCustomer.Platform &&
+        this.newCustomer.FamilyCustomerId > 0 &&
+        (this.newCustomer.BrandType === 0 || this.newCustomer.BrandType === 1) &&
+        (this.newCustomer.Corporate === true || this.newCustomer.Corporate === false) &&
         this.newCustomer.Caption &&
         this.newCustomer.Caption.trim() !== "" &&
+        this.newCustomer.Description &&
+        this.newCustomer.Description.trim() !== "" &&
+        (this.newCustomer.Demomu === true || this.newCustomer.Demomu === false) &&
+        (this.newCustomer.OdemeDurum === true || this.newCustomer.OdemeDurum === false) &&
+        this.newCustomer.FirstName &&
+        this.newCustomer.FirstName.trim() !== "" &&
+        this.newCustomer.LastName &&
+        this.newCustomer.LastName.trim() !== "" &&
         this.newCustomer.Email &&
         this.newCustomer.Email.trim() !== "" &&
         this.newCustomer.Phone &&
