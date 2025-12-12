@@ -297,7 +297,7 @@
       };
     },
     created() {
-      // degerler prop'unu parse et
+      // degerler prop'unu parse et 
       this.parseDegerler();
     },
     computed: {
@@ -774,8 +774,8 @@
             LSTTUR: item.LSTTUR || "",
             MPSNO: (this.mps && this.mps.MPSNO) ? this.mps.MPSNO : "",
             OLCDEGER: item.OLCDEGER || "",
-            VRDID: (this.makine && this.makine.VRDID !== null && this.makine.VRDID !== undefined) ? parseInt(this.makine.VRDID) : null,
-            ALTID: (this.makine && this.makine.ALTID !== null && this.makine.ALTID !== undefined) ? parseInt(this.makine.ALTID) : null,
+            VRDID: (this.mps && this.mps.VRDID !== null && this.mps.VRDID !== undefined) ? parseInt(this.mps.VRDID) : null,
+            ALTID: (this.mps && this.mps.ALTID !== null && this.mps.ALTID !== undefined) ? parseInt(this.mps.ALTID) : null,
             DGR1: item.DGR1 !== null && item.DGR1 !== undefined ? parseFloat(item.DGR1) : null,
             DGR2: item.DGR2 !== null && item.DGR2 !== undefined ? parseFloat(item.DGR2) : null,
             DGR3: item.DGR3 !== null && item.DGR3 !== undefined ? parseFloat(item.DGR3) : null,
