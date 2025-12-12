@@ -5,15 +5,6 @@
       <div class="vx-col w-full">
         <vs-button
           style="margin-left: 5px; float: right"
-          color="primary"
-          type="filled"
-          icon-pack="feather"
-          icon="icon-plus"
-          @click="addNew()"
-          >Yeni Müşteri Ekle
-        </vs-button>
-        <vs-button
-          style="margin-left: 5px; float: right"
           color="success"
           type="filled"
           icon-pack="feather"
@@ -27,7 +18,7 @@
             :remote-operations="false"
             column-resizing-mode="widget"
             :column-min-width="50"
-            :allow-column-reordering="true"
+            :allow-column-reordering="false"
             :row-alternation-enabled="false"
             :show-row-lines="true"
             :show-borders="true"
@@ -39,12 +30,13 @@
             height="72vh"
           >
             <DxFilterRow :visible="true" />
-            <DxFilterPanel :visible="true" />
+            <DxFilterPanel :visible="false" />
             <DxFilterBuilderPopup :position="filterBuilderPopupPosition" />
             <DxHeaderFilter :visible="true" />
-            <DxGroupPanel :visible="true" />
-            <DxSearchPanel :visible="true" :highlight-case-sensitive="true" />
-            <DxGrouping :auto-expand-all="true" />
+            <DxGroupPanel :visible="false" />
+            <DxSearchPanel :visible="true" :highlight-case-sensitive="false" />
+            <DxGrouping :auto-expand-all="false" />
+            <DxScrolling mode="virtual" />
             <DxPager
               :allowed-page-sizes="pageSizes"
               :show-page-size-selector="true"
@@ -52,6 +44,54 @@
             <DxPaging :page-size="100" />
 
             <DxColumn data-field="id" caption="Id" :width="60" />
+            <DxColumn
+              data-field="brandType"
+              caption="Marka Tipi"
+              cell-template="brandTypeTemplate"
+              :width="120"
+            />
+            <template #brandTypeTemplate="{ data }">
+              <div>
+                <vs-chip
+                  v-if="data.data.brandType === 0"
+                  color="danger"
+                  style="background-color: #db4747; color: white;"
+                >
+                  D7K
+                </vs-chip>
+                <vs-chip
+                  v-else-if="data.data.brandType === 1"
+                  color="primary"
+                  style="background-color: #007bff; color: white;"
+                >
+                  Diji
+                </vs-chip>
+                <span v-else class="text-muted">-</span>
+              </div>
+            </template>
+
+            <DxColumn
+              data-field="corporate"
+              caption="Müşteri Tipi"
+              cell-template="corporateTemplate"
+              :width="130"
+            />
+            <template #corporateTemplate="{ data }">
+              <div>
+                <vs-chip
+                  v-if="data.data.corporate"
+                  style="background-color: white; color: black; border: 1px solid black;"
+                >
+                  Kurumsal
+                </vs-chip>
+                <vs-chip
+                  v-else
+                  style="background-color: #6c757d; color: white;"
+                >
+                  Bireysel
+                </vs-chip>
+              </div>
+            </template>
             <DxColumn
               :width="120"
               data-field="logoUrl"
@@ -61,7 +101,13 @@
 
             <template #urlTemp="{ data }">
               <div class="text-center">
-                <img :src="data.data.logoUrl" alt="Logo" class="h-8" />
+                <img 
+                  :src="data.data.logoUrl" 
+                  alt="Logo" 
+                  class="h-8" 
+                  loading="lazy"
+                  @error="$event.target.style.display='none'"
+                />
               </div>
             </template>
             <DxColumn
@@ -104,12 +150,14 @@
               </div>
             </template>
 
+          
+
             <DxColumn
               caption="İşlem"
               :fixed="true"
               fixedPosition="right"
               cell-template="settingTemplate"
-              :width="280"
+              :width="230"
             />
             <template #settingTemplate="{ data }">
               <div class="flex flex-wrap">
@@ -168,17 +216,7 @@
                     @click="duzenle(data.data)"
                   ></vs-button>
                 </vx-tooltip>
-                <vx-tooltip text="Sil">
-                  <vs-button
-                    style="margin-left: 5px"
-                    radius
-                    color="danger"
-                    type="filled"
-                    icon-pack="feather"
-                    icon="icon-delete"
-                    @click="deleteCustomer(data.data)"
-                  ></vs-button>
-                </vx-tooltip>
+                 
               </div>
             </template>
           </DxDataGrid>
@@ -189,177 +227,213 @@
       class="holamundo"
       title="Müşteri Düzenle"
       :active.sync="popupActivo"
+      fullscreen
     >
-      <div class="vx-row mt-6">
-        <div class="vx-col w-full">
-          <vs-select
-            autocomplete
-            class="selectExample w-full"
-            label="Durum"
-            v-if="selectedCustomer"
-            v-model="selectedCustomer.isActive"
-          >
-            <vs-select-item :value="true" text="Aktif" />
-            <vs-select-item :value="false" text="Pasif" />
-          </vs-select>
+      <div style="max-width: 1400px; margin: 0 auto; padding: 20px;">
+        <!-- Temel Bilgiler -->
+        <h4 class="mb-4 mt-6">Temel Bilgiler</h4>
+        <div class="vx-row">
+          <div class="vx-col w-full md:w-1/2">
+            <vs-input
+              class="w-full"
+              label="Müşteri Kodu *"
+              disabled
+              v-if="selectedCustomer"
+              v-model="selectedCustomer.customerCode"
+            />
+          </div>
+          <div class="vx-col w-full md:w-1/2">
+            <vs-input
+              class="w-full"
+              label="Müşteri Adı *"
+              disabled
+              v-if="selectedCustomer"
+              v-model="selectedCustomer.caption"
+            />
+          </div>
         </div>
-      </div>
-      <div class="vx-row mt-6">
-        <div class="vx-col w-full">
-          <vs-select
-            autocomplete
-            class="selectExample w-full"
-            label="Oturum Sınırı"
-            v-if="selectedCustomer"
-            v-model="selectedCustomer.oturumSiniri"
-          >
-            <vs-select-item :value="true" text="Açık" />
-            <vs-select-item :value="false" text="Kapalı" />
-          </vs-select>
+        <div class="vx-row mt-4">
+          <div class="vx-col w-full md:w-1/2">
+            <vs-input
+              class="w-full"
+              label="Müşteri Tam Adı *"
+              v-if="selectedCustomer"
+              v-model="selectedCustomer.description"
+            />
+          </div>
+          <div class="vx-col w-full md:w-1/2">
+            <vs-input
+              class="w-full"
+              label="Müşteri Logo *"
+              v-if="selectedCustomer"
+              v-model="selectedCustomer.logoUrl"
+            />
+          </div>
         </div>
-      </div>
-      <div class="vx-row mt-6">
-        <div class="vx-col w-full">
-          <vs-input
-            class="w-full"
-            label="Müşteri Kodu"
-            disabled
-            v-if="selectedCustomer"
-            v-model="selectedCustomer.customerCode"
-          />
-        </div>
-      </div>
-      <div class="vx-row mt-6">
-        <div class="vx-col w-full">
-          <vs-input
-            class="w-full"
-            label="Müşteri Adı"
-            disabled
-            v-if="selectedCustomer"
-            v-model="selectedCustomer.caption"
-          />
-        </div>
-      </div>
-      <div class="vx-row mt-6">
-        <div class="vx-col w-full">
-          <vs-input
-            class="w-full"
-            label="Müşteri Tam Adı"
-            v-if="selectedCustomer"
-            v-model="selectedCustomer.description"
-          />
-        </div>
-      </div>
-      <div class="vx-row mt-6">
-        <div class="vx-col w-full">
-          <vs-input
-            class="w-full"
-            label="Email"
-            v-if="selectedCustomer"
-            v-model="selectedCustomer.email"
-          />
-        </div>
-      </div>
-      <div class="vx-row mt-6">
-        <div class="vx-col w-full">
-          <vs-input
-            class="w-full"
-            label="Müşteri Logo"
-            v-if="selectedCustomer"
-            v-model="selectedCustomer.logoUrl"
-          />
-        </div>
-      </div>
 
-      <div class="vx-row mt-6">
-        <div class="vx-col w-full">
-          <vs-button class="w-full" color="success" @click="updateCustomer()">
-            Güncelle
-          </vs-button>
+        <!-- Durum Bilgileri -->
+        <h4 class="mb-4 mt-6">Durum Bilgileri</h4>
+        <div class="vx-row">
+          <div class="vx-col w-full md:w-1/2">
+            <vs-select
+              autocomplete
+              class="selectExample w-full"
+              label="Durum *"
+              v-if="selectedCustomer"
+              v-model="selectedCustomer.isActive"
+            >
+              <vs-select-item :value="true" text="Aktif" />
+              <vs-select-item :value="false" text="Pasif" />
+            </vs-select>
+          </div>
+          <div class="vx-col w-full md:w-1/2">
+            <vs-select
+              autocomplete
+              class="selectExample w-full"
+              label="Oturum Sınırı *"
+              v-if="selectedCustomer"
+              v-model="selectedCustomer.oturumSiniri"
+            >
+              <vs-select-item :value="true" text="Açık" />
+              <vs-select-item :value="false" text="Kapalı" />
+            </vs-select>
+          </div>
         </div>
-      </div>
-    </vs-popup>
-    <vs-popup
-      class="holamundo"
-      title="Yeni Müşteri Ekle"
-      :active.sync="popupAdd"
-    >
-      <div class="vx-row mt-6">
-        <div class="vx-col w-full">
-          <vs-select
-            autocomplete
-            class="selectExample w-full"
-            label="Durum"
-            v-model="requestCustomer.isActive"
-          >
-            <vs-select-item :value="true" text="Aktif" />
-            <vs-select-item :value="false" text="Pasif" />
-          </vs-select>
+        <div class="vx-row mt-4">
+          <div class="vx-col w-full md:w-1/2">
+            <vs-select
+              autocomplete
+              class="selectExample w-full"
+              label="Kurumsal *"
+              v-if="selectedCustomer"
+              v-model="selectedCustomer.corporate"
+            >
+              <vs-select-item :value="true" text="Kurumsal" />
+              <vs-select-item :value="false" text="Bireysel" />
+            </vs-select>
+          </div>
+          <div class="vx-col w-full md:w-1/2">
+            <vs-select
+              autocomplete
+              class="selectExample w-full"
+              label="Marka Tipi"
+              v-if="selectedCustomer"
+              v-model="selectedCustomer.brandType"
+            >
+              <vs-select-item :value="null" text="Seçiniz" />
+              <vs-select-item :value="0" text="D7K" />
+              <vs-select-item :value="1" text="Diji" />
+            </vs-select>
+          </div>
         </div>
-      </div>
-      <div class="vx-row mt-6">
-        <div class="vx-col w-full">
-          <vs-select
-            autocomplete
-            class="selectExample w-full"
-            label="Oturum Sınırı"
-            v-model="requestCustomer.oturumSiniri"
-          >
-            <vs-select-item :value="true" text="Açık" />
-            <vs-select-item :value="false" text="Kapalı" />
-          </vs-select>
+
+        <!-- İletişim Bilgileri -->
+        <h4 class="mb-4 mt-6">İletişim Bilgileri</h4>
+        <div class="vx-row">
+          <div class="vx-col w-full md:w-1/2">
+            <vs-input
+              class="w-full"
+              label="Email"
+              v-if="selectedCustomer"
+              v-model="selectedCustomer.email"
+            />
+          </div>
+          <div class="vx-col w-full md:w-1/2">
+            <vs-input
+              class="w-full"
+              label="Web Sitesi Adresi"
+              v-if="selectedCustomer"
+              v-model="selectedCustomer.webSiteAddress"
+            />
+          </div>
         </div>
-      </div>
-      <div class="vx-row mt-6">
-        <div class="vx-col w-full">
-          <vs-input
-            class="w-full"
-            label="Müşteri Kodu"
-            v-model="requestCustomer.customerCode"
-          />
+
+        <!-- Adres Bilgileri -->
+        <h4 class="mb-4 mt-6">Adres Bilgileri</h4>
+        <div class="vx-row">
+          <div class="vx-col w-full">
+            <vs-textarea
+              class="w-full"
+              label="Açık Adres"
+              v-if="selectedCustomer"
+              v-model="selectedCustomer.address"
+            />
+          </div>
         </div>
-      </div>
-      <div class="vx-row mt-6">
-        <div class="vx-col w-full">
-          <vs-input
-            class="w-full"
-            label="Müşteri Adı ENG karakter"
-            v-model="requestCustomer.caption"
-          />
+        <div class="vx-row mt-4">
+          <div class="vx-col w-full md:w-1/2">
+            <vs-input
+              class="w-full"
+              label="Şehir"
+              v-if="selectedCustomer"
+              v-model="selectedCustomer.city"
+            />
+          </div>
+          <div class="vx-col w-full md:w-1/2">
+            <vs-input
+              class="w-full"
+              label="Ülke"
+              v-if="selectedCustomer"
+              v-model="selectedCustomer.country"
+            />
+          </div>
         </div>
-      </div>
-      <div class="vx-row mt-6">
-        <div class="vx-col w-full">
-          <vs-input
-            class="w-full"
-            label="Müşteri Tam Adı"
-            v-model="requestCustomer.description"
-          />
+
+        <!-- Vergi Bilgileri -->
+        <h4 class="mb-4 mt-6">Vergi Bilgileri</h4>
+        <div class="vx-row">
+          <div class="vx-col w-full md:w-1/2">
+            <vs-input
+              class="w-full"
+              label="Vergi Numarası / TC Kimlik"
+              v-if="selectedCustomer"
+              v-model="selectedCustomer.taxNumber"
+            />
+          </div>
+          <div class="vx-col w-full md:w-1/2">
+            <vs-input
+              class="w-full"
+              label="Vergi Dairesi"
+              v-if="selectedCustomer"
+              v-model="selectedCustomer.taxOffice"
+            />
+          </div>
         </div>
-      </div>
-      <div class="vx-row mt-6">
-        <div class="vx-col w-full">
-          <vs-input
-            class="w-full"
-            label="Email"
-            v-model="requestCustomer.email"
-          />
+
+        <!-- Diğer Bilgiler -->
+        <h4 class="mb-4 mt-6">Diğer Bilgiler</h4>
+        <div class="vx-row">
+          <div class="vx-col w-full md:w-1/2">
+            <vs-select
+              autocomplete
+              class="selectExample w-full"
+              label="Aile Müşterisi"
+              v-if="selectedCustomer"
+              v-model="selectedCustomer.familyCustemer"
+            >
+              <vs-select-item :value="null" text="Seçiniz" />
+              <vs-select-item :value="true" text="Evet" />
+              <vs-select-item :value="false" text="Hayır" />
+            </vs-select>
+          </div>
+          <div class="vx-col w-full md:w-1/2" v-if="selectedCustomer && (selectedCustomer.familyCustemer === true || selectedCustomer.familyCustemer === false)">
+            <vs-input
+              class="w-full"
+              label="Aile Müşterisi ID"
+              type="number"
+              v-if="selectedCustomer"
+              v-model="selectedCustomer.familyCustemerId"
+            />
+          </div>
         </div>
-      </div>
-      <div class="vx-row mt-6">
-        <div class="vx-col w-full">
-          <vs-input
-            class="w-full"
-            label="Müşteri Logo"
-            v-model="requestCustomer.logoUrl"
-          />
-        </div>
-      </div>
-      <div class="vx-row mt-6">
-        <div class="vx-col w-full">
-          <vs-button class="w-full" color="success" @click="addCustomer()">
-            Kaydet
-          </vs-button>
+
+        <!-- Buton -->
+        <div class="vx-row mt-8">
+          <div class="vx-col w-full">
+            <vs-button class="w-full" color="success" @click="updateCustomer()">
+              Güncelle
+            </vs-button>
+          </div>
         </div>
       </div>
     </vs-popup>
@@ -453,17 +527,7 @@ export default {
         my: "top",
         offset: { y: 10 },
       },
-      requestCustomer: {
-        caption: "",
-        customerCode: "",
-        description: "",
-        logoUrl: "",
-        email: "",
-        isActive: true,
-        oturumSiniri: false,
-      },
       popupActivo: false,
-      popupAdd: false,
       sonuc: [],
       popupPartner: false,
       partnerModel: {
@@ -481,53 +545,147 @@ export default {
     };
   },
   methods: {
-    async addNew() {
-      this.requestCustomer = {
-        caption: "",
-        customerCode: "",
-        description: "",
-        logoUrl: "",
-        email: "",
-        isActive: true,
-        oturumSiniri: false,
-      };
-      this.popupAdd = true;
-    },
     duzenle(satir) {
-      this.selectedCustomer = satir;
+      // Yeni alanlar için varsayılan değerler atanıyor
+      this.selectedCustomer = {
+        ...satir,
+        corporate: satir.corporate !== undefined ? satir.corporate : false,
+        email: satir.email || null,
+        address: satir.address || null,
+        city: satir.city || null,
+        country: satir.country || null,
+        taxNumber: satir.taxNumber || null,
+        taxOffice: satir.taxOffice || null,
+        webSiteAddress: satir.webSiteAddress || null,
+        familyCustemer: satir.familyCustemer !== undefined ? satir.familyCustemer : null,
+        familyCustemerId: satir.familyCustemerId || null,
+        brandType: satir.brandType !== undefined && satir.brandType !== null ? satir.brandType : null,
+      };
       this.popupActivo = true;
     },
     async updateCustomer() {
+      // Zorunlu alan kontrolleri
       if (
-        this.selectedCustomer.description == "" ||
-        this.selectedCustomer.description == null
+        !this.selectedCustomer.caption ||
+        this.selectedCustomer.caption.trim() === ""
       ) {
         this.$vs.notify({
           title: "Uyarı",
-          text: "Müşteri Tam Adı Boş olamaz..",
+          text: "Caption alanı boş geçilemez.",
           color: "warning",
           position: "top-center",
         });
         return;
       }
       if (
-        this.selectedCustomer.logoUrl == "" ||
-        this.selectedCustomer.logoUrl == null
+        !this.selectedCustomer.customerCode ||
+        this.selectedCustomer.customerCode.trim() === ""
       ) {
         this.$vs.notify({
           title: "Uyarı",
-          text: "Müşteri Logo Boş olamaz..",
+          text: "CustomerCode alanı boş geçilemez.",
           color: "warning",
           position: "top-center",
         });
         return;
       }
+      if (
+        !this.selectedCustomer.description ||
+        this.selectedCustomer.description.trim() === ""
+      ) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Description alanı boş geçilemez.",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+      if (
+        !this.selectedCustomer.logoUrl ||
+        this.selectedCustomer.logoUrl.trim() === ""
+      ) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "LogoUrl alanı boş geçilemez.",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+      // Boolean alan kontrolleri
+      if (typeof this.selectedCustomer.isActive !== "boolean") {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "IsActive alanı boolean tipinde olmalıdır.",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+      if (typeof this.selectedCustomer.oturumSiniri !== "boolean") {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "OturumSiniri alanı boolean tipinde olmalıdır.",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+      if (typeof this.selectedCustomer.corporate !== "boolean") {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Corporate alanı boolean tipinde olmalıdır.",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+      // BrandType enum kontrolü
+      if (
+        this.selectedCustomer.brandType !== null &&
+        this.selectedCustomer.brandType !== undefined &&
+        this.selectedCustomer.brandType !== "" &&
+        this.selectedCustomer.brandType !== 0 &&
+        this.selectedCustomer.brandType !== 1
+      ) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Geçersiz BrandType değeri.",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+
+      // API request modelini hazırla
+      const updateModel = {
+        id: this.selectedCustomer.id,
+        caption: this.selectedCustomer.caption,
+        customerCode: this.selectedCustomer.customerCode,
+        description: this.selectedCustomer.description,
+        logoUrl: this.selectedCustomer.logoUrl,
+        isActive: this.selectedCustomer.isActive,
+        oturumSiniri: this.selectedCustomer.oturumSiniri,
+        corporate: this.selectedCustomer.corporate,
+        email: this.selectedCustomer.email || null,
+        address: this.selectedCustomer.address || null,
+        city: this.selectedCustomer.city || null,
+        country: this.selectedCustomer.country || null,
+        taxNumber: this.selectedCustomer.taxNumber || null,
+        taxOffice: this.selectedCustomer.taxOffice || null,
+        webSiteAddress: this.selectedCustomer.webSiteAddress || null,
+        familyCustemer: this.selectedCustomer.familyCustemer !== undefined ? this.selectedCustomer.familyCustemer : null,
+        familyCustemerId: this.selectedCustomer.familyCustemerId || null,
+        brandType: this.selectedCustomer.brandType !== undefined && this.selectedCustomer.brandType !== null ? this.selectedCustomer.brandType : null,
+      };
+
       this.$vs.loading();
       var token = localStorage.getItem("UserToken");
       await axios
         .post(
           "https://adminapi.d7ksuper.com/api/Customer/UpdateCustomer",
-          this.selectedCustomer,
+          updateModel,
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -537,22 +695,33 @@ export default {
         )
         .then((response) => {
           this.$vs.loading.close();
-          if (response.status == 200) {
+          if (response.data && response.data.succeeded !== false) {
             this.$vs.notify({
               color: "success",
               title: "Başarılı",
-              text: "Müşteri Güncellendi..",
+              text: response.data.message || "Müşteri Güncellendi..",
               position: "top-right",
             });
             this.popupActivo = false;
             this.getData();
+          } else {
+            this.$vs.notify({
+              title: "Hata",
+              text: (response.data && response.data.message) || "Güncelleme başarısız oldu.",
+              color: "red",
+              position: "top-center",
+            });
           }
         })
         .catch((error) => {
           this.$vs.loading.close();
+          let errorMessage = "Bir hata oluştu.";
+          if (error.response && error.response.data) {
+            errorMessage = error.response.data.message || error.response.data.Message || errorMessage;
+          }
           this.$vs.notify({
             title: "Hata",
-            text: error.response.data.Message,
+            text: errorMessage,
             color: "red",
             position: "top-center",
           });
@@ -571,7 +740,6 @@ export default {
 
       var token = localStorage.getItem("UserToken");
 
-      this.$vs.loading();
       await this.$http
         .get("https://adminapi.d7ksuper.com/api/Customer/GetCustomers", {
           headers: {
@@ -609,153 +777,6 @@ export default {
         name: "system_componentSettings",
         params: {
           customerId: satir.id,
-        },
-      });
-    },
-    async addCustomer() {
-      if (
-        this.requestCustomer.caption == "" ||
-        this.requestCustomer.caption == null
-      ) {
-        this.$vs.notify({
-          title: "Uyarı",
-          text: "Müşteri Adı Boş olamaz..",
-          color: "warning",
-          position: "top-center",
-        });
-        return;
-      }
-      if (
-        this.requestCustomer.customerCode == "" ||
-        this.requestCustomer.customerCode == null
-      ) {
-        this.$vs.notify({
-          title: "Uyarı",
-          text: "Müşteri Kodu Boş olamaz..",
-          color: "warning",
-          position: "top-center",
-        });
-        return;
-      }
-      if (
-        this.requestCustomer.description == "" ||
-        this.requestCustomer.description == null
-      ) {
-        this.$vs.notify({
-          title: "Uyarı",
-          text: "Müşteri Tam Adı Boş olamaz..",
-          color: "warning",
-          position: "top-center",
-        });
-        return;
-      }
-      if (
-        this.requestCustomer.logoUrl == "" ||
-        this.requestCustomer.logoUrl == null
-      ) {
-        this.$vs.notify({
-          title: "Uyarı",
-          text: "Müşteri Logo Boş olamaz..",
-          color: "warning",
-          position: "top-center",
-        });
-        return;
-      }
-      this.$vs.loading();
-      var token = localStorage.getItem("UserToken");
-      await axios
-        .post(
-          "https://adminapi.d7ksuper.com/api/" + "Customer/AddCustomer",
-          this.requestCustomer,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-              ApiKey: "2120C63E-E82C-42C6-B222-820601C50647",
-            },
-          }
-        )
-        .then((response) => {
-          this.$vs.loading.close();
-          if (response.data.succeeded == true) {
-            this.$vs.notify({
-              color: "success",
-              title: "Başarılı",
-              text: "Müşteri Eklendi..",
-              position: "top-right",
-            });
-            this.popupAdd = false;
-            this.requestCustomer = {
-              caption: "",
-              customerCode: "",
-              description: "",
-              logoUrl: "",
-              email: "",
-              isActive: true,
-              oturumSiniri: false,
-            };
-            this.getData();
-          } else {
-            this.$vs.notify({
-              title: "Hata",
-              text: response.data.message,
-              color: "red",
-              position: "top-center",
-            });
-          }
-        })
-        .catch((error) => {
-          this.$vs.loading.close();
-          this.$vs.notify({
-            title: "Hata",
-            text: error.response.data.Message,
-            color: "red",
-            position: "top-center",
-          });
-        });
-    },
-    async deleteCustomer(satir) {
-      var token = localStorage.getItem("UserToken");
-      this.$vs.dialog({
-        type: "confirm",
-        color: "danger",
-        title: `Müşteri Silme`,
-        text: "Müşteri silmek istediğinize emin misiniz?",
-        acceptText: "Sil",
-        cancelText: "Vazgeç",
-        accept: async () => {
-          this.$vs.loading();
-          await this.$http
-            .get(
-              "https://adminapi.d7ksuper.com/api/Customer/DeleteCustomer/" +
-                satir.id,
-              {
-                headers: {
-                  Authorization: `Bearer ${token}`,
-                  ApiKey: "2120C63E-E82C-42C6-B222-820601C50647",
-                },
-              }
-            )
-            .then(async (response) => {
-              this.$vs.loading.close();
-              if (response.status == 200) {
-                this.$vs.notify({
-                  color: "success",
-                  title: "Başarılı",
-                  text: "Müşteri Silindi..",
-                  position: "top-right",
-                });
-                this.getData();
-              }
-            })
-            .catch((error) => {
-              this.$vs.loading.close();
-              this.$vs.notify({
-                title: "Hata",
-                text: error.response.data.Message,
-                color: "red",
-                position: "top-center",
-              });
-            });
         },
       });
     },

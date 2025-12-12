@@ -133,8 +133,7 @@
         :active.sync="showDetailModal"
         title="Demo Talep Detayları"
         class="holamundo"
-        :fullscreen="false"
-        :width="'90%'"
+         fullscreen  
         :max-width="'1400px'"
       >
         <div class="p-5">
@@ -151,25 +150,25 @@
                       label="Ad"
                       v-model="selectedDemoRequest.firstName"
                       disabled
-                      class="mb-3"
+                       class="w-full mb-3"
                     />
                     <vs-input
                       label="Soyad"
                       v-model="selectedDemoRequest.lastName"
                       disabled
-                      class="mb-3"
+                       class="w-full mb-3"
                     />
                     <vs-input
                       label="E-posta"
                       v-model="selectedDemoRequest.email"
                       disabled
-                      class="mb-3"
+                      class="w-full mb-3"
                     />
                     <vs-input
                       label="Telefon"
                       v-model="selectedDemoRequest.phone"
                       disabled
-                      class="mb-3"
+                      class="w-full mb-3"
                     />
                   </vs-card>
                 </div>
@@ -184,25 +183,25 @@
                       label="Firma Adı (Caption)"
                       v-model="selectedDemoRequest.caption"
                       disabled
-                      class="mb-3"
+                      class="w-full mb-3"
                     />
                     <vs-input
                       label="Firma Uzun Adı (Description)"
                       v-model="selectedDemoRequest.description"
                       disabled
-                      class="mb-3"
+                     class="w-full mb-3"
                     />
                     <vs-input
                       label="Vergi Numarası"
                       v-model="selectedDemoRequest.taxNumber"
                       disabled
-                      class="mb-3"
+                     class="w-full mb-3"
                     />
                     <vs-input
                       label="Vergi Dairesi"
                       v-model="selectedDemoRequest.taxOffice"
                       disabled
-                      class="mb-3"
+                       class="w-full mb-3"
                     />
                   </vs-card>
                 </div>
@@ -217,19 +216,19 @@
                       label="Adres"
                       v-model="selectedDemoRequest.address"
                       disabled
-                      class="mb-3"
+                       class="w-full mb-3"
                     />
                     <vs-input
                       label="Şehir"
                       v-model="selectedDemoRequest.city"
                       disabled
-                      class="mb-3"
+                      class="w-full mb-3"
                     />
                     <vs-input
                       label="Ülke"
                       v-model="selectedDemoRequest.country"
                       disabled
-                      class="mb-3"
+                       class="w-full mb-3"
                     />
                   </vs-card>
                 </div>
@@ -337,9 +336,31 @@ export default {
         const response = await this.$http.get("diji/GetDemoRequests");
         this.demoRequests = response.data;
       } catch (error) {
+        let errorMessage = "Demo talepleri yüklenirken bir hata oluştu";
+        if (error.response) {
+          // 400 BadRequest durumunda mesaj genellikle response.data'da string olarak gelir
+          if (error.response.status === 400 && error.response.data) {
+            if (typeof error.response.data === 'string') {
+              errorMessage = error.response.data;
+            } else if (error.response.data.message) {
+              errorMessage = error.response.data.message;
+            } else if (error.response.data.Message) {
+              errorMessage = error.response.data.Message;
+            } else if (error.response.data.error) {
+              errorMessage = error.response.data.error;
+            }
+          } else if (error.response.data) {
+            errorMessage = error.response.data.message || 
+                          error.response.data.Message || 
+                          error.response.data.error || 
+                          (typeof error.response.data === 'string' ? error.response.data : errorMessage);
+          }
+        } else if (error.message) {
+          errorMessage = error.message;
+        }
         this.$vs.notify({
           title: "Hata",
-          text: "Demo talepleri yüklenirken bir hata oluştu",
+          text: errorMessage,
           color: "danger",
         });
         console.error("Demo requests loading error:", error);
@@ -362,9 +383,31 @@ export default {
         const response = await this.$http.get("diji/GetDrafts");
         this.drafts = response.data;
       } catch (error) {
+        let errorMessage = "Taslaklar yüklenirken bir hata oluştu";
+        if (error.response) {
+          // 400 BadRequest durumunda mesaj genellikle response.data'da string olarak gelir
+          if (error.response.status === 400 && error.response.data) {
+            if (typeof error.response.data === 'string') {
+              errorMessage = error.response.data;
+            } else if (error.response.data.message) {
+              errorMessage = error.response.data.message;
+            } else if (error.response.data.Message) {
+              errorMessage = error.response.data.Message;
+            } else if (error.response.data.error) {
+              errorMessage = error.response.data.error;
+            }
+          } else if (error.response.data) {
+            errorMessage = error.response.data.message || 
+                          error.response.data.Message || 
+                          error.response.data.error || 
+                          (typeof error.response.data === 'string' ? error.response.data : errorMessage);
+          }
+        } else if (error.message) {
+          errorMessage = error.message;
+        }
         this.$vs.notify({
           title: "Hata",
-          text: "Taslaklar yüklenirken bir hata oluştu",
+          text: errorMessage,
           color: "danger",
         });
         console.error("Drafts loading error:", error);
@@ -424,9 +467,31 @@ export default {
         this.selectedDemoRequest = null;
         this.selectedDraft = null;
       } catch (error) {
+        let errorMessage = "Hesap oluşturulurken bir hata oluştu";
+        if (error.response) {
+          // 400 BadRequest durumunda mesaj genellikle response.data'da string olarak gelir
+          if (error.response.status === 400 && error.response.data) {
+            if (typeof error.response.data === 'string') {
+              errorMessage = error.response.data;
+            } else if (error.response.data.message) {
+              errorMessage = error.response.data.message;
+            } else if (error.response.data.Message) {
+              errorMessage = error.response.data.Message;
+            } else if (error.response.data.error) {
+              errorMessage = error.response.data.error;
+            }
+          } else if (error.response.data) {
+            errorMessage = error.response.data.message || 
+                          error.response.data.Message || 
+                          error.response.data.error || 
+                          (typeof error.response.data === 'string' ? error.response.data : errorMessage);
+          }
+        } else if (error.message) {
+          errorMessage = error.message;
+        }
         this.$vs.notify({
           title: "Hata",
-          text: "Hesap oluşturulurken bir hata oluştu",
+          text: errorMessage,
           color: "danger",
         });
         console.error("Customer creation error:", error);
