@@ -11,8 +11,7 @@ export default {
     this.aktifVueHttp = vueHttp;
     this.formEvrakNo = evrakNo;
   },
-  evrakGetir() {
-
+  evrakGetir() { 
     return this.formEvrakNo;
   },
 

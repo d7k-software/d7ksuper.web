@@ -558,7 +558,7 @@ import notify from "devextreme/ui/notify";
 import moment from "moment";
 import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
-
+import yaziciServisi from "../../yaziciServisi";
 var emitter = require("tiny-emitter/instance");
 import { Base64 } from "js-base64";
 import etiketServisi from "../../etiketServisi.js";
@@ -1157,6 +1157,10 @@ export default {
             position: "top-center",
           });
         });
+
+      var evrakNo = this.MMPS10E.EVRAKNO;
+      yaziciServisi.evrakSec(evrakNo, this.comp.key, this.$http);
+       
     },
     async imalatdepolariGetir() {
       this.kriterler1 = {
