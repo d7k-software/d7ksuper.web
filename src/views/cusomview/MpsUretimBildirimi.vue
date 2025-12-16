@@ -1261,20 +1261,11 @@ export default {
       try {
         await this.$http
           .post("Com/RunMacroWithAuth", request)
-          .then((response) => {
-            if (response.status == 200) {
-              if (response.data.succeeded == false) {
-                this.$vs.loading.close();
-                this.$vs.dialog({
-                  color: "danger",
-                  title: "Makro Hatası",
-                  text: response.data.message,
-                  acceptText: "Kapat",
-                  accept: null,
-                });
-                return;
-              } else {
-                this.$vs.loading.close();
+          .then(async (response0) => {
+            this.$vs.loading.close();
+              var response = JSON.parse(response0.data.data);
+            if (response.result == true) {
+             
                 this.$vs.notify({
                   color: "success",
                   title: "Başarılı",
@@ -1290,19 +1281,26 @@ export default {
                 }
 
                 this.popupAdd = false;
+              } else {
+                this.$vs.loading.close();
+                this.$vs.dialog({
+                  color: "danger",
+                  title: "Hata..",
+                  text: response.message,
+                  acceptText: "Tamam",
+                });
               }
-            } else {
-              console.log(response);
-              // Api dönüş hatasına bakıcam
+            })
+            .catch((response) => {
               this.$vs.loading.close();
               this.$vs.dialog({
+                title: "Hata",
+                text: response.message,
                 color: "danger",
-                title: "Api Hatası",
-                text: response.data.message,
-                position: "top-center",
+                acceptText: "Tamam",
               });
-            }
-          });
+            });
+          
       } catch {
         this.$vs.loading.close();
         this.$vs.dialog({
