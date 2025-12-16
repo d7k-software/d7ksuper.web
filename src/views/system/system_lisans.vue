@@ -237,7 +237,8 @@
                   :key="pkg.id"
                   class="package-card-full"
                   :class="{ 
-                    'selected': requestLicense.lisansPaketId === pkg.id
+                    'selected': requestLicense.lisansPaketId === pkg.id,
+                    'disabled': !pkg.satilabilir
                   }"
                   @click="selectPackage(pkg)"
                 >
@@ -248,7 +249,17 @@
                   </div>
                 </div>
                 
-                <div class="package-name">{{ pkg.paketAdi }}</div>
+                <div class="package-name-wrapper">
+                  <div class="package-name">{{ pkg.paketAdi }}</div>
+                  <vs-chip 
+                    :color="pkg.satilabilir ? 'success' : 'dark'" 
+                    size="small" 
+                    class="ml-2"
+                  >
+                    <feather-icon icon="ShoppingCartIcon" size="12" class="mr-1"></feather-icon>
+                    {{ pkg.satilabilir ? 'Satılabilir' : 'Satılamaz' }}
+                  </vs-chip>
+                </div>
                 
                 <div class="price-section">
                   <div class="main-price">
@@ -1123,6 +1134,15 @@ export default {
     },
     
     selectPackage(pkg) {
+      if (!pkg.satilabilir) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Bu paket satılabilir değil, seçilemez.",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
       this.requestLicense.lisansPaketId = pkg.id;
       this.onPackageChange();
     },
@@ -1700,6 +1720,23 @@ export default {
   transform: scaleX(1);
 }
 
+.package-card-full.disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  pointer-events: none;
+  filter: grayscale(0.3);
+}
+
+.package-card-full.disabled:hover {
+  transform: none;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  border-color: #e2e8f0;
+}
+
+.package-card-full.disabled:hover::before {
+  transform: scaleX(0);
+}
+
 
 
 .package-icon {
@@ -1752,10 +1789,19 @@ export default {
 }
 
 /* Full Width Card Specific Styles */
+.package-name-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  gap: 8px;
+}
+
 .package-card-full .package-name {
   font-size: 16px;
-  margin-bottom: 12px;
   line-height: 1.3;
+  margin: 0;
 }
 
 .package-card-full .package-icon {
