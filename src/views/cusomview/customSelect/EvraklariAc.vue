@@ -1,8 +1,8 @@
 <template>
-  <div>
+  <div class="m-0 p-0">
     <label>Evrak No</label>
     <vx-input-group class="mb-base" lebel="Evrak No">
-      <vs-input title="URL" v-model="evrakNo" disabled />
+      <vs-input title="URL" v-model="evrakNo"  disabled />
 
       <template slot="append">
         <div class="append-text bg-primary" @click="handleButtonClick">
