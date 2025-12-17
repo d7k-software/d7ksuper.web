@@ -47,17 +47,19 @@
                       ></vs-button>
                     </div>
                   </div>
-                </div>  
+                </div>
               </div>
-            </div> 
+            </div>
             <div class="vx-col w-full lg:w-3/12 mt-5">
               <div class="vx-row">
-                <div class="vx-col w-full lg:w-2/12 pl-1 pr-1">
+                <div class="vx-col w-full lg:w-11/12">
+                  <div class="vx-row">
+                    <div class="vx-col w-full lg:w-2/12 pl-1 pr-1">
                       <vs-button
                         color="success"
                         class="w-full"
                         size="small"
-                        style="height: 83px;padding: 0"
+                        style="height: 83px; padding: 0"
                         @click="yeniSiparis"
                       >
                         <feather-icon icon="PlusCircleIcon"></feather-icon>
@@ -69,7 +71,7 @@
                         color="dark"
                         class="w-full"
                         size="small"
-                        style="height: 83px;padding: 0"
+                        style="height: 83px; padding: 0"
                         :disabled="BOMU01E.EVRAKNO == ''"
                         @click="urunAgaciKopyala()"
                       >
@@ -77,59 +79,75 @@
                         <br />Kopyala
                       </vs-button>
                     </div>
-                <div class="vx-col w-full lg:w-2/12 pl-1 pr-1">
-                  <vs-button
-                    color="warning"
-                    class="w-full"
-                    size="small"
-                    style="height: 83px; padding: 0"
-                    @click="satirEkle()"
-                  >
-                    <feather-icon icon="PlusCircleIcon"></feather-icon>
-                    <br />Hammadde Ekle
-                  </vs-button>
+                    <div class="vx-col w-full lg:w-2/12 pl-1 pr-1">
+                      <vs-button
+                        color="warning"
+                        class="w-full"
+                        size="small"
+                        style="height: 83px; padding: 0"
+                        @click="yanUrunEkle()"
+                      >
+                        <feather-icon icon="PlusCircleIcon"></feather-icon>
+                        <br />Yan Ürün Ekle
+                      </vs-button>
+                    </div>
+                    <div class="vx-col w-full lg:w-2/12 pl-1 pr-1">
+                      <vs-button
+                        color="warning"
+                        class="w-full"
+                        size="small"
+                        style="height: 83px; padding: 0"
+                        @click="satirEkle()"
+                      >
+                        <feather-icon icon="PlusCircleIcon"></feather-icon>
+                        <br />Ham Madde Ekle
+                      </vs-button>
+                    </div>
+                    <div class="vx-col w-full lg:w-2/12 pl-1 pr-1">
+                      <vs-button
+                        color="warning"
+                        class="w-full"
+                        size="small"
+                        style="height: 83px; padding: 0"
+                        @click="tezgahEkle(''), (popup2Add = true)"
+                      >
+                        <feather-icon icon="PlusCircleIcon"></feather-icon>
+                        <br />Tezgah Ekle
+                      </vs-button>
+                    </div>
+                    <div class="vx-col w-full lg:w-2/12 pl-1 pr-1">
+                      <vs-button
+                        color="success"
+                        class="w-full"
+                        size="small"
+                        style="height: 83px; padding: 0"
+                        @click="kaydet()"
+                      >
+                        <feather-icon icon="SaveIcon"></feather-icon>
+                        <br />Kaydet
+                      </vs-button>
+                    </div>
+                  </div>
                 </div>
-
-                <div class="vx-col w-full lg:w-2/12 pl-1 pr-1">
-                  <vs-button
-                    color="warning"
-                    class="w-full"
-                    size="small"
-                    style="height: 83px; padding: 0"
-                    @click="tezgahEkle(''), (popup2Add = true)"
-                  >
-                    <feather-icon icon="PlusCircleIcon"></feather-icon>
-                    <br />Tezgah Ekle
-                  </vs-button>
-                </div>
-                <div class="vx-col w-full lg:w-2/12 pl-1 pr-1">
-                  <vs-button
-                    color="success"
-                    class="w-full"
-                    size="small"
-                    style="height: 83px; padding: 0"
-                    @click="kaydet()"
-                  >
-                    <feather-icon icon="SaveIcon"></feather-icon>
-                    <br />Kaydet
-                  </vs-button>
-                </div>
-
-                <div class="vx-col w-full lg:w-2/12 pl-1 pr-1">
-                  <vs-button
-                    color="danger"
-                    class="w-full"
-                    size="small"
-                    style="height: 83px !important; padding: 0"
-                    @click="
-                      () => {
-                        silPopup = true;
-                      }
-                    "
-                  >
-                    <feather-icon icon="Trash2Icon"></feather-icon>
-                    <br />Sil
-                  </vs-button>
+                <div class="vx-col w-full lg:w-1/12">
+                  <div class="vx-row"> 
+                    <div class="vx-col w-full pl-1 pr-0">
+                      <vs-button
+                        color="danger"
+                        class="w-full"
+                        size="small"
+                        style="height: 83px !important; padding: 0"
+                        @click="
+                          () => {
+                            silPopup = true;
+                          }
+                        "
+                      >
+                        <feather-icon icon="Trash2Icon" svgClasses="w-5 h-5"></feather-icon>
+                        <br />Sil
+                      </vs-button>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -137,7 +155,7 @@
             <div class="vx-col w-full lg:w-8/12">
               <div class="vx-row">
                 <div class="vx-col w-full lg:w-2/12">
-                  <evraklari-Ac  
+                  <evraklari-Ac
                     :evrakNo="BOMU01E.EVRAKNO"
                     :module="'BOMU01E'"
                   ></evraklari-Ac>
@@ -505,13 +523,14 @@
         <div class="vx-row" style="margin: 5% !important">
           <div class="vx-col w-full">
             <p style="text-align: center !important; margin-bottom: 15px">
-              <b>Lütfen seçili Ürün ağacı listesini ekleyeceğiniz bir ürün
+              <b
+                >Lütfen seçili Ürün ağacı listesini ekleyeceğiniz bir ürün
                 seçiniz.
-                </b>
+              </b>
             </p>
           </div>
         </div>
-        <div class="vx-row " style="margin: 0 10% 10% 10% !important">
+        <div class="vx-row" style="margin: 0 10% 10% 10% !important">
           <div class="vx-col w-full">
             <label style="color: red">Ürün Seçiniz</label>
             <v-select
@@ -539,7 +558,10 @@
           </div>
         </div>
 
-        <div class="vx-row mb-6" style="margin: 0 10% 10% 10% !important;height: 150px;"  >
+        <div
+          class="vx-row mb-6"
+          style="margin: 0 10% 10% 10% !important; height: 150px"
+        >
           <div class="vx-col sm:w-1/2 w-full">
             <vs-button
               color="success"
@@ -547,7 +569,7 @@
               class="w-full"
               @click="onaylaUrunAgaciKopyala"
               >Seç
-              </vs-button >
+            </vs-button>
           </div>
           <div class="vx-col sm:w-1/2 w-full">
             <vs-button
@@ -556,7 +578,7 @@
               type="border"
               @click="copyPopup = false"
               >Vazgeç
-              </vs-button>
+            </vs-button>
           </div>
         </div>
       </vs-popup>
@@ -778,6 +800,111 @@
           </div>
         </div>
       </vs-popup>
+
+      <vs-popup
+        style="z-index: 10 !important"
+        class="holamundo"
+        title="Yan ÜrünSeçim Ekranı"
+        :active.sync="popupAdd2"
+      >
+        <div class="vx-row mt-3">
+          <div class="vx-col w-full lg:w-6/12"></div>
+
+          <div class="vx-col w-full lg:w-6/12">
+            <vs-button
+              color="success"
+              icon-pack="feather"
+              class="w-full"
+              @click="popupYanUrunGoster"
+              >Ekle</vs-button
+            >
+          </div>
+        </div>
+        <div class="vx-row mt-3">
+          <div class="vx-col w-full">
+            <vs-input
+              class="w-full"
+              label="Ürün Ara"
+              v-model="urunsearchInput"
+            />
+          </div>
+        </div>
+        <div class="vx-row mt-3">
+          <div class="vx-col w-full">
+            <DxDataGrid
+              id="gridContainer"
+              :data-source="urunlerPop"
+              :show-borders="true"
+              :show-row-lines="true"
+              :remote-operations="false"
+              :column-min-width="50"
+              :row-alternation-enabled="true"
+              :allow-column-reordering="false"
+              :allow-column-resizing="true"
+              column-resizing-mode="widget"
+              @selection-changed="SelectProduct"
+              height="65vh"
+            >
+              <DxEditing
+                :allow-updating="false"
+                :allow-adding="false"
+                :allow-deleting="false"
+                mode="cell"
+              />
+              <DxSelection mode="multiple" :allowSelectAll="true" :width="40" />
+              <DxPaging :enabled="true" />
+              <DxHeaderFilter :visible="false" />
+              <DxFilterRow :visible="true" />
+              <DxPager
+                :show-page-size-selector="true"
+                :allowed-page-sizes="pageSizes"
+                :show-info="true"
+              />
+              <DxColumn data-field="ID" caption="ID" :visible="false" />
+
+              <DxColumnFixing :enabled="true" />
+              <DxColumn
+                :width="80"
+                data-field="PICTURE"
+                caption="Resim"
+                :allow-editing="false"
+                cellTemplate="pictureTemplate"
+                :visible="true"
+              ></DxColumn>
+              <template #pictureTemplate="{ data }">
+                <div class="row">
+                  <div class="vx-col w-full d-flex justify-content-center">
+                    <!-- :src="data.data.PICTURE" -->
+                    <img
+                      :src="getImageUrl(data.data.PICTURE)"
+                      style="height: 50px; float: center"
+                      @error="setDefaultIcon"
+                      @click="viewImage(data.data.PICTURE)"
+                    />
+                  </div>
+                </div>
+              </template>
+
+              <DxColumn
+                cssClass="ColumnsColor"
+                :width="110"
+                data-field="KOD"
+                caption="Kod"
+                alignment="right"
+              ></DxColumn>
+
+              <DxColumn data-field="AD" caption="Ad" :allow-editing="false" />
+              <DxColumn data-field="AD2" caption="Ad2" :allow-editing="false" />
+              <DxColumn
+                :width="90"
+                data-field="IUNIT"
+                :allow-editing="false"
+                caption="Birim"
+              ></DxColumn>
+            </DxDataGrid>
+          </div>
+        </div>
+      </vs-popup>
     </div>
   </div>
 </template>
@@ -894,6 +1021,7 @@ export default {
       oncekievrakno: "",
       popupAdd: false,
       popup2Add: false,
+      popupAdd2: false,
       silPopup: false,
       aktifpasif: null,
       /* */
@@ -1109,7 +1237,29 @@ export default {
       this.selectedRows = [];
       this.popupAdd = false;
     },
- 
+    async popupYanUrunGoster() {
+      var satirlar = this.selectedRows;
+      for (var i = 0; i < satirlar.length; i++) {
+        var or = satirlar[i];
+
+        this.dataSource.store().insert({
+          EVRAKNO: this.BOMU01E.EVRAKNO,
+          BOMREC_INPUTTYPE: "Y",
+          BOMREC_KAYNAKCODE: or.KOD,
+          KOD: or.KOD,
+          AD: or.AD,
+          IUNIT: or.IUNIT,
+          BOMREC_KAYNAK0: "",
+          BOMREC_OPERASYON: "",
+          IMLAD: "",
+        });
+      }
+
+      this.dataSource.reload();
+      this.selectedRows = [];
+      this.popupAdd2 = false;
+    },
+
     async cokSeviyeli() {
       if (this.dissecilenUrun == null) {
         notify("Ürün Seçimi Yapınız!", "error", 2000);
@@ -1296,6 +1446,17 @@ export default {
         })
         .then(() => this.dataSource.reload());
       this.popup2Add = false;
+    },
+    async yanUrunEkle() {    
+      this.urunlerPop = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      });
+      this.urunsearchInput = "";
+      this.selectedRows = [];
+      this.popupAdd2 = true;
     },
     async hammaddeEkle() {
       this.popupAdd = true;
@@ -1766,7 +1927,6 @@ export default {
           loading(false);
         });
     },
-
     async getAktifPasif(deger) {
       if (this.aktifpasif == null) {
         this.kriterler1 = {
