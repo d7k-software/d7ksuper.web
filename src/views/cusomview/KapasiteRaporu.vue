@@ -287,7 +287,7 @@ export default {
               fontWeight: "bold",
             },
             formatter(val) {
-              // 0 veya boş ise göstermeyelim
+             
               if (val === null || val === undefined) return "";
               const num = Number(val);
               if (!num) return "";
