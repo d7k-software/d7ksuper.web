@@ -1107,6 +1107,11 @@
       v-if="type == 0 && comp.key == 'StokDevirHizi'"
       :comp="comp"
     />
+    <kapasite-raporu
+      v-if="type == 0 && comp.key == 'KapasiteRaporu'"
+      :comp="comp"
+    />
+    
     <web-satis-siparisleri
       v-if="type == 0 && comp.key == 'WebSatisSiparisleri'"
       :comp="comp"
@@ -1261,6 +1266,10 @@ export default {
     "is-emri-olusturma": () =>
       import(
         /*webpackChunkName:"IsEmriOlusturma"*/ "../cusomview/IsEmriOlusturma.vue"
+      ),
+    "kapasite-raporu": () =>
+      import(
+        /*webpackChunkName:"KapasiteRaporu"*/ "../cusomview/KapasiteRaporu.vue"
       ),
 
     "paketleme-etiket-sistemi": () =>

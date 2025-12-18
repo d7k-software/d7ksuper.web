@@ -1,0 +1,647 @@
+<template>
+  <div>
+    <!-- Kriterler Paneli -->
+    <div style="border: 1px solid #e0e0e0; border-radius: 4px; background-color: #f5f5f5; padding: 15px; margin-bottom: 20px;">
+      <div style="background-color: #e0e0e0; padding: 8px 15px; margin: -15px -15px 15px -15px; border-radius: 4px 4px 0 0;">
+        <h4 style="margin: 0; font-size: 14px; font-weight: 500;">Kapasite İhtiyaç Raporu</h4>
+      </div>
+
+      <!-- İlk Satır: Sip. Tarih, Dönem, Listele Butonu -->
+      <div class="vx-row">
+        <div class="vx-col sm:w-3/12 w-full">
+          <label style="display: block; margin-bottom: 5px; font-size: 13px;">Sip. Tarih</label>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <datepicker
+              style="flex: 1; margin-bottom: 0"
+              v-model="siparisTarihiBaslangic"
+              :format="format"
+              monday-first
+            ></datepicker>
+            <span style="font-weight: bold;">-</span>
+            <datepicker
+              style="flex: 1; margin-bottom: 0"
+              v-model="siparisTarihiBitis"
+              :format="format"
+              monday-first
+            ></datepicker>
+          </div>
+        </div>
+        <div class="vx-col sm:w-3/12 w-full">
+          <label style="display: block; margin-bottom: 5px; font-size: 13px; color: red;">Dönem *</label>
+          <div style="display: flex; gap: 15px; margin-top: 5px;">
+            <vs-radio
+              v-model="donem"
+              vs-value="H"
+              vs-name="donem-radio"
+            >
+              Haftalık
+            </vs-radio>
+            <vs-radio
+              v-model="donem"
+              vs-value="A"
+              vs-name="donem-radio"
+            >
+              Aylık
+            </vs-radio>
+          </div>
+        </div>
+        <div class="vx-col sm:w-6/12 w-full" style="display: flex; align-items: flex-end; justify-content: flex-end;">
+          <vs-button
+            color="primary"
+            @click="listele"
+            style="margin-bottom: 0;"
+          >
+            Listele
+          </vs-button>
+        </div>
+      </div>
+
+      <!-- İkinci Satır: Tezgah Grubu -->
+      <div class="vx-row mt-3">
+        <div class="vx-col sm:w-2/12 w-full">
+          <label style="display: block; margin-bottom: 5px; font-size: 13px; color: red;">Tezgah Grubu *</label>
+          <vs-select
+            autocomplete
+            class="selectExample w-full"
+            v-model="selectedTezgahGrup"
+            placeholder="Tezgah Grubu Seçiniz"
+            :filter="filterTezgahGrup"
+          >
+            <vs-select-item
+              :key="index"
+              :value="item.KOD"
+              :text="(item.KOD)"
+              v-for="(item, index) in tezgahGruplari"
+            />
+          </vs-select>
+        </div>
+        <div class="vx-col sm:w-4/12 w-full">
+          <label style="display: block; margin-bottom: 5px; font-size: 13px;">Müşteri</label>
+          <vs-select
+            autocomplete
+            class="selectExample w-full"
+            v-model="selectedMusteri"
+            placeholder="Müşteri Seçiniz"
+          >
+            <vs-select-item
+              :key="index"
+              :value="item.KOD"
+              :text="(item.KOD)+ ' - ' +(item.AD)"
+              v-for="(item, index) in musteriler"
+            />
+          </vs-select>
+        </div>
+        <div class="vx-col sm:w-2/12 w-full">
+          <label style="display: block; margin-bottom: 5px; font-size: 13px;">Tezgah Sayısı</label>
+          <vs-input
+            type="number"
+            class="w-full"
+            v-model.number="tezgahSayisi"
+          />
+        </div>
+        <div class="vx-col sm:w-2/12 w-full">
+          <label style="display: block; margin-bottom: 5px; font-size: 13px;">Günlük Kapasite (Saat)</label>
+          <vs-input
+            type="number"
+            class="w-full"
+            v-model.number="gunlukKapasite"
+          />
+        </div>
+        <div class="vx-col sm:w-2/12 w-full">
+          <label style="display: block; margin-bottom: 5px; font-size: 13px;">OEE (%)</label>
+          <vs-input
+            type="number"
+            class="w-full"
+            v-model.number="oee"
+          />
+        </div>
+      </div> 
+    </div>
+
+    <!-- DevExtreme Tablo -->
+    <div class="vx-row mt-4">
+      <div class="vx-col w-full">
+        <DxDataGrid
+          :data-source="dataSource"
+          :columns="columns"
+          height="260px"
+          :word-wrap-enabled="true"
+          :show-borders="true"
+          :show-row-lines="true"
+          :row-alternation-enabled="true"
+          :allow-column-reordering="true"
+          :allow-column-resizing="true"
+          :column-auto-width="true"
+          :remote-operations="false"
+          column-resizing-mode="widget"
+          :column-min-width="50"
+        >
+          <DxPaging :page-size="20" />
+          <DxPager
+            :show-page-size-selector="true"
+            :allowed-page-sizes="pageSizes"
+            :show-info="true"
+          />
+          <DxColumnFixing :enabled="true" />
+          <DxColumnChooser :enabled="false" />
+          <DxGroupPanel :visible="false" />
+          <DxHeaderFilter :visible="false" />
+          <DxFilterRow :visible="false" />
+          <DxFilterPanel :visible="false" />
+          <DxGrouping :auto-expand-all="false" />
+          <DxExport :enabled="true" :allow-export-selected-data="true" />
+        </DxDataGrid>
+      </div>
+    </div>
+
+    <div class="vx-row mt-4">
+        <div class="vx-col w-full">
+        </div>
+    </div>
+    <!-- Kapasite Grafiği -->
+    <div class="vx-row mt-4">
+      <div class="vx-col w-full">
+        <div class="mb-4" style="text-align: right;">
+          <vs-button size="small" @click="downloadChartImage">
+            Grafiği PNG Olarak İndir
+          </vs-button>
+          <vs-button
+            size="small"
+            color="success"
+            class="ml-2"
+            @click="downloadChartPdf"
+          >
+            Grafiği PDF Olarak İndir
+          </vs-button>
+        </div>
+        <div
+          ref="kapasiteChartContainer"
+          style="background: #ffffff; padding: 15px; border: 1px solid #e0e0e0; border-radius: 4px;"
+        >
+          <h3 style="text-align: center; margin: 0; font-size: 18px; font-weight: 600;">
+            Kapasite İhtiyaç Planı
+          </h3>
+          <div
+            style="text-align: center; margin-top: 5px; margin-bottom: 10px; font-size: 13px; color: #555;"
+          >
+            {{ seciliTezgahText }}
+          </div>
+          <vue-apex-charts
+            type="bar"
+            height="600"
+            :options="chart.chartOptions"
+            :series="chart.series"
+          />
+        </div>
+       
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+import DatePicker from "vue2-datepicker";
+import "vue2-datepicker/index.css";
+import "vue2-datepicker/locale/tr";
+import VueApexCharts from "vue-apexcharts";
+import jsPDF from "jspdf";
+import html2canvas from "html2canvas";
+import {
+  DxDataGrid,
+  DxColumn,
+  DxPaging,
+  DxPager,
+  DxColumnFixing,
+  DxColumnChooser,
+  DxGroupPanel,
+  DxHeaderFilter,
+  DxFilterRow,
+  DxFilterPanel,
+  DxGrouping,
+  DxExport,
+} from "devextreme-vue/data-grid";
+import DataSource from "devextreme/data/data_source";
+import ArrayStore from "devextreme/data/array_store";
+import moment from "moment";
+
+export default {
+  name: "KapasiteRaporu",
+  components: {
+    datepicker: DatePicker,
+    DxDataGrid,
+    DxColumn,
+    DxPaging,
+    DxPager,
+    DxColumnFixing,
+    DxColumnChooser,
+    DxGroupPanel,
+    DxHeaderFilter,
+    DxFilterRow,
+    DxFilterPanel,
+    DxGrouping,
+    DxExport,
+    VueApexCharts,
+  },
+  data() {
+    return {
+      siparisTarihiBaslangic: null,
+      siparisTarihiBitis: null,
+      donem: "H",
+      selectedTezgahGrup: null,
+      selectedMusteri: null,
+      tezgahGruplari: [],
+      musteriler: [],
+      tezgahSayisi: 6,
+      gunlukKapasite: 21,
+      oee: 85,
+      // vue2-datepicker format: DD = gün, MM = ay, YYYY = yıl
+      format: "DD.MM.YYYY",
+      dataSource: new DataSource({
+        store: new ArrayStore({
+          data: [],
+        }),
+      }),
+      columns: [],
+      pageSizes: [20, 50, 100, 200, 500],
+      chart: {
+        series: [],
+        chartOptions: {
+          chart: {
+            toolbar: { show: false },
+          },
+          colors: ["#28C76F", "#EA5455", "#00CFE8"],
+          plotOptions: {
+            bar: {
+              horizontal: false,
+              columnWidth: "60%",
+              dataLabels: {
+                position: "center",
+              },
+            },
+          },
+          dataLabels: {
+            enabled: true,
+            style: {
+              colors: ["#ffffff"],
+              fontSize: "10px",
+              fontWeight: "bold",
+            },
+            formatter(val) {
+              // 0 veya boş ise göstermeyelim
+              if (val === null || val === undefined) return "";
+              const num = Number(val);
+              if (!num) return "";
+              return num;
+            },
+          },
+          stroke: {
+            show: true,
+            width: 1,
+            colors: ["transparent"],
+          },
+          xaxis: {
+            categories: [],
+            title: { text: "Dönemler" },
+          },
+          yaxis: {
+            title: { text: "(Saat)" },
+          },
+          legend: {
+            position: "bottom",
+          },
+          tooltip: {
+            y: {
+              formatter(val) {
+                return val;
+              },
+            },
+          },
+        },
+      },
+    };
+  },
+  mounted() {
+    this.getTezgahGruplari();
+    this.getMusteriler();
+  },
+  computed: {
+    seciliTezgahText() {
+      const item = this.tezgahGruplari.find(
+        (x) => x.KOD === this.selectedTezgahGrup
+      );
+      if (item) {
+        if (item.AD) {
+          return item.KOD + " - " + item.AD;
+        }
+        return item.KOD;
+      }
+      return this.selectedTezgahGrup || "";
+    },
+  },
+  methods: {
+    async getTezgahGruplari() {
+      this.$vs.loading();
+      const kriterler = {
+        queryKey: "KapasiteRaporuTzgGrupList",
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", kriterler)
+        .then((response) => {
+          if (response.status == 200) {
+            this.tezgahGruplari = JSON.parse(response.data.data.dataJson);
+
+            // Varsayılan olarak CNC seç
+            const cnc = this.tezgahGruplari.find((x) => x.KOD && x.KOD.trim() === "CNC");
+            if (cnc) {
+              this.selectedTezgahGrup = cnc.KOD;
+            }
+
+            this.$vs.loading.close();
+          }
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center",
+          });
+        });
+    },
+    filterTezgahGrup(item, searchText) {
+      if (!searchText) return true;
+      const search = searchText.toLowerCase();
+      const kod = (item.KOD || item.ID || "").toString().toLowerCase();
+      const ad = (item.AD || item.NAME || "").toString().toLowerCase();
+      return kod.includes(search) || ad.includes(search);
+    },
+    async getMusteriler() {
+      const kriterler = {
+        queryKey: "KapasiteRaporuCariList",
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", kriterler)
+        .then((response) => {
+          if (response.status == 200) {
+            this.musteriler = JSON.parse(response.data.data.dataJson);
+          }
+        })
+        .catch((error) => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center",
+          });
+        });
+    },
+    async listele() {
+      if (!this.selectedTezgahGrup) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Tezgah Grubu seçimi zorunludur",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+      if (!this.donem) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Dönem seçimi zorunludur",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+
+      this.$vs.loading();
+      
+      var json = {
+        TEZGAHGRUP: this.selectedTezgahGrup,
+        TARIH1: this.siparisTarihiBaslangic
+          ? moment(this.siparisTarihiBaslangic).format("YYYY/MM/DD")
+          : "",
+        TARIH2: this.siparisTarihiBitis
+          ? moment(this.siparisTarihiBitis).format("YYYY/MM/DD")
+          : "",
+        DONEM: this.donem,
+        MUSTERI: this.selectedMusteri || "",
+        GUNLUK_KAPASITE: this.gunlukKapasite ? parseInt(this.gunlukKapasite) : 0,
+        TEZGAHSAYISI: this.tezgahSayisi ? parseInt(this.tezgahSayisi) : 0,
+        OEE: this.oee ? parseInt(this.oee) : 0,
+      };
+      
+      var jsonconvert = JSON.stringify(json);
+      var request = {
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
+        JsonParams: jsonconvert,
+        MacroKey: "KapasiteRaporuListele",
+      };
+
+      await this.$http
+        .post("Com/RunMacroWithAuth", request)
+        .then((response0) => {
+          if (response0.status === 200 && response0.data && response0.data.succeeded) {
+            let rows = [];
+            try {
+              // Backend'den gelen JSON string'i parse et
+              const raw = response0.data.data;  
+              const parsed = JSON.parse(raw);  
+              if (Array.isArray(parsed)) {
+                rows = parsed;
+              } else if (parsed && Array.isArray(parsed.data)) {
+                rows = parsed.data;
+              }
+            } catch (e) {
+              console.error("KapasiteRaporu parse hatası:", e);
+              rows = [];
+            }
+
+            if (!rows || rows.length === 0) {
+              this.columns = [];
+              this.dataSource = new DataSource({
+                store: new ArrayStore({ data: [] }),
+              });
+              this.$vs.loading.close();
+              this.$vs.notify({
+                title: "Bilgi",
+                text: "Gösterilecek kayıt bulunamadı.",
+                color: "warning",
+                position: "top-center",
+              });
+              return;
+            }
+
+            // 0. index: başlık satırı, diğerleri veri satırları
+            const headerRow = rows[0];
+            const dataRows = rows.slice(1);
+
+            // Kolon anahtarlarını sıraya sok (Aciklama, D1..D52)
+            const allKeys = Object.keys(headerRow);
+            const valueKeysSorted = allKeys
+              .filter((k) => k !== "Aciklama")
+              .sort((a, b) => {
+                const na = parseInt(a.replace(/\D/g, "")) || 0;
+                const nb = parseInt(b.replace(/\D/g, "")) || 0;
+                return na - nb;
+              });
+            const orderedKeys = ["Aciklama", ...valueKeysSorted];
+
+            // Grid kolonlarını oluştur
+            this.columns = orderedKeys.map((key) => ({
+              dataField: key,
+              caption: headerRow[key] || key,
+              allowSorting: false,
+              allowFiltering: false,
+              width: key === "Aciklama" ? 180 : undefined,
+            }));
+
+            // Grid satırları: 1., 2., 3., 4. satırlar (Brüt Kapasite, Net Kapasite, Kapasite İhtiyacı, Kapasite - İhtiyaç Farkı)
+            this.dataSource = new DataSource({
+              store: new ArrayStore({
+                key: "Aciklama",
+                data: dataRows,
+              }),
+            });
+            this.dataSource.reload();
+
+            // Grafik verilerini hazırla
+            const valueKeys = valueKeysSorted;
+            // X ekseni: 0. satırdaki dönem başlıkları
+            const categories = valueKeys.map((k) => headerRow[k]);
+
+            // X ekseni başlığı: Dönemler + sipariş tarih aralığı
+            const baslangicText = this.siparisTarihiBaslangic
+              ? moment(this.siparisTarihiBaslangic).format("DD.MM.YYYY")
+              : "";
+            const bitisText = this.siparisTarihiBitis
+              ? moment(this.siparisTarihiBitis).format("DD.MM.YYYY")
+              : "";
+            let xAxisTitle = "Dönemler";
+            if (baslangicText || bitisText) {
+              xAxisTitle += " (" + baslangicText + " - " + bitisText + ")";
+            }
+
+            this.chart.chartOptions = {
+              ...this.chart.chartOptions,
+              xaxis: {
+                ...(this.chart.chartOptions.xaxis || {}),
+                categories,
+                title: { text: xAxisTitle },
+                labels: {
+                  ...(this.chart.chartOptions.xaxis
+                    ? this.chart.chartOptions.xaxis.labels || {}
+                    : {}),
+                  show: true,
+                  rotate: -90,
+                  trim: false,
+                  hideOverlappingLabels: false,
+                  minHeight: 80,
+                },
+              },
+            };
+
+            // 1: Brüt Kapasite, 2: Net Kapasite, 3: Kapasite İhtiyacı
+            const series = [];
+            if (dataRows[0]) {
+              series.push({
+                name: dataRows[0].Aciklama || "Brüt Kapasite",
+                data: valueKeys.map((k) => Number(dataRows[0][k]) || 0),
+              });
+            }
+            if (dataRows[1]) {
+              series.push({
+                name: dataRows[1].Aciklama || "Net Kapasite",
+                data: valueKeys.map((k) => Number(dataRows[1][k]) || 0),
+              });
+            }
+            if (dataRows[2]) {
+              series.push({
+                name: dataRows[2].Aciklama || "Kapasite İhtiyacı",
+                data: valueKeys.map((k) => Number(dataRows[2][k]) || 0),
+              });
+            }
+            this.chart.series = series;
+
+            this.$vs.loading.close();
+          } else {
+            this.$vs.loading.close();
+            this.$vs.notify({
+              title: "Hata",
+              text: response0.data && response0.data.message ? response0.data.message : "İşlem sırasında bir hata oluştu.",
+              color: "red",
+              position: "top-center",
+            });
+          }
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response ? error.response.data.message : "Bir hata oluştu",
+            color: "red",
+            position: "top-center",
+          });
+        });
+    },
+      async downloadChartImage() {
+        this.$vs.loading();
+      const el = this.$refs.kapasiteChartContainer;
+      if (!el) return;
+      try {
+        const canvas = await html2canvas(el, {
+          scale: 2,
+          useCORS: true,
+        });
+        const link = document.createElement("a");
+        link.href = canvas.toDataURL("image/png");
+        link.download = "kapasite_ihtiyac_plani.png";
+        link.click();
+        this.$vs.loading.close();
+      } catch (e) {
+        console.error("Grafik PNG indirilirken hata:", e);
+        this.$vs.loading.close();
+        this.$vs.notify({
+          title: "Hata",
+          text: "Bir hata oluştu",
+          color: "red",
+          position: "top-center",
+        });
+      }
+    },
+      async downloadChartPdf() {
+        this.$vs.loading();
+      const el = this.$refs.kapasiteChartContainer;
+      if (!el) return;
+      try {
+        const canvas = await html2canvas(el, {
+          scale: 2,
+          useCORS: true,
+        });
+        const imgData = canvas.toDataURL("image/png");
+        const pdf = new jsPDF("landscape", "mm", "a4");
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
+        const imgWidth = pageWidth;
+        const imgHeight = (canvas.height * imgWidth) / canvas.width;
+        const posY = (pageHeight - imgHeight) / 2;
+        pdf.addImage(imgData, "PNG", 0, posY, imgWidth, imgHeight);
+          pdf.save("kapasite_ihtiyac_plani.pdf");
+        this.$vs.loading.close();
+      } catch (e) {
+        console.error("Grafik PDF indirilirken hata:", e);
+        this.$vs.loading.close();
+        this.$vs.notify({
+          title: "Hata",
+          text: "Bir hata oluştu",
+          color: "red",
+          position: "top-center",
+        });
+      }
+    },
+  },
+};
+</script>
