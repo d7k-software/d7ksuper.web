@@ -81,7 +81,7 @@
                     </div>
                     <div class="vx-col w-full lg:w-2/12 pl-1 pr-1">
                       <vs-button
-                        color="warning"
+                        color="danger"
                         class="w-full"
                         size="small"
                         style="height: 83px; padding: 0"
