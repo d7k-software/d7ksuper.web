@@ -1116,6 +1116,10 @@
       v-if="type == 0 && comp.key == 'WebSatisSiparisleri'"
       :comp="comp"
     />
+    <kalite-raporlari
+      v-if="type == 0 && comp.key == 'KaliteRaporlari'"
+      :comp="comp"
+    />
  
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle
@@ -1257,6 +1261,10 @@ export default {
       import(/*webpackChunkName:"YetkiTanimlari"*/ "../localadmin/roller.vue"),
 
     // D7K Sayfaları 
+    "kalite-raporlari": () =>
+      import(
+        /*webpackChunkName:"KaliteRaporlari"*/ "../cusomview/KaliteRaporlari.vue"
+      ),
 
     "web-satis-siparisleri": () =>
       import(
