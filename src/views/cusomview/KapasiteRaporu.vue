@@ -118,43 +118,45 @@
       </div> 
     </div>
 
-    <!-- DevExtreme Tablo -->
+    <!-- Özet ve Detay Tablar -->
     <div class="vx-row mt-4">
       <div class="vx-col w-full">
-        <DxDataGrid
-          :data-source="dataSource"
-          :columns="columns"
-          height="260px"
-          :word-wrap-enabled="true"
-          :show-borders="true"
-          :show-row-lines="true"
-          :row-alternation-enabled="true"
-          :allow-column-reordering="true"
-          :allow-column-resizing="true"
-          :column-auto-width="true"
-          :remote-operations="false"
-          column-resizing-mode="widget"
-          :column-min-width="50"
-        >
-          <DxPaging :page-size="20" />
-          <DxPager
-            :show-page-size-selector="true"
-            :allowed-page-sizes="pageSizes"
-            :show-info="true"
-          />
-          <DxColumnFixing :enabled="true" />
-          <DxColumnChooser :enabled="false" />
-          <DxGroupPanel :visible="false" />
-          <DxHeaderFilter :visible="false" />
-          <DxFilterRow :visible="false" />
-          <DxFilterPanel :visible="false" />
-          <DxGrouping :auto-expand-all="false" />
-          <DxExport :enabled="true" :allow-export-selected-data="true" />
-        </DxDataGrid>
-      </div>
-    </div>
-
-    <div class="vx-row mt-4">
+        <vs-tabs>
+          <!-- Özet Tab -->
+          <vs-tab label="Özet">
+            <div class="mt-4">
+              <DxDataGrid
+                :data-source="dataSource"
+                :columns="columns"
+                height="260px"
+                :word-wrap-enabled="true"
+                :show-borders="true"
+                :show-row-lines="true"
+                :row-alternation-enabled="true"
+                :allow-column-reordering="true"
+                :allow-column-resizing="true"
+                :column-auto-width="true"
+                :remote-operations="false"
+                column-resizing-mode="widget"
+                :column-min-width="50"
+              >
+                <DxPaging :page-size="20" />
+                <DxPager
+                  :show-page-size-selector="true"
+                  :allowed-page-sizes="pageSizes"
+                  :show-info="true"
+                />
+                <DxColumnFixing :enabled="true" />
+                <DxColumnChooser :enabled="false" />
+                <DxGroupPanel :visible="false" />
+                <DxHeaderFilter :visible="false" />
+                <DxFilterRow :visible="false" />
+                <DxFilterPanel :visible="false" />
+                <DxGrouping :auto-expand-all="false" />
+                <DxExport :enabled="true" :allow-export-selected-data="true" />
+              </DxDataGrid>
+            </div>
+            <div class="vx-row mt-4">
         <div class="vx-col w-full">
         </div>
     </div>
@@ -196,6 +198,48 @@
        
       </div>
     </div>
+          </vs-tab>
+          <!-- Detay Tab -->
+          <vs-tab label="Detay">
+            <div class="mt-4">
+              <DxDataGrid
+                :data-source="detailDataSource"
+                :columns="detailColumns"
+                height="60vh"
+                :word-wrap-enabled="true"
+                :show-borders="true"
+                :show-row-lines="true"
+                :row-alternation-enabled="true"
+                :allow-column-reordering="true"
+                :allow-column-resizing="true"
+                :column-auto-width="true"
+                :remote-operations="false"
+                column-resizing-mode="widget"
+                :column-min-width="50"
+                width="100%"
+              >
+                <DxPaging :page-size="20" />
+                <DxPager
+                  :show-page-size-selector="true"
+                  :allowed-page-sizes="pageSizes"
+                  :show-info="true"
+                />
+                <DxColumnFixing :enabled="true" />
+                <DxColumnChooser :enabled="false" />
+                <DxGroupPanel :visible="true" />
+                <DxHeaderFilter :visible="true" />
+                <DxFilterRow :visible="true" />
+                <DxFilterPanel :visible="true" />
+                <DxGrouping :auto-expand-all="true" />
+                <DxExport :enabled="true" :allow-export-selected-data="true" />
+              </DxDataGrid>
+            </div>
+          </vs-tab>
+        </vs-tabs>
+      </div>
+    </div>
+  
+   
   </div>
 </template>
 
@@ -262,6 +306,12 @@ export default {
         }),
       }),
       columns: [],
+      detailDataSource: new DataSource({
+        store: new ArrayStore({
+          data: [],
+        }),
+      }),
+      detailColumns: [],
       pageSizes: [20, 50, 100, 200, 500],
       chart: {
         series: [],
@@ -444,127 +494,200 @@ export default {
       await this.$http
         .post("Com/RunMacroWithAuth", request)
         .then((response0) => {
-          if (response0.status === 200 && response0.data && response0.data.succeeded) {
-            let rows = [];
+          if (response0.status === 200 && response0.data) {
+          
+            let parsedData = null;
             try {
-              // Backend'den gelen JSON string'i parse et
-              const raw = response0.data.data;  
-              const parsed = JSON.parse(raw);  
-              if (Array.isArray(parsed)) {
-                rows = parsed;
-              } else if (parsed && Array.isArray(parsed.data)) {
-                rows = parsed.data;
+              // Backend'den gelen veriyi parse et
+              const raw = response0.data.data; 
+              
+              // Eğer string ise parse et, değilse direkt kullan
+              if (typeof raw === 'string') {
+                parsedData = JSON.parse(raw);
+              } else {
+                parsedData = raw;
               }
+               
             } catch (e) {
               console.error("KapasiteRaporu parse hatası:", e);
-              rows = [];
-            }
-
-            if (!rows || rows.length === 0) {
-              this.columns = [];
-              this.dataSource = new DataSource({
-                store: new ArrayStore({ data: [] }),
-              });
               this.$vs.loading.close();
               this.$vs.notify({
-                title: "Bilgi",
-                text: "Gösterilecek kayıt bulunamadı.",
-                color: "warning",
+                title: "Hata",
+                text: "Veri parse edilemedi: " + e.message,
+                color: "danger",
                 position: "top-center",
               });
               return;
             }
 
-            // 0. index: başlık satırı, diğerleri veri satırları
-            const headerRow = rows[0];
-            const dataRows = rows.slice(1);
+            // Ozet ve Detay verilerini ayır
+            const ozetData = parsedData && parsedData.data && parsedData.data.Ozet ? parsedData.data.Ozet : [];
+            const detayData = parsedData && parsedData.data && parsedData.data.Detay ? parsedData.data.Detay : [];
 
-            // Kolon anahtarlarını sıraya sok (Aciklama, D1..D52)
-            const allKeys = Object.keys(headerRow);
-            const valueKeysSorted = allKeys
-              .filter((k) => k !== "Aciklama")
-              .sort((a, b) => {
-                const na = parseInt(a.replace(/\D/g, "")) || 0;
-                const nb = parseInt(b.replace(/\D/g, "")) || 0;
-                return na - nb;
+            // ÖZET TABLOSU İŞLEMLERİ
+            if (!ozetData || ozetData.length === 0) {
+              this.columns = [];
+              this.dataSource = new DataSource({
+                store: new ArrayStore({ data: [] }),
               });
-            const orderedKeys = ["Aciklama", ...valueKeysSorted];
+              this.chart.series = [];
+            } else {
+              // 0. index: başlık satırı, diğerleri veri satırları
+              const headerRow = ozetData[0];
+              const dataRows = ozetData.slice(1);
 
-            // Grid kolonlarını oluştur
-            this.columns = orderedKeys.map((key) => ({
-              dataField: key,
-              caption: headerRow[key] || key,
-              allowSorting: false,
-              allowFiltering: false,
-              width: key === "Aciklama" ? 180 : undefined,
-            }));
+              // Kolon anahtarlarını sıraya sok (Aciklama, D1..D52)
+              const allKeys = Object.keys(headerRow);
+              const valueKeysSorted = allKeys
+                .filter((k) => k !== "Aciklama")
+                .sort((a, b) => {
+                  const na = parseInt(a.replace(/\D/g, "")) || 0;
+                  const nb = parseInt(b.replace(/\D/g, "")) || 0;
+                  return na - nb;
+                });
+              const orderedKeys = ["Aciklama", ...valueKeysSorted];
 
-            // Grid satırları: 1., 2., 3., 4. satırlar (Brüt Kapasite, Net Kapasite, Kapasite İhtiyacı, Kapasite - İhtiyaç Farkı)
-            this.dataSource = new DataSource({
-              store: new ArrayStore({
-                key: "Aciklama",
-                data: dataRows,
-              }),
-            });
-            this.dataSource.reload();
+              // Grid kolonlarını oluştur
+              this.columns = orderedKeys.map((key) => ({
+                dataField: key,
+                caption: headerRow[key] || key,
+                allowSorting: false,
+                allowFiltering: false,
+                width: key === "Aciklama" ? 180 : undefined,
+              }));
 
-            // Grafik verilerini hazırla
-            const valueKeys = valueKeysSorted;
-            // X ekseni: 0. satırdaki dönem başlıkları
-            const categories = valueKeys.map((k) => headerRow[k]);
+              // Grid satırları: 1., 2., 3., 4. satırlar (Brüt Kapasite, Net Kapasite, Kapasite İhtiyacı, Kapasite - İhtiyaç Farkı)
+              this.dataSource = new DataSource({
+                store: new ArrayStore({
+                  key: "Aciklama",
+                  data: dataRows,
+                }),
+              });
+              this.dataSource.reload();
 
-            // X ekseni başlığı: Dönemler + sipariş tarih aralığı
-            const baslangicText = this.siparisTarihiBaslangic
-              ? moment(this.siparisTarihiBaslangic).format("DD.MM.YYYY")
-              : "";
-            const bitisText = this.siparisTarihiBitis
-              ? moment(this.siparisTarihiBitis).format("DD.MM.YYYY")
-              : "";
-            let xAxisTitle = "Dönemler";
-            if (baslangicText || bitisText) {
-              xAxisTitle += " (" + baslangicText + " - " + bitisText + ")";
-            }
+              // Grafik verilerini hazırla
+              const valueKeys = valueKeysSorted;
+              // X ekseni: 0. satırdaki dönem başlıkları
+              const categories = valueKeys.map((k) => headerRow[k]);
 
-            this.chart.chartOptions = {
-              ...this.chart.chartOptions,
-              xaxis: {
-                ...(this.chart.chartOptions.xaxis || {}),
-                categories,
-                title: { text: xAxisTitle },
-                labels: {
-                  ...(this.chart.chartOptions.xaxis
-                    ? this.chart.chartOptions.xaxis.labels || {}
-                    : {}),
-                  show: true,
-                  rotate: -90,
-                  trim: false,
-                  hideOverlappingLabels: false,
-                  minHeight: 80,
+              // X ekseni başlığı: Dönemler + sipariş tarih aralığı
+              const baslangicText = this.siparisTarihiBaslangic
+                ? moment(this.siparisTarihiBaslangic).format("DD.MM.YYYY")
+                : "";
+              const bitisText = this.siparisTarihiBitis
+                ? moment(this.siparisTarihiBitis).format("DD.MM.YYYY")
+                : "";
+              let xAxisTitle = "Dönemler";
+              if (baslangicText || bitisText) {
+                xAxisTitle += " (" + baslangicText + " - " + bitisText + ")";
+              }
+
+              this.chart.chartOptions = {
+                ...this.chart.chartOptions,
+                xaxis: {
+                  ...(this.chart.chartOptions.xaxis || {}),
+                  categories,
+                  title: { text: xAxisTitle },
+                  labels: {
+                    ...(this.chart.chartOptions.xaxis
+                      ? this.chart.chartOptions.xaxis.labels || {}
+                      : {}),
+                    show: true,
+                    rotate: -90,
+                    trim: false,
+                    hideOverlappingLabels: false,
+                    minHeight: 80,
+                  },
                 },
-              },
-            };
+              };
 
-            // 1: Brüt Kapasite, 2: Net Kapasite, 3: Kapasite İhtiyacı
-            const series = [];
-            if (dataRows[0]) {
-              series.push({
-                name: dataRows[0].Aciklama || "Brüt Kapasite",
-                data: valueKeys.map((k) => Number(dataRows[0][k]) || 0),
-              });
+              // 1: Brüt Kapasite, 2: Net Kapasite, 3: Kapasite İhtiyacı
+              const series = [];
+              if (dataRows[0]) {
+                series.push({
+                  name: dataRows[0].Aciklama || "Brüt Kapasite",
+                  data: valueKeys.map((k) => Number(dataRows[0][k]) || 0),
+                });
+              }
+              if (dataRows[1]) {
+                series.push({
+                  name: dataRows[1].Aciklama || "Net Kapasite",
+                  data: valueKeys.map((k) => Number(dataRows[1][k]) || 0),
+                });
+              }
+              if (dataRows[2]) {
+                series.push({
+                  name: dataRows[2].Aciklama || "Kapasite İhtiyacı",
+                  data: valueKeys.map((k) => Number(dataRows[2][k]) || 0),
+                });
+              }
+              this.chart.series = series;
             }
-            if (dataRows[1]) {
-              series.push({
-                name: dataRows[1].Aciklama || "Net Kapasite",
-                data: valueKeys.map((k) => Number(dataRows[1][k]) || 0),
+
+            // DETAY TABLOSU İŞLEMLERİ
+            if (!detayData || detayData.length === 0) {
+              this.detailColumns = [];
+              this.detailDataSource = new DataSource({
+                store: new ArrayStore({ data: [] }),
               });
-            }
-            if (dataRows[2]) {
-              series.push({
-                name: dataRows[2].Aciklama || "Kapasite İhtiyacı",
-                data: valueKeys.map((k) => Number(dataRows[2][k]) || 0),
+            } else {
+              // Detay kolonlarını oluştur
+              this.detailColumns = [
+              {
+                  dataField: "Kod",
+                  caption: "Kod",
+                  allowSorting: true,
+                  allowFiltering: true,
+                  allowHeaderFiltering: true,
+                  width: 200,
+                },
+                {
+                  dataField: "Ad",
+                  caption: "Ad",
+                  allowSorting: true,
+                  allowFiltering: true,
+                  allowHeaderFiltering: true, 
+                },
+                {
+                  dataField: "Miktar",
+                  caption: "Miktar",
+                  allowSorting: true,
+                  allowFiltering: true,
+                  allowHeaderFiltering: true,
+                  dataType: "number",
+                  width: 150,
+                },
+                {
+                  dataField: "BrSure",
+                  caption: "Birim Süre(sn)",
+                  allowSorting: true,
+                  allowFiltering: true,
+                  allowHeaderFiltering: true,
+                  width: 150,
+                },
+                {
+                  dataField: "TopSure",
+                  caption: "Toplam Süre(saat)",
+                  allowSorting: true,
+                  allowFiltering: true,
+                  allowHeaderFiltering: true,
+                  dataType: "number",
+                  width: 150,
+                  format: {
+                    type: "fixedPoint",
+                    precision: 2,
+                  },
+                },
+              ];
+
+              // Detay grid satırlarını oluştur
+              this.detailDataSource = new DataSource({
+                store: new ArrayStore({
+                  data: detayData,
+                }),
               });
+              this.detailDataSource.reload();
             }
-            this.chart.series = series;
 
             this.$vs.loading.close();
           } else {
