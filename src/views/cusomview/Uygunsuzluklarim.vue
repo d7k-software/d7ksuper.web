@@ -26,6 +26,7 @@
           column-resizing-mode="widget"
           :column-min-width="50"
           @exporting="onExporting"
+          height="67vh"
         >
           <DxStateStoring
             :enabled="true"

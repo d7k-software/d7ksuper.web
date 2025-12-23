@@ -14,7 +14,7 @@
           :data-source="dataSource"
           width="100%"
           :columns="columns"
-          :word-wrap-enabled="true"
+          :word-wrap-enabled="false"
           :show-borders="true"
           :show-row-lines="true"
           :show-column-lines="true"
@@ -27,9 +27,10 @@
           :column-min-width="50"
           @exporting="onExporting"
           key-expr="id"
+          height="67vh"
         >
           <DxStateStoring
-            :enabled="true"
+            :enabled="false"
             type="custom"
             storage-key="storage"
             :customSave="saveLayout"
@@ -59,7 +60,9 @@
 
           <template #writerowcell="{ data }">
             <div class="row">
-              <vs-button
+              <div class="vx-col w-full lg:w-1/3 mt-3 ">
+                <vs-button
+                class="ml-3"
                 style="
                   padding: 0.15rem 2rem !important;
                   padding-left: 0px !important;
@@ -79,8 +82,10 @@
                   />
                 </vx-tooltip>
               </vs-button>
-
-              <vs-button
+              </div>
+              <div class="vx-col w-full lg:w-1/3">
+                <vs-button
+                 class="ml-2"
                 color="success"
                 :style="`padding: 0.15rem 2rem !important;margin-top:10px; padding-left: 0px !important;width: 40px;display: ${cevapVer}`"
                 v-if="
@@ -101,7 +106,9 @@
                   />
                 </vx-tooltip>
               </vs-button>
-
+              </div>
+              <div class="vx-col w-full lg:w-1/3"> 
+                
               <vs-button
                 color="danger"
                 :style="`padding: 0.15rem 2rem !important;margin-top:10px; padding-left: 0px !important;width: 40px;display: ${cevapVer}`"
@@ -118,6 +125,11 @@
                   />
                 </vx-tooltip>
               </vs-button>
+              </div>
+              
+
+            
+
             </div>
           </template>
 
@@ -312,7 +324,7 @@ export default {
           dataField: "button",
           caption: "İşlemler",
           dataType: "string",
-          width: 80,
+          width: 180,
           visible: true,
           fixed: true,
           fixedPosition: "right",
@@ -366,14 +378,19 @@ export default {
         "v2/Unsuitability/ApprovalAnswer",
         this.requestOnay
       );
-      var oldData = this.dataSource;
-      oldData.forEach((or) => {
-        if (or.id == this.requestOnay.Id) {
-          or.onay1 = this.requestOnay.onay1;
-          or.redAciklama = this.requestOnay.redAciklama;
+      // Vue & DevExtreme'in değişikliği net görmesi için
+      // eski array'i mutasyona uğratmak yerine yeni bir array referansı oluşturuyoruz.
+      const newData = this.dataSource.map((or) => {
+        if (or.id === this.requestOnay.Id) {
+          return {
+            ...or,
+            onay1: this.requestOnay.onay1,
+            redAciklama: this.requestOnay.redAciklama,
+          };
         }
+        return or;
       });
-      this.dataSource = oldData;
+      this.dataSource = newData;
       this.popupOnay = false;
       this.$vs.loading.close();
       notify(response.data.message, "success", 2000);
