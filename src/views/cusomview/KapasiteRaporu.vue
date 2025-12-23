@@ -160,7 +160,7 @@
         <div class="vx-col w-full">
         </div>
     </div>
-    <!-- Kapasite Grafiği -->
+    <!-- Kapasite Grafikleri (PNG/PDF çıktısına birlikte dahil edilecek) -->
     <div class="vx-row mt-4">
       <div class="vx-col w-full">
         <div class="mb-4" style="text-align: right;">
@@ -176,26 +176,50 @@
             Grafiği PDF Olarak İndir
           </vs-button>
         </div>
-        <div
-          ref="kapasiteChartContainer"
-          style="background: #ffffff; padding: 15px; border: 1px solid #e0e0e0; border-radius: 4px;"
-        >
-          <h3 style="text-align: center; margin: 0; font-size: 18px; font-weight: 600;">
-            Kapasite İhtiyaç Planı
-          </h3>
+
+        <!-- Her iki grafiği de kapsayan container (çıkta için) -->
+        <div ref="kapasiteChartContainer">
+          <!-- Kapasite İhtiyaç Planı -->
           <div
-            style="text-align: center; margin-top: 5px; margin-bottom: 10px; font-size: 13px; color: #555;"
+            style="background: #ffffff; padding: 15px; border: 1px solid #e0e0e0; border-radius: 4px;"
           >
-            {{ seciliTezgahText }}
+            <h3 style="text-align: center; margin: 0; font-size: 18px; font-weight: 600;">
+              Kapasite İhtiyaç Planı
+            </h3>
+            <div
+              style="text-align: center; margin-top: 5px; margin-bottom: 10px; font-size: 13px; color: #555;"
+            >
+              {{ seciliTezgahText }}
+            </div>
+            <vue-apex-charts
+              type="bar"
+              height="600"
+              :options="chart.chartOptions"
+              :series="chart.series"
+            />
           </div>
-          <vue-apex-charts
-            type="bar"
-            height="600"
-            :options="chart.chartOptions"
-            :series="chart.series"
-          />
+
+          <!-- Yüzdesel Karşılaştırma Grafiği -->
+          <div
+            style="background: #ffffff; padding: 15px; border: 1px solid #e0e0e0; border-radius: 4px; margin-top: 20px;"
+          >
+            <h3 style="text-align: center; margin: 0; font-size: 16px; font-weight: 600;">
+              Kapasite Kullanım Oranı (Net Kapasite = %100)
+            </h3>
+            <div
+              style="text-align: center; margin-top: 5px; margin-bottom: 10px; font-size: 13px; color: #555;"
+            >
+              Her dönem için Kapasite İhtiyacı / Net Kapasite oranı gösterilmektedir.
+              %100 üzeri alanlar kapasitenin yetersiz olduğu dönemlerdir.
+            </div>
+            <vue-apex-charts
+              type="bar"
+              height="350"
+              :options="chartPercent.chartOptions"
+              :series="chartPercent.series"
+            />
+          </div>
         </div>
-       
       </div>
     </div>
           </vs-tab>
@@ -337,7 +361,6 @@ export default {
               fontWeight: "bold",
             },
             formatter(val) {
-             
               if (val === null || val === undefined) return "";
               const num = Number(val);
               if (!num) return "";
@@ -363,6 +386,75 @@ export default {
             y: {
               formatter(val) {
                 return val;
+              },
+            },
+          },
+        },
+      },
+      chartPercent: {
+        series: [],
+        chartOptions: {
+          chart: {
+            toolbar: { show: false },
+            stacked: true,
+          },
+          colors: ["#28C76F", "#EA5455"], // yeşil: %100'e kadar, kırmızı: %100 üzeri
+          plotOptions: {
+            bar: {
+              horizontal: false,
+              columnWidth: "60%",
+            },
+          },
+          dataLabels: {
+            enabled: true,
+            style: {
+              colors: ["#000000"],
+              fontSize: "10px",
+              fontWeight: "bold",
+            },
+            // Her barın ortasında toplam yüzde değeri gözüksün (yeşil + kırmızı)
+            formatter(val, { dataPointIndex, w }) {
+              const green =
+                (w && w.globals && w.globals.series[0] && w.globals.series[0][dataPointIndex]) ||
+                0;
+              const red =
+                (w && w.globals && w.globals.series[1] && w.globals.series[1][dataPointIndex]) ||
+                0;
+              const total = Math.round(green + red);
+              if (!total) return "";
+              return total + " %";
+            },
+          },
+          stroke: {
+            show: true,
+            width: 1,
+            colors: ["transparent"],
+          },
+          xaxis: {
+            categories: [],
+            title: { text: "Dönemler" },
+          },
+          yaxis: {
+            title: { text: "Kapasite Kullanım Oranı (%)" },
+            min: 0,
+          },
+          legend: {
+            position: "bottom",
+          },
+          tooltip: {
+            y: {
+              formatter(val, { seriesIndex, dataPointIndex, w }) {
+                // Toplam oran = yeşil (0. seri) + kırmızı (1. seri)
+                const green =
+                  (w && w.globals && w.globals.series[0] && w.globals.series[0][dataPointIndex]) ||
+                  0;
+                const red =
+                  (w && w.globals && w.globals.series[1] && w.globals.series[1][dataPointIndex]) ||
+                  0;
+                const total = Math.round(green + red);
+                if (!total) return "";
+                const durum = total > 100 ? "Yetersiz" : "Yeterli";
+                return `${total} % (${durum})`;
               },
             },
           },
@@ -531,6 +623,7 @@ export default {
                 store: new ArrayStore({ data: [] }),
               });
               this.chart.series = [];
+              this.chartPercent.series = [];
             } else {
               // 0. index: başlık satırı, diğerleri veri satırları
               const headerRow = ozetData[0];
@@ -622,6 +715,47 @@ export default {
                 });
               }
               this.chart.series = series;
+
+              // Net Kapasite ve Kapasite İhtiyacı arasındaki farkı yüzde olarak hesapla
+              // Net Kapasiteyi %100 kabul ederek, Kapasite İhtiyacı / Net Kapasite * 100
+              // Barın 0-100 arası kısmı yeşil, 100 üzeri kısmı kırmızı olacak şekilde
+              const greenData = []; // 0 - 100 arası (veya toplamın 100'e kadar olan kısmı)
+              const redData = []; // 100 üzeri kısım
+              if (dataRows[1] && dataRows[2]) {
+                valueKeys.forEach((k) => {
+                  const net = Number(dataRows[1][k]) || 0;
+                  const ihtiyac = Number(dataRows[2][k]) || 0;
+                  if (net > 0) {
+                    const oran = (ihtiyac / net) * 100;
+                    const greenPart = Math.min(oran, 100);
+                    const redPart = oran > 100 ? oran - 100 : 0;
+                    greenData.push(Math.round(greenPart));
+                    redData.push(Math.round(redPart));
+                  } else {
+                    greenData.push(0);
+                    redData.push(0);
+                  }
+                });
+              }
+
+              this.chartPercent.chartOptions = {
+                ...this.chartPercent.chartOptions,
+                xaxis: {
+                  ...(this.chartPercent.chartOptions.xaxis || {}),
+                  categories,
+                  title: { text: "Dönemler" },
+                },
+              };
+              this.chartPercent.series = [
+                {
+                  name: "%100 Altı Kapasite Kullanımı",
+                  data: greenData,
+                },
+                {
+                  name: "%100 Üzeri Kapasite Kullanımı",
+                  data: redData,
+                },
+              ];
             }
 
             // DETAY TABLOSU İŞLEMLERİ

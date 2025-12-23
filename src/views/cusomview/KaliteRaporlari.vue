@@ -631,6 +631,166 @@
               </div>
             </div>
           </vs-tab>
+
+          <!-- TAB 6: Üretim Tashihleri -->
+          <vs-tab label="Üretim Tashihleri">
+            <div class="mt-4" ref="tabChart_5">
+              <div
+                style="
+                  background: #ffffff;
+                  padding: 20px;
+                  border: 1px solid #e0e0e0;
+                  border-radius: 4px;
+                "
+              >
+                <div
+                  style="
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    margin-bottom: 10px;
+                  "
+                >
+                  <h3
+                    style="
+                      margin: 0;
+                      font-size: 18px;
+                      font-weight: 600;
+                    "
+                  >
+                    Üretim Tashihleri
+                  </h3>
+
+                  <div>
+                    <vs-button
+                      size="small"
+                      class="mr-2"
+                      @click="downloadCurrentChartImage"
+                    >
+                      Tabloyu PNG Olarak İndir
+                    </vs-button>
+                    <vs-button
+                      size="small"
+                      color="success"
+                      @click="downloadCurrentChartPdf"
+                    >
+                      Tabloyu PDF Olarak İndir
+                    </vs-button>
+                  </div>
+                </div>
+
+                <div
+                  style="
+                    display: flex;
+                    justify-content: center;
+                  "
+                >
+                  <div
+                    style="
+                      border: 1px solid #e0e0e0;
+                      border-radius: 4px;
+                      padding: 10px;
+                      max-height: 500px;
+                      overflow-y: auto;
+                      width: 100%;
+                      max-width: 600px;
+                    "
+                  >
+                    <table style="width: 100%; border-collapse: collapse;">
+                      <thead
+                        style="
+                          position: sticky;
+                          top: 0;
+                          z-index: 10;
+                          background-color: #f5f5f5;
+                        "
+                      >
+                        <tr
+                          style="
+                            background-color: #f5f5f5;
+                            border-bottom: 2px solid #e0e0e0;
+                          "
+                        >
+                          <th
+                            style="
+                              padding: 8px;
+                              text-align: left;
+                              font-weight: 600;
+                              background-color: #f5f5f5;
+                              width: 70%;
+                            "
+                          >
+                            Tashih Yeri
+                          </th>
+                          <th
+                            style="
+                              padding: 8px;
+                              text-align: right;
+                              font-weight: 600;
+                              background-color: #f5f5f5;
+                              width: 30%;
+                            "
+                          >
+                            Miktar
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr
+                          v-for="(item, index) in tahsisData"
+                          :key="index"
+                          style="border-bottom: 1px solid #e0e0e0;"
+                        >
+                          <td style="padding: 8px;">
+                            {{ item.Tanim }}
+                          </td>
+                          <td
+                            style="
+                              padding: 8px;
+                              text-align: right;
+                              font-weight: 500;
+                            "
+                          >
+                            {{ formatNumber(item.Miktar) }}
+                          </td>
+                        </tr>
+                        <tr v-if="tahsisData.length === 0">
+                          <td
+                            colspan="2"
+                            style="
+                              padding: 20px;
+                              text-align: center;
+                              color: #999;
+                            "
+                          >
+                            Veri bulunamadı
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <!-- Alt Özet -->
+                <div
+                  v-if="tahsisToplamMiktar > 0"
+                  style="
+                    margin-top: 15px;
+                    font-size: 13px;
+                    color: #555;
+                    text-align: center;
+                  "
+                >
+                  <span v-if="formattedStartDate && formattedEndDate">
+                    {{ formattedStartDate }} - {{ formattedEndDate }}
+                    tarihleri arasında
+                  </span>
+                  <b>{{ tahsisToplamMiktar.toLocaleString('tr-TR') }}</b>
+                  adet parça tashih edilmiştir.
+                </div>
+              </div>
+            </div>
+          </vs-tab>
         </vs-tabs>
       </div>
     </div>
@@ -841,6 +1001,7 @@ export default {
       ppmRawData: [],
       groupedPpmData: [],
       selectedPpmMusteri: null,
+      tahsisData: [],
     };
   },
   computed: {
@@ -867,6 +1028,22 @@ export default {
       if (!this.selectedPpmMusteri) return [];
       return this.ppmRawData.filter(
         (x) => (x.CARIKOD || "").trim() === this.selectedPpmMusteri
+      );
+    },
+    formattedStartDate() {
+      return this.startDate
+        ? moment(this.startDate).format(this.dateFormat)
+        : "";
+    },
+    formattedEndDate() {
+      return this.endDate ? moment(this.endDate).format(this.dateFormat) : "";
+    },
+    tahsisToplamMiktar() {
+      if (!Array.isArray(this.tahsisData) || this.tahsisData.length === 0)
+        return 0;
+      return this.tahsisData.reduce(
+        (sum, x) => sum + (Number(x.Miktar) || 0),
+        0
       );
     },
   },
@@ -971,6 +1148,7 @@ export default {
         await this.loadMusteriIade(startDateFormatted, endDateFormatted);
         await this.loadMusteriIade2(startDateFormatted, endDateFormatted);
         await this.loadMusteriIadePpm(startDateFormatted, endDateFormatted);
+        await this.loadUretimTashihleri(startDateFormatted, endDateFormatted);
       } catch (error) {
         console.error("Kalite raporları yüklenirken hata:", error);
       } finally {
@@ -1473,6 +1651,49 @@ export default {
           this.$vs.notify({
             title: "Hata",
             text: "Müşteri iade PPM raporu alınırken bir hata oluştu.",
+            color: "red",
+            position: "top-center",
+          });
+        }
+      } catch (error) {
+        this.$vs.notify({
+          title: "Hata",
+          text: error.response ? error.response.data.Message : "Bir hata oluştu",
+          color: "red",
+          position: "top-center",
+        });
+        throw error;
+      }
+    },
+    async loadUretimTashihleri(startDateFormatted, endDateFormatted) {
+      // KaliteRpTahsisList sorgusu - üretim tashihleri
+      this.kriterler1 = {
+        metin1: startDateFormatted,
+        metin2: endDateFormatted,
+        queryKey: "KaliteRpTahsisList",
+      };
+
+      try {
+        const response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
+        );
+
+        if (response.status === 200) {
+          const raw = response.data.data.dataJson;
+          const parsed = JSON.parse(raw);
+          console.log("KaliteRpTahsisList response:", parsed);
+
+          const rows = Array.isArray(parsed) ? parsed : parsed.data || [];
+
+          // Şimdilik sadece datayı saklayıp konsola basıyoruz.
+          // Tablo kolonlarını sen verdiğinde burayı detaylandıracağız.
+          this.tahsisData = rows;
+          console.log("KaliteRpTahsisList rows (normalized):", rows);
+        } else {
+          this.$vs.notify({
+            title: "Hata",
+            text: "Üretim tashihleri raporu alınırken bir hata oluştu.",
             color: "red",
             position: "top-center",
           });
