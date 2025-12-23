@@ -1614,6 +1614,31 @@
           </div>
         </div>
       </b-tab>
+      <b-tab title="Tahsis" title-link-class="disabled-tab">
+        <div class="vx-row mt-2">
+          <div class="vx-col w-full lg:w-1/12">
+            <vs-button
+              block
+              @click="backButton()"
+              color="dark"
+              class="w-full"
+              size="small"
+              icon-pack="feather"
+              icon="icon-arrow-left"
+            >
+              Geri
+            </vs-button>
+          </div>
+        </div>
+        <div class="vx-row mt-2" v-if="tahsisMakine">
+          <div class="vx-col w-full">
+            <tahsis-ekrani
+              @some-event="backButton"
+              :makine="tahsisMakine" 
+            />
+          </div>
+        </div>
+      </b-tab>
     </b-tabs>
     <vs-popup title="Malzeme Transfer" :active.sync="malzemePopup">
       <div class="vx-row mt-2 mb-6">
@@ -1813,6 +1838,16 @@
             Sistem Etiket Yazdırma
           </vs-button>
         </div>
+        <div class="vx-col w-full lg:w-2/12">
+          <vs-button
+            style="height: 60px"
+            color="dark"
+            class="w-full"
+            @click="tahsisMethod()"
+          >
+            Tahsis
+          </vs-button>
+        </div>
       </div>
     </vs-popup>
 
@@ -1932,9 +1967,11 @@ import isEmriDetay from "./UTS2Component/isEmriDetay.vue";
 import urunBul from "./UTS2Component/urunBul.vue";
 import vSelect from "vue-select";
 import etiketYazdirma from "./UTS2Component/etiketYazdirma.vue";
+import tahsisEkrani from "./UTS2Component/tahsisEkrani.vue";
 export default {
   components: {
     otonomBakim,
+    tahsisEkrani,
     vSelect,
     etiketYazdirma,
     urunBul,
@@ -2150,6 +2187,8 @@ export default {
       otobakimMakine: null,
       otobakimMps: null,
       otobakimBilgi: null, 
+      //
+      tahsisMakine: null, 
     };
   },
   created() {
@@ -2218,6 +2257,11 @@ export default {
         .then((res) => {
           console.log(res);
         });
+    },
+    async tahsisMethod() {
+      this.tahsisMakine = this.requestModel; 
+      this.activeTabIndex = 15;
+      this.digerPopup = false;
     },
     async etiketYazdirmaSayfasi() {
       this.etiketYazdirmaMakine = this.requestModel;
@@ -3676,6 +3720,8 @@ export default {
       this.otobakimMps = null;
       this.otobakimBilgi = null; 
 
+      this.tahsisMakine = null;  
+
       this.barcodeCode = this.requestModel.TEZGAHKOD;
       await this.listele();
     },
@@ -4315,6 +4361,9 @@ export default {
     // Barkod Listeleme ve alt kısımdakiler sorgu istekleri
     async listele() {
       try {
+        if(this.barcodeCode==null || this.barcodeCode=="") {           
+          return;
+        }
         this.$vs.loading();
         if (this.barcodeCode) {
           this.barcodeCode = this.barcodeCode.toUpperCase();
