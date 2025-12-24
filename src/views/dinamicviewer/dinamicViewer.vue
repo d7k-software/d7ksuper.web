@@ -1120,6 +1120,10 @@
       v-if="type == 0 && comp.key == 'KaliteRaporlari'"
       :comp="comp"
     />
+    <cari-siparis-raporu
+      v-if="type == 0 && comp.key == 'CariSiparisRaporu'"
+      :comp="comp"
+    />
  
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle
@@ -1265,7 +1269,10 @@ export default {
       import(
         /*webpackChunkName:"KaliteRaporlari"*/ "../cusomview/KaliteRaporlari.vue"
       ),
-
+    "cari-siparis-raporu": () =>
+      import(
+        /*webpackChunkName:"CariSiparisRaporu"*/ "../cusomview/CariSiparisRaporu.vue"
+      ),
     "web-satis-siparisleri": () =>
       import(
         /*webpackChunkName:"WebSatisSiparisleri"*/ "../cusomview/WebSatisSiparisleri.vue"
