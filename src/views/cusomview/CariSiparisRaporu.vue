@@ -57,7 +57,7 @@
           </vs-select>
         </div>
         <div class="vx-col w-full sm:w-1/12 mt-6">
-          <vs-button class="w-full" @click="listele">Listele</vs-button>
+          <vs-button class="w-full mt-2" @click="listele">Listele</vs-button>
         </div>
       </div>
     </div>
@@ -139,7 +139,7 @@
           </div>
         </div>
       </b-tab>
-      <b-tab title="Tablo" @click="onTabloTabClick">
+      <b-tab title="Siparişler" @click="onTabloTabClick">
         <div class="vx-row mt-4">
           <div class="vx-col w-full">
             <DxDataGrid
@@ -305,6 +305,401 @@
           </div>
         </div>
       </b-tab>
+      <b-tab title="Sipariş Detay"  @click="onTabloTabClick">
+        <div class="vx-row mt-4">
+          <div class="vx-col w-full">
+            <DxDataGrid
+              :data-source="siparisDetaylariDataSource"
+              height="62vh"
+              :word-wrap-enabled="true"
+              :show-borders="true"
+              :show-row-lines="true"
+              :row-alternation-enabled="true"
+              :allow-column-reordering="true"
+              :allow-column-resizing="true"
+              :column-auto-width="true"
+              :remote-operations="false"
+              column-resizing-mode="widget"
+              :column-min-width="50"
+            >
+              <DxPaging :page-size="50" />
+              <DxPager
+                :show-page-size-selector="true"
+                :allowed-page-sizes="[20, 50, 100, 200]"
+                :show-info="true"
+              />
+              <DxColumnFixing :enabled="true" />
+              <DxColumnChooser :enabled="true" />
+              <DxGroupPanel :visible="true" />
+              <DxHeaderFilter :visible="true" />
+              <DxFilterRow :visible="true" />
+              <DxFilterPanel :visible="true" />
+              <DxGrouping :auto-expand-all="true" />
+              <DxExport :enabled="true" :allow-export-selected-data="true" />
+              <DxColumn
+                :width="130"
+                data-field="SiparisTarihi"
+                caption="Sipariş Tarihi"
+                :allow-editing="false"
+                data-type="datetime"
+                format="dd/MM/yyyy"
+              />
+              <DxColumn
+                :width="120"
+                data-field="Durum"
+                caption="Durum"
+                :allow-editing="false"
+                cellTemplate="durumTemplate"
+              />
+              
+              <template #durumTemplate="{ data }">
+                <b-badge
+                  v-if="data.data.Durum === 'Bekleyen'"
+                  variant="warning"
+                >
+                  Bekleyen
+                </b-badge>
+                <b-badge
+                  v-else-if="data.data.Durum === 'Sevk Emri verilmiş'"
+                  variant="primary"
+                >
+                  Sevk Emri verilmiş
+                </b-badge>
+                <b-badge
+                  v-else-if="data.data.Durum === 'Sevk Edilmiş'"
+                  variant="success"
+                >
+                  Sevk Edilmiş
+                </b-badge>
+                <span v-else>{{ data.data.Durum || '-' }}</span>
+              </template>
+              
+                <DxColumn :min-width="250" data-field="CariUnvan" caption="Cari Ünvan" :allow-editing="false" />
+              <DxColumn :width="110" data-field="SiparisNo" caption="Sipariş No" :allow-editing="false" />
+          
+              <DxColumn :width="110" data-field="StokKodu" caption="Stok Kodu" :allow-editing="false" />
+              <DxColumn :min-width="300" data-field="StokAdi" caption="Stok Adı" :allow-editing="false" />
+              <DxColumn
+                :width="100"
+                data-field="SiparisMiktar"
+                caption=" Miktar"
+                :allow-editing="false"
+                data-type="number"
+                format="#,##0"
+                alignment="right"
+              />
+              <DxColumn
+                :width="120"
+                data-field="BirimFiyat"
+                caption="Birim Fiyat"
+                :allow-editing="false"
+                data-type="number"
+                format="#,##0.00"
+                alignment="right"
+              />
+              <DxColumn
+                :width="100"
+                data-field="KdvOrani"
+                caption="KDV Oranı (%)"
+                :allow-editing="false"
+                data-type="number"
+                format="#,##0"
+                alignment="right"
+              />
+              <DxColumn
+                :width="130"
+                data-field="KdvTutar"
+                caption="KDV Tutar"
+                :allow-editing="false"
+                data-type="number"
+                format="#,##0.00"
+                alignment="right"
+              />
+              <DxColumn
+                :width="150"
+                data-field="SatirNetTutar"
+                caption="Satır Net Tutar"
+                :allow-editing="false"
+                data-type="number"
+                format="#,##0.00"
+                alignment="right"
+              />
+              <DxColumn
+                :width="150"
+                data-field="KdvDahilTutar"
+                caption="KDV Dahil Tutar"
+                :allow-editing="false"
+                data-type="number"
+                format="#,##0.00"
+                alignment="right"
+              />
+              <DxColumn
+                :width="130"
+                data-field="SevkEdilenMiktar"
+                caption="Sevk Edilen Miktar"
+                :allow-editing="false"
+                data-type="number"
+                format="#,##0"
+                alignment="right"
+              />
+              <DxColumn
+                :width="120"
+                data-field="KalanMiktar"
+                caption="Kalan Miktar"
+                :allow-editing="false"
+                data-type="number"
+                format="#,##0"
+                alignment="right"
+              />
+              <DxColumn :width="150" data-field="SonSevkNo" caption="Son Sevk No" :allow-editing="false" />
+              <DxColumn
+                :width="130"
+                data-field="SonSevkTarihi"
+                caption="Son Sevk Tarihi"
+                :allow-editing="false"
+                data-type="datetime"
+                format="dd/MM/yyyy"
+              />
+              <DxColumn :width="150" data-field="SonFaturaNo" caption="Son Fatura No" :allow-editing="false" />
+              <DxColumn
+                :width="130"
+                data-field="SonFaturaTarihi"
+                caption="Son Fatura Tarihi"
+                :allow-editing="false"
+                data-type="datetime"
+                format="dd/MM/yyyy"
+              />
+              <DxColumn
+                :width="120"
+                :fixed="true"
+                caption="İşlemler"
+                fixedPosition="right"
+                cellTemplate="siparisDetayIslemlerTemplate"
+                :allow-editing="false"
+              />
+              
+              <template #siparisDetayIslemlerTemplate="{ data }">
+                <div class="vx-row">
+                  <div class="vx-col w-1/2">
+                    <vx-tooltip text="Sipariş Detay" style="text-align: center; margin: auto">
+                      <vs-button
+                        color="success"
+                        @click="siparisDetayFromList(data.data)"
+                        style="
+                          padding: 0.15rem 2rem !important;
+                          padding-left: 0px !important;
+                          width: 40px;
+                        "
+                      >
+                        <vs-avatar
+                          style="height: 100%"
+                          icon-pack="feather"
+                          icon="icon-search"
+                        />
+                      </vs-button>
+                    </vx-tooltip>
+                  </div>
+                  <div class="vx-col w-1/2" v-if="data.data.SonFaturaNo">
+                    <vx-tooltip text="Fatura Detay" style="text-align: center; margin: auto">
+                      <vs-button
+                        color="warning"
+                        @click="faturaDetayFromSiparisDetay(data.data)"
+                        style="
+                          padding: 0.15rem 2rem !important;
+                          padding-left: 0px !important;
+                          width: 40px;
+                        "
+                      >
+                        <vs-avatar
+                          style="height: 100%"
+                          icon-pack="feather"
+                          icon="icon-search"
+                        />
+                      </vs-button>
+                    </vx-tooltip>
+                  </div>
+                </div>
+              </template>
+              
+              <DxSummary>
+                <DxTotalItem
+                  column="SiparisMiktar"
+                  summary-type="sum"
+                  value-format="#,##0"
+                  display-format="Toplam: {0}"
+                  alignment="right"
+                />
+                <DxTotalItem
+                  column="SatirNetTutar"
+                  summary-type="sum"
+                  value-format="#,##0.00"
+                  display-format="Toplam: {0} ₺"
+                  alignment="right"
+                />
+                <DxTotalItem
+                  column="KdvTutar"
+                  summary-type="sum"
+                  value-format="#,##0.00"
+                  display-format="Toplam: {0} ₺"
+                  alignment="right"
+                />
+                <DxTotalItem
+                  column="KdvDahilTutar"
+                  summary-type="sum"
+                  value-format="#,##0.00"
+                  display-format="Toplam: {0} ₺"
+                  alignment="right"
+                />
+                <DxTotalItem
+                  column="SevkEdilenMiktar"
+                  summary-type="sum"
+                  value-format="#,##0"
+                  display-format="Toplam: {0}"
+                  alignment="right"
+                />
+                <DxTotalItem
+                  column="KalanMiktar"
+                  summary-type="sum"
+                  value-format="#,##0"
+                  display-format="Toplam: {0}"
+                  alignment="right"
+                />
+              </DxSummary>
+            </DxDataGrid>
+          </div>
+        </div>
+      </b-tab>
+      <b-tab title="Faturalar" @click="onTabloTabClick">
+        <div class="vx-row mt-4">
+          <div class="vx-col w-full">
+            <DxDataGrid
+              :data-source="faturalarDataSource"
+              height="62vh"
+              :word-wrap-enabled="true"
+              :show-borders="true"
+              :show-row-lines="true"
+              :row-alternation-enabled="true"
+              :allow-column-reordering="true"
+              :allow-column-resizing="true"
+              :column-auto-width="true"
+              :remote-operations="false"
+              column-resizing-mode="widget"
+              :column-min-width="50"
+            >
+              <DxPaging :page-size="50" />
+              <DxPager
+                :show-page-size-selector="true"
+                :allowed-page-sizes="[20, 50, 100, 200]"
+                :show-info="true"
+              />
+              <DxColumnFixing :enabled="true" />
+              <DxColumnChooser :enabled="true" />
+              <DxGroupPanel :visible="true" />
+              <DxHeaderFilter :visible="true" />
+              <DxFilterRow :visible="true" />
+              <DxFilterPanel :visible="true" />
+              <DxGrouping :auto-expand-all="true" />
+              <DxExport :enabled="true" :allow-export-selected-data="true" />
+              
+              <DxColumn :width="150" data-field="FaturaNo" caption="Fatura No" :allow-editing="false" />
+              <DxColumn
+                :width="130"
+                data-field="FaturaTarihi"
+                caption="Fatura Tarihi"
+                :allow-editing="false"
+                data-type="datetime"
+                format="dd/MM/yyyy"
+              />
+             
+              <DxColumn :width="120" data-field="CariKodu" caption="Cari Kodu" :allow-editing="false" />
+              <DxColumn :min-width="300" data-field="CariUnvan" caption="Cari Ünvan" :allow-editing="false" />
+              <DxColumn
+                :width="190"
+                data-field="NetToplam"
+                caption="Net Toplam"
+                :allow-editing="false"
+                data-type="number"
+                format="#,##0.00"
+                alignment="right"
+              />
+              <DxColumn
+                :width="190"
+                data-field="KdvToplam"
+                caption="KDV Toplam"
+                :allow-editing="false"
+                data-type="number"
+                format="#,##0.00"
+                alignment="right"
+              />
+              <DxColumn
+                :width="220"
+                data-field="KdvDahilTutar"
+                caption="KDV Dahil Tutar"
+                :allow-editing="false"
+                data-type="number"
+                format="#,##0.00"
+                alignment="right"
+              />
+              <DxColumn
+                :width="120"
+                :fixed="true"
+                caption="İşlemler"
+                fixedPosition="right"
+                cellTemplate="faturaIslemlerTemplate"
+                :allow-editing="false"
+              />
+              
+              <template #faturaIslemlerTemplate="{ data }">
+                <div class="vx-row">
+                  <div class="vx-col w-full">
+                    <vx-tooltip text="Fatura Detay" style="text-align: center; margin: auto">
+                      <vs-button
+                        color="warning"
+                        @click="faturaDetayFromList(data.data)"
+                        style="
+                          padding: 0.15rem 2rem !important;
+                          padding-left: 0px !important;
+                          width: 40px;
+                        "
+                      >
+                        <vs-avatar
+                          style="height: 100%"
+                          icon-pack="feather"
+                          icon="icon-search"
+                        />
+                      </vs-button>
+                    </vx-tooltip>
+                  </div>
+                </div>
+              </template>
+              
+              <DxSummary>
+                <DxTotalItem
+                  column="NetToplam"
+                  summary-type="sum"
+                  value-format="#,##0.00"
+                  display-format="Tp: {0} ₺"
+                  alignment="right"
+                />
+                <DxTotalItem
+                  column="KdvToplam"
+                  summary-type="sum"
+                  value-format="#,##0.00"
+                  display-format="Tp: {0} ₺"
+                  alignment="right"
+                />
+                <DxTotalItem
+                  column="KdvDahilTutar"
+                  summary-type="sum"
+                  value-format="#,##0.00"
+                  display-format="Tp: {0} ₺"
+                  alignment="right"
+                />
+              </DxSummary>
+            </DxDataGrid>
+          </div>
+        </div>
+      </b-tab>
     </b-tabs>
 
     <!-- Sipariş Detay Popup -->
@@ -315,11 +710,63 @@
       :active.sync="siparisDetayPopup"
       style="z-index: 9 !important"
     >
+      <!-- Sipariş Bilgileri Üst Alan -->
+      <div class="vx-row mb-4" style="z-index: 9 !important">
+        <div class="vx-col w-full">
+          <vx-card style="background-color: #f5f5f5;">
+            <div class="vx-row">
+              <div class="vx-col w-full sm:w-1/4 mb-2">
+                <label class="text-sm font-semibold text-gray-600">Sipariş No:</label>
+                <p class="text-base font-medium">{{ siparisDetayBilgileri.SiparisNo || '-' }}</p>
+              </div>
+              <div class="vx-col w-full sm:w-1/4 mb-2">
+                <label class="text-sm font-semibold text-gray-600">Sipariş Tarihi:</label>
+                <p class="text-base font-medium">
+                  {{ formatFaturaTarihi(siparisDetayBilgileri.SiparisTarihi) }}
+                </p>
+              </div>
+              <div class="vx-col w-full sm:w-1/4 mb-2">
+                <label class="text-sm font-semibold text-gray-600">Cari Kodu:</label>
+                <p class="text-base font-medium">{{ siparisDetayBilgileri.CariKodu || '-' }}</p>
+              </div>
+              <div class="vx-col w-full sm:w-1/4 mb-2">
+                <label class="text-sm font-semibold text-gray-600">Cari Ünvan:</label>
+                <p class="text-base font-medium">{{ siparisDetayBilgileri.CariUnvan || '-' }}</p>
+              </div>
+              <div class="vx-col w-full sm:w-1/4 mb-2">
+                <label class="text-sm font-semibold text-gray-600">Evrak Durumu:</label>
+                <p class="text-base font-medium">
+                  <b-badge
+                    v-if="siparisDetayBilgileri.EvrakDurumu === 'Bekleyen'"
+                    variant="warning"
+                  >
+                    Bekleyen
+                  </b-badge>
+                  <b-badge
+                    v-else-if="siparisDetayBilgileri.EvrakDurumu === 'Sevk Emri verilmiş'"
+                    variant="primary"
+                  >
+                    Sevk Emri verilmiş
+                  </b-badge>
+                  <b-badge
+                    v-else-if="siparisDetayBilgileri.EvrakDurumu === 'Sevk Edilmiş'"
+                    variant="success"
+                  >
+                    Sevk Edilmiş
+                  </b-badge>
+                  <span v-else>{{ siparisDetayBilgileri.EvrakDurumu || '-' }}</span>
+                </p>
+              </div>
+            </div>
+          </vx-card>
+        </div>
+      </div>
+
       <div class="vx-row" style="z-index: 9 !important">
         <div class="vx-col w-full" style="z-index: 9 !important">
           <DxDataGrid
             :data-source="siparisDetayDataSource"
-            height="calc(100vh - 150px)"
+            height="calc(100vh - 250px)"
             :word-wrap-enabled="true"
             :show-borders="true"
             :show-row-lines="true"
@@ -409,35 +856,6 @@
               data-type="datetime"
               format="dd/MM/yyyy"
             />
-            <DxColumn
-              :width="120"
-              data-field="EvrakDurumu"
-              caption="Evrak Durumu"
-              :allow-editing="false"
-              cellTemplate="evrakDurumuDetayTemplate"
-            />
-            
-            <template #evrakDurumuDetayTemplate="{ data }">
-              <b-badge
-                v-if="data.data.EvrakDurumu === 'Bekleyen'"
-                variant="warning"
-              >
-                Bekleyen
-              </b-badge>
-              <b-badge
-                v-else-if="data.data.EvrakDurumu === 'Sevk Emri verilmiş'"
-                variant="primary"
-              >
-                Sevk Emri verilmiş
-              </b-badge>
-              <b-badge
-                v-else-if="data.data.EvrakDurumu === 'Sevk Edilmiş'"
-                variant="success"
-              >
-                Sevk Edilmiş
-              </b-badge>
-              <span v-else>{{ data.data.EvrakDurumu || '-' }}</span>
-            </template>
             
             <DxSummary>
               <DxTotalItem
@@ -482,11 +900,39 @@
       :active.sync="faturaDetayPopup"
       style="z-index: 9 !important"
     >
+      <!-- Fatura Bilgileri Üst Alan -->
+      <div class="vx-row mb-4" style="z-index: 9 !important">
+        <div class="vx-col w-full">
+          <vx-card style="background-color: #f5f5f5;">
+            <div class="vx-row">
+              <div class="vx-col w-full sm:w-1/4 mb-2">
+                <label class="text-sm font-semibold text-gray-600">Fatura No:</label>
+                <p class="text-base font-medium">{{ faturaDetayBilgileri.FaturaNo || '-' }}</p>
+              </div>
+              <div class="vx-col w-full sm:w-1/4 mb-2">
+                <label class="text-sm font-semibold text-gray-600">Fatura Tarihi:</label>
+                <p class="text-base font-medium">
+                  {{ formatFaturaTarihi(faturaDetayBilgileri.FaturaTarihi) }}
+                </p>
+              </div>
+              <div class="vx-col w-full sm:w-1/4 mb-2">
+                <label class="text-sm font-semibold text-gray-600">Cari Kodu:</label>
+                <p class="text-base font-medium">{{ faturaDetayBilgileri.CariKodu || '-' }}</p>
+              </div>
+              <div class="vx-col w-full sm:w-1/4 mb-2">
+                <label class="text-sm font-semibold text-gray-600">Cari Ünvan:</label>
+                <p class="text-base font-medium">{{ faturaDetayBilgileri.CariUnvan || '-' }}</p>
+              </div>
+            </div>
+          </vx-card>
+        </div>
+      </div>
+
       <div class="vx-row" style="z-index: 9 !important">
         <div class="vx-col w-full" style="z-index: 9 !important">
           <DxDataGrid
             :data-source="faturaDetayDataSource"
-            height="calc(100vh - 150px)"
+            height="calc(100vh - 250px)"
             :word-wrap-enabled="true"
             :show-borders="true"
             :show-row-lines="true"
@@ -497,6 +943,7 @@
             :remote-operations="false"
             column-resizing-mode="widget"
             :column-min-width="50"
+            @exporting="onFaturaDetayExporting"
           >
             <DxPaging :page-size="50" />
             <DxPager
@@ -511,20 +958,8 @@
             <DxFilterPanel :visible="true" />
             <DxExport :enabled="true" :allow-export-selected-data="true" />
             
-           
-            <DxColumn
-              :width="130"
-              data-field="FaturaTarihi"
-              caption="Fatura Tarihi"
-              :allow-editing="false"
-              data-type="datetime"
-              format="dd/MM/yyyy"
-            />
-            <DxColumn :width="120" data-field="CariKodu" caption="Cari Kodu" :allow-editing="false" />
-            <DxColumn :width="300" data-field="CariUnvan" caption="Cari Ünvan" :allow-editing="false" />
-            
             <DxColumn :width="120" data-field="StokKodu" caption="Stok Kodu" :allow-editing="false" />
-            <DxColumn :width="300" data-field="StokAdi" caption="Stok Adı" :allow-editing="false" />
+            <DxColumn :min-width="300" data-field="StokAdi" caption="Stok Adı" :allow-editing="false" />
             <DxColumn
               :width="120"
               data-field="FaturaMiktar"
@@ -545,8 +980,35 @@
             />
             <DxColumn
               :width="130"
+              data-field="KdvOrani"
+              caption="KDV Oranı (%)"
+              :allow-editing="false"
+              data-type="number"
+              format="#,##0"
+              alignment="right"
+            />
+            <DxColumn
+              :width="180"
               data-field="SatirNetTutar"
               caption="Satır Net Tutar"
+              :allow-editing="false"
+              data-type="number"
+              format="#,##0.00"
+              alignment="right"
+            />
+            <DxColumn
+              :width="180"
+              data-field="KdvTutar"
+              caption="KDV Tutar"
+              :allow-editing="false"
+              data-type="number"
+              format="#,##0.00"
+              alignment="right"
+            />
+            <DxColumn
+              :width="180"
+              data-field="KdvDahilTutar"
+              caption="KDV Dahil Tutar"
               :allow-editing="false"
               data-type="number"
               format="#,##0.00"
@@ -568,8 +1030,49 @@
                 display-format="Toplam: {0} ₺"
                 alignment="right"
               />
+              <DxTotalItem
+                column="KdvTutar"
+                summary-type="sum"
+                value-format="#,##0.00"
+                display-format="Toplam: {0} ₺"
+                alignment="right"
+              />
+              <DxTotalItem
+                column="KdvDahilTutar"
+                summary-type="sum"
+                value-format="#,##0.00"
+                display-format="Toplam: {0} ₺"
+                alignment="right"
+              />
             </DxSummary>
           </DxDataGrid>
+        </div>
+      </div>
+    </vs-popup>
+
+    <!-- Logo Özel Kod Uyarı Dialog -->
+    <vs-popup
+      class="holamundo"
+      title="Uyarı"
+      height="auto"
+      :active.sync="ozelKodDialogPopup"
+    >
+      <div class="text" style="margin: 5% !important">
+        <p style="text-align: center !important">
+          <b>Lütfen d7k yöneticinize Logo özel kodunuzu tanımlatın.</b>
+        </p>
+      </div>
+
+      <div class="vx-row" style="margin: 5% !important">
+        <div class="vx-col w-full">
+          <vs-button
+            color="primary"
+            type="filled"
+            class="w-full"
+            @click="ozelKodDialogPopup = false"
+          >
+            TAMAM
+          </vs-button>
         </div>
       </div>
     </vs-popup>
@@ -582,6 +1085,9 @@ import vSelect from "vue-select";
 import moment from "moment";
 import VueApexCharts from "vue-apexcharts";
 import { BTabs, BTab } from "bootstrap-vue";
+import { exportDataGrid } from "devextreme/excel_exporter";
+import ExcelJS from "exceljs";
+import saveAs from "file-saver";
 import {
   DxDataGrid,
   DxColumn,
@@ -646,6 +1152,13 @@ export default {
       }),
       siparisDetayPopup: false,
       seciliSiparisNo: "",
+      siparisDetayBilgileri: {
+        SiparisNo: "",
+        SiparisTarihi: "",
+        CariKodu: "",
+        CariUnvan: "",
+        EvrakDurumu: "",
+      },
       siparisDetayDataSource: new DataSource({
         store: new ArrayStore({
           data: [],
@@ -655,10 +1168,28 @@ export default {
       faturaDetayPopup: false,
       seciliFaturaSiparisNo: "",
       seciliFaturaNo: "",
+      faturaDetayBilgileri: {
+        FaturaNo: "",
+        FaturaTarihi: "",
+        CariKodu: "",
+        CariUnvan: "",
+      },
       faturaDetayDataSource: new DataSource({
         store: new ArrayStore({
           data: [],
           key: "FaturaSatirNo",
+        }),
+      }),
+      faturalarDataSource: new DataSource({
+        store: new ArrayStore({
+          data: [],
+          key: "FaturaNo",
+        }),
+      }),
+      siparisDetaylariDataSource: new DataSource({
+        store: new ArrayStore({
+          data: [],
+          key: "SiparisSatirRef",
         }),
       }),
       rawData: [],
@@ -779,7 +1310,12 @@ export default {
           },
         },
       },
+      logoOzelKodModel: null,
+      ozelKodDialogPopup: false,
     };
+  },
+  mounted() {
+    this.checkLogoOzelKod();
   },
   methods: {
     cariAra(search, loading) {
@@ -841,6 +1377,7 @@ export default {
         metin2: endDate,
         metin3: cariKodu,
         metin4: durum,
+        metin5: this.logoOzelKodModel,
         queryKey: "CariSiparisleriGetir",
       };
 
@@ -871,6 +1408,12 @@ export default {
           
           // Rapor verilerini hazırla
           this.hazirlaRaporVerileri(this.rawData);
+          
+          // Faturaları da yükle
+          await this.faturalariGetir();
+          
+          // Sipariş detaylarını da yükle
+          await this.siparisDetaylariniGetir();
           
           this.$vs.loading.close();
           
@@ -1080,6 +1623,10 @@ export default {
         maximumFractionDigits: 0,
       }).format(value);
     },
+    formatFaturaTarihi(tarih) {
+      if (!tarih) return '-';
+      return moment(tarih).format('DD/MM/YYYY');
+    },
     async siparisDetay(rowData) {
       
       if (!rowData || !rowData.SiparisNo) {
@@ -1121,6 +1668,130 @@ export default {
           if (sonuc && sonuc.length > 0) {
             // Sipariş numarasını sakla
             this.seciliSiparisNo = siparisNo;
+            
+            // Sipariş bilgilerini ilk satırdan al
+            this.siparisDetayBilgileri = {
+              SiparisNo: sonuc[0].SiparisNo || siparisNo,
+              SiparisTarihi: sonuc[0].SiparisTarihi || "",
+              CariKodu: sonuc[0].CariKodu || "",
+              CariUnvan: sonuc[0].CariUnvan || "",
+              EvrakDurumu: sonuc[0].EvrakDurumu || "",
+            };
+            
+            // DataGrid'e veriyi yükle
+            this.siparisDetayDataSource = new DataSource({
+              store: new ArrayStore({
+                data: sonuc,
+                key: "SiparisSatirRef",
+              }),
+            });
+            
+            // Popup'ı aç
+            this.siparisDetayPopup = true;
+          } else {
+            this.$vs.notify({
+              title: "Bilgi",
+              text: "Kayıt bulunamadı.",
+              color: "warning",
+              position: "top-center",
+            });
+          }
+        }
+      } catch (error) {
+        this.$vs.loading.close();
+        console.error("Sipariş detay sorgu hatası:", error);
+        const errorMessage = error.response && error.response.data && error.response.data.Message 
+          ? error.response.data.Message 
+          : "Bir hata oluştu.";
+        this.$vs.notify({
+          title: "Hata",
+          text: errorMessage,
+          color: "danger",
+          position: "top-center",
+        });
+      }
+    },
+    async faturaDetayFromList(rowData) {
+      // Faturalar tablosundan gelen veri için
+      if (!rowData || !rowData.FaturaNo) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Fatura numarası bulunamadı.",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+
+      const faturaNo = rowData.FaturaNo;
+      await this.faturaDetayGetir(faturaNo);
+    },
+    async faturaDetayFromSiparisDetay(rowData) {
+      // Sipariş Detay tablosundan gelen veri için
+      if (!rowData || !rowData.SonFaturaNo) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Fatura numarası bulunamadı.",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+
+      const faturaNo = rowData.SonFaturaNo;
+      await this.faturaDetayGetir(faturaNo);
+    },
+    async siparisDetayFromList(rowData) {
+      // Sipariş Detay tablosundan gelen veri için
+      if (!rowData || !rowData.SiparisNo) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Sipariş numarası bulunamadı.",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+
+      const siparisNo = rowData.SiparisNo;
+      
+      // Tarih formatını 2025-12-31 şeklinde hazırla
+      const startDate = moment(this.baslangicTarihi).format("YYYY-MM-DD");
+      const endDate = moment(this.bitisTarihi).format("YYYY-MM-DD");
+      const cariKodu = rowData.CariKodu || null;
+
+      const kriterler = {
+        metin1: startDate,
+        metin2: endDate,
+        metin3: cariKodu,
+        metin4: siparisNo,
+        queryKey: "CariSiparisDetayGetir",
+      };
+
+      try {
+        this.$vs.loading();
+        const response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          kriterler
+        );
+
+        if (response.status === 200) {
+          const sonuc = JSON.parse(response.data.data.dataJson);
+          
+          this.$vs.loading.close();
+          
+          if (sonuc && sonuc.length > 0) {
+            // Sipariş numarasını sakla
+            this.seciliSiparisNo = siparisNo;
+            
+            // Sipariş bilgilerini ilk satırdan al
+            this.siparisDetayBilgileri = {
+              SiparisNo: sonuc[0].SiparisNo || siparisNo,
+              SiparisTarihi: sonuc[0].SiparisTarihi || "",
+              CariKodu: sonuc[0].CariKodu || "",
+              CariUnvan: sonuc[0].CariUnvan || "",
+              EvrakDurumu: sonuc[0].EvrakDurumu || "",
+            };
             
             // DataGrid'e veriyi yükle
             this.siparisDetayDataSource = new DataSource({
@@ -1167,15 +1838,23 @@ export default {
         return;
       }
 
-      // Tarih formatını 2025-12-31 şeklinde hazırla
-      const startDate = moment(this.baslangicTarihi).format("YYYY-MM-DD");
-      const endDate = moment(this.bitisTarihi).format("YYYY-MM-DD");
-      const siparisNo = rowData.SiparisNo;
+      // SonFaturaNo kontrolü - eğer yoksa istek atma
+      if (!rowData.SonFaturaNo) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Fatura numarası bulunamadı. Fatura detayı gösterilemez.",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
 
+      const sonFaturaNo = rowData.SonFaturaNo;
+      await this.faturaDetayGetir(sonFaturaNo);
+    },
+    async faturaDetayGetir(faturaNo) {
       const kriterler = {
-        metin1: startDate,
-        metin2: endDate,
-        metin3: siparisNo,
+        metin1: faturaNo,
         queryKey: "CariSiparisFaturaGetir",
       };
 
@@ -1188,14 +1867,21 @@ export default {
 
         if (response.status === 200) {
           const sonuc = JSON.parse(response.data.data.dataJson);
+           
           
           this.$vs.loading.close();
           
           if (sonuc && sonuc.length > 0) {
-            // Sipariş numarasını sakla
-            this.seciliFaturaSiparisNo = siparisNo;
             // İlk satırdaki fatura numarasını sakla
-            this.seciliFaturaNo = sonuc[0].FaturaNo || "";
+            this.seciliFaturaNo = sonuc[0].FaturaNo || faturaNo;
+            
+            // Fatura bilgilerini ilk satırdan al
+            this.faturaDetayBilgileri = {
+              FaturaNo: sonuc[0].FaturaNo || faturaNo,
+              FaturaTarihi: sonuc[0].FaturaTarihi || "",
+              CariKodu: sonuc[0].CariKodu || "",
+              CariUnvan: sonuc[0].CariUnvan || "",
+            };
             
             // DataGrid'e veriyi yükle
             this.faturaDetayDataSource = new DataSource({
@@ -1233,6 +1919,200 @@ export default {
     onTabloTabClick() {
       if (this.dataSource) {
         this.dataSource.reload();
+      }
+      if (this.faturalarDataSource) {
+        this.faturalarDataSource.reload();
+      }
+      if (this.siparisDetaylariDataSource) {
+        this.siparisDetaylariDataSource.reload();
+      }
+    },
+    async faturalariGetir() {
+      if (!this.baslangicTarihi || !this.bitisTarihi) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Lütfen başlangıç ve bitiş tarihlerini seçiniz.",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+
+      // Tarih formatını 2025-12-31 şeklinde hazırla
+      const startDate = moment(this.baslangicTarihi).format("YYYY-MM-DD");
+      const endDate = moment(this.bitisTarihi).format("YYYY-MM-DD");
+
+      // Cari kodu - eğer seçilmişse KOD'unu al, yoksa NULL
+      const cariKodu = this.secilenCari ? this.secilenCari.KOD : null;
+
+      const kriterler = {
+        metin1: startDate,
+        metin2: endDate,
+        metin3: cariKodu,
+        metin4: this.logoOzelKodModel,
+        queryKey: "LogoTumFaturalariGetir",
+      };
+
+      try {
+        this.$vs.loading();
+        const response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          kriterler
+        );
+
+        if (response.status === 200) {
+          const sonuc = JSON.parse(response.data.data.dataJson);
+           
+          
+          // DataGrid'e veriyi yükle
+          this.faturalarDataSource = new DataSource({
+            store: new ArrayStore({
+              data: sonuc || [],
+              key: "FaturaNo",
+            }),
+          });
+          
+          this.$vs.loading.close();
+          
+          if (sonuc && sonuc.length > 0) {
+            this.$vs.notify({
+              title: "Başarılı",
+              text: `${sonuc.length} fatura bulundu.`,
+              color: "success",
+              position: "top-center",
+            });
+          } else {
+            this.$vs.notify({
+              title: "Bilgi",
+              text: "Fatura bulunamadı.",
+              color: "warning",
+              position: "top-center",
+            });
+          }
+        }
+      } catch (error) {
+        this.$vs.loading.close();
+        console.error("Fatura sorgu hatası:", error);
+        const errorMessage = error.response && error.response.data && error.response.data.Message 
+          ? error.response.data.Message 
+          : "Bir hata oluştu.";
+        this.$vs.notify({
+          title: "Hata",
+          text: errorMessage,
+          color: "danger",
+          position: "top-center",
+        });
+      }
+    },
+    async siparisDetaylariniGetir() {
+      if (!this.baslangicTarihi || !this.bitisTarihi) {
+        return;
+      }
+
+      // Tarih formatını 2025-12-31 şeklinde hazırla
+      const startDate = moment(this.baslangicTarihi).format("YYYY-MM-DD");
+      const endDate = moment(this.bitisTarihi).format("YYYY-MM-DD");
+
+      // Cari kodu - eğer seçilmişse KOD'unu al, yoksa NULL
+      const cariKodu = this.secilenCari ? this.secilenCari.KOD : null;
+
+      // Durum - eğer seçilmişse değerini al, yoksa NULL
+      const durum = this.secilenDurum || null;
+
+      const kriterler = {
+        metin1: startDate,
+        metin2: endDate,
+        metin3: cariKodu,
+        metin4: durum,
+        metin5: this.logoOzelKodModel,
+        queryKey: "LogoTumSiparisDetaylari",
+      };
+
+      try {
+        const response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          kriterler
+        );
+
+        if (response.status === 200) {
+          const sonuc = JSON.parse(response.data.data.dataJson);
+           
+          
+          // DataGrid'e veriyi yükle
+          this.siparisDetaylariDataSource = new DataSource({
+            store: new ArrayStore({
+              data: sonuc || [],
+              key: "SiparisSatirRef",
+            }),
+          });
+        }
+      } catch (error) {
+        console.error("Sipariş detayları sorgu hatası:", error);
+      }
+    },
+    onFaturaDetayExporting(e) {
+      const faturaNo = this.faturaDetayBilgileri.FaturaNo || 'FaturaDetay';
+      const workbook = new ExcelJS.Workbook();
+      const worksheet = workbook.addWorksheet('Fatura Detay');
+      
+      exportDataGrid({
+        component: e.component,
+        worksheet: worksheet,
+        autoFilterEnabled: true,
+      }).then(() => {
+        workbook.xlsx.writeBuffer().then((buffer) => {
+          saveAs(
+            new Blob([buffer], {
+              type: 'application/octet-stream',
+            }),
+            `${faturaNo}_FaturaDetay.xlsx`
+          );
+        });
+      });
+      
+      e.cancel = true;
+    },
+    async checkLogoOzelKod() {
+      try {
+        // localStorage'dan kullanıcı email'ini al
+        const userData = localStorage.getItem("UserData");
+        if (!userData) {
+          return;
+        }
+
+        const user = JSON.parse(userData);
+        const userEmail = user.email;
+
+        if (!userEmail) {
+          return;
+        }
+
+        // LogoEmailOzelKodGetir sorgusuna email'i metin1 olarak gönder
+        const kriterler = {
+          metin1: userEmail,
+          queryKey: "LogoEmailOzelKodGetir",
+        };
+
+        const response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          kriterler
+        );
+
+        if (response.status === 200) {
+          const sonuc = JSON.parse(response.data.data.dataJson);
+          
+          // Eğer cevap gelmediyse, boşsa veya OZELKOD yoksa/boşsa dialog göster
+          if (!sonuc || sonuc.length === 0 || !sonuc[0] || !sonuc[0].OZELKOD || sonuc[0].OZELKOD.trim() === '') {
+            this.ozelKodDialogPopup = true;
+          } else {
+            // Sadece OZELKOD değerini kaydet
+            this.logoOzelKodModel = sonuc[0].OZELKOD;
+          }
+        }
+      } catch (error) {
+        console.error("Logo özel kod kontrolü hatası:", error);
+        // Hata durumunda da dialog göster
+        this.ozelKodDialogPopup = true;
       }
     },
   },
