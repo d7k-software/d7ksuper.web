@@ -1124,6 +1124,10 @@
       v-if="type == 0 && comp.key == 'CariSiparisRaporu'"
       :comp="comp"
     />
+    <sayim-giris-web
+      v-if="type == 0 && comp.key == 'SayimGirisWeb'"
+      :comp="comp"
+    />
  
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle
@@ -1265,6 +1269,10 @@ export default {
       import(/*webpackChunkName:"YetkiTanimlari"*/ "../localadmin/roller.vue"),
 
     // D7K Sayfaları 
+    "sayim-giris-web": () =>
+      import(
+        /*webpackChunkName:"SayimGirisWeb"*/ "../cusomview/SayimGirisWeb.vue"
+      ),
     "kalite-raporlari": () =>
       import(
         /*webpackChunkName:"KaliteRaporlari"*/ "../cusomview/KaliteRaporlari.vue"
