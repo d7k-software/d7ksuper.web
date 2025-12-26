@@ -1233,7 +1233,7 @@ export default {
         notify("Toplam Miktar Kontrol Ediniz..", "error", 2000);
         return;
       }
-
+    
       var jsonmodel = {
         EVRAKNO: this.MMPS10E.EVRAKNO,
         AD: this.selectedRow.AD,
@@ -1244,10 +1244,11 @@ export default {
         IUNIT: this.selectedRow.IUNIT,
         AMBCODE: this.urunDepo.KOD,
         IMALATAMBCODE: this.imalatDepo.KOD,
-        ARTNO: this.MMPS10E.EVRAKNO + this.selectedRow.TRNUM,
+        ARTNO: this.selectedRow.ARTNO,
         TRNUM: this.selectedRow.TRNUM,
+        SF_VRI_VR_R3: this.selectedRow.SF_VRI_VR_R3,
       };
-
+     
       var jsonconvert = JSON.stringify(jsonmodel);
 
       var request = {
