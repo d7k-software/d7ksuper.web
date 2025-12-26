@@ -125,7 +125,7 @@
               @click="yazdirRow(data.data)"
               color="success" 
               icon="print"
-              :disabled="!data.data.EVRAKNO || data.data.EVRAKNO.trim() === ''"
+               
             > Yazdır</vs-button>
           </template>
         </DxDataGrid>
@@ -328,22 +328,20 @@ export default {
 
     // Print label for specific row
     async yazdirRow(rowData) {
-      // Check if EVRAKNO is empty
-      if (!rowData.EVRAKNO || rowData.EVRAKNO.trim() === "") {
-        this.$vs.notify({
-          title: "Uyarı",
-          text: "Üretim fişi bulunamadı!",
-          color: "warning",
-          position: "top-center",
-        });
-        return;
-      }
+  
 
       try {
         this.$vs.loading();
         
         // Get label data for the document
-        const evraklar = await this.evrakEtiketBilgileri(rowData.EVRAKNO);
+        // Check if EVRAKNO is empty
+        let evraklar = [];
+      if (!rowData.EVRAKNO || rowData.EVRAKNO.trim() === "") {
+         evraklar = await this.evrakEtiketBilgileri(rowData.SERINO,"STOK01");        
+       } else {
+          evraklar = await this.evrakEtiketBilgileri(rowData.EVRAKNO,"STOK20");        
+      }
+       
         
         if (evraklar.length > 0) {
           // Get label template
@@ -392,12 +390,12 @@ export default {
     },
 
     // Get label information for document
-    async evrakEtiketBilgileri(docno) {
+    async evrakEtiketBilgileri(docno,stokTip) {
       if (!docno) return [];
       
       try {
         const printParams = {
-          metin1: "STOK20",
+          metin1:stokTip,
           metin2: docno,
           queryKey: "Uts2EtiketUret"
         };
