@@ -235,6 +235,8 @@
             </div>
           </vs-tab>
 
+        
+
           <!-- TAB 3: Üretim Hurdaları - Tespit Edilen (Pasta Grafik) -->
           <vs-tab label="Tespit Yeri">
             <div class="mt-4" ref="tabChart_2">
@@ -315,6 +317,151 @@
                     </template>
                   </div>
                 </div>
+              </div>
+            </div>
+          </vs-tab>
+
+          <vs-tab label="Hata Detayı">
+            <div class="mt-4" ref="tabChart_6">
+              <div
+                style="
+                  background: #ffffff;
+                  padding: 15px;
+                  border: 1px solid #e0e0e0;
+                  border-radius: 4px;
+                "
+              >
+                <h3
+                  style="
+                    margin: 0 0 15px 0;
+                    font-size: 18px;
+                    font-weight: 600;
+                  "
+                >
+                  Hata Detayı
+                </h3>
+
+                <DxDataGrid
+                  :data-source="hataDetayDataSource"
+                  height="67vh"
+                  :word-wrap-enabled="true"
+                  :show-borders="true"
+                  :show-row-lines="true"
+                  :row-alternation-enabled="true"
+                  :allow-column-reordering="true"
+                  :allow-column-resizing="true"
+                  :column-auto-width="true"
+                  :remote-operations="false"
+                  column-resizing-mode="widget"
+                  :column-min-width="50"
+                >
+                  <DxPaging :page-size="50" />
+                  <DxPager
+                    :show-page-size-selector="true"
+                    :allowed-page-sizes="[20, 50, 100, 200]"
+                    :show-info="true"
+                  />
+                  <DxColumnFixing :enabled="true" />
+                  <DxColumnChooser :enabled="true" />
+                  <DxGroupPanel :visible="true" />
+                  <DxHeaderFilter :visible="true" />
+                  <DxFilterRow :visible="true" />
+                  <DxFilterPanel :visible="true" />
+                  <DxGrouping :auto-expand-all="true" />
+                  <DxExport :enabled="true" :allow-export-selected-data="true" />
+                  <DxScrolling mode="standard" />
+                  
+                  <DxColumn
+                    data-field="TUR"
+                    caption="Tur"
+                    :allow-editing="false"
+                  />
+                  <DxColumn
+                    data-field="TARIH"
+                    caption="Tarih"
+                    :allow-editing="false"
+                    data-type="datetime"
+                    format="dd/MM/yyyy"
+                  />
+                  <DxColumn
+                    data-field="VARDIYA"
+                    caption="Vr"
+                    :allow-editing="false"
+                  />
+                  <DxColumn
+                    data-field="OPERATOR"
+                    caption="Operatör"
+                    :allow-editing="false"
+                  />
+                  <DxColumn
+                    data-field="OPRTAD"
+                    caption="Operatör Adı"
+                    :allow-editing="false"
+                  />
+                  <DxColumn
+                    data-field="TZG"
+                    caption="Tezgah"
+                    :allow-editing="false"
+                  />
+                  <DxColumn
+                    data-field="MPSNO"
+                    caption="MPS No"
+                    :allow-editing="false"
+                  />
+              
+                  <DxColumn
+                    data-field="HATAKOD"
+                    caption="Hata Kodu"
+                    :allow-editing="false"
+                  />
+                  <DxColumn
+                    data-field="HATAAD"
+                    caption="Hata Adı"
+                    :allow-editing="false"
+                  />
+                  <DxColumn
+                    data-field="KOD"
+                    caption="Kod"
+                    :allow-editing="false"
+                  />
+                  <DxColumn
+                    data-field="AD"
+                    caption="Ad"
+                    :allow-editing="false"
+                  />
+                  <DxColumn
+                    data-field="ASAMA"
+                    caption="Aşama"
+                    :allow-editing="false"
+                  />
+              
+               
+                  <DxColumn
+                    data-field="FIREMIK"
+                    caption="Fire Miktar"
+                    :allow-editing="false"
+                    data-type="number"
+                    format="#,##0"
+                    alignment="right"
+                  />
+                  <DxColumn
+                    data-field="MALIYET"
+                    caption="Br. Maliyet"
+                    :allow-editing="false"
+                    data-type="number"
+                    format="#,##0.00"
+                    alignment="right"
+                  />
+                  <DxColumn
+                    data-field="TUTAR"
+                    caption="Top. Maliyet"
+                    :allow-editing="false"
+                    data-type="number"
+                    format="#,##0.00"
+                    alignment="right"
+                  />
+                   
+                </DxDataGrid>
               </div>
             </div>
           </vs-tab>
@@ -717,7 +864,7 @@
                               text-align: left;
                               font-weight: 600;
                               background-color: #f5f5f5;
-                              width: 70%;
+                              width: 40%;
                             "
                           >
                             Tashih Yeri
@@ -728,10 +875,32 @@
                               text-align: right;
                               font-weight: 600;
                               background-color: #f5f5f5;
-                              width: 30%;
+                              width: 20%;
                             "
                           >
-                            Miktar
+                            Toplam Miktar (adet)
+                          </th>
+                          <th
+                            style="
+                              padding: 8px;
+                              text-align: right;
+                              font-weight: 600;
+                              background-color: #f5f5f5;
+                              width: 20%;
+                            "
+                          >
+                            Toplam Süre (saat)
+                          </th>
+                          <th
+                            style="
+                              padding: 8px;
+                              text-align: right;
+                              font-weight: 600;
+                              background-color: #f5f5f5;
+                              width: 20%;
+                            "
+                          >
+                            Toplam Maliyet (TL)
                           </th>
                         </tr>
                       </thead>
@@ -753,10 +922,28 @@
                           >
                             {{ formatNumber(item.Miktar) }}
                           </td>
+                          <td
+                            style="
+                              padding: 8px;
+                              text-align: right;
+                              font-weight: 500;
+                            "
+                          >
+                            {{ formatNumber(item.Sure) }}
+                          </td>
+                          <td
+                            style="
+                              padding: 8px;
+                              text-align: right;
+                              font-weight: 500;
+                            "
+                          >
+                            {{ formatNumber(item.Maliyet) }}
+                          </td>
                         </tr>
                         <tr v-if="tahsisData.length === 0">
                           <td
-                            colspan="2"
+                            colspan="4"
                             style="
                               padding: 20px;
                               text-align: center;
@@ -791,6 +978,8 @@
               </div>
             </div>
           </vs-tab>
+
+
         </vs-tabs>
       </div>
     </div>
@@ -805,12 +994,42 @@ import VueApexCharts from "vue-apexcharts";
 import moment from "moment";
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
+import {
+  DxDataGrid,
+  DxColumn,
+  DxPaging,
+  DxPager,
+  DxColumnFixing,
+  DxColumnChooser,
+  DxGroupPanel,
+  DxHeaderFilter,
+  DxFilterRow,
+  DxFilterPanel,
+  DxGrouping,
+  DxExport,
+  DxScrolling,
+} from "devextreme-vue/data-grid";
+import DataSource from "devextreme/data/data_source";
+import ArrayStore from "devextreme/data/array_store";
 
 export default {
   name: "KaliteRaporlari",
   components: {
     datepicker: DatePicker,
     VueApexCharts,
+    DxDataGrid,
+    DxColumn,
+    DxPaging,
+    DxPager,
+    DxColumnFixing,
+    DxColumnChooser,
+    DxGroupPanel,
+    DxHeaderFilter,
+    DxFilterRow,
+    DxFilterPanel,
+    DxGrouping,
+    DxExport,
+    DxScrolling,
   },
   data() {
     return {
@@ -1002,6 +1221,14 @@ export default {
       groupedPpmData: [],
       selectedPpmMusteri: null,
       tahsisData: [],
+      hataDetayData: [],
+      hataDetayHeaders: [],
+      hataDetayDataSource: new DataSource({
+        store: new ArrayStore({
+          data: [],
+          key: null,
+        }),
+      }),
     };
   },
   computed: {
@@ -1149,6 +1376,7 @@ export default {
         await this.loadMusteriIade2(startDateFormatted, endDateFormatted);
         await this.loadMusteriIadePpm(startDateFormatted, endDateFormatted);
         await this.loadUretimTashihleri(startDateFormatted, endDateFormatted);
+        await this.loadKaliteRpDetay(startDateFormatted, endDateFormatted);
       } catch (error) {
         console.error("Kalite raporları yüklenirken hata:", error);
       } finally {
@@ -1587,18 +1815,13 @@ export default {
 
         if (response.status === 200) {
           const raw = response.data.data.dataJson;
-          const parsed = JSON.parse(raw);
-          console.log("KaliteRpMusteriIadePpm response:", parsed);
-          console.log("KaliteRpMusteriIadePpm data type:", Array.isArray(parsed) ? "Array" : typeof parsed);
-          console.log("KaliteRpMusteriIadePpm data length:", Array.isArray(parsed) ? parsed.length : "N/A");
+          const parsed = JSON.parse(raw); 
           
           const rows = Array.isArray(parsed) ? parsed : parsed.data || [];
           this.ppmRawData = rows;
 
           // Müşteri bazlı gruplama
-          if (Array.isArray(rows) && rows.length > 0) {
-            console.log("KaliteRpMusteriIadePpm first row:", rows[0]);
-            console.log("KaliteRpMusteriIadePpm keys:", Object.keys(rows[0]));
+          if (Array.isArray(rows) && rows.length > 0) { 
             
             // CARIKOD'a göre grupla
             const grouped = {};
@@ -1666,11 +1889,51 @@ export default {
       }
     },
     async loadUretimTashihleri(startDateFormatted, endDateFormatted) {
-      // KaliteRpTahsisList sorgusu - üretim tashihleri
+      // KaliteRpTashihList sorgusu - üretim tashihleri
       this.kriterler1 = {
         metin1: startDateFormatted,
         metin2: endDateFormatted,
-        queryKey: "KaliteRpTahsisList",
+        queryKey: "KaliteRpTashihList",
+      };
+
+      try {
+        const response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
+        );
+
+        if (response.status === 200) {
+          const raw = response.data.data.dataJson;
+          const parsed = JSON.parse(raw); 
+
+          const rows = Array.isArray(parsed) ? parsed : parsed.data || [];
+
+          // Şimdilik sadece datayı saklayıp konsola basıyoruz.
+          // Tablo kolonlarını sen verdiğinde burayı detaylandıracağız.
+          this.tahsisData = rows; 
+        } else {
+          this.$vs.notify({
+            title: "Hata",
+            text: "Üretim tashihleri raporu alınırken bir hata oluştu.",
+            color: "red",
+            position: "top-center",
+          });
+        }
+      } catch (error) {
+        this.$vs.notify({
+          title: "Hata",
+          text: error.response ? error.response.data.Message : "Bir hata oluştu",
+          color: "red",
+          position: "top-center",
+        });
+        throw error;
+      }
+    },
+    async loadKaliteRpDetay(startDateFormatted, endDateFormatted) {
+      this.kriterler1 = {
+        metin1: startDateFormatted,
+        metin2: endDateFormatted,
+        queryKey: "KaliteRpDetay",
       };
 
       try {
@@ -1682,23 +1945,49 @@ export default {
         if (response.status === 200) {
           const raw = response.data.data.dataJson;
           const parsed = JSON.parse(raw);
-          console.log("KaliteRpTahsisList response:", parsed);
+          console.log("KaliteRpDetay response:", parsed);
 
           const rows = Array.isArray(parsed) ? parsed : parsed.data || [];
 
-          // Şimdilik sadece datayı saklayıp konsola basıyoruz.
-          // Tablo kolonlarını sen verdiğinde burayı detaylandıracağız.
-          this.tahsisData = rows;
-          console.log("KaliteRpTahsisList rows (normalized):", rows);
+          if (!Array.isArray(rows) || !rows.length) {
+            this.hataDetayData = [];
+            this.hataDetayHeaders = [];
+            this.hataDetayDataSource.store().clear();
+            console.log("KaliteRpDetay: Veri bulunamadı");
+            return;
+          }
+
+          // İlk satırdan kolon isimlerini al (console için)
+          if (rows.length > 0) {
+            const firstRow = rows[0];
+            this.hataDetayHeaders = Object.keys(firstRow);
+            console.log("KaliteRpDetay headers:", this.hataDetayHeaders);
+            console.log("KaliteRpDetay ilk satır örneği:", firstRow);
+          }
+
+          // Tüm datayı sakla
+          this.hataDetayData = rows;
+          console.log("KaliteRpDetay data:", rows);
+          console.log("KaliteRpDetay data length:", rows.length);
+
+          // DataSource'u güncelle
+          const keyField = this.hataDetayHeaders[0] || "id";
+          this.hataDetayDataSource = new DataSource({
+            store: new ArrayStore({
+              data: rows,
+              key: keyField,
+            }),
+          });
         } else {
           this.$vs.notify({
             title: "Hata",
-            text: "Üretim tashihleri raporu alınırken bir hata oluştu.",
+            text: "Hata detayı raporu alınırken bir hata oluştu.",
             color: "red",
             position: "top-center",
           });
         }
       } catch (error) {
+        console.error("KaliteRpDetay error:", error);
         this.$vs.notify({
           title: "Hata",
           text: error.response ? error.response.data.Message : "Bir hata oluştu",

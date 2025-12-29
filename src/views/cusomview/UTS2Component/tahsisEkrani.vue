@@ -1,6 +1,6 @@
 <template>
   <div>
-    <!-- Tahsis Listesi -->
+    <!-- Tashih Listesi -->
     <div class="vx-row mt-4">
       <div class="vx-col w-full">
         <DxDataGrid
@@ -214,7 +214,51 @@
         </vx-input-group>
       </div>
       <div class="vx-col w-full lg:w-3/12 mb-3">
-        <label for="">Alan Operatör</label>
+      
+      </div>
+      <div class="vx-col w-full lg:w-2/12 mb-3">
+        <label for="">Miktar</label>
+        <vs-input v-model="tahsisForm.miktar" type="number" class="w-full" />
+      </div>
+      <div class="vx-col w-full lg:w-2/12 mb-3">
+        <label for="">Hata Kodu</label>
+        <vs-input v-model="tahsisForm.hataKod" disabled class="w-full" />
+      </div>
+      <div class="vx-col w-full lg:w-2/12 mb-3 mt-2">
+        <vs-button color="danger" class="w-full mt-5" @click="hataKodlariGetir()">
+          Hata Seç
+        </vs-button>
+      </div>
+    </div>
+
+    <!-- Satır Bitir Süre Girişi Popup -->
+    <vs-popup
+      title="Tashih Bitir"
+      :active.sync="bitirPopup"
+      :width="'400px'"
+      style="z-index: 1000 !important"
+    >
+      <div class="vx-row">
+        <div class="vx-col w-full mb-4" v-if="selectedTashihRow">
+          <p>
+            <strong>Kod:</strong> {{ selectedTashihRow.KOD }} -
+            {{ selectedTashihRow.AD }}
+          </p>
+          <p>
+            <strong>Tezgah:</strong> {{ selectedTashihRow.TEZGAH }}
+          </p>
+        </div>
+        <div class="vx-col w-full mb-4">
+          <label for="">İşlem Süresi (saat)</label>
+          <vs-input
+            v-model="bitirSure"
+            type="number"
+            class="w-full"
+            placeholder="Saat cinsinden süre giriniz"
+          />
+        </div>
+        <div class="vx-col w-full mb-4">  
+          <label for="">Alan Operatör</label>
         <vx-input-group
           class="mb-base"
           prependClasses="border border-solid border-grey border-r-0"
@@ -235,47 +279,8 @@
             style="background-color: #fff; color: #000"
           />
         </vx-input-group>
-      </div>
-      <div class="vx-col w-full lg:w-2/12 mb-3">
-        <label for="">Miktar</label>
-        <vs-input v-model="tahsisForm.miktar" type="number" class="w-full" />
-      </div>
-      <div class="vx-col w-full lg:w-2/12 mb-3">
-        <label for="">Hata Kodu</label>
-        <vs-input v-model="tahsisForm.hataKod" disabled class="w-full" />
-      </div>
-      <div class="vx-col w-full lg:w-2/12 mb-3 mt-2">
-        <vs-button color="danger" class="w-full mt-5" @click="hataKodlariGetir()">
-          Hata Seç
-        </vs-button>
-      </div>
-    </div>
+        </div>
 
-    <!-- Satır Bitir Süre Girişi Popup -->
-    <vs-popup
-      title="Tahsis Bitir"
-      :active.sync="bitirPopup"
-      :width="'400px'"
-    >
-      <div class="vx-row">
-        <div class="vx-col w-full mb-4" v-if="selectedTahsisRow">
-          <p>
-            <strong>Kod:</strong> {{ selectedTahsisRow.KOD }} -
-            {{ selectedTahsisRow.AD }}
-          </p>
-          <p>
-            <strong>Tezgah:</strong> {{ selectedTahsisRow.TEZGAH }}
-          </p>
-        </div>
-        <div class="vx-col w-full mb-4">
-          <label for="">İşlem Süresi (dk)</label>
-          <vs-input
-            v-model="bitirSure"
-            type="number"
-            class="w-full"
-            placeholder="Dakika cinsinden süre giriniz"
-          />
-        </div>
         <div class="vx-col w-full flex justify-end mt-4">
           <vs-button
             class="mr-3"
@@ -296,6 +301,7 @@
       title="Operatör Seç"
       :active.sync="operatorPopup"
       :width="'50%'"
+      style="z-index: 10000 !important"
     >
       <DxDataGrid
         :data-source="operatorOptions"
@@ -519,7 +525,7 @@ import {
 } from "devextreme-vue/data-grid";
 
 export default {
-  name: "TahsisEkrani",
+  name: "TashihEkrani",
   components: {
     DxDataGrid,
     DxColumn,
@@ -577,19 +583,19 @@ export default {
       // Satır bitir işlemi
       bitirPopup: false,
       bitirSure: null,
-      selectedTahsisRow: null,
+      selectedTashihRow: null,
       // Kod arama popup
       kodPopup: false,
     };
   },
   created() {
     this.tahsisMakine = this.makine;
-    this.fetchUts2TahsisList();
+    this.fetchUts2TashihList();
     this.loadTezgahList();
     this.loadOperatorList();
   },
   methods: {
-    resetTahsisForm() {
+    resetTashihForm() {
       this.tahsisForm = {
         tezgah: null,
         kod: "",
@@ -605,7 +611,7 @@ export default {
       };
     },
     clearForm() {
-      this.resetTahsisForm();
+      this.resetTashihForm();
       this.selectedCalisanIs = null;
       this.selectedCalisanIsText = "";
       this.selectedKodOption = null;
@@ -614,9 +620,9 @@ export default {
       this.selectedVerenOperatorText = "";
       this.selectedAlanOperatorText = "";
     },
-    async fetchUts2TahsisList() {
+    async fetchUts2TashihList() {
       this.kriterler1 = {
-        queryKey: "Uts2TahsisList",
+        queryKey: "Uts2TashihList",
         };
         this.$vs.loading();
       this.$http
@@ -624,7 +630,7 @@ export default {
           .then((response) => {
             this.$vs.loading.close();
           const satirlar = JSON.parse(response.data.data.dataJson || "[]");
-          console.log("Uts2TahsisList satirlar:", satirlar);
+          console.log("Uts2TashihList satirlar:", satirlar);
           this.tahsisListe = satirlar;
         })
         .catch((error) => {
@@ -708,7 +714,7 @@ export default {
     loadCalisanIsler() {
       this.$vs.loading();
       this.kriterlerCalisan = {
-        queryKey: "Uts2TahsisCalisanIsler",
+        queryKey: "Uts2TashihCalisanIsler",
       };
       this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterlerCalisan)
@@ -815,16 +821,25 @@ export default {
     },
     tahsisBitir(row) {
       // Satır bitir popup'ı için seçili satırı ata
-      this.selectedTahsisRow = row;
+      this.selectedTashihRow = row;
       this.bitirSure = null;
       this.bitirPopup = true;
     },
     async tahsisBitirKaydet() {
-      if (!this.selectedTahsisRow || !this.selectedTahsisRow.TAHSISID) {
+      if (!this.selectedTashihRow || !this.selectedTashihRow.TAHSISID) {
         this.$vs.notify({
           title: "Hata",
-          text: "Tahsis kaydı bulunamadı.",
+          text: "Tashih kaydı bulunamadı.",
           color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+      if (!this.tahsisForm.alanOperator) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Alan operatör seçiniz.",
+          color: "warning",
           position: "top-center",
         });
         return;
@@ -834,7 +849,7 @@ export default {
       if (isNaN(sure) || sure <= 0) {
         this.$vs.notify({
           title: "Uyarı",
-          text: "Geçerli bir işlem süresi (dk) giriniz.",
+          text: "Geçerli bir işlem süresi (saat) giriniz.",
           color: "warning",
           position: "top-center",
         });
@@ -843,9 +858,10 @@ export default {
 
       this.$vs.loading();
       this.kriterler1 = {
-        metin1: this.selectedTahsisRow.TAHSISID.toString(), // @KRITER1 -> @tahsisId
+        metin1: this.selectedTashihRow.TAHSISID.toString(), // @KRITER1 -> @tahsisId
         metin2: sure.toString(), // @KRITER2 -> @islemSure (dk)
-        queryKey: "Uts2TahsisBitir",
+        metin3: this.tahsisForm.alanOperator, // @KRITER3 -> @alanOperator  
+        queryKey: "Uts2TashihBitir",
       };
 
       this.$http
@@ -855,16 +871,16 @@ export default {
           if (response.status === 200) {
             this.$vs.notify({
               title: "Başarılı",
-              text: "Tahsis başarıyla bitirildi.",
+              text: "Tashih başarıyla bitirildi.",
               color: "success",
               position: "top-center",
             });
             // Listeyi yenile
-            this.fetchUts2TahsisList();
+            this.fetchUts2TashihList();
             // Popup ve geçici alanları temizle
             this.bitirPopup = false;
             this.bitirSure = null;
-            this.selectedTahsisRow = null;
+            this.selectedTashihRow = null;
           }
         })
         .catch((error) => {
@@ -920,10 +936,10 @@ export default {
         return;
       }
 
-      if (!this.tahsisForm.verenOperator || !this.tahsisForm.alanOperator) {
+      if (!this.tahsisForm.verenOperator ) {
         this.$vs.notify({
           title: "Uyarı",
-          text: "Veren ve Alan operatör seçiniz.",
+          text: "Veren  operatör seçiniz.",
           color: "warning",
           position: "top-center",
         });
@@ -938,7 +954,7 @@ export default {
         cancelText: "Vazgeç",
         accept: async () => {
           // başlat
-          // Uts2TahsisBaslat sorgusuna istek
+          // Uts2TashihBaslat sorgusuna istek
         this.$vs.loading();
         this.kriterler1 = {
             metin1: this.tahsisForm.tezgah, // @KRITER1 -> @tzg
@@ -948,9 +964,8 @@ export default {
             metin5: this.tahsisForm.kod, // @KRITER5 -> @kod
             metin6: this.tahsisForm.hataKod || "", // @KRITER6 -> @hataKod
             metin7: this.tahsisForm.miktar.toString(), // @KRITER7 -> @miktar
-            metin8: this.tahsisForm.verenOperator, // @KRITER8 -> @veren
-            metin9: this.tahsisForm.alanOperator, // @KRITER9 -> @alan
-            queryKey: "Uts2TahsisBaslat",
+            metin8: this.tahsisForm.verenOperator, // @KRITER8 -> @veren 
+            queryKey: "Uts2TashihBaslat",
         };
 
         this.$http
@@ -960,12 +975,12 @@ export default {
             if (response.status === 200) {
                 this.$vs.notify({
                 title: "Başarılı",
-                text: "Tahsis başlatıldı.",
+                text: "Tashih başlatıldı.",
                 color: "success",
                 position: "top-center",
                 });
                 // Listeyi yenile ve formu temizle
-                this.fetchUts2TahsisList();
+                this.fetchUts2TashihList();
                 this.clearForm();
             }
             })

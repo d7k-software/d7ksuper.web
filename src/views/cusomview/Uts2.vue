@@ -1614,7 +1614,7 @@
           </div>
         </div>
       </b-tab>
-      <b-tab title="Tahsis" title-link-class="disabled-tab">
+      <b-tab title="Tashih" title-link-class="disabled-tab">
         <div class="vx-row mt-2">
           <div class="vx-col w-full lg:w-1/12">
             <vs-button
@@ -1845,7 +1845,7 @@
             class="w-full"
             @click="tahsisMethod()"
           >
-            Tahsis
+            Tashih
           </vs-button>
         </div>
       </div>

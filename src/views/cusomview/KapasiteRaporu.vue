@@ -627,7 +627,8 @@ export default {
             } else {
               // 0. index: başlık satırı, diğerleri veri satırları
               const headerRow = ozetData[0];
-              const dataRows = ozetData.slice(1);
+              const dataRows = ozetData.slice(1); 
+
 
               // Kolon anahtarlarını sıraya sok (Aciklama, D1..D52)
               const allKeys = Object.keys(headerRow);
