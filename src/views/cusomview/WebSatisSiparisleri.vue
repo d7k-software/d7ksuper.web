@@ -1071,6 +1071,33 @@
         </div>
       </div>
     </vs-popup>
+
+    <!-- Logo Özel Kod Uyarı Dialog -->
+    <vs-popup
+      class="holamundo"
+      title="Uyarı"
+      height="auto"
+      :active.sync="ozelKodDialogPopup"
+    >
+      <div class="text" style="margin: 5% !important">
+        <p style="text-align: center !important">
+          <b>Lütfen d7k yöneticinize Logo özel kodunuzu tanımlatın.</b>
+        </p>
+      </div>
+
+      <div class="vx-row" style="margin: 5% !important">
+        <div class="vx-col w-full">
+          <vs-button
+            color="primary"
+            type="filled"
+            class="w-full"
+            @click="ozelKodDialogPopup = false"
+          >
+            TAMAM
+          </vs-button>
+        </div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -1139,6 +1166,10 @@ export default {
       evrakDetayYukleniyor: false,
       evrakDetayVerileri: [],
       evrakDetayBaslik: "",
+
+      // Logo Özel Kod
+      logoOzelKodModel: null,
+      ozelKodDialogPopup: false,
     };
   },
   computed: {
@@ -1248,6 +1279,7 @@ export default {
     async initialize() {
       this.$vs.loading();
       try {
+        await this.checkLogoOzelKod();
         await this.musterileriGetir();
       } catch (error) {
         console.error("Initialize error:", error);
@@ -1263,6 +1295,7 @@ export default {
     },
     musterileriGetir() {
       const kriterler = {
+        metin3: this.logoOzelKodModel || "",
         queryKey: "SatisSiparisleriMusteriGetir",
       };
       return this.$http
@@ -1809,6 +1842,7 @@ export default {
       const sorgu1 = {
         metin1: "A",
         metin2: "",
+        metin3: this.logoOzelKodModel || "",
         queryKey: "SatisSiparisleriGetir",
       };
 
@@ -1952,6 +1986,50 @@ export default {
         .finally(() => {
           this.evrakDetayYukleniyor = false;
         });
+    },
+
+    async checkLogoOzelKod() {
+      try {
+        // localStorage'dan kullanıcı email'ini al
+        const userData = localStorage.getItem("UserData");
+        if (!userData) {
+          return;
+        }
+
+        const user = JSON.parse(userData);
+        const userEmail = user.email;
+
+        if (!userEmail) {
+          return;
+        }
+
+        // LogoEmailOzelKodGetir sorgusuna email'i metin1 olarak gönder
+        const kriterler = {
+          metin1: userEmail,
+          queryKey: "LogoEmailOzelKodGetir",
+        };
+
+        const response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          kriterler
+        );
+
+        if (response.status === 200) {
+          const sonuc = JSON.parse(response.data.data.dataJson);
+          
+          // Eğer cevap gelmediyse, boşsa veya OZELKOD yoksa/boşsa dialog göster
+          if (!sonuc || sonuc.length === 0 || !sonuc[0] || !sonuc[0].OZELKOD || sonuc[0].OZELKOD.trim() === '') {
+            this.ozelKodDialogPopup = true;
+          } else {
+            // Sadece OZELKOD değerini kaydet
+            this.logoOzelKodModel = sonuc[0].OZELKOD;
+          }
+        }
+      } catch (error) {
+        console.error("Logo özel kod kontrolü hatası:", error);
+        // Hata durumunda da dialog göster
+        this.ozelKodDialogPopup = true;
+      }
     },
   },
 };
