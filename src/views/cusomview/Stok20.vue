@@ -733,20 +733,12 @@ export default {
     async editRows2(e) {
       var satir = e.data;
 
-      if (satir.SF_MIKTAR > satir.SF_MIKTAR2) {
-        notify("Miktar Db'den gelen değerden büyük olamaz.!!", "error", 3000);
-        satir.SF_MIKTAR = satir.SF_MIKTAR2;
-        return;
-      }
+      
     },
     async editRows(e) {
       var satir = e.data;
 
-      if (satir.SF_MIKTAR > satir.SF_MIKTAR2) {
-        notify("Miktar Db'den gelen değerden büyük olamaz.!!", "error", 3000);
-        satir.SF_MIKTAR = satir.SF_MIKTAR2;
-        return;
-      }
+     
     },
     //
     async onSelectionChanged2(e) {

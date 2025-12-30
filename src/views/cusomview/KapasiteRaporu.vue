@@ -26,7 +26,7 @@
             ></datepicker>
           </div>
         </div>
-        <div class="vx-col sm:w-3/12 w-full">
+        <div class="vx-col sm:w-2/12 w-full">
           <label style="display: block; margin-bottom: 5px; font-size: 13px; color: red;">Dönem *</label>
           <div style="display: flex; gap: 15px; margin-top: 5px;">
             <vs-radio
@@ -45,7 +45,12 @@
             </vs-radio>
           </div>
         </div>
-        <div class="vx-col sm:w-6/12 w-full" style="display: flex; align-items: flex-end; justify-content: flex-end;">
+        <div class="vx-col sm:w-3/12 w-full" style="display: flex; align-items: left; justify-content: left;">
+          <vs-checkbox v-model="mamulStoklariniDikkateAl">
+            Mamül Stoklarını dikkate al
+          </vs-checkbox>
+        </div>
+        <div class="vx-col sm:w-4/12 w-full" style="display: flex; align-items: flex-end; justify-content: flex-end;">
           <vs-button
             color="primary"
             @click="listele"
@@ -322,6 +327,7 @@ export default {
       tezgahSayisi: 6,
       gunlukKapasite: 21,
       oee: 85,
+      mamulStoklariniDikkateAl: false,
       // vue2-datepicker format: DD = gün, MM = ay, YYYY = yıl
       format: "DD.MM.YYYY",
       dataSource: new DataSource({
@@ -573,6 +579,7 @@ export default {
         GUNLUK_KAPASITE: this.gunlukKapasite ? parseInt(this.gunlukKapasite) : 0,
         TEZGAHSAYISI: this.tezgahSayisi ? parseInt(this.tezgahSayisi) : 0,
         OEE: this.oee ? parseInt(this.oee) : 0,
+        STOK: this.mamulStoklariniDikkateAl ? 1 : 0,
       };
       
       var jsonconvert = JSON.stringify(json);

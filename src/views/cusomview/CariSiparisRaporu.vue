@@ -301,6 +301,15 @@
             </div>
           </template>
        
+          <DxSummary>
+            <DxTotalItem
+              column="ToplamNetTutar"
+              summary-type="sum"
+              value-format="#,##0.00"
+              display-format="Toplam: {0} ₺"
+              alignment="right"
+            />
+          </DxSummary>
             </DxDataGrid>
           </div>
         </div>
@@ -416,7 +425,7 @@
                 alignment="right"
               />
               <DxColumn
-                :width="150"
+                :width="200"
                 data-field="SatirNetTutar"
                 caption="Satır Net Tutar"
                 :allow-editing="false"
@@ -766,7 +775,7 @@
         <div class="vx-col w-full" style="z-index: 9 !important">
           <DxDataGrid
             :data-source="siparisDetayDataSource"
-            height="calc(100vh - 250px)"
+            height="55vh"
             :word-wrap-enabled="true"
             :show-borders="true"
             :show-row-lines="true"
@@ -812,7 +821,7 @@
               alignment="right"
             />
             <DxColumn
-              :width="130"
+              :width="180"
               data-field="SatirNetTutar"
               caption="Satır Net Tutar"
               :allow-editing="false"
