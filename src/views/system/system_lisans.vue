@@ -65,6 +65,7 @@
                   <vs-select-item value="active" text="Aktif" />
                   <vs-select-item value="expired" text="Süresi Dolmuş" />
                   <vs-select-item value="stopped" text="Durdurulmuş" />
+                  <vs-select-item value="archived" text="Arşiv" />
                 </vs-select>
               </div>
               <div class="vx-col w-full md:w-1/5">
@@ -116,6 +117,7 @@
                     <th class="text-lg font-semibold">Fiyat</th>
                     <th class="text-lg font-semibold">Kullanıcı</th>
                     <th class="text-lg font-semibold">Durum</th>
+                    <th class="text-lg font-semibold">Arşiv</th>
                     <th class="text-lg font-semibold">İşlemler</th>
                   </tr>
                 </thead>
@@ -161,6 +163,14 @@
                         class="badge text-sm font-semibold"
                       >
                         {{ getStatusText(license) }}
+                      </span>
+                    </td>
+                    <td>
+                      <span 
+                        :class="license.arsiv ? 'badge-dark' : 'badge-success'"
+                        class="badge text-sm font-semibold"
+                      >
+                        {{ license.arsiv ? 'Evet' : 'Hayır' }}
                       </span>
                     </td>
                     <td>
@@ -715,6 +725,10 @@
           <label class="vs-label">Lisans Durdur</label>
           <vs-switch v-model="selectedLicense.lisansDurdur" v-if="selectedLicense" />
         </div>
+        <div class="vx-col w-full lg:w-6/12 pl-3">
+          <label class="vs-label">Arşiv</label>
+          <vs-switch v-model="selectedLicense.arsiv" v-if="selectedLicense" />
+        </div>
       </div>
 
       <div class="vx-row">
@@ -811,7 +825,7 @@ export default {
       demoUsers: [],
       filteredLicenses: [],
       searchQuery: "",
-      statusFilter: "",
+      statusFilter: "active",
       platformFilter: "",
       odemeDurumFilter: "",
       
@@ -1000,7 +1014,7 @@ export default {
           .then((response) => {
             if (response.data.succeeded) {
               this.licenses = response.data.data;
-              this.filteredLicenses = [...this.licenses];
+              this.applyFilters();
             }
           });
 
@@ -1118,6 +1132,9 @@ export default {
       }
       if (typeof this.selectedLicense.token === 'undefined' || this.selectedLicense.token === null) {
         this.selectedLicense.token = '';
+      }
+      if (typeof this.selectedLicense.arsiv === 'undefined' || this.selectedLicense.arsiv === null) {
+        this.selectedLicense.arsiv = false;
       }
 
       this.popupEdit = true;
@@ -1493,6 +1510,17 @@ export default {
     
     applyFilters() {
       let filtered = [...this.licenses]; 
+      
+      // Arşiv filtresi: Sadece 'archived' seçildiğinde arşivlenmiş kayıtları göster
+      // Diğer durumlarda arşivlenmiş kayıtları gizle
+      if (this.statusFilter === 'archived') {
+        // Sadece arşivlenmiş kayıtları göster
+        filtered = filtered.filter(license => license.arsiv);
+      } else {
+        // Arşivlenmiş kayıtları gizle
+        filtered = filtered.filter(license => !license.arsiv);
+      }
+      
       // Arama filtresi
       if (this.searchQuery) {
         filtered = filtered.filter(license => 
@@ -1501,8 +1529,8 @@ export default {
         );
       }
       
-      // Durum filtresi
-      if (this.statusFilter) {
+      // Durum filtresi (archived hariç)
+      if (this.statusFilter && this.statusFilter !== 'archived') {
         const now = new Date();
         filtered = filtered.filter(license => {
           const endDate = new Date(license.bitisTarihi);

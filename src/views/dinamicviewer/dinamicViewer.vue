@@ -1128,6 +1128,10 @@
       v-if="type == 0 && comp.key == 'SayimGirisWeb'"
       :comp="comp"
     />
+    <kullanici-sirket-tanimlari
+      v-if="type == 0 && comp.key == 'KullaniciSirketTanimlari'"
+      :comp="comp"
+    />
  
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle
@@ -1269,6 +1273,10 @@ export default {
       import(/*webpackChunkName:"YetkiTanimlari"*/ "../localadmin/roller.vue"),
 
     // D7K Sayfaları 
+    "kullanici-sirket-tanimlari": () =>
+      import(
+        /*webpackChunkName:"KullaniciSirketTanimlari"*/ "../cusomview/KullaniciSirketTanimlari.vue"
+      ),
     "sayim-giris-web": () =>
       import(
         /*webpackChunkName:"SayimGirisWeb"*/ "../cusomview/SayimGirisWeb.vue"
