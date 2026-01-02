@@ -109,9 +109,8 @@
           </div>
 
           <div class="vx-col w-full lg:w-2/12">
-            <DxDateBox
-              style="margin-top: 20px !important"
-              label="Tarih"
+            <label>Tarih</label>
+            <DxDateBox  
               :value="bugun"
               type="date"
               v-model="STOK20E.TARIH"
@@ -144,7 +143,7 @@
               />
             </vs-select>
           </div>
-          <div class="vx-col w-full lg:w-4/12">
+          <div class="vx-col w-full lg:w-4/12 mt-1">
             <vs-button
               color="success"
               class="w-full mt-6"
@@ -155,7 +154,7 @@
       </div>
     </div>
 
-    <div class="vx-row" style="margin-top:10px">
+    <div class="vx-row mt-2"  >
       <div class="vx-col w-full">
         <vs-tabs v-model="tabIndex">
           <vs-tab label="Üretim Satırları">
@@ -175,6 +174,7 @@
                   :show-row-lines="true"
                   :column-auto-width="true"
                   @context-menu-preparing="onContextMenuPreparing"
+                  
                 >
                   <DxEditing
                     :allow-updating="true"
@@ -261,6 +261,7 @@
                   :show-row-lines="true"
                   :column-auto-width="true"
                   @row-updated="editRows"
+                  @context-menu-preparing="onContextMenuPreparing"
                 >
                   <DxEditing
                     :allow-updating="true"
@@ -338,8 +339,7 @@
                   <template #duzenle="{ data }">
                     <div
                       class="vx-row"
-                      style="margin: auto; width: 120px; float: left"
-                      v-if="data.data.DB=='EVET'"
+                      style="margin: auto; width: 120px; float: left"                     
                     >
                       <vx-tooltip
                         text="Yerine Stok Ekle"
@@ -412,11 +412,13 @@
         </div>
       </div>
     </vs-popup>
-    <vs-popup title="Stok Ekle" :active.sync="popupTuketimSatir">
+    <vs-popup title="Stok Ekle" :active.sync="popupTuketimSatir" fullscreen>
       <div class="vx-row">
-        <div class="vx-col w-full lg:w-9/12"></div>
-        <div class="vx-col w-full lg:w-3/12">
-          <vs-button color="success" class="w-full" @click="tuketimsatirEkleSend()">Seçilenleri Ekle</vs-button>
+        <div class="vx-col w-full lg:w-9/12">
+          <vs-input class="w-full" label="Ürün Ara" v-model="urunsearchInput" />
+        </div>
+        <div class="vx-col w-full lg:w-3/12 mt-5">
+          <vs-button color="success" class="w-full mt-1" @click="tuketimsatirEkleSend()">Seçilenleri Ekle</vs-button>
         </div>
       </div>
       <div class="vx-row mt-3" style="height:600px">
@@ -446,7 +448,13 @@
               mode="cell"
             />
             <DxSelection select-all-mode="allPages" show-check-boxes-mode="always" mode="multiple" />
-            <DxPaging :enabled="false" />
+            <DxPager
+              :allowed-page-sizes="pageSizes"
+              :show-page-size-selector="true"
+            />
+            <DxPaging :page-size="100" />
+            <DxFilterRow :visible="true" />
+            <DxFilterPanel :visible="true" />
             <DxColumn data-field="ID" caption="ID" :visible="false" />
 
             <DxColumn :width="180" data-field="KOD" caption="Stok Kodu" :allow-editing="false"></DxColumn>
@@ -481,7 +489,7 @@
         </div>
       </div>
     </vs-popup>
-    <vs-popup title="Stok Ekle" :active.sync="popupSatirDegis">
+    <vs-popup title="Stok Ekle" :active.sync="popupSatirDegis" fullscreen>
       <div class="vx-row">
         <div class="vx-col w-full lg:w-9/12"></div>
         <div class="vx-col w-full lg:w-3/12">
@@ -673,8 +681,16 @@ export default {
     moment,
     notify
   },
+  watch: {
+    urunsearchInput(newVal) {
+      if (newVal.length > 4) {
+        this.urunAraGetir(newVal);
+      }
+    },
+  },
   data() {
     return {
+      urunsearchInput: "",
       userData: "",
       pageSizes: [50, 100, 200, 500],
       dataSource: new DataSource({
@@ -731,14 +747,10 @@ export default {
   computed: {},
   methods: {
     async editRows2(e) {
-      var satir = e.data;
-
-      
+      var satir = e.data;      
     },
     async editRows(e) {
-      var satir = e.data;
-
-     
+      var satir = e.data;     
     },
     //
     async onSelectionChanged2(e) {
@@ -914,7 +926,7 @@ export default {
         });
         return;
       }
-      this.$vs.loading();
+     
       this.selectedRows = [];
       this.tuketimSource = new DataSource({
         store: new ArrayStore({
@@ -922,16 +934,29 @@ export default {
           key: "GUID"
         })
       });
+      this.urunsearchInput = "";
+      this.popupTuketimSatir = true;
 
+    
+    },
+   async urunAraGetir(search) {
+      this.tuketimSource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "GUID",
+        }),
+      });
+      this.$vs.loading();
       this.kriterler1 = {
         metin1: this.STOK20E.IMALATAMBCODE,
         metin2: "BOS",
-        queryKey: "DepodakiUrunleriGetir"
+        metin3: search.toUpperCase(),
+        queryKey: "DepodakiUrunleriAra"
       };
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then(response => {
-          this.$vs.loading.close();
+         this.$vs.loading.close();
           if (response.status == 200) {
             var satirlar = JSON.parse(response.data.data.dataJson);
             var tuketimSatirlar = this.detaySource.store()._array;
@@ -983,9 +1008,7 @@ export default {
                   .insert(satirlar[i])
                   .then(() => this.tuketimSource.reload());
               }
-            }
-
-            this.popupTuketimSatir = true;
+            } 
           }
         })
         .catch(error => {
@@ -998,6 +1021,7 @@ export default {
           });
         });
     },
+
     async tuketimdeleteRow(data) {
       this.$vs.dialog({
         type: "confirm",
