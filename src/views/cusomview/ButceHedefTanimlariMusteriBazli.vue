@@ -16,10 +16,12 @@
           <vs-select-item value="2026" text="2026" />
           <vs-select-item value="2027" text="2027" />
           <vs-select-item value="2028" text="2028" />
+          <vs-select-item value="2029" text="2029" />
+          <vs-select-item value="2030" text="2030" />
         </vs-select>
       </div>
-      <div class="vx-col w-full lg:w-1/12" style="margin-top:20px">
-        <vs-button color="success" class="lg:w-full" @click="Listele()">Listele</vs-button>
+      <div class="vx-col w-full lg:w-1/12 mt-5"  >
+        <vs-button color="success" class="lg:w-full mt-2" @click="Listele()">Listele</vs-button>
       </div>
       <div class="vx-col w-full lg:w-6/12"></div>
       <div class="vx-col w-full lg:w-2/12" style="margin-top:20px"></div>
@@ -121,8 +123,8 @@
         </DxDataGrid>
       </div>
     </div>
-    <vs-popup class="holamundo" title="Satır Ekle" height="auto" :active.sync="addPopup">
-      <div class="vx-row">
+    <vs-popup class="holamundo" title="Satır Ekle" :active.sync="addPopup">
+      <div class="vx-row" style="height: 300px;">
         <div class="vx-col w-full lg:w-6/12">
           <vs-select
             autocomplete
@@ -130,14 +132,16 @@
             label="Eklenecek Kanal"
             v-model="selectedChannel"
           >
-            <vs-select-item value="Özel Kanal" text="Özel Kanal" />
-            <vs-select-item value="İhracat" text="İhracat" />
-            <vs-select-item value="Discount" text="Discount" />
-            <vs-select-item value="Sistem Pazarlama" text="Sistem Pazarlama" />
+          <vs-select-item
+              :key="index"
+              :value="item.KANAL"
+              :text="item.KANAL"
+              v-for="(item, index) in kanallar"
+            />
           </vs-select>
         </div>
         <div class="vx-col w-full lg:w-6/12">
-          <span>Müşteri Seç</span>
+          <label>Müşteri Seç</label>
           <v-select
             label="AD"
             :filterable="false"
@@ -202,10 +206,7 @@ import {
   DxPatternRule,
   DxAsyncRule
 } from "devextreme-vue/data-grid";
-import { DxScrollView } from "devextreme-vue/scroll-view";
-import { exportDataGrid } from "devextreme/excel_exporter";
-import ExcelJS from "exceljs";
-import saveAs from "file-saver";
+import { DxScrollView } from "devextreme-vue/scroll-view"; 
 import DxButton from "devextreme-vue/button";
 import { DxItem } from "devextreme-vue/form";
 
@@ -280,7 +281,8 @@ export default {
       selectedHat: null,
       addPopup: false,
       seciliCari: [],
-      cariler: []
+      cariler: [],
+      kanallar:[],
     };
   },
 
@@ -463,7 +465,7 @@ export default {
     },
     musterisearch(loading, search, vm) {
       this.kriterler1 = {
-        metin1: search,
+        metin1: search.toUpperCase(),
         queryKey: "CarikodAdSourceLogo"
       };
       this.$http
@@ -472,10 +474,23 @@ export default {
           vm.cariler = JSON.parse(res.data.data.dataJson);
           loading(false);
         });
-    }
+    },
+    async kanallariGetir() {
+      this.kriterler1 = {
+        queryKey: "OzelKanallariGetir"
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      // console.log(JSON.parse(response.data.data.dataJson));
+      this.kanallar = JSON.parse(response.data.data.dataJson);
+      //console.log(this.kanallar);
+    },
   },
   mounted() {
     this.Listele();
+    this.kanallariGetir();
   }
 };
 </script>
