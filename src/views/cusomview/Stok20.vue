@@ -103,10 +103,26 @@
         </div>
       </div>
       <div class="vx-col w-full lg:w-9/12">
-        <div class="vx-row" style="margin: 0px !important">
+        <div class="vx-row" >
           <div class="vx-col w-full lg:w-2/12">
-            <vs-input disabled class="w-full" v-model="STOK20E.EVRAKNO" label="Evrak No" />
+            <div class="vx-row">
+              <div class="vx-col w-full lg:w-9/12">
+                <vs-input disabled class="w-full" v-model="STOK20E.EVRAKNO" label="Evrak No" />
+              </div>
+              <div class="vx-col w-full lg:w-3/12 mt-3">
+                <vs-button
+                color="success"
+                icon="icon-list"
+                icon-pack="feather"
+                class="w-full mt-5 px-6"
+                @click="sipGetir()"
+                 > </vs-button>
+
+              </div>
+            </div>
+          
           </div>
+          
 
           <div class="vx-col w-full lg:w-2/12">
             <label>Tarih</label>
@@ -558,6 +574,91 @@
         </div>
       </div>
     </vs-popup>
+    <vs-popup title="Üretim Evrak Satırları" :active.sync="popupUretimEvrakSatirlari" fullscreen style="z-index: 1000 !important">
+      <div class="vx-row mt-3" style="height:700px">
+        <div class="vx-col w-full">
+          <DxDataGrid
+            id="gridUretimEvrakSatirlari"
+            :data-source="uretimEvrakSatirlariSource"
+            :show-borders="true"
+            :remote-operations="false"
+            column-resizing-mode="widget"
+            :column-min-width="50"
+            :row-alternation-enabled="false"
+            :allow-column-resizing="true"
+            :allow-column-reordering="true"
+            :word-wrap-enabled="false"
+            :show-row-lines="true"
+            :column-auto-width="true"
+            height="700px"
+            z-index="10000 !important"
+          >
+            <DxEditing
+              :allow-updating="false"
+              :allow-adding="false"
+              :allow-deleting="false"
+              mode="cell"
+            />
+            <DxPager
+              :allowed-page-sizes="pageSizes"
+              :show-page-size-selector="true"
+              :show-info="true"
+            />
+
+            <DxExport :enabled="true" :allow-export-selected-data="true" />
+            <DxGroupPanel :visible="true" />
+            <DxGrouping :auto-expand-all="true" />
+            <DxHeaderFilter :visible="true" />
+            <DxPaging :page-size="50" />
+            <DxFilterRow :visible="true" />
+            <DxFilterPanel :visible="true" />
+            <DxColumn :width="120" data-field="EVRAKNO" caption="Evrak No" :allow-editing="false"></DxColumn>
+            <DxColumn :width="180" data-field="KOD" caption="Stok Kodu" :allow-editing="false"></DxColumn>
+            <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" />
+            <DxColumn data-field="SERINO" caption="Seri No" :allow-editing="false" :width="180" />
+            <DxColumn data-field="LOTNUMBER" caption="Lot No" :allow-editing="false" :width="180" />
+            <DxColumn
+              :width="120"
+              data-field="TARIH"
+              caption="Tarih"
+              data-type="date"
+              :allow-editing="false"
+            ></DxColumn>
+            <DxColumn :width="120" data-field="AMBCODE" caption="Depo Kodu" :allow-editing="false"></DxColumn>
+            <DxColumn
+              :width="120"
+              data-field="MIKTAR"
+              caption="Miktar"
+              alignment="right"
+              format="#,##0.###"
+              data-type="number"
+              :allow-editing="false"
+            ></DxColumn>
+            <DxColumn :width="60" data-field="BIRIM" caption="Birim" :allow-editing="false"></DxColumn>
+            <DxColumn
+                :width="120"
+                :fixed="true"
+                caption="İşlemler"
+                fixedPosition="right"
+                cellTemplate="KartTemplate"
+              ></DxColumn>
+
+              <template #KartTemplate="{ data }">
+                <div class="flex flex-wrap">
+                  <vs-button
+                    class="w-full"
+                    style="padding: 2px"
+                    size="sm"
+                    color="danger"
+                    @click="selectRow(data.data)"
+                    >Aç
+                  </vs-button>
+                </div>
+              </template>
+          </DxDataGrid>
+        </div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -711,6 +812,11 @@ export default {
           key: "GUID"
         })
       }),
+      uretimEvrakSatirlariSource: new DataSource({
+        store: new ArrayStore({
+          data: null, 
+        })
+      }),
       format: "dd/MM/yyyy",
       kriterDateFormat: { year: "4-digit", month: "narrow", day: "2-digit" },
       bugun: {
@@ -728,6 +834,7 @@ export default {
       popupUretimSatir: false,
       popupTuketimSatir: false,
       popupSatirDegis: false,
+      popupUretimEvrakSatirlari: false,
       tabIndex: 0,
       urunDepolari: [],
       imalatDepolari: [],
@@ -746,6 +853,56 @@ export default {
   },
   computed: {},
   methods: {
+    async selectRow(data) {
+      this.popupUretimEvrakSatirlari = false;
+      this.EvrakYukle(data.EVRAKNO, "sonKayitGetir");
+    },
+    async sipGetir() {
+      this.$vs.loading();
+      this.uretimEvrakSatirlariSource = new DataSource({
+        store: new ArrayStore({
+          data: null 
+        })
+      });
+
+      this.kriterler1 = {
+        queryKey: "UretimEvrakSatirlariniGetir"
+      };
+
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(response => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            var satirlar = JSON.parse(response.data.data.dataJson);
+            if (satirlar && satirlar.length > 0) {
+              this.uretimEvrakSatirlariSource = new DataSource({
+                  store: new ArrayStore({
+                    data: satirlar 
+                  })
+               });
+              this.uretimEvrakSatirlariSource.reload();
+              this.popupUretimEvrakSatirlari = true;
+            } else {
+              this.$vs.notify({
+                title: "Uyarı",
+                text: "Veri bulunamadı.",
+                color: "orange",
+                position: "top-center"
+              });
+            }
+          }
+        })
+        .catch(error => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center"
+          });
+        });
+    },
     async editRows2(e) {
       var satir = e.data;      
     },
