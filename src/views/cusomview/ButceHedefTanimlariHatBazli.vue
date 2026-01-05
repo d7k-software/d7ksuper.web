@@ -13,6 +13,9 @@
           <vs-select-item value="2023" text="2023" />
           <vs-select-item value="2024" text="2024" />
           <vs-select-item value="2025" text="2025" />
+          <vs-select-item value="2026" text="2026" />
+          <vs-select-item value="2027" text="2027" />
+          <vs-select-item value="2028" text="2028" />
         </vs-select>
       </div>
       <div class="vx-col w-full lg:w-1/12" style="margin-top:20px">
