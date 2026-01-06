@@ -220,6 +220,7 @@
                           <th class="text-right">Mal Fazlası</th>
                           <th>Birim</th>
                           <th class="text-right">Birim Fiyat</th>
+                          <th class="text-center">Talep Birim Fiyat</th>
                           <th class="text-right">Tutar</th>
                           <th>Para Birimi</th>
                           <th>Teslim Tarihi</th>
@@ -257,6 +258,15 @@
                           </td>
                           <td class="text-right">
                             {{ formatNumber(urun.OR_FIYAT, 2) }}
+                          </td>
+                          <td class="text-center">
+                            <span
+                              v-if="urun.REFNUM03 === 1 || urun.TALEP_BIRIM_FIYAT"
+                              class="badge badge-warning"
+                            >
+                              Evet
+                            </span>
+                            <span v-else class="text-muted">Hayır</span>
                           </td>
                           <td class="text-right">
                             <strong>{{
@@ -305,6 +315,7 @@
                           <td class="text-right font-weight-bold">
                             {{ formatStok(toplamMiktar) }}
                           </td>
+                          <td></td>
                           <td></td>
                           <td></td>
                           <td></td>
@@ -842,6 +853,35 @@
               step="0.0001"
               disabled
             />
+            <div class="mt-4">
+              <vs-checkbox v-model="miktarFiyatForm.TALEP_BIRIM_FIYAT">
+                <span class="d-flex align-items-center">
+                  <feather-icon
+                    icon="EditIcon"
+                    size="14"
+                    class="mr-1"
+                  ></feather-icon>
+                  Talep Edilen Birim Fiyat Kullan
+                </span>
+              </vs-checkbox>
+            </div>
+            <div v-if="miktarFiyatForm.TALEP_BIRIM_FIYAT" class="mt-4">
+              <label class="d-flex align-items-center mb-2">
+                <feather-icon
+                  icon="DollarSignIcon"
+                  size="14"
+                  class="mr-1"
+                ></feather-icon>
+                Talep Edilen Birim Fiyat <span class="text-danger">*</span>
+              </label>
+              <vs-input
+                v-model="miktarFiyatForm.TALEP_EDILEN_BIRIM_FIYAT"
+                type="number"
+                class="w-full"
+                min="0"
+                step="0.0001"
+              />
+            </div>
           </div>
           <div class="vx-col w-full lg:w-6/12">
             <label class="d-flex align-items-center mb-2">
@@ -875,6 +915,7 @@
               class="w-full"
               min="0"
               step="0.001"
+              :disabled="miktarFiyatForm.TALEP_BIRIM_FIYAT"
             />
           </div>
         </div>
@@ -895,7 +936,10 @@
             />
           </div>
           <div class="vx-col w-full lg:w-6/12 d-flex align-items-end">
-            <vs-checkbox v-model="miktarFiyatForm.BEDELSIZ">
+            <vs-checkbox
+              v-model="miktarFiyatForm.BEDELSIZ"
+              :disabled="miktarFiyatForm.TALEP_BIRIM_FIYAT"
+            >
               <span class="d-flex align-items-center">
                 <feather-icon
                   icon="GiftIcon"
@@ -909,13 +953,25 @@
         </div>
         <div
           class="vx-row mb-3"
-          v-if="miktarFiyatForm.MIKTAR > 0 && miktarFiyatForm.FIYAT > 0"
+          v-if="
+            miktarFiyatForm.MIKTAR > 0 &&
+            ((miktarFiyatForm.TALEP_BIRIM_FIYAT &&
+              miktarFiyatForm.TALEP_EDILEN_BIRIM_FIYAT > 0) ||
+              (!miktarFiyatForm.TALEP_BIRIM_FIYAT && miktarFiyatForm.FIYAT > 0))
+          "
         >
           <div class="vx-col w-full">
             <vs-alert color="info">
               <strong>Toplam Tutar:</strong>
               {{
-                formatNumber(miktarFiyatForm.MIKTAR * miktarFiyatForm.FIYAT, 2)
+                formatNumber(
+                  miktarFiyatForm.MIKTAR *
+                    (miktarFiyatForm.TALEP_BIRIM_FIYAT &&
+                    miktarFiyatForm.TALEP_EDILEN_BIRIM_FIYAT > 0
+                      ? miktarFiyatForm.TALEP_EDILEN_BIRIM_FIYAT
+                      : miktarFiyatForm.FIYAT),
+                  2
+                )
               }}
               {{ miktarFiyatForm.PRICEUNIT }}
             </vs-alert>
@@ -1145,6 +1201,8 @@ export default {
         DELIVERY_DATE_STRING: moment(new Date()).format("YYYY-MM-DD"),
         MF_MIKTAR: 0,
         BEDELSIZ: false,
+        TALEP_BIRIM_FIYAT: false,
+        TALEP_EDILEN_BIRIM_FIYAT: 0,
       },
       duzenlenecekUrun: null,
       siparisNotuPopup: false,
@@ -1185,7 +1243,6 @@ export default {
       );
     },
     toplamMiktar() {
-      console.log(this.eklenmisUrunler);
       return this.eklenmisUrunler.reduce(
         (sum, u) =>
           sum + parseFloat(u.SF_MIKTAR || 0) + parseFloat(u.MF_MIKTAR || 0),
@@ -1266,6 +1323,15 @@ export default {
         (sum, detay) => sum + parseFloat(detay.OR_KDVDAHILTUTAR || 0),
         0
       );
+    },
+  },
+  watch: {
+    "miktarFiyatForm.TALEP_BIRIM_FIYAT"(newVal) {
+      if (newVal) {
+        // Talep edilen birim fiyat true olduğunda
+        this.miktarFiyatForm.BEDELSIZ = false;
+        this.miktarFiyatForm.MF_MIKTAR = 0;
+      }
     },
   },
   created() {
@@ -1437,6 +1503,8 @@ export default {
         DELIVERY_DATE_STRING: moment(new Date()).format("YYYY-MM-DD"),
         MF_MIKTAR: 0,
         BEDELSIZ: false,
+        TALEP_BIRIM_FIYAT: false,
+        TALEP_EDILEN_BIRIM_FIYAT: 0,
       };
       this.duzenlenecekUrun = null;
       this.urunEklePopup = false;
@@ -1447,6 +1515,19 @@ export default {
         this.$vs.notify({
           title: "Uyarı",
           text: "Lütfen miktar giriniz.",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+      if (
+        this.miktarFiyatForm.TALEP_BIRIM_FIYAT &&
+        (!this.miktarFiyatForm.TALEP_EDILEN_BIRIM_FIYAT ||
+          this.miktarFiyatForm.TALEP_EDILEN_BIRIM_FIYAT <= 0)
+      ) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Lütfen talep edilen birim fiyat giriniz.",
           color: "warning",
           position: "top-center",
         });
@@ -1479,7 +1560,13 @@ export default {
           return;
         }
       }
-      const tutar = this.miktarFiyatForm.MIKTAR * this.miktarFiyatForm.FIYAT;
+        // Talep edilen birim fiyat varsa onu kullan, yoksa normal fiyatı kullan
+      const kullanilacakFiyat =
+        this.miktarFiyatForm.TALEP_BIRIM_FIYAT &&
+        this.miktarFiyatForm.TALEP_EDILEN_BIRIM_FIYAT > 0
+          ? parseFloat(this.miktarFiyatForm.TALEP_EDILEN_BIRIM_FIYAT)
+          : parseFloat(this.miktarFiyatForm.FIYAT);
+      const tutar = parseFloat(this.miktarFiyatForm.MIKTAR) * kullanilacakFiyat;
       if (this.duzenlenecekUrun) {
         const index = this.eklenmisUrunler.findIndex(
           (u) => u.ID === this.duzenlenecekUrun.ID
@@ -1487,12 +1574,18 @@ export default {
         if (index !== -1) {
           this.eklenmisUrunler[index] = {
             ...this.duzenlenecekUrun,
-            SF_MIKTAR: this.miktarFiyatForm.MIKTAR,
-            OR_FIYAT: this.miktarFiyatForm.FIYAT,
+            SF_MIKTAR: parseFloat(this.miktarFiyatForm.MIKTAR),
+            OR_FIYAT: kullanilacakFiyat,
             OR_TUTAR: tutar,
             DELIVERY_DATE: this.miktarFiyatForm.DELIVERY_DATE_STRING,
-            MF_MIKTAR: this.miktarFiyatForm.MF_MIKTAR,
+            MF_MIKTAR: parseFloat(this.miktarFiyatForm.MF_MIKTAR || 0),
             BEDELSIZ: this.miktarFiyatForm.BEDELSIZ || false,
+            TALEP_BIRIM_FIYAT: this.miktarFiyatForm.TALEP_BIRIM_FIYAT || false,
+            TALEP_EDILEN_BIRIM_FIYAT: parseFloat(
+              this.miktarFiyatForm.TALEP_EDILEN_BIRIM_FIYAT || 0
+            ),
+            REFNUM02: parseFloat(this.miktarFiyatForm.FIYAT), // Orijinal birim fiyat
+            REFNUM03: this.miktarFiyatForm.TALEP_BIRIM_FIYAT ? 1 : 0,
           };
         }
       } else {
@@ -1502,16 +1595,24 @@ export default {
           KOD: this.secilenUrunPopup.KOD,
           AD: this.secilenUrunPopup.AD,
           IUNIT: this.miktarFiyatForm.IUNIT,
-          SF_MIKTAR: this.miktarFiyatForm.MIKTAR,
-          OR_FIYAT: this.miktarFiyatForm.FIYAT,
+          SF_MIKTAR: parseFloat(this.miktarFiyatForm.MIKTAR),
+          OR_FIYAT: kullanilacakFiyat,
           OR_TUTAR: tutar,
           PRICEUNIT: this.miktarFiyatForm.PRICEUNIT,
           DELIVERY_DATE: this.miktarFiyatForm.DELIVERY_DATE_STRING,
-          MF_MIKTAR: this.miktarFiyatForm.MF_MIKTAR,
-          MF_MIKTAR_YUZDE: this.secilenUrunPopup.MF_MIKTAR_YUZDE,
-          STOKMIKTAR: this.secilenUrunPopup.STOKMIKTAR,
+          MF_MIKTAR: parseFloat(this.miktarFiyatForm.MF_MIKTAR || 0),
+          MF_MIKTAR_YUZDE: parseFloat(
+            this.secilenUrunPopup.MF_MIKTAR_YUZDE || 0
+          ),
+          STOKMIKTAR: parseFloat(this.secilenUrunPopup.STOKMIKTAR || 0),
           IMAGE_URL: this.secilenUrunPopup.IMAGE_URL || "",
-          BEDELSIZ: this.miktarFiyatForm.BEDELSIZ || false, 
+          BEDELSIZ: this.miktarFiyatForm.BEDELSIZ || false,
+          TALEP_BIRIM_FIYAT: this.miktarFiyatForm.TALEP_BIRIM_FIYAT || false,
+          TALEP_EDILEN_BIRIM_FIYAT: parseFloat(
+            this.miktarFiyatForm.TALEP_EDILEN_BIRIM_FIYAT || 0
+          ),
+          REFNUM02: parseFloat(this.miktarFiyatForm.FIYAT), // Orijinal birim fiyat
+          REFNUM03: this.miktarFiyatForm.TALEP_BIRIM_FIYAT ? 1 : 0,
         };
         this.eklenmisUrunler.push(yeniUrun);
       }
@@ -1536,9 +1637,20 @@ export default {
         MF_MIKTAR: urun.MF_MIKTAR || 0,
         STOKMIKTAR: urun.STOKMIKTAR || 0,
       };
+      // Eğer REFNUM03 = 1 ise, talep edilen fiyat kullanılmış demektir
+      // Bu durumda: OR_FIYAT = talep edilen fiyat, REFNUM02 = orijinal fiyat
+      // Eğer REFNUM03 = 0 ise, normal fiyat kullanılmış demektir
+      const talepFiyatKullanildi = urun.REFNUM03 === 1 || urun.TALEP_BIRIM_FIYAT;
+      const orijinalFiyat = talepFiyatKullanildi
+        ? urun.REFNUM02 || urun.OR_FIYAT
+        : urun.OR_FIYAT;
+      const talepEdilenFiyat = talepFiyatKullanildi
+        ? urun.OR_FIYAT
+        : urun.TALEP_EDILEN_BIRIM_FIYAT || 0;
+
       this.miktarFiyatForm = {
         MIKTAR: urun.SF_MIKTAR,
-        FIYAT: urun.OR_FIYAT,
+        FIYAT: orijinalFiyat,
         IUNIT: urun.IUNIT,
         PRICEUNIT: urun.PRICEUNIT,
         DELIVERY_DATE:
@@ -1547,6 +1659,8 @@ export default {
           urun.DELIVERY_DATE || moment(new Date()).format("YYYY-MM-DD"),
         MF_MIKTAR: urun.MF_MIKTAR || 0,
         BEDELSIZ: urun.BEDELSIZ || false,
+        TALEP_BIRIM_FIYAT: talepFiyatKullanildi,
+        TALEP_EDILEN_BIRIM_FIYAT: talepEdilenFiyat,
       };
       this.duzenlenecekUrun = urun;
       this.miktarFiyatPopup = true;
@@ -1726,19 +1840,36 @@ export default {
         EVRAKNO: this.evrakData ? this.evrakData.EVRAKNO : "",
         MUSTERIKOD: this.selectedMusteri.KOD,
         MUSTERIAD: this.selectedMusteri.AD,
-        DATA: this.eklenmisUrunler.map((u) => ({
-          KOD: u.KOD,
-          AD: u.AD,
-          SF_MIKTAR: u.SF_MIKTAR,
-          IUNIT: u.IUNIT,
-          OR_FIYAT: u.OR_FIYAT,
-          PRICEUNIT: u.PRICEUNIT,
-          STOKMIKTAR: u.STOKMIKTAR,
-          IMAGE_URL: u.IMAGE_URL,
-          MF_MIKTAR: u.MF_MIKTAR,
-          MF_MIKTAR_YUZDE: u.MF_MIKTAR_YUZDE,
-          BEDELSIZ: u.BEDELSIZ ? 1 : 0,
-        })),
+        DATA: this.eklenmisUrunler.map((u) => {
+          // Talep edilen birim fiyat varsa onu kullan, yoksa normal fiyatı kullan
+          const kullanilacakFiyat =
+            u.TALEP_BIRIM_FIYAT && u.TALEP_EDILEN_BIRIM_FIYAT > 0
+              ? parseFloat(u.TALEP_EDILEN_BIRIM_FIYAT)
+              : parseFloat(u.OR_FIYAT);
+          // REFNUM02: Talep edilen fiyat kullanıldıysa orijinal fiyat, yoksa 0
+          const refnum02 =
+            u.TALEP_BIRIM_FIYAT && u.TALEP_EDILEN_BIRIM_FIYAT > 0
+              ? parseFloat(u.REFNUM02 || u.OR_FIYAT)
+              : 0;
+          // REFNUM03: Talep edilen fiyat kullanıldıysa 1, yoksa 0
+          const refnum03 = u.TALEP_BIRIM_FIYAT ? 1 : 0;
+
+          return {
+            KOD: u.KOD,
+            AD: u.AD,
+            SF_MIKTAR: parseFloat(u.SF_MIKTAR || 0),
+            IUNIT: u.IUNIT,
+            OR_FIYAT: kullanilacakFiyat,
+            PRICEUNIT: u.PRICEUNIT,
+            STOKMIKTAR: parseFloat(u.STOKMIKTAR || 0),
+            IMAGE_URL: u.IMAGE_URL,
+            MF_MIKTAR: parseFloat(u.MF_MIKTAR || 0),
+            MF_MIKTAR_YUZDE: parseFloat(u.MF_MIKTAR_YUZDE || 0),
+            BEDELSIZ: u.BEDELSIZ ? 1 : 0,
+            REFNUM02: refnum02,
+            REFNUM03: refnum03,
+          };
+        }),
         SIPLEILGILINOTLAR_1: this.siparisNotu || "",
         D7KUser: (userData && userData.email) || "",
         ACIK_HESAP_LIMITI: (this.limit && this.limit.ACIK_HESAP_LIMITI) || 0,
@@ -1748,6 +1879,7 @@ export default {
         TOPLAM_TUTAR: this.tutar,
         SHIPLOC_CODE: this.shipLocCode || "",
       };
+       
       const request = {
         FunctionName: "d7kRun",
         MacroName: "D7KSUP007",
@@ -1857,29 +1989,6 @@ export default {
         this.$http.post("v1/Dynamic/GetQueryReplaceData", sorgu2),
       ])
         .then(([response1, response2]) => {
-          console.log("=== SatisSiparisleriGetir Sonucu ===");
-          if (response1.status === 200) {
-            const data1 = JSON.parse(response1.data.data.dataJson);
-            console.log("SatisSiparisleriGetir Data:", data1);
-            console.log("SatisSiparisleriGetir Count:", data1.length);
-            if (data1.length > 0) {
-              console.log("SatisSiparisleriGetir İlk Kayıt:", data1[0]);
-            }
-          }
-
-          console.log("=== OnSatisSiparisleriGetir Sonucu ===");
-          if (response2.status === 200) {
-            const data2 = JSON.parse(response2.data.data.dataJson);
-            console.log("OnSatisSiparisleriGetir Data:", data2);
-            console.log("OnSatisSiparisleriGetir Count:", data2.length);
-            if (data2.length > 0) {
-              console.log("OnSatisSiparisleriGetir İlk Kayıt:", data2[0]);
-            }
-          }
-
-          console.log("=== Veri Karşılaştırması ===");
-          console.log("SatisSiparisleriGetir vs OnSatisSiparisleriGetir");
-
           // Şimdilik ilk sorgudan gelen veriyi kullan
           if (response1.status === 200) {
             this.oncekiEvraklar = JSON.parse(response1.data.data.dataJson);
@@ -1901,7 +2010,6 @@ export default {
 
     evrakDetayGoster(evrak) {
       this.secilenEvrak = evrak;
-      console.log("Seçilen Evrak Detayı:", evrak);
       this.$vs.notify({
         title: "Evrak Detayı",
         text: `Evrak No: ${evrak.EVRAKNO}`,
@@ -1912,7 +2020,6 @@ export default {
 
     evrakDetayButon(evrak) {
       this.secilenEvrak = evrak;
-      console.log("Evrak Detay Butonu Tıklandı:", evrak);
 
       // Evrak detay bilgilerini göster
       const detayMesaj = `
@@ -1958,7 +2065,6 @@ export default {
       }
 
       this.evrakDetayBaslik = baslik;
-      console.log(`${baslik} getiriliyor: ${evrak.EVRAKNO}`);
 
       const kriterler = {
         metin1: evrak.EVRAKNO,
@@ -1971,7 +2077,6 @@ export default {
           if (response.status === 200) {
             const data = JSON.parse(response.data.data.dataJson);
             this.evrakDetayVerileri = data || [];
-            console.log(`${queryKey} Detayları:`, data);
           }
         })
         .catch((error) => {

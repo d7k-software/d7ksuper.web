@@ -1132,6 +1132,10 @@
       v-if="type == 0 && comp.key == 'KullaniciSirketTanimlari'"
       :comp="comp"
     />
+    <web-satis-siparis-onay
+      v-if="type == 0 && comp.key == 'WebSatisSiparisOnay'"
+      :comp="comp"
+    />
  
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle
@@ -1292,6 +1296,10 @@ export default {
     "web-satis-siparisleri": () =>
       import(
         /*webpackChunkName:"WebSatisSiparisleri"*/ "../cusomview/WebSatisSiparisleri.vue"
+      ),
+    "web-satis-siparis-onay": () =>
+      import(
+        /*webpackChunkName:"WebSatisSiparisOnay"*/ "../cusomview/WebSatisSiparisOnay.vue"
       ),
 
     "is-emri-olusturma": () =>
