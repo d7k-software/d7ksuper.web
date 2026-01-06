@@ -914,8 +914,7 @@
               type="number"
               class="w-full"
               min="0"
-              step="0.001"
-              :disabled="miktarFiyatForm.TALEP_BIRIM_FIYAT"
+              step="0.001" 
             />
           </div>
         </div>
@@ -1329,8 +1328,7 @@ export default {
     "miktarFiyatForm.TALEP_BIRIM_FIYAT"(newVal) {
       if (newVal) {
         // Talep edilen birim fiyat true olduğunda
-        this.miktarFiyatForm.BEDELSIZ = false;
-        this.miktarFiyatForm.MF_MIKTAR = 0;
+        this.miktarFiyatForm.BEDELSIZ = false; 
       }
     },
   },
