@@ -1136,6 +1136,10 @@
       v-if="type == 0 && comp.key == 'WebSatisSiparisOnay'"
       :comp="comp"
     />
+    <cari-hesap-extresi
+      v-if="type == 0 && comp.key == 'CariHesapExtresi'"
+      :comp="comp"
+    />
  
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle
@@ -1275,6 +1279,11 @@ export default {
       ),
     "yetki-tanimlari": () =>
       import(/*webpackChunkName:"YetkiTanimlari"*/ "../localadmin/roller.vue"),
+
+      "cari-hesap-extresi": () =>
+        import(
+          /*webpackChunkName:"CariHesapExtresi"*/ "../cusomview/CariHesapExtresi.vue"
+        ),
 
     // D7K Sayfaları 
     "kullanici-sirket-tanimlari": () =>
