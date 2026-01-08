@@ -21,7 +21,7 @@
           />
         </div>
         <div class="vx-col w-full sm:w-5/12">
-          <label>Cari (Opsiyonel)</label>
+          <label>Cari </label>
           <v-select
             label="AD"
             :filterable="false"
@@ -1336,7 +1336,8 @@ export default {
     cariGetir(loading, cariAdi, vm) {
       const kosullar = {
         metin1: cariAdi,
-        queryKey: "CariHesaplariAdKriterli",
+        metin2: this.logoOzelKodModel,
+        queryKey: "CariHesaplariSpecodeKriterli",
       };
       this.$http
         .post("v1/Dynamic/GetQueryReplaceData", kosullar)
@@ -1370,6 +1371,17 @@ export default {
         });
         return;
       }
+      if (this.logoOzelKodModel != "FULL") {
+        if(this.secilenCari == null){
+          this.$vs.notify({
+            title: "Uyarı",
+            text: "Lütfen bir cari seçiniz.",
+            color: "warning",
+            position: "top-center",
+          });
+          return;
+        }
+      }
 
       // Tarih formatını 2025-12-31 şeklinde hazırla
       const startDate = moment(this.baslangicTarihi).format("YYYY-MM-DD");
@@ -1385,8 +1397,7 @@ export default {
         metin1: startDate,
         metin2: endDate,
         metin3: cariKodu,
-        metin4: durum,
-        metin5: this.logoOzelKodModel,
+        metin4: durum, 
         queryKey: "CariSiparisleriGetir",
       };
 
@@ -1957,8 +1968,7 @@ export default {
       const kriterler = {
         metin1: startDate,
         metin2: endDate,
-        metin3: cariKodu,
-        metin4: this.logoOzelKodModel,
+        metin3: cariKodu, 
         queryKey: "LogoTumFaturalariGetir",
       };
 
@@ -2032,8 +2042,7 @@ export default {
         metin1: startDate,
         metin2: endDate,
         metin3: cariKodu,
-        metin4: durum,
-        metin5: this.logoOzelKodModel,
+        metin4: durum, 
         queryKey: "LogoTumSiparisDetaylari",
       };
 
