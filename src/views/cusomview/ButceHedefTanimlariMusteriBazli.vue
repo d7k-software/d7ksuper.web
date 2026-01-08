@@ -34,6 +34,15 @@
           @click="openPop()"
         >Hedef Ekle</vs-button>
       </div>
+      <!--<div class="vx-col w-full lg:w-2/12" style="margin-top:20px">
+        <vs-button
+          color="primary"
+          icon="icon-upload"
+          icon-pack="feather"
+          class="lg:w-full"
+          @click="openExcelImport()"
+        >Excel İçe Aktar</vs-button>
+      </div>-->
     </div>
     <div class="vx-row" style="margin-top: 20px">
       <div class="vx-col w-full">
@@ -173,6 +182,39 @@
         </div>
       </div>
     </vs-popup>
+    <vs-popup class="holamundo" title="Excel İçe Aktar" :active.sync="excelImportPopup">
+      <div class="vx-row" style="margin-bottom: 20px;">
+        <div class="vx-col w-full">
+          <input
+            type="file"
+            ref="excelFileInput"
+            class="hidden"
+            accept=".xlsx, .xls"
+            @change="handleExcelFileSelect"
+          />
+          <vs-button
+            color="primary"
+            icon="icon-folder"
+            icon-pack="feather"
+            @click="$refs.excelFileInput.click()"
+          >Excel Dosyası Seç</vs-button>
+          <span v-if="selectedExcelFile" style="margin-left: 10px;">{{ selectedExcelFile.name }}</span>
+        </div>
+      </div>
+      <div class="vx-row" style="margin-top:20px">
+        <div class="vx-col w-full lg:w-10/12"></div>
+        <div class="vx-col w-full lg:w-2/12">
+          <vs-button
+            color="success"
+            icon="icon-upload"
+            icon-pack="feather"
+            class="lg:w-full"
+            @click="importExcelData()"
+            :disabled="!selectedExcelFile"
+          >İçe Aktar</vs-button>
+        </div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -262,7 +304,7 @@ export default {
   },
   data() {
     return {
-      selectedYear: 2024,
+      selectedYear: 2026,
       pageSizes: [50, 100, 200, 500],
       filterBuilderPopupPosition: {
         of: window,
@@ -283,6 +325,8 @@ export default {
       seciliCari: [],
       cariler: [],
       kanallar:[],
+      excelImportPopup: false,
+      selectedExcelFile: null,
     };
   },
 
@@ -486,6 +530,325 @@ export default {
       // console.log(JSON.parse(response.data.data.dataJson));
       this.kanallar = JSON.parse(response.data.data.dataJson);
       //console.log(this.kanallar);
+    },
+    openExcelImport() {
+      this.selectedExcelFile = null;
+      this.excelImportPopup = true;
+    },
+    handleExcelFileSelect(event) {
+      const file = event.target.files[0];
+      if (file) {
+        if (!/\.(xlsx|xls)$/.test(file.name)) {
+          this.$vs.notify({
+            title: "Hata",
+            text: "Sadece .xlsx veya .xls dosyaları desteklenmektedir.",
+            color: "danger",
+            position: "top-center"
+          });
+          return;
+        }
+        this.selectedExcelFile = file;
+      }
+    },
+    importExcelData() {
+      if (!this.selectedExcelFile) {
+        notify("Lütfen bir Excel dosyası seçiniz!", "error", 2500);
+        return;
+      }
+
+      this.$vs.loading();
+      
+      try {
+        // XLSX modülünü require ile yükle
+        const XLSXLib = require("xlsx");
+        
+        if (!XLSXLib || typeof XLSXLib.read !== "function") {
+          this.$vs.notify({
+            title: "Hata",
+            text: "XLSX modülü yüklenemedi. Lütfen sayfayı yenileyin.",
+            color: "danger",
+            position: "top-center"
+          });
+          this.$vs.loading.close();
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = async (e) => {
+        try {
+          if (!e.target || !e.target.result) {
+            throw new Error("Dosya okuma sonucu alınamadı.");
+          }
+          
+          const data = e.target.result;
+          let workbook;
+          try {
+            // XLSX modülünü kullan
+            workbook = XLSXLib.read(data, { type: "array" });
+            } catch (readError) {
+              console.error("Excel okuma hatası:", readError);
+              console.error("Hata detayı:", readError.stack);
+              console.error("XLSX modülü:", XLSXLib);
+              throw new Error("Excel dosyası okunamadı. Dosya formatını kontrol edin. Hata: " + readError.message);
+            }
+            
+            if (!workbook || !workbook.SheetNames || workbook.SheetNames.length === 0) {
+              throw new Error("Excel dosyasında sayfa bulunamadı.");
+            }
+            
+            const firstSheetName = workbook.SheetNames[0];
+            const worksheet = workbook.Sheets[firstSheetName];
+            
+            if (!worksheet) {
+              throw new Error("Excel dosyasında veri bulunamadı.");
+            }
+            
+            // Excel'den JSON'a çevir
+            const jsonData = XLSXLib.utils.sheet_to_json(worksheet, { header: 1, defval: "" });
+            
+            if (jsonData.length < 2) {
+              this.$vs.notify({
+                title: "Hata",
+                text: "Excel dosyası boş veya yetersiz veri içeriyor.",
+                color: "danger",
+                position: "top-center"
+              });
+              this.$vs.loading.close();
+              return;
+            }
+
+            // Başlık satırını al (1. satır)
+            if (!jsonData[0] || !Array.isArray(jsonData[0])) {
+              throw new Error("Excel dosyasında başlık satırı bulunamadı.");
+            }
+            
+            const headers = jsonData[0].map(h => {
+              if (h === null || h === undefined) return "";
+              return h.toString().trim();
+            });
+            
+            // Başlık kontrolü - Excel formatı: Kanal, Firma Kod, Firma Ad, Ocak, Şubat, ...
+            const kanalIndex = headers.findIndex(h => h && h.toLowerCase().trim() === "kanal");
+            const firmaKodIndex = headers.findIndex(h => h && (h.toLowerCase().includes("firma") && h.toLowerCase().includes("kod")));
+            const firmaAdIndex = headers.findIndex(h => h && (h.toLowerCase().includes("firma") && h.toLowerCase().includes("ad")));
+            
+            if (kanalIndex === -1 || firmaKodIndex === -1) {
+              this.$vs.notify({
+                title: "Hata",
+                text: "Excel dosyasında 'Kanal' ve 'Firma Kod' sütunları bulunamadı.",
+                color: "danger",
+                position: "top-center"
+              });
+              this.$vs.loading.close();
+              return;
+            }
+
+            // Ay sütunlarını bul - tam eşleşme ile
+            const ayIsimleri = ["ocak", "şubat", "mart", "nisan", "mayıs", "haziran", 
+                               "temmuz", "ağustos", "eylül", "ekim", "kasım", "aralık"];
+            const ayIndeksleri = {};
+            
+            ayIsimleri.forEach((ay) => {
+              // Önce tam eşleşme dene
+              let ayIndex = headers.findIndex(h => h && h.toLowerCase().trim() === ay);
+              // Tam eşleşme yoksa içeriyor mu kontrol et
+              if (ayIndex === -1) {
+                ayIndex = headers.findIndex(h => h && h.toLowerCase().includes(ay));
+              }
+              if (ayIndex !== -1) {
+                ayIndeksleri[ay] = ayIndex;
+              }
+            });
+            
+            console.log("Sütun indeksleri:", {
+              kanal: kanalIndex,
+              firmaKod: firmaKodIndex,
+              firmaAd: firmaAdIndex,
+              aylar: ayIndeksleri
+            });
+
+            // Veri satırlarını işle (2. satırdan itibaren)
+            const satirlar = this.dataSource.store()._array || [];
+            let successCount = 0;
+            let errorCount = 0;
+            const errors = [];
+
+            for (let i = 1; i < jsonData.length; i++) {
+              const row = jsonData[i];
+              
+              // Boş satırları atla
+              if (!row || row.length === 0) {
+                continue;
+              }
+
+              const kanal = row[kanalIndex] ? row[kanalIndex].toString().trim() : "";
+              const musterikod = row[firmaKodIndex] ? row[firmaKodIndex].toString().trim() : "";
+              const musteriad = (firmaAdIndex !== -1 && row[firmaAdIndex]) ? row[firmaAdIndex].toString().trim() : "";
+
+              // Kanal ve Firma Kod boşsa satırı atla
+              if (!kanal && !musterikod) {
+                continue;
+              }
+
+              if (!kanal || !musterikod) {
+                errorCount++;
+                errors.push(`Satır ${i + 1}: Kanal veya Firma Kod boş`);
+                continue;
+              }
+
+              // Aynı kayıt kontrolü
+              const mevcutKayit = satirlar.find(
+                s => s.yil == 2026 && 
+                     s.musterikod == musterikod && 
+                     s.kanal == kanal
+              );
+
+              if (mevcutKayit) {
+                errorCount++;
+                errors.push(`Satır ${i + 1}: ${kanal} kanalında ${musterikod} kodlu müşteri zaten mevcut`);
+                continue;
+              }
+
+              // Ay değerlerini al (boş ise 0)
+              // Excel'den gelen değerleri parse et, boş ise 0
+              const getAyDegeri = (ayKey) => {
+                const index = ayIndeksleri[ayKey];
+                if (index === undefined || index === -1) return 0;
+                const value = row[index];
+                if (value === null || value === undefined || value === "" || value === " ") {
+                  return 0;
+                }
+                return this.parseNumber(value);
+              };
+
+              const ayDegerleri = {
+                ocak: getAyDegeri("ocak"),
+                subat: getAyDegeri("şubat"),
+                mart: getAyDegeri("mart"),
+                nisan: getAyDegeri("nisan"),
+                mayis: getAyDegeri("mayıs"),
+                haziran: getAyDegeri("haziran"),
+                temmuz: getAyDegeri("temmuz"),
+                agustos: getAyDegeri("ağustos"),
+                eylul: getAyDegeri("eylül"),
+                ekim: getAyDegeri("ekim"),
+                kasim: getAyDegeri("kasım"),
+                aralik: getAyDegeri("aralık")
+              };
+
+              // Müşteri adını Excel'den al, yoksa backend'den bul
+              let finalMusteriAd = musteriad;
+              if (!finalMusteriAd || finalMusteriAd === "") {
+                try {
+                  const cariResponse = await this.$http.post("v1/Dynamic/GetQueryReplaceData", {
+                    metin1: musterikod,
+                    queryKey: "CarikodAdSourceLogo"
+                  });
+                  const cariler = JSON.parse(cariResponse.data.data.dataJson);
+                  if (cariler && cariler.length > 0) {
+                    finalMusteriAd = cariler[0].AD || "";
+                  }
+                } catch (e) {
+                  // Müşteri adı bulunamazsa boş bırak, backend doldurur
+                }
+              }
+
+              const addModel = {
+                yil: 2026,
+                kanal: kanal,
+                musterikod: musterikod,
+                musteriad: finalMusteriAd,
+                ...ayDegerleri
+              };
+
+              try {
+                const response = await this.$http.post("ButceHedeflerMusteri/Create", addModel);
+                this.dataSource.store().insert(response.data);
+                successCount++;
+              } catch (error) {
+                errorCount++;
+                errors.push(`Satır ${i + 1}: ${(error.response && error.response.data) || error.message}`);
+              }
+            }
+
+            // Sonuçları göster
+            this.dataSource.reload();
+            this.excelImportPopup = false;
+            this.selectedExcelFile = null;
+            this.$refs.excelFileInput.value = null;
+
+            if (successCount > 0) {
+              this.$vs.notify({
+                title: "Başarılı",
+                text: `${successCount} kayıt başarıyla eklendi.`,
+                color: "success",
+                position: "top-center"
+              });
+            }
+
+            if (errorCount > 0) {
+              this.$vs.notify({
+                title: "Uyarı",
+                text: `${errorCount} kayıt eklenemedi. Detaylar için konsolu kontrol edin.`,
+                color: "warning",
+                position: "top-center"
+              });
+              console.log("Excel import hataları:", errors);
+            }
+
+            this.$vs.loading.close();
+          } catch (error) {
+            console.error("Excel import hatası:", error);
+            let errorMessage = "Excel dosyası okunurken bir hata oluştu.";
+            if (error.message) {
+              errorMessage += " " + error.message;
+            }
+            if (error.stack) {
+              console.error("Hata detayı:", error.stack);
+            }
+            this.$vs.notify({
+              title: "Hata",
+              text: errorMessage,
+              color: "danger",
+              position: "top-center"
+            });
+            this.$vs.loading.close();
+          }
+        };
+
+        reader.onerror = (error) => {
+          console.error("FileReader hatası:", error);
+          this.$vs.notify({
+            title: "Hata",
+            text: "Dosya okunurken bir hata oluştu. Lütfen dosyayı kontrol edin.",
+            color: "danger",
+            position: "top-center"
+          });
+          this.$vs.loading.close();
+        };
+
+        reader.readAsArrayBuffer(this.selectedExcelFile);
+      } catch (error) {
+        console.error("Excel import genel hatası:", error);
+        this.$vs.notify({
+          title: "Hata",
+          text: "Excel import işlemi başarısız: " + (error.message || "Bilinmeyen hata"),
+          color: "danger",
+          position: "top-center"
+        });
+        this.$vs.loading.close();
+      }
+    },
+    parseNumber(value) {
+      if (value === null || value === undefined || value === "") {
+        return 0;
+      }
+      // String ise temizle ve sayıya çevir
+      if (typeof value === "string") {
+        value = value.replace(/[^\d.,-]/g, "").replace(",", ".");
+      }
+      const num = parseFloat(value);
+      return isNaN(num) ? 0 : num;
     },
   },
   mounted() {

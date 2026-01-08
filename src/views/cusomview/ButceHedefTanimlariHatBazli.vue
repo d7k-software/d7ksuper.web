@@ -256,7 +256,7 @@ export default {
   },
   data() {
     return {
-      selectedYear: 2024,
+      selectedYear: 2026,
       pageSizes: [50, 100, 200, 500],
       filterBuilderPopupPosition: {
         of: window,
