@@ -159,7 +159,7 @@
             />
           </div>
           <div class="vx-col w-full lg:w-6/12">
-            <label style="color: red">Müşteri Seçiniz</label>
+            <span style="color: red">Müşteri Seçiniz</span>
             <v-select
               @input="musteriCikis()"
               :filterable="false"

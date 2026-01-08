@@ -28,9 +28,9 @@
       </div>
       <div class="vx-col w-full sm:w-7/12"></div>
       <div class="vx-col w-full sm:w-2/12">
-        <vs-button class="w-full" width="100%" @click="ListeleClick()"
-          >LİSTELE</vs-button
-        >
+        <vs-button class="w-full" @click="ListeleClick()"
+          >LİSTELE
+          </vs-button >
       </div>
     </div>
     <!-- COL 2 -->

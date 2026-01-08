@@ -116,25 +116,25 @@
       <div class="vx-col w-full sm:w-9/12">
         <div class="vx-row" style="margin-top: -15px">
           <div class="vx-col w-full lg:w-2/12">
+            <small  >Sipariş No</small>
             <vs-input
-              disabled
-              label="Sipariş No"
+              disabled 
               class="w-full"
               id="vsinputMethod"
               v-model="STOK40E.EVRAKNO"
             />
           </div>
           <div class="vx-col w-full lg:w-2/12">
+            <small  >Tarih</small>
             <vs-input
-              disabled
-              label="Tarih"
+              disabled 
               class="w-full"
               v-model="STOK40E.TARIHG"
               id="vsinputMethod"
             />
           </div>
           <div class="vx-col w-full lg:w-6/12">
-            <label style="color: red; fontsize: 12px">Müşteri Seçiniz</label>
+            <small style="color: red;">Müşteri Seçiniz</small>
             <v-select
               :style="{ fontSize: '11px', padding: '0px' }"
               @input="musteriCikis()"
@@ -165,7 +165,7 @@
           </div>
 
           <div class="vx-col w-full lg:w-1/12">
-            <label style="color: red; fontsize: 12px">Kur</label>
+            <small style="color: red;">Kur</small>
             <vs-input
               class="w-full"
               @input="kurCikis()"
@@ -176,7 +176,7 @@
           </div>
           <div class="vx-col w-full lg:w-1/12">
             <div class="vx-col w-full">
-              <label style="color: red; fontsize: 12px">Para Birimi</label>
+              <small style="color: red;  ">Para Birimi</small>
               <vs-select
                 id="vsselectMethod"
                 autocomplete
@@ -196,7 +196,7 @@
         </div>
         <div class="vx-row mt-0">
           <div class="vx-col w-full lg:w-3/12">
-            <label style="color: red; fontsize: 12px">Paketleme Şekli</label>
+            <small style="color: red; ">Paketleme Şekli</small>
             <vs-select
               autocomplete
               class="w-full"
@@ -212,7 +212,7 @@
             </vs-select>
           </div>
           <div class="vx-col w-full lg:w-3/12">
-            <label style="color: red; fontsize: 12px">Yükleme Şekli</label>
+            <small style="color: red">Yükleme Şekli</small>
             <vs-select
               autocomplete
               class="w-full"
@@ -228,7 +228,7 @@
             </vs-select>
           </div>
           <div class="vx-col w-full lg:w-6/12">
-            <label style="color: red; fontsize: 12px">Lot Format</label>
+            <small style="color: red; ">Lot Format</small>
             <vs-select
               autocomplete
               class="w-full"
@@ -249,35 +249,37 @@
 
     <div class="vx-row mt-0">
       <div class="vx-col w-full sm:w-4/12">
+        <small  >Not 1</small>
         <vs-input
           v-model="STOK40E.SIPLEILGILINOTLAR_1"
-          label="Not 1"
+          
           class="w-full"
           autocomplete="nope"
           id="vsinputMethod"
         />
       </div>
       <div class="vx-col w-full sm:w-4/12">
+        <small  >Not 2</small>
         <vs-input
           v-model="STOK40E.SIPLEILGILINOTLAR_2"
-          label="Not 2"
+         
           class="w-full"
           autocomplete="nope"
           id="vsinputMethod"
         />
       </div>
       <div class="vx-col w-full sm:w-2/12">
+        <small  >Siparişi Veren</small>
         <vs-input
           v-model="STOK40E.SIPIVEREN"
-          label="Siparişi Veren"
+          
           class="w-full"
           autocomplete="nope"
           id="vsinputMethod"
         />
       </div>
       <div class="vx-col w-full sm:w-2/12">
-        <label style="color: red; fontsize: 12px">Siparişi Alan</label>
-
+        <small style="color: red;">Siparişi Alan</small>
         <vs-select
           autocomplete
           class="w-full"
@@ -301,9 +303,10 @@
           :data-source="dataSource"
           :columns="columns"
           :show-borders="true"
+          :show-row-lines="true"
           :remote-operations="false"
-          :column-min-width="60"
-          :row-alternation-enabled="false"
+          :column-min-width="70"
+          :row-alternation-enabled="true"
           :selected-row-keys="selectedItemKeys"
           @context-menu-preparing="onContextMenuPreparing"
           height="70vh"
@@ -312,6 +315,8 @@
           :word-wrap-enabled="true"
           :allow-column-resizing="true"
           :allow-column-reordering="true"
+          :column-auto-width="true"
+          column-resizing-mode="widget"
         >
           <DxStateStoring
             :enabled="true"
@@ -326,7 +331,7 @@
             :show-drag-icons="showDragIcons"
           />
 
-          <DxColumnChooser :enabled="true" />
+          <DxColumnChooser :enabled="false" />
           <DxEditing
             :allow-updating="true"
             :allow-adding="false"
@@ -334,8 +339,7 @@
             mode="cell"
             :select-text-on-edit-start="selectTextOnEditStart"
           />
-          <DxPaging :enabled="false" />
-          <DxColumnFixing :enabled="true" />
+          <DxPaging :enabled="false" /> 
 
           <template #settingTemplate="{ data }">
             <div class="vx-row">
@@ -945,8 +949,7 @@ export default {
           visibleIndex: 1,
           caption: "SN",
           dataField: "SIRANO",
-          dataType: "string",
-          width: 75,
+          dataType: "string", 
           allowEditing: true,
           visible: true,
         },
@@ -954,8 +957,7 @@ export default {
           visibleIndex: 2,
           caption: "A/K",
           dataField: "ACIKKAPALI",
-          dataType: "string",
-          width: 75,
+          dataType: "string", 
           cssClass: "ColumnsColor",
           cellTemplate: "settingTemplate",
         },
