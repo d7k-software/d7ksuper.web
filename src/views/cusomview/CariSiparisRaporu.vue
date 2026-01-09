@@ -1371,17 +1371,7 @@ export default {
         });
         return;
       }
-      if (this.logoOzelKodModel != "FULL") {
-        if(this.secilenCari == null){
-          this.$vs.notify({
-            title: "Uyarı",
-            text: "Lütfen bir cari seçiniz.",
-            color: "warning",
-            position: "top-center",
-          });
-          return;
-        }
-      }
+       
 
       // Tarih formatını 2025-12-31 şeklinde hazırla
       const startDate = moment(this.baslangicTarihi).format("YYYY-MM-DD");
@@ -1398,6 +1388,7 @@ export default {
         metin2: endDate,
         metin3: cariKodu,
         metin4: durum, 
+        metin5: this.logoOzelKodModel,
         queryKey: "CariSiparisleriGetir",
       };
 
@@ -1969,6 +1960,7 @@ export default {
         metin1: startDate,
         metin2: endDate,
         metin3: cariKodu, 
+        metin4: this.logoOzelKodModel,
         queryKey: "LogoTumFaturalariGetir",
       };
 
@@ -2043,6 +2035,7 @@ export default {
         metin2: endDate,
         metin3: cariKodu,
         metin4: durum, 
+        metin5: this.logoOzelKodModel,
         queryKey: "LogoTumSiparisDetaylari",
       };
 
