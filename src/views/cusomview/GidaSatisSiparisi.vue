@@ -295,6 +295,44 @@
         </vs-select>
       </div>
     </div>
+    <div class="vx-row mt-0">
+      <div class="vx-col w-full lg:w-3/12" v-if="STOK40E.KOMBINE && STOK40E.KOMBINE.toString().trim() !== ''">
+        <small>Grup Kodu</small>
+        <vs-input
+          disabled
+          class="w-full"
+          v-model="STOK40E.KOMBINE"
+          id="vsinputMethod"
+        />
+      </div>
+      <div class="vx-col w-full lg:w-3/12" v-if="STOK40E.ONGORUNO && STOK40E.ONGORUNO.toString().trim() !== ''">
+        <small>Öngörü No</small>
+        <vs-input
+          disabled
+          class="w-full"
+          v-model="STOK40E.ONGORUNO"
+          id="vsinputMethod"
+        />
+      </div>
+      <div class="vx-col w-full lg:w-3/12" v-if="STOK40E.ADRESAD && STOK40E.ADRESAD.toString().trim() !== ''">
+        <small>Adres Ad</small>
+        <vs-input
+          disabled
+          class="w-full"
+          v-model="STOK40E.ADRESAD"
+          id="vsinputMethod"
+        />
+      </div>
+      <div class="vx-col w-full lg:w-3/12" v-if="STOK40E.SEVKADRES && STOK40E.SEVKADRES.toString().trim() !== ''">
+        <small>Sevk Adres</small>
+        <vs-input
+          disabled
+          class="w-full"
+          v-model="STOK40E.SEVKADRES"
+          id="vsinputMethod"
+        />
+      </div>
+    </div>
 
     <div class="vx-row mt-2">
       <div class="vx-col w-full">
@@ -883,6 +921,10 @@ export default {
         YUKSEKLI: "",
         PAKSEKLI: "",
         LOTFORMAT: "",
+        KOMBINE: "",
+        ONGORUNO: "",
+        ADRESAD: "",
+        SEVKADRES: "",
       },
       STOK46T: [
         {
@@ -1813,6 +1855,10 @@ export default {
       this.STOK40E.LOTFORMAT = "";
       this.STOK40E.PAKSEKLI = "";
       this.STOK40E.YUKSEKLI = "";
+      this.STOK40E.KOMBINE = "";
+      this.STOK40E.ONGORUNO = "";
+      this.STOK40E.ADRESAD = "";
+      this.STOK40E.SEVKADRES = "";
 
       this.dataSource = new DataSource({
         store: new ArrayStore({
@@ -1952,6 +1998,10 @@ export default {
               this.STOK40E.LOTFORMAT = evrak[0].LOTFORMAT;
               this.STOK40E.PAKSEKLI = evrak[0].PAKSEKLI;
               this.STOK40E.YUKSEKLI = evrak[0].YUKSEKLI;
+              this.STOK40E.KOMBINE = evrak[0].KOMBINE || "";
+              this.STOK40E.ONGORUNO = evrak[0].ONGORUNO || "";
+              this.STOK40E.ADRESAD = evrak[0].ADRESAD || "";
+              this.STOK40E.SEVKADRES = evrak[0].SEVKADRES || "";
 
               var kriterler1 = {
                 metin1: this.STOK40E.EVRAKNO,
