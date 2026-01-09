@@ -709,6 +709,261 @@
           </div>
         </div>
       </b-tab>
+      <b-tab title="Fatura Satırları" @click="onTabloTabClick">
+        <div class="vx-row mt-4">
+          <div class="vx-col w-full">
+            <DxDataGrid
+              :data-source="faturalarSatirlariDataSource"
+              height="62vh"
+              :word-wrap-enabled="true"
+              :show-borders="true"
+              :show-row-lines="true"
+              :row-alternation-enabled="true"
+              :allow-column-reordering="true"
+              :allow-column-resizing="true"
+              :column-auto-width="true"
+              :remote-operations="false"
+              column-resizing-mode="widget"
+              :column-min-width="50"
+            >
+              <DxPaging :page-size="50" />
+              <DxPager
+                :show-page-size-selector="true"
+                :allowed-page-sizes="[20, 50, 100, 200]"
+                :show-info="true"
+              />
+              <DxColumnFixing :enabled="true" />
+              <DxColumnChooser :enabled="true" />
+              <DxGroupPanel :visible="true" />
+              <DxHeaderFilter :visible="true" />
+              <DxFilterRow :visible="true" />
+              <DxFilterPanel :visible="true" />
+              <DxGrouping :auto-expand-all="true" />
+              <DxExport :enabled="true" :allow-export-selected-data="true" />
+              
+              <DxColumn :width="150" data-field="FaturaNo" caption="Fatura No" :allow-editing="false" />
+              <DxColumn
+                :width="130"
+                data-field="FaturaTarihi"
+                caption="Fatura Tarihi"
+                :allow-editing="false"
+                data-type="datetime"
+                format="dd/MM/yyyy"
+              />
+              <DxColumn :width="120" data-field="CariKodu" caption="Cari Kodu" :allow-editing="false" />
+              <DxColumn :min-width="300" data-field="CariUnvan" caption="Cari Ünvan" :allow-editing="false" />
+              <DxColumn :width="120" data-field="StokKodu" caption="Stok Kodu" :allow-editing="false" />
+              <DxColumn :min-width="300" data-field="StokAdi" caption="Stok Adı" :allow-editing="false" />
+              <DxColumn
+                :width="120"
+                data-field="FaturaMiktar"
+                caption="Miktar"
+                :allow-editing="false"
+                data-type="number"
+                format="#,##0"
+                alignment="right"
+              />
+              <DxColumn
+                :width="120"
+                data-field="BirimFiyat"
+                caption="Birim Fiyat"
+                :allow-editing="false"
+                data-type="number"
+                format="#,##0.00"
+                alignment="right"
+              />
+              <DxColumn
+                :width="130"
+                data-field="KdvOrani"
+                caption="KDV Oranı (%)"
+                :allow-editing="false"
+                data-type="number"
+                format="#,##0"
+                alignment="right"
+              />
+              <DxColumn
+                :width="180"
+                data-field="SatirNetTutar"
+                caption="Satır Net Tutar"
+                :allow-editing="false"
+                data-type="number"
+                format="#,##0.00"
+                alignment="right"
+              />
+              <DxColumn
+                :width="180"
+                data-field="KdvTutar"
+                caption="KDV Tutar"
+                :allow-editing="false"
+                data-type="number"
+                format="#,##0.00"
+                alignment="right"
+              />
+              <DxColumn
+                :width="220"
+                data-field="KdvDahilTutar"
+                caption="KDV Dahil Tutar"
+                :allow-editing="false"
+                data-type="number"
+                format="#,##0.00"
+                alignment="right"
+              />
+              
+              <DxSummary>
+                <DxTotalItem
+                  column="FaturaMiktar"
+                  summary-type="sum"
+                  value-format="#,##0"
+                  display-format="Toplam: {0}"
+                  alignment="right"
+                />
+                <DxTotalItem
+                  column="SatirNetTutar"
+                  summary-type="sum"
+                  value-format="#,##0.00"
+                  display-format="Toplam: {0} ₺"
+                  alignment="right"
+                />
+                <DxTotalItem
+                  column="KdvTutar"
+                  summary-type="sum"
+                  value-format="#,##0.00"
+                  display-format="Toplam: {0} ₺"
+                  alignment="right"
+                />
+                <DxTotalItem
+                  column="KdvDahilTutar"
+                  summary-type="sum"
+                  value-format="#,##0.00"
+                  display-format="Toplam: {0} ₺"
+                  alignment="right"
+                />
+              </DxSummary>
+            </DxDataGrid>
+          </div>
+        </div>
+      </b-tab>
+      <b-tab title="Ürün Sipariş Miktarları" @click="onTabloTabClick">
+        <div class="vx-row mt-4">
+          <div class="vx-col w-full">
+            <DxDataGrid
+              :data-source="urunSiparisMiktarlariDataSource"
+              height="62vh"
+              :word-wrap-enabled="true"
+              :show-borders="true"
+              :show-row-lines="true"
+              :row-alternation-enabled="true"
+              :allow-column-reordering="true"
+              :allow-column-resizing="true"
+              :column-auto-width="true"
+              :remote-operations="false"
+              column-resizing-mode="widget"
+              :column-min-width="50"
+            >
+              <DxPaging :page-size="50" />
+              <DxPager
+                :show-page-size-selector="true"
+                :allowed-page-sizes="[20, 50, 100, 200]"
+                :show-info="true"
+              />
+              <DxColumnFixing :enabled="true" />
+              <DxColumnChooser :enabled="true" />
+              <DxGroupPanel :visible="true" />
+              <DxHeaderFilter :visible="true" />
+              <DxFilterRow :visible="true" />
+              <DxFilterPanel :visible="true" />
+              <DxGrouping :auto-expand-all="true" />
+              <DxExport :enabled="true" :allow-export-selected-data="true" />
+              
+              <DxColumn :width="120" data-field="StokKodu" caption="Stok Kodu" :allow-editing="false" />
+              <DxColumn :min-width="300" data-field="StokAdi" caption="Stok Adı" :allow-editing="false" />
+              <DxColumn
+                :width="180"
+                data-field="ToplamSiparisMiktar"
+                caption="Toplam Sipariş Miktar"
+                :allow-editing="false"
+                data-type="number"
+                format="#,##0"
+                alignment="right"
+              />
+              <DxColumn
+                :width="190"
+                data-field="ToplamNetTutar"
+                caption="Toplam Net Tutar"
+                :allow-editing="false"
+                data-type="number"
+                format="#,##0.00"
+                alignment="right"
+              />
+              <DxColumn
+                :width="190"
+                data-field="ToplamKdvTutar"
+                caption="Toplam KDV Tutar"
+                :allow-editing="false"
+                data-type="number"
+                format="#,##0.00"
+                alignment="right"
+              />
+              <DxColumn
+                :width="220"
+                data-field="ToplamKdvDahilTutar"
+                caption="Toplam KDV Dahil Tutar"
+                :allow-editing="false"
+                data-type="number"
+                format="#,##0.00"
+                alignment="right"
+              />
+              <DxColumn
+                :width="180"
+                data-field="SiparisEvrakAdedi"
+                caption="Sipariş Evrak Adedi"
+                :allow-editing="false"
+                data-type="number"
+                format="#,##0"
+                alignment="right"
+              />
+              
+              <DxSummary>
+                <DxTotalItem
+                  column="ToplamSiparisMiktar"
+                  summary-type="sum"
+                  value-format="#,##0"
+                  display-format="Toplam: {0}"
+                  alignment="right"
+                />
+                <DxTotalItem
+                  column="ToplamNetTutar"
+                  summary-type="sum"
+                  value-format="#,##0.00"
+                  display-format="Toplam: {0} ₺"
+                  alignment="right"
+                />
+                <DxTotalItem
+                  column="ToplamKdvTutar"
+                  summary-type="sum"
+                  value-format="#,##0.00"
+                  display-format="Toplam: {0} ₺"
+                  alignment="right"
+                />
+                <DxTotalItem
+                  column="ToplamKdvDahilTutar"
+                  summary-type="sum"
+                  value-format="#,##0.00"
+                  display-format="Toplam: {0} ₺"
+                  alignment="right"
+                />
+                <DxTotalItem
+                  column="SiparisEvrakAdedi"
+                  summary-type="sum"
+                  value-format="#,##0"
+                  display-format="Toplam: {0}"
+                  alignment="right"
+                />
+              </DxSummary>
+            </DxDataGrid>
+          </div>
+        </div>
+      </b-tab>
     </b-tabs>
 
     <!-- Sipariş Detay Popup -->
@@ -1201,6 +1456,18 @@ export default {
           key: "SiparisSatirRef",
         }),
       }),
+      faturalarSatirlariDataSource: new DataSource({
+        store: new ArrayStore({
+          data: [],
+          key: "FaturaSatirNo",
+        }),
+      }),
+      urunSiparisMiktarlariDataSource: new DataSource({
+        store: new ArrayStore({
+          data: [],
+          key: "StokKodu",
+        }),
+      }),
       rawData: [],
       toplamSiparis: 0,
       toplamTutar: 0,
@@ -1420,11 +1687,21 @@ export default {
           // Rapor verilerini hazırla
           this.hazirlaRaporVerileri(this.rawData);
           
-          // Faturaları da yükle
-          await this.faturalariGetir();
-          
-          // Sipariş detaylarını da yükle
-          await this.siparisDetaylariniGetir();
+          // Tüm diğer sorguları paralel olarak çalıştır
+          await Promise.all([
+            this.faturalariGetir().catch(err => {
+              console.error("Faturaları getirme hatası:", err);
+            }),
+            this.siparisDetaylariniGetir().catch(err => {
+              console.error("Sipariş detaylarını getirme hatası:", err);
+            }),
+            this.faturalarSatirlariniGetir().catch(err => {
+              console.error("Fatura satırlarını getirme hatası:", err);
+            }),
+            this.urunSiparisMiktarlariGetir().catch(err => {
+              console.error("Ürün sipariş miktarlarını getirme hatası:", err);
+            })
+          ]);
           
           this.$vs.loading.close();
           
@@ -1462,11 +1739,25 @@ export default {
       // Raw data'yı temizle
       this.rawData = [];
       
-      // DataGrid'i temizle
+      // DataGrid'leri temizle
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: [],
           key: "SiparisNo",
+        }),
+      });
+      
+      this.faturalarSatirlariDataSource = new DataSource({
+        store: new ArrayStore({
+          data: [],
+          key: "FaturaSatirNo",
+        }),
+      });
+      
+      this.urunSiparisMiktarlariDataSource = new DataSource({
+        store: new ArrayStore({
+          data: [],
+          key: "StokKodu",
         }),
       });
       
@@ -1937,6 +2228,12 @@ export default {
       if (this.siparisDetaylariDataSource) {
         this.siparisDetaylariDataSource.reload();
       }
+      if (this.faturalarSatirlariDataSource) {
+        this.faturalarSatirlariDataSource.reload();
+      }
+      if (this.urunSiparisMiktarlariDataSource) {
+        this.urunSiparisMiktarlariDataSource.reload();
+      }
     },
     async faturalariGetir() {
       if (!this.baslangicTarihi || !this.bitisTarihi) {
@@ -1965,7 +2262,6 @@ export default {
       };
 
       try {
-        this.$vs.loading();
         const response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
           kriterler
@@ -1982,37 +2278,9 @@ export default {
               key: "FaturaNo",
             }),
           });
-          
-          this.$vs.loading.close();
-          
-          if (sonuc && sonuc.length > 0) {
-            this.$vs.notify({
-              title: "Başarılı",
-              text: `${sonuc.length} fatura bulundu.`,
-              color: "success",
-              position: "top-center",
-            });
-          } else {
-            this.$vs.notify({
-              title: "Bilgi",
-              text: "Fatura bulunamadı.",
-              color: "warning",
-              position: "top-center",
-            });
-          }
         }
       } catch (error) {
-        this.$vs.loading.close();
         console.error("Fatura sorgu hatası:", error);
-        const errorMessage = error.response && error.response.data && error.response.data.Message 
-          ? error.response.data.Message 
-          : "Bir hata oluştu.";
-        this.$vs.notify({
-          title: "Hata",
-          text: errorMessage,
-          color: "danger",
-          position: "top-center",
-        });
       }
     },
     async siparisDetaylariniGetir() {
@@ -2059,6 +2327,88 @@ export default {
         }
       } catch (error) {
         console.error("Sipariş detayları sorgu hatası:", error);
+      }
+    },
+    async faturalarSatirlariniGetir() {
+      if (!this.baslangicTarihi || !this.bitisTarihi) {
+        return;
+      }
+
+      // Tarih formatını 2025-12-31 şeklinde hazırla
+      const startDate = moment(this.baslangicTarihi).format("YYYY-MM-DD");
+      const endDate = moment(this.bitisTarihi).format("YYYY-MM-DD");
+
+      // Cari kodu - eğer seçilmişse KOD'unu al, yoksa NULL
+      const cariKodu = this.secilenCari ? this.secilenCari.KOD : null;
+
+      const kriterler = {
+        metin1: startDate,
+        metin2: endDate,
+        metin3: cariKodu,
+        metin4: this.logoOzelKodModel,
+        queryKey: "LogoTumFaturalariSatirlariniGetir",
+      };
+
+      try {
+        const response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          kriterler
+        );
+
+        if (response.status === 200) {
+          const sonuc = JSON.parse(response.data.data.dataJson);
+          
+          // DataGrid'e veriyi yükle
+          this.faturalarSatirlariDataSource = new DataSource({
+            store: new ArrayStore({
+              data: sonuc || [],
+              key: "FaturaSatirNo",
+            }),
+          });
+        }
+      } catch (error) {
+        console.error("Fatura satırları sorgu hatası:", error);
+      }
+    },
+    async urunSiparisMiktarlariGetir() {
+      if (!this.baslangicTarihi || !this.bitisTarihi) {
+        return;
+      }
+
+      // Tarih formatını 2025-12-31 şeklinde hazırla
+      const startDate = moment(this.baslangicTarihi).format("YYYY-MM-DD");
+      const endDate = moment(this.bitisTarihi).format("YYYY-MM-DD");
+
+      // Cari kodu - eğer seçilmişse KOD'unu al, yoksa NULL
+      const cariKodu = this.secilenCari ? this.secilenCari.KOD : null;
+
+      const kriterler = {
+        metin1: startDate,
+        metin2: endDate,
+        metin3: cariKodu,
+        metin4: this.logoOzelKodModel,
+        queryKey: "LogoSiparisBazliUrunler",
+      };
+
+      try {
+        const response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          kriterler
+        );
+
+        if (response.status === 200) {
+          const sonuc = JSON.parse(response.data.data.dataJson);
+          
+          // DataGrid'e veriyi yükle
+          this.urunSiparisMiktarlariDataSource = new DataSource({
+            store: new ArrayStore({
+              data: sonuc || [],
+              key: "StokKodu",
+            }),
+          });
+        }
+      } catch (error) {
+        console.error("Ürün sipariş miktarları sorgu hatası:", error);
       }
     },
     onFaturaDetayExporting(e) {

@@ -74,7 +74,7 @@ export default {
           dataField: "AD",
           caption: "Stok Adı",
           dataType: "string",
-          width: 350,
+           
         },
         {
           dataField: "TOPLAM_STOK",
