@@ -1140,6 +1140,11 @@
       v-if="type == 0 && comp.key == 'CariHesapExtresi'"
       :comp="comp"
     />
+
+    <web-satistan-iade-onay
+      v-if="type == 0 && comp.key == 'WebSatistanIadeOnay'"
+      :comp="comp"
+    />
  
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle
@@ -1286,6 +1291,10 @@ export default {
         ),
 
     // D7K Sayfaları 
+    "web-satistan-iade-onay": () =>
+      import(
+        /*webpackChunkName:"WebSatistanIadeOnay"*/ "../cusomview/WebSatistanIadeOnay.vue"
+      ),
     "kullanici-sirket-tanimlari": () =>
       import(
         /*webpackChunkName:"KullaniciSirketTanimlari"*/ "../cusomview/KullaniciSirketTanimlari.vue"
