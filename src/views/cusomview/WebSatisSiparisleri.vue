@@ -1359,7 +1359,7 @@ export default {
     },
     musterileriGetir() {
       const kriterler = {
-        metin3: this.logoOzelKodModel || "",
+        metin1: this.logoOzelKodModel || "",
         queryKey: "SatisSiparisleriMusteriGetir",
       };
       return this.$http

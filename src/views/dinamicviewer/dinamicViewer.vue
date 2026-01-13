@@ -911,6 +911,10 @@
       v-if="type == 0 && comp.key == 'MpsUretimBildirimi'"
       :comp="comp"
     />
+    <mps-uretim-bildirimi2
+      v-if="type == 0 && comp.key == 'MpsUretimBildirimi2'"
+      :comp="comp"
+    />
 
     <ithalat-maliyet-hesaplama
       v-if="type == 0 && comp.key == 'IthalatMaliyetHesaplama'"
@@ -1498,6 +1502,10 @@ export default {
     "mps-uretim-bildirimi": () =>
       import(
         /*webpackChunkName:"MpsUretimBildirimi"*/ "../cusomview/MpsUretimBildirimi.vue"
+      ),
+    "mps-uretim-bildirimi2": () =>
+      import(
+        /*webpackChunkName:"MpsUretimBildirimi2"*/ "../cusomview/MpsUretimBildirimi2.vue"
       ),
 
     "toplu-stok-kart-tanimlari": () =>
