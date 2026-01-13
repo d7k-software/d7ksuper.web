@@ -1,8 +1,11 @@
 <template>
-  <div class>
-    <div class="vx-row" style="margin: 0">
+  <div>
+    <div
+      class="vx-row"
+      style="margin: 0; margin-bottom: -15px; margin-top: -10px"
+    >
       <div class="vx-col w-full sm:w-1/12">
-        <div class="vx-row">
+        <div class="vx-row mt-5">
           <div class="vx-col w-full sm:w-6/12">
             <div class="vx-row">
               <div
@@ -77,7 +80,7 @@
       </div>
 
       <div class="vx-col w-full sm:w-2/12">
-        <div class="vx-row" style>
+        <div class="vx-row mt-5">
           <div
             class="vx-col w-full lg:w-3/12"
             style="padding-left: 3px; padding-right: 3px"
@@ -148,7 +151,7 @@
       </div>
 
       <div class="vx-col w-full sm:w-9/12">
-        <div class="vx-row">
+        <div class="vx-row" style="margin-bottom: -25px !important">
           <div class="vx-col w-full lg:w-2/12">
             <evraklari-Ac
               :evrakNo="MMPS10E.EVRAKNO"
@@ -224,28 +227,57 @@
             </div>
           </div>
         </div>
+        <div class="vx-row">
+          <div class="vx-col w-full lg:w-7/12">
+            <small>Müşteri Adı</small>
+            <vs-input
+              v-model="MMPS10E.MUSTERIKODU_AD" 
+              class="w-full"
+              disabled
+            />
+          </div>
+          <div class="vx-col w-full lg:w-4/12">
+           <small>Müşteri Sipariş No</small>
+            <vx-input-group class="mb-base"  >
+              <vs-input title="URL" v-model="MMPS10E.MUSTERISIPINO"  disabled />
+
+              <template slot="append">
+                <div class="append-text bg-primary" @click="siparisleriGetir()">
+                  <span>Seç</span>
+                </div>
+              </template>
+            </vx-input-group>
+          </div>
+          <div class="vx-col w-full lg:w-1/12 mt-1">
+            <vs-button
+              color="danger"
+              style="padding: 5px !important;height: 41px !important;"
+              class="mt-5"    
+              @click="siparisTemizle()"
+            >Temizle
+          </vs-button>
+          </div>
+        </div>
       </div>
     </div>
 
-    <div class="vx-row mt-3">
+    <div class="vx-row" style="margin: 0;margin-top: -40px !important;">
       <div class="vx-col w-full lg:w-9/12">
-        <div class="w-full">
-          <vs-input
-            v-model="MMPS10E.NOTLAR_1"
-            label="Açıklama"
-            class="w-full"
-            autocomplete="nope"
-          />
-        </div>
+        <vs-input
+          v-model="MMPS10E.NOTLAR_1"
+          label="Açıklama"
+          class="w-full"
+          autocomplete="nope"
+        />
       </div>
-      <div class="vx-col w-full lg:w-3/12 mt-6" style="float: right !important">
+      <div class="vx-col w-full lg:w-3/12 mt-6">
         <vs-button
           color="success"
-          class="w-full"
+          class="w-full mt-2"
           icon-pack="feather"
           icon="icon-refresh-ccw"
           @click="secilenDeger(dissecilenUrun)"
-          >Secilen Ürünü Bilgilerini Getir</vs-button
+          >Seçilen Ürünü Bilgilerini Getir</vs-button
         >
       </div>
     </div>
@@ -342,46 +374,7 @@
       </div>
     </div>
 
-    <!-- hammadde popup -->
-    <!-- <vs-popup class="holamundo" title="Hammadde Seçme Ekranı" :active.sync="popupAdd">
-      <div class="vx-col w-full">
-        <div class="vx-col w-full">
-          <div class="vx-row full">
-            <div class="vx-col lg:w-5/12">
-              <h5 style="font-size: 15px">Ürün Seçiniz</h5>
-            </div>
-            <div class="vx-col lg:w-7/12">
-              <vs-button
-                color="success"
-                style="margin-bottom: 10px"
-                icon-pack="feather"
-                class="lg:w-full"
-                @click="popupUrunGoster"
-              >Ekle</vs-button>
-            </div>
-          </div>
-        </div>
-        <v-select
-          label="AD"
-          :filterable="false"
-          :options="urunler"
-          v-model="secilenUrun"
-          :getOptionLabel="(urunler) => urunler.AD"
-          @search="urunonSearch"
-        >
-          <template slot="no-options">Ürün ara..</template>
-          <template slot="option" slot-scope="option">
-            <div class="d-center">{{ option["KOD"] }} - {{ option["AD"] }}</div>
-          </template>
-          <template slot="selected-option" slot-scope="option">
-            <div class="selected d-center">{{ option["KOD"] }} - {{ option["AD"] }}</div>
-          </template>
-        </v-select>
-      </div>
-      <div class="wx-row" style="height: 300px"></div>
-    </vs-popup>-->
-
-    <!-- tezgah ekle popup  -->
+  
     <vs-popup
       class="holamundo"
       title="Tezgah Seçme Ekranı"
@@ -455,6 +448,104 @@
         </div>
       </div>
       <div class="wx-row" style="height: 230px"></div>
+    </vs-popup>
+    <!-- SİPARİŞ SEÇİM POPUP -->
+    <vs-popup
+      style="z-index: 10 !important"
+      class="holamundo"
+      title="Müşteri Sipariş Seçim Ekranı"
+      :active.sync="popupSiparisler"
+      fullscreen
+    >
+      <div class="vx-row mt-3">
+        <div class="vx-col w-full">
+          <DxDataGrid
+            id="siparisGridContainer"
+            :data-source="siparislerPop"
+            :show-borders="true"
+            :show-row-lines="true"
+            :remote-operations="false"
+            :column-min-width="80"
+            :row-alternation-enabled="true"
+            :allow-column-resizing="true"
+            :column-auto-width="true"
+            column-resizing-mode="widget"
+            height="65vh"
+          >
+            <DxEditing
+              :allow-updating="false"
+              :allow-adding="false"
+              :allow-deleting="false"
+              mode="cell"
+            />
+            <DxPaging :enabled="true" />
+            <DxHeaderFilter :visible="false" />
+            <DxFilterRow :visible="true" />
+            <DxPager
+              :show-page-size-selector="true"
+              :allowed-page-sizes="pageSizes"
+              :show-info="true"
+            />
+            <DxColumn data-field="ID" caption="ID" :visible="false" />
+            <DxColumnFixing :enabled="true" />
+            <DxColumn
+              data-field="ACIKKAPALI"
+              caption="Açık/Kapalı"
+              alignment="center"
+              :allow-editing="false"
+              width="100"
+            />
+            <DxColumn
+              data-field="EVRAKNO"
+              caption="Evrak No"
+              alignment="left"
+              :allow-editing="false"
+            />
+            <DxColumn
+              data-field="MUSTERIKODU"
+              caption="Müşteri Kodu"
+              alignment="left"
+              :allow-editing="false"
+            />
+            <DxColumn
+              data-field="MUSTERIKODU_AD"
+              caption="Müşteri Adı"
+              alignment="left"
+              :allow-editing="false"
+            />
+       
+            <DxColumn
+              data-field="SF_MIKTAR"
+              caption="Miktar"
+              alignment="right"
+              :allow-editing="false"
+              format="#,##0.00"
+            />
+            <DxColumn
+              data-field="SF_SF_UNIT"
+              caption="Birim"
+              alignment="center"
+              :allow-editing="false"
+              width="80"
+            />
+            <DxColumn
+              caption="İşlemler"
+              alignment="center"
+              :allow-editing="false"
+              cellTemplate="siparisSecTemplate"
+              width="100"
+            />
+            <template #siparisSecTemplate="{ data }">
+              <vs-button
+                size="small"
+                color="success"
+                @click="siparisSec(data.data)"
+                >Seç</vs-button
+              >
+            </template>
+          </DxDataGrid>
+        </div>
+      </div>
     </vs-popup>
     <!-- SİL POPUP -->
     <vs-popup
@@ -694,6 +785,10 @@ export default {
         IUNIT: "",
         NOTLAR_1: "",
         ACIK_KAPALI: "",
+        MUSTERIKODU: "",
+        MUSTERIKODU_AD: "",
+        MUSTERISIPINO: "",
+        MUSTERISIPIARTNO: "",
       },
 
       MMPS10T: {
@@ -789,6 +884,13 @@ export default {
       }),
       Image: "",
       popupImage: false,
+      popupSiparisler: false,
+      siparislerPop: new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      }),
     };
   },
   created() {
@@ -807,6 +909,12 @@ export default {
   },
 
   methods: {
+    async siparisTemizle() {
+      this.MMPS10E.MUSTERISIPINO = "";
+      this.MMPS10E.MUSTERISIPIARTNO = "";
+      this.MMPS10E.MUSTERIKODU = "";
+      this.MMPS10E.MUSTERIKODU_AD = "";
+    },
     async SelectProduct(e) {
       var satirlar = e.selectedRowsData;
       for (var i = 0; i < satirlar.length; i++) {
@@ -935,6 +1043,10 @@ export default {
             this.MMPS10E.URETIMDENTESTARIH = evrak[0].URETIMDENTESTARIH;
             this.MMPS10E.IUNIT = evrak[0].IUNIT;
             this.MMPS10E.ACIK_KAPALI = evrak[0].ACIK_KAPALI;
+            this.MMPS10E.MUSTERIKODU = evrak[0].MUSTERIKODU || "";
+            this.MMPS10E.MUSTERIKODU_AD = evrak[0].MUSTERIKODU_AD || "";
+            this.MMPS10E.MUSTERISIPINO = evrak[0].MUSTERISIPINO || "";
+            this.MMPS10E.MUSTERISIPIARTNO = evrak[0].MUSTERISIPIARTNO || "";
 
             var kriterler1 = {
               metin1: this.MMPS10E.EVRAKNO,
@@ -1118,6 +1230,9 @@ export default {
         MAMULSTOKKODU: this.dissecilenUrun.KOD,
         IUNIT: this.dissecilenUrun.IUNIT,
         AD: this.dissecilenUrun.AD,
+        MUSTERIKODU: this.MMPS10E.MUSTERIKODU || "",
+        MUSTERISIPINO: this.MMPS10E.MUSTERISIPINO || "",
+        MUSTERISIPIARTNO: this.MMPS10E.MUSTERISIPIARTNO || "",
         data: req,
       };
       var jsonconvert = JSON.stringify(jsonmodel);
@@ -1216,6 +1331,10 @@ export default {
       this.MMPS10E.ACIK_KAPALI = "";
       this.MMPS10E.URETIMDENTESTARIH = "";
       this.MMPS10E.IUNIT = "";
+      this.MMPS10E.MUSTERIKODU = "";
+      this.MMPS10E.MUSTERIKODU_AD = "";
+      this.MMPS10E.MUSTERISIPINO = "";
+      this.MMPS10E.MUSTERISIPIARTNO = "";
 
       this.secilenUrun = null;
       this.dissecilenUrun = null;
@@ -1350,6 +1469,10 @@ export default {
               this.MMPS10E.URETIMDENTESTARIH = evrak[0].URETIMDENTESTARIH;
               this.MMPS10E.IUNIT = evrak[0].IUNIT;
               this.MMPS10E.ACIK_KAPALI = evrak[0].ACIK_KAPALI;
+              this.MMPS10E.MUSTERIKODU = evrak[0].MUSTERIKODU || "";
+              this.MMPS10E.MUSTERIKODU_AD = evrak[0].MUSTERIKODU_AD || "";
+              this.MMPS10E.MUSTERISIPINO = evrak[0].MUSTERISIPINO || "";
+              this.MMPS10E.MUSTERISIPIARTNO = evrak[0].MUSTERISIPIARTNO || "";
 
               var kriterler1 = {
                 metin1: this.MMPS10E.EVRAKNO,
@@ -1572,6 +1695,74 @@ export default {
           vm.operasyonlar = JSON.parse(res.data.data.dataJson);
           loading(false);
         });
+    },
+    async siparisleriGetir() {
+      this.$vs.loading();
+      this.siparislerPop = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      });
+
+      this.kriterler1 = {
+        metin1: this.dissecilenUrun ? this.dissecilenUrun.KOD : "",
+        queryKey: "MpsGetStok40T",
+      };
+
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((res) => {
+          this.$vs.loading.close();
+          var satirlar = JSON.parse(res.data.data.dataJson);
+          var list = [];
+          for (var i = 0; i < satirlar.length; i++) {
+            var satir = {
+              ID: i,
+              EVRAKNO: satirlar[i].EVRAKNO || "",
+              MUSTERIKODU: satirlar[i].MUSTERIKODU || "",
+              MUSTERIKODU_AD: satirlar[i].MUSTERIKODU_AD || "",
+              ACIKKAPALI: satirlar[i].ACIKKAPALI || "",
+              SF_MIKTAR: satirlar[i].SF_MIKTAR || 0,
+              SF_SF_UNIT: satirlar[i].SF_SF_UNIT || "",
+              ARTNO: satirlar[i].ARTNO || "",
+            };
+            list.push(satir);
+          }
+          this.siparislerPop = new DataSource({
+            store: new ArrayStore({
+              data: list,
+              key: "ID",
+            }),
+          });
+          this.popupSiparisler = true;
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          var errorMessage = "Siparişler getirilirken hata oluştu";
+          if (error.response && error.response.data && error.response.data.Message) {
+            errorMessage = error.response.data.Message;
+          }
+          this.$vs.notify({
+            title: "Hata",
+            text: errorMessage,
+            color: "red",
+            position: "top-center",
+          });
+        });
+    },
+    siparisSec(data) {
+      this.MMPS10E.MUSTERISIPIARTNO = data.ARTNO || "";
+      this.MMPS10E.MUSTERISIPINO = data.EVRAKNO || "";
+      this.MMPS10E.MUSTERIKODU = data.MUSTERIKODU || "";
+      this.MMPS10E.MUSTERIKODU_AD = data.MUSTERIKODU_AD || "";
+      this.popupSiparisler = false;
+      this.$vs.notify({
+        title: "Başarılı",
+        text: "Sipariş seçildi",
+        color: "success",
+        position: "top-center",
+      });
     },
   },
 };

@@ -392,15 +392,16 @@ export default {
         });
     },
     async satirYazdir(data) {
-      var etiket = await this.etiketGetir(this.seciliSatir.satirEtiket);
-      var etiketLabel = await this.etiketDuzenle(etiket.labelData, data);
-
-      // console.log(etiket, "Burada Kontrollu Olması Lazım");
-      //etiketLabel = etiketLabel.replace(/\//g, "\\/");
-
-      //Etikette boşluk hatası olduğu zaman düzeltmiştim ZPL apisi boşluk olunca bazen hata veriyordu..
-      //etiketLabel = etiketLabel.replaceAll(" ", "");
-
+      this.$vs.loading();
+      
+      // Loading'in render edilmesi için kısa bir gecikme
+      await this.$nextTick();
+      await new Promise(resolve => setTimeout(resolve, 50));
+      
+      try {
+        var etiket = await this.etiketGetir(this.seciliSatir.satirEtiket);
+        var etiketLabel = await this.etiketDuzenle(etiket.labelData, data);
+  
       if (etiket.etiketBoyut == null || etiket.etiketBoyut == "100X70") {
         this.zplGetir(etiketLabel);
       } else if (
@@ -415,6 +416,17 @@ export default {
         this.zplGetir100X120(etiketLabel);
       } else if (etiket.etiketBoyut != null && etiket.etiketBoyut == "100X80") {
         this.zplGetir100X80(etiketLabel);
+        }
+        this.$vs.loading.close();
+      } catch (error) {
+        this.$vs.loading.close();
+        this.$vs.notify({
+          title: "Hata",
+          text: "Etiket yazdırılırken hata oluştu",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
       }
     },
     async topluYazdir() {
@@ -494,6 +506,7 @@ export default {
       }
     },
     async zplGetir(etiketLabel) {
+      this.$vs.loading();
       const data = {
         zpl: Base64.encode(etiketLabel), // Buraya gönderilecek base64 ZPL verisini yazın
         width: 100,
@@ -503,6 +516,7 @@ export default {
       axios
         .post("https://zplconvert.d7ksuper.com/zpl/generate", data)
         .then((response) => {
+          this.$vs.loading.close();
           var htmlticket =
             "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:68mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:70mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:70mm}}.button {background-color: #4AC76B;color: white;position: fixed;bottom: 30px;right: 40px;width: 150px;padding: 10px 20px;border: none;border-radius: 5px;cursor: pointer;box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.4);}</style></html>";
           htmlticket = htmlticket.replaceAll("@TICKET", response.data.fileUrl);
@@ -530,6 +544,7 @@ export default {
         });
     },
     async zplGetir100X100(etiketLabel) {
+      this.$vs.loading();
       const data = {
         zpl: Base64.encode(etiketLabel), // Buraya gönderilecek base64 ZPL verisini yazın
         width: 100,
@@ -539,6 +554,7 @@ export default {
       axios
         .post("https://zplconvert.d7ksuper.com/zpl/generate", data)
         .then((response) => {
+          this.$vs.loading.close();
           var htmlticket =
             "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:98mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:100mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:100mm}}.button {background-color: #4AC76B;color: white;position: fixed;bottom: 30px;right: 40px;width: 150px;padding: 10px 20px;border: none;border-radius: 5px;cursor: pointer;box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.4);}</style></html>";
           htmlticket = htmlticket.replaceAll("@TICKET", response.data.fileUrl);
@@ -566,6 +582,7 @@ export default {
         });
     },
     async zplGetir100X120(etiketLabel) {
+      this.$vs.loading();
       const data = {
         zpl: Base64.encode(etiketLabel), // Buraya gönderilecek base64 ZPL verisini yazın
         width: 100,
@@ -575,6 +592,7 @@ export default {
       axios
         .post("https://zplconvert.d7ksuper.com/zpl/generate", data)
         .then((response) => {
+          this.$vs.loading.close();
           var htmlticket =
             "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:120mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:120mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:120mm}}</style></html>";
           htmlticket = htmlticket.replaceAll("@TICKET", response.data.fileUrl);
@@ -602,6 +620,7 @@ export default {
         });
     },
     async zplGetir100X80(etiketLabel) {
+      this.$vs.loading();
       const data = {
         zpl: Base64.encode(etiketLabel), // Buraya gönderilecek base64 ZPL verisini yazın
         width: 100,
@@ -611,6 +630,7 @@ export default {
       axios
         .post("https://zplconvert.d7ksuper.com/zpl/generate", data)
         .then((response) => {
+          this.$vs.loading.close();
           var htmlticket =
             "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:78mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:80mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:80mm}}.button {background-color: #4AC76B;color: white;position: fixed;bottom: 30px;right: 40px;width: 150px;padding: 10px 20px;border: none;border-radius: 5px;cursor: pointer;box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.4);}</style></html>";
           htmlticket = htmlticket.replaceAll("@TICKET", response.data.fileUrl);

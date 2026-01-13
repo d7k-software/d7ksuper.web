@@ -11,7 +11,7 @@
       </template>
     </vx-input-group>
 
-    <vs-popup class="holamundo" title="Evraklar" :active.sync="evraklarPopup" style="z-index: 100 !important">
+    <vs-popup class="holamundo" title="Evraklar" :active.sync="evraklarPopup" style="z-index: 1000 !important" fullscreen>
       <div class="vx-row">
         <div class="vx-col w-full">
           <DxDataGrid
@@ -25,7 +25,8 @@
             :allow-column-resizing="true"
             :remote-operations="false"
             height="75vh"
-            :column-min-width="100"
+            :column-min-width="100" 
+            style="z-index: 10000 !important"
           >
             <DxPager
               :show-page-size-selector="true"
@@ -168,6 +169,7 @@ export default {
   },
   methods: {
     async handleButtonClick() {
+      this.$vs.loading();
       if (this.module == "" || this.module == null) {
         notify("Modül bilgisi boş..!");
         return;
@@ -182,6 +184,7 @@ export default {
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then(response => {
+          this.$vs.loading.close();
           if (response.status == 200) {
             var satirlar = JSON.parse(response.data.data.dataJson);
             // Dinamik kolonları ayarlayın

@@ -1336,9 +1336,7 @@ export default {
     this.initialize();
   },
   methods: {
-    // ==========================================
-    // TAB 1 - SATIŞ SİPARİŞİ OLUŞTUR METHODS
-    // ==========================================
+   
 
     async initialize() {
       this.$vs.loading();
