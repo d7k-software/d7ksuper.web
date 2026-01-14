@@ -1,3 +1,12 @@
+<!-- =========================================================================================
+    File Name: Main.vue
+    Description: Main layout
+    ----------------------------------------------------------------------------------------
+    Item Name: Vuexy - Vuejs, HTML & Laravel Admin Dashboard Template
+    Author: Pixinvent
+    Author URL: http://www.themeforest.net/user/pixinvent
+========================================================================================== -->
+
 <template>
   <div
     class="layout--main"
@@ -195,7 +204,8 @@ import VueResizeObserver from "vue-resize-observer";
 import { mapGetters } from "vuex/dist/vuex.common.js";
 import { checkPlatform } from "../../utils/checkPlatform";
 import B2bCustomerSupport from "@/layouts/components/CustomerSupport/CustomerSupport.vue";
-import BubleWidget from "../components/BubleWidget/BubleWidget.vue"; 
+import BubleWidget from "../components/BubleWidget/BubleWidget.vue";
+import axios from "axios";
 export default {
   components: {
     BubleWidget,
@@ -214,6 +224,7 @@ export default {
       isReady: false,
       width: null,
       height: null,
+      observer: null,
       disableCustomizer: themeConfig.disableCustomizer,
       footerType: themeConfig.footerType || "static",
       hideScrollToTop: themeConfig.hideScrollToTop,
@@ -241,7 +252,9 @@ export default {
       const routerContent = this.$refs.routerContent;
       if (routerContent) {
         routerContent.style.marginTop = val;
-      }  
+      } else {
+        // console.warn("Element bulunamadı.");
+      }
     },
   },
   computed: {
@@ -317,6 +330,12 @@ export default {
     toggleHideScrollToTop(val) {
       this.hideScrollToTop = val;
     },
+
+    updateNavbarColor(val) {
+      this.navbarColor = val;
+      if (val === "#fff") this.isNavbarDark = false;
+      else this.isNavbarDark = true;
+    },
     setNavMenuVisibility(layoutType) {
       if (
         (layoutType === "horizontal" && this.windowWidth >= 1200) ||
@@ -329,50 +348,20 @@ export default {
       }
     },
   },
+  async mounted() {},
   async created() {
-    try {
-      const color =
-        this.navbarColor === "#fff" && this.isThemeDark
-          ? "#10163a"
-          : this.navbarColor;
-      this.updateNavbarColor(color);
-      this.setNavMenuVisibility(this.$store.state.mainLayoutType);
-      
-      // Parse localStorage with error handling
-      let user = null;
-      let menu = null;
-      let extractMenus = [];
-      
-      try {
-        const userData = localStorage.getItem("UserData");
-        if (userData) {
-          user = JSON.parse(userData);
-        }
-      } catch (error) {
-        console.error("Error parsing UserData from localStorage:", error);
-      }
-      
-      try {
-        const menuData = localStorage.getItem("UserMenu");
-        if (menuData) {
-          menu = JSON.parse(menuData);
-        }
-      } catch (error) {
-        console.error("Error parsing UserMenu from localStorage:", error);
-      }
-      
-      try {
-        const extractMenusData = localStorage.getItem("D7kExtractMenus");
-        if (extractMenusData) {
-          extractMenus = JSON.parse(extractMenusData);
-        }
-      } catch (error) {
-        console.error("Error parsing D7kExtractMenus from localStorage:", error);
-      }
-      
-      var returnedMenu = [];
-      await checkPlatform(this.$store);
-      await this.$store.dispatch("platformSettingsStore/fetchPlatformSettings");
+    const color =
+      this.navbarColor === "#fff" && this.isThemeDark
+        ? "#10163a"
+        : this.navbarColor;
+    this.updateNavbarColor(color);
+    this.setNavMenuVisibility(this.$store.state.mainLayoutType);
+    var user = JSON.parse(localStorage.getItem("UserData"));
+    var menu = JSON.parse(localStorage.getItem("UserMenu"));
+    var extractMenus = JSON.parse(localStorage.getItem("D7kExtractMenus"));
+    var returnedMenu = [];
+    await checkPlatform(this.$store);
+    await this.$store.dispatch("platformSettingsStore/fetchPlatformSettings");
     var menu_home = {
       url: "/",
       name: "ANA SAYFA",
@@ -382,38 +371,30 @@ export default {
     };
     returnedMenu.push(menu_home);
 
-    if (menu != null && Array.isArray(menu)) {
-      if (extractMenus && Array.isArray(extractMenus)) {
-        extractMenus.forEach((extractMenu) => {
-          returnedMenu.push(extractMenu);
-        });
-      }
+    if (menu != null) {
+      extractMenus.forEach((extractMenu) => {
+        returnedMenu.push(extractMenu);
+      });
       menu.forEach((x) => {
-        if (x && x.pages && Array.isArray(x.pages)) {
-          var menu_added = {
-            header: x.caption,
-            icon: x.icon,
-            items: [],
+        var menu_added = {
+          header: x.caption,
+          icon: x.icon,
+          items: [],
+        };
+        x.pages.forEach((sub) => {
+          var sub_menu_items = {
+            url: "/Modules/" + sub.key,
+            name: sub.caption,
+            slug: sub.key,
+            icon: sub.icon,
           };
-          x.pages.forEach((sub) => {
-            if (sub && sub.key) {
-              var sub_menu_items = {
-                url: "/Modules/" + sub.key,
-                name: sub.caption,
-                slug: sub.key,
-                icon: sub.icon,
-              };
-              menu_added.items.push(sub_menu_items);
-            }
-          });
-          if (menu_added.items.length > 0) {
-            returnedMenu.push(menu_added);
-          }
-        }
+          menu_added.items.push(sub_menu_items);
+        });
+        returnedMenu.push(menu_added);
       });
     }
  
-    if (user && user.isAdmin === true) {
+    if (user.isAdmin == true) {
       var menu_addedLocalAdminUser = {
         header: "SİSTEM",
         icon: "SettingsIcon",
@@ -461,8 +442,10 @@ export default {
       returnedMenu.push(menu_addedLocalAdminUser);
     }
 
-    // TODO: Replace hard-coded email check with configurable admin check
-    if (user && user.email === "becoca_25@hotmail.com") {
+    if (
+      user.email == "becoca_25@hotmail.com" ||
+      user.email == "d7ksuper@shaesk.com"
+    ) {
       var menu_addedBecocaUser = {
         header: "DİĞER İŞLEMLER",
         icon: "UserIcon",
@@ -562,7 +545,15 @@ export default {
       menu_addedCustomer.items.push(sub_menu_items_tasks4);
       menu_addedCustomer.items.push(sub_menu_items_tasks5);
       returnedMenu.push(menu_addedCustomer);
- 
+
+      // ESKİ ROL İŞLEMLERİ
+      // returnedMenu.push({
+      //   url: "/system/rolmodul",
+      //   name: "ROL MODÜL İŞLEMLERİ",
+      //   slug: "home",
+      //   icon: "SlidersIcon",
+      // });
+
       var menu_addedBecoca = {
         header: "LOGLAR",
         icon: "CpuIcon",
@@ -730,31 +721,18 @@ export default {
 
     this.navMenuItems = returnedMenu;
 
-    // Load theme settings with error handling
-    try {
-      const themeData = localStorage.getItem("UserTheme");
-      if (themeData) {
-        const theme = JSON.parse(themeData);
-        if (theme != null) {
-          this.updateFooter(theme.footerType);
-          this.$store.commit("UPDATE_MAIN_LAYOUT_TYPE", theme.layoutType);
-          this.updateNavbar(theme.navbarType);
-          this.updateNavbarColor(theme.navBarColor);
-          this.updateRouterTransition(theme.themeAnimationType);
-          this.$store.dispatch("updateTheme", theme.themeMode);
-          this.$store.commit("UPDATE_PRIMARY_COLOR", theme.themeColor);
-          this.$vs.theme({
-            primary: theme.themeColor,
-          });
-        }
-      }
-    } catch (error) {
-      console.error("Error loading theme from localStorage:", error);
-    }
-    } catch (error) {
-      console.error("Error in Main.vue created hook:", error);
-      // Set default menu to prevent app crash
-      this.navMenuItems = [];
+    var theme = JSON.parse(localStorage.getItem("UserTheme"));
+    if (theme != null) {
+      this.$emit("updateFooter", theme.footerType);
+      this.$store.commit("UPDATE_MAIN_LAYOUT_TYPE", theme.layoutType);
+      this.$emit("updateNavbar", theme.navbarType);
+      this.$emit("updateNavbarColor", theme.navBarColor);
+      this.$emit("updateRouterTransition", theme.themeAnimationType);
+      this.$store.dispatch("updateTheme", theme.themeMode);
+      this.$store.commit("UPDATE_PRIMARY_COLOR", theme.themeColor);
+      this.$vs.theme({
+        primary: theme.themeColor,
+      });
     }
   },
   async mounted() {
@@ -765,11 +743,10 @@ export default {
       if (routerContent) {
         routerContent.style.marginTop = this.getNavbarHeight;
       }
-    }); 
-  },
-  beforeDestroy() {
-    // Cleanup if needed
-    this.isReady = false;
+    });
+    // if (routerContent) {
+    //   routerContent.style.marginTop = val;
+    // }
   },
 };
 </script>
