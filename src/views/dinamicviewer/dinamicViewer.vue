@@ -1173,111 +1173,7 @@
   </div>
 </template>
 
-<script>
-import DinamicApexChart from "./dinamicApexPieChart";
-import DinamicApexColumnChart from "./dinamicApexColumnChart";
-
-import StokHareketleriRaporu from "../cusomview/StokHareketleriRaporu";
-import DinamicStock from "./dinamicStock";
-import DinamicPivot from "./dinamicPivot";
-
-import TodoAdd from "../cusomview/todoAdd";
-import SpecialCreate from "../cusomview/specialWorkAdd";
-import SpecialGetWorkFull from "../cusomview/specialWorkList";
-
-import GraphicAdded from "../cusomview/graphicAdded";
-import CountingAdd from "../cusomview/countingAdd";
-import BenchIdentification from "../cusomview/benchIdentification";
-import GetCheckPoints from "../cusomview/checkPoint";
-import GetQuestions from "../cusomview/createQuestions";
-import UnsuitabilityList from "../cusomview/unsuitability";
-import CreateUnsuitability from "../cusomview/addUnsuitability";
-import CreateIadeUygunsuzluk from "../cusomview/iadeUygunsuzlukEkle.vue";
-import IadeUygunsuzluklariList from "../cusomview/iadeUygunsuzlukList.vue";
-
-import TexCariKartTanimlari from "../cusomview/texCariKartTanimlari";
-import TexStokKartTanimlariEkstrafor from "../cusomview/texStokKartTanimlari";
-import TexStokKartTanimlariEkstraforUBOM from "../cusomview/texUrunAgaciTanimlari";
-import TexStokKartTanimlariEkstraforPBOM from "../cusomview/texUrunAgaciTanimlari";
-import TexStokKartTanimlariIplik from "../cusomview/texStokKartlari";
-import TexStokKartTanimlariCozgu from "../cusomview/texStokKartlari";
-import TexStokKartTanimlariBoyaKimyasal from "../cusomview/texStokKartlari";
-import TexStokKartTanimlariApretan from "../cusomview/texStokKartlari";
-import TexStokKartTanimlariYardimciMalzeme from "../cusomview/texStokKartlari";
-import TexStokKartTanimlariSacak from "../cusomview/texStokKartlari";
-import TexStokKartTanimlariKordon from "../cusomview/texStokKartlari";
-import MalzemeTalepFisleri from "../cusomview/malzemeTalepFisleri";
-import MalzemeTalepFisleriDetaylari from "../cusomview/malzemeTalepFisleriDetaylari.vue";
-import TexStokKartlariUrunAgaciCozgu from "../cusomview/texStokKartlariUrunAgaclari";
-import TexStokKartlariUrunAgaciApretan from "../cusomview/texStokKartlariUrunAgaclari";
-
-import TexStokKartlariUrunAgaciEkstratorUretim from "../cusomview/texStokKartlariUrunAgaclari";
-import TexStokKartlariUrunAgaciEkstratorPaketleme from "../cusomview/texStokKartlariUrunAgaclari";
-
-import TexStokKartlariUrunAgaciSacakUretim from "../cusomview/texStokKartlariUrunAgaclari";
-import TexStokKartlariUrunAgaciSacakPaketleme from "../cusomview/texStokKartlariUrunAgaclari";
-
-import TexStokKartlariUrunAgaciKordonUretim from "../cusomview/texStokKartlariUrunAgaclari";
-import TexStokKartlariUrunAgaciKordonPaketleme from "../cusomview/texStokKartlariUrunAgaclari";
-
-import TexSatisSiparisi from "../cusomview/texSatisSiparisi.vue";
-import TexSatisSiparisListesi from "../cusomview/texSatisSiparisListesi.vue";
-import SatisAkibetRaporu01 from "../cusomview/satisAkibetRaporu01.vue";
-
-import TexSatinAlmaSiparisi from "../cusomview/texSatinalmaSiparisi.vue";
-import TexSatinAlmaSiparisListesi from "../cusomview/texSatinalmaSiparisListesi.vue";
-import SevkiyatRaporuTemel from "../cusomview/raporSevkiyatRaporuTemel";
-import SevkiyatRaporuMusteri from "../cusomview/raporSevkiyatRaporuMusteri";
-import SevkiyatRaporuUrun from "../cusomview/raporSevkiyatRaporuUrun";
-import SevkiyatRaporuTemsilci from "../cusomview/raporSevkiyatRaporuTemsilci";
-import MagazaSatis from "../cusomview/magazaSatis";
-import MagazaGecmisSiparisler from "../cusomview/magazaGecmisSiparisler";
-import Section17View from "../cusomview/section17View";
-import TexStokKartlariUrunAgaclari from "../cusomview/texStokKartlariUrunAgaclari.vue";
-import BarkodTemelli from "../cusomview/barkodTemelli";
-
-import UretimFisiGirisi from "../cusomview/UretimFisiGirisi";
-import TexUretimFisiGirisi from "../cusomview/texUretimFisiGirisi";
-import UretimFisiSiparisSecimEkrani from "../cusomview/UretimFisiSiparisSecimEkrani";
-import UretimFisiListele from "../cusomview/UretimFisiListele";
-
-import SevkIrsaliyesi from "../cusomview/SevkIrsaliyesi";
-import SevkIrsaliyesiSiparisSecimEkrani from "../cusomview/SevkIrsaliyesiSiparisSecimEkrani";
-import SevkIrsaliyesiListele from "../cusomview/SevkIrsaliyesiListele";
-
-import SatinalmaIrsaliyesi from "../cusomview/SatinalmaIrsaliyesi";
-import SatinalmaIrsaliyesiSiparisSecimEkrani from "../cusomview/SatinalmaIrsaliyesiSiparisSecimEkrani";
-import SatinalmaIrsaliyesiEvrakAktarim from "../cusomview/SatinalmaIrsaliyesiEvrakAktarim";
-import SatinalmaIrsaliyesiListele from "../cusomview/SatinalmaIrsaliyesiListele";
-
-import StokAcilisFisi from "../cusomview/StokAcilisFisi";
-
-import StokDurumRaporu from "../cusomview/StokDurumRaporu";
-
-import StokGirisFisi from "../cusomview/StokGirisFisi";
-import StokCikisFisi from "../cusomview/StokCikisFisi";
-
-import SatinalmaIadeIrsaliyesi from "../cusomview/SatinalmaIadeIrsaliyesi";
-import SatisIadeIrsaliyesi from "../cusomview/SatisIadeIrsaliyesi";
-
-import OnGorulenGiderler from "../cusomview/OnGorulenGiderler";
-
-import SatinalmaSiparisiOnay from "../cusomview/SatinalmaSiparisiOnay";
-import FoSatisTeklif from "../cusomview/FoSatisTeklif";
-
-import ProformaInvoice from "../cusomview/ProformaInvoice";
-import ProformaInvoiceList from "../cusomview/ProformaInvoiceList";
-import ProformaCreate from "../cusomview/ProformaCreate";
-import ProformaCreated from "../cusomview/ProformaCreated";
-import GrupKoduTanimlari from "../cusomview/GrupKoduTanimlari";
-import USSStokDevirRaporuParametreleri from "../cusomview/USSStokDevirRaporuParametreleri";
-import ProformaMailTanimlari from "../cusomview/ProformaMailTanimlari";
-import OyuncakStokTablosuTanimlari from "../cusomview/oyuncakStokTablosuTanimlari";
-import UcantaySisnetSistemStokDevirRaporu from "../cusomview/UcantaySisnetSistemStokDevirRaporu";
-import SistemPazarlamaSatislari from "../cusomview/SistemPazarlamaSatislari";
-import SisnetBayiStoklari from "../cusomview/SisnetBayiStoklari";
-import SisnetSatislari from "../cusomview/SisnetSatislari";
-import FazlaTuketimKontrol from "../cusomview/FazlaTuketimKontrol.vue";
+<script> 
 
 export default {
   components: {
@@ -2079,103 +1975,181 @@ export default {
       ),
 
     //Barkod temelli ekleme yapmıyoruz ki
-    "barkod-temelli": BarkodTemelli,
+    "barkod-temelli": () =>
+      import(/*webpackChunkName:"BarkodTemelli"*/ "../cusomview/barkodTemelli"),
 
-    "dinamic-stock": DinamicStock,
-    "dinamic-pivot": DinamicPivot,
-    "grp-added": GraphicAdded,
-    "todo-added": TodoAdd,
-    "special-work-added": SpecialCreate,
-    "special-worklist": SpecialGetWorkFull,
-    "stok-hareketleriRaporu": StokHareketleriRaporu,
-    "counting-add": CountingAdd,
-    "dinamic-apex-chart": DinamicApexChart,
-    "dinamic-apex-column-chart": DinamicApexColumnChart,
-    "bench-identification": BenchIdentification,
-    "check-point": GetCheckPoints,
-    "production-control": GetQuestions,
-    "unsuitability-list": UnsuitabilityList,
-    "add-unsuitability": CreateUnsuitability,
-    "add-iadeuygunsuzluk": CreateIadeUygunsuzluk,
-    "iadeUygunsuzluklari-List": IadeUygunsuzluklariList,
-    "tex-cariKartTanimlari": TexCariKartTanimlari,
-    "tex-stokKartTanimlariEkstrafor": TexStokKartTanimlariEkstrafor,
-    "tex-stokKartTanimlariEkstraforUBOM": TexStokKartTanimlariEkstraforUBOM,
-    "tex-stokKartTanimlariEkstraforPBOM": TexStokKartTanimlariEkstraforPBOM,
-    "tex-stokKartTanimlariIplik": TexStokKartTanimlariIplik,
-    "tex-stokKartTanimlariCozgu": TexStokKartTanimlariCozgu,
-    "tex-stokKartTanimlariBoyaKimyasal": TexStokKartTanimlariBoyaKimyasal,
-    "tex-stokKartTanimlariApretan": TexStokKartTanimlariApretan,
-    "tex-stokKartTanimlariYardimciMalzeme": TexStokKartTanimlariYardimciMalzeme,
-    "tex-stokKartTanimlariSacak": TexStokKartTanimlariSacak,
-    "tex-stokKartTanimlariKordon": TexStokKartTanimlariKordon,
-    "tex-stokKartlariUrunAgaciCozgu": TexStokKartlariUrunAgaciCozgu,
-    "tex-stokKartlariUrunAgaciApretan": TexStokKartlariUrunAgaciApretan,
-    "tex-stokKartlariUrunAgaciEkstratorUretim":
-      TexStokKartlariUrunAgaciEkstratorUretim,
-    "tex-stokKartlariUrunAgaciEkstratorPaketleme":
-      TexStokKartlariUrunAgaciEkstratorPaketleme,
-    "tex-stokKartlariUrunAgaciSacakUretim": TexStokKartlariUrunAgaciSacakUretim,
-    "tex-stokKartlariUrunAgaciSacakPaketleme":
-      TexStokKartlariUrunAgaciSacakPaketleme,
-    "tex-stokKartlariUrunAgaciKordonUretim":
-      TexStokKartlariUrunAgaciKordonUretim,
-    "tex-stokKartlariUrunAgaciKordonPaketleme":
-      TexStokKartlariUrunAgaciKordonPaketleme,
-    "tex-satisSiparisi": TexSatisSiparisi,
-    "tex-satisSiparisListesi": TexSatisSiparisListesi,
-    "satis-akibetRaporu01": SatisAkibetRaporu01,
-    "tex-satinAlmaSiparisi": TexSatinAlmaSiparisi,
-    "tex-satinAlmaSiparisListesi": TexSatinAlmaSiparisListesi,
+    "dinamic-stock": () =>
+      import(/*webpackChunkName:"DinamicStock"*/ "./dinamicStock"),
+    "dinamic-pivot": () =>
+      import(/*webpackChunkName:"DinamicPivot"*/ "./dinamicPivot"),
+    "grp-added": () =>
+      import(/*webpackChunkName:"GraphicAdded"*/ "../cusomview/graphicAdded"),
+    "todo-added": () =>
+      import(/*webpackChunkName:"TodoAdd"*/ "../cusomview/todoAdd"),
+    "special-work-added": () =>
+      import(/*webpackChunkName:"SpecialCreate"*/ "../cusomview/specialWorkAdd"),
+    "special-worklist": () =>
+      import(/*webpackChunkName:"SpecialGetWorkFull"*/ "../cusomview/specialWorkList"),
+    "stok-hareketleriRaporu": () =>
+      import(/*webpackChunkName:"StokHareketleriRaporu"*/ "../cusomview/StokHareketleriRaporu"),
+    "counting-add": () =>
+      import(/*webpackChunkName:"CountingAdd"*/ "../cusomview/countingAdd"),
+    "dinamic-apex-chart": () =>
+      import(/*webpackChunkName:"DinamicApexChart"*/ "./dinamicApexPieChart"),
+    "dinamic-apex-column-chart": () =>
+      import(/*webpackChunkName:"DinamicApexColumnChart"*/ "./dinamicApexColumnChart"),
+    "bench-identification": () =>
+      import(/*webpackChunkName:"BenchIdentification"*/ "../cusomview/benchIdentification"),
+    "check-point": () =>
+      import(/*webpackChunkName:"GetCheckPoints"*/ "../cusomview/checkPoint"),
+    "production-control": () =>
+      import(/*webpackChunkName:"GetQuestions"*/ "../cusomview/createQuestions"),
+    "unsuitability-list": () =>
+      import(/*webpackChunkName:"UnsuitabilityList"*/ "../cusomview/unsuitability"),
+    "add-unsuitability": () =>
+      import(/*webpackChunkName:"CreateUnsuitability"*/ "../cusomview/addUnsuitability"),
+    "add-iadeuygunsuzluk": () =>
+      import(/*webpackChunkName:"CreateIadeUygunsuzluk"*/ "../cusomview/iadeUygunsuzlukEkle.vue"),
+    "iadeUygunsuzluklari-List": () =>
+      import(/*webpackChunkName:"IadeUygunsuzluklariList"*/ "../cusomview/iadeUygunsuzlukList.vue"),
+    "tex-cariKartTanimlari": () =>
+      import(/*webpackChunkName:"TexCariKartTanimlari"*/ "../cusomview/texCariKartTanimlari"),
+    "tex-stokKartTanimlariEkstrafor": () =>
+      import(/*webpackChunkName:"TexStokKartTanimlariEkstrafor"*/ "../cusomview/texStokKartTanimlari"),
+    "tex-stokKartTanimlariEkstraforUBOM": () =>
+      import(/*webpackChunkName:"TexStokKartTanimlariEkstraforUBOM"*/ "../cusomview/texUrunAgaciTanimlari"),
+    "tex-stokKartTanimlariEkstraforPBOM": () =>
+      import(/*webpackChunkName:"TexStokKartTanimlariEkstraforPBOM"*/ "../cusomview/texUrunAgaciTanimlari"),
+    "tex-stokKartTanimlariIplik": () =>
+      import(/*webpackChunkName:"TexStokKartTanimlariIplik"*/ "../cusomview/texStokKartlari"),
+    "tex-stokKartTanimlariCozgu": () =>
+      import(/*webpackChunkName:"TexStokKartTanimlariCozgu"*/ "../cusomview/texStokKartlari"),
+    "tex-stokKartTanimlariBoyaKimyasal": () =>
+      import(/*webpackChunkName:"TexStokKartTanimlariBoyaKimyasal"*/ "../cusomview/texStokKartlari"),
+    "tex-stokKartTanimlariApretan": () =>
+      import(/*webpackChunkName:"TexStokKartTanimlariApretan"*/ "../cusomview/texStokKartlari"),
+    "tex-stokKartTanimlariYardimciMalzeme": () =>
+      import(/*webpackChunkName:"TexStokKartTanimlariYardimciMalzeme"*/ "../cusomview/texStokKartlari"),
+    "tex-stokKartTanimlariSacak": () =>
+      import(/*webpackChunkName:"TexStokKartTanimlariSacak"*/ "../cusomview/texStokKartlari"),
+    "tex-stokKartTanimlariKordon": () =>
+      import(/*webpackChunkName:"TexStokKartTanimlariKordon"*/ "../cusomview/texStokKartlari"),
+    "tex-stokKartlariUrunAgaciCozgu": () =>
+      import(/*webpackChunkName:"TexStokKartlariUrunAgaciCozgu"*/ "../cusomview/texStokKartlariUrunAgaclari"),
+    "tex-stokKartlariUrunAgaciApretan": () =>
+      import(/*webpackChunkName:"TexStokKartlariUrunAgaciApretan"*/ "../cusomview/texStokKartlariUrunAgaclari"),
+    "tex-stokKartlariUrunAgaciEkstratorUretim": () =>
+      import(/*webpackChunkName:"TexStokKartlariUrunAgaciEkstratorUretim"*/ "../cusomview/texStokKartlariUrunAgaclari"),
+    "tex-stokKartlariUrunAgaciEkstratorPaketleme": () =>
+      import(/*webpackChunkName:"TexStokKartlariUrunAgaciEkstratorPaketleme"*/ "../cusomview/texStokKartlariUrunAgaclari"),
+    "tex-stokKartlariUrunAgaciSacakUretim": () =>
+      import(/*webpackChunkName:"TexStokKartlariUrunAgaciSacakUretim"*/ "../cusomview/texStokKartlariUrunAgaclari"),
+    "tex-stokKartlariUrunAgaciSacakPaketleme": () =>
+      import(/*webpackChunkName:"TexStokKartlariUrunAgaciSacakPaketleme"*/ "../cusomview/texStokKartlariUrunAgaclari"),
+    "tex-stokKartlariUrunAgaciKordonUretim": () =>
+      import(/*webpackChunkName:"TexStokKartlariUrunAgaciKordonUretim"*/ "../cusomview/texStokKartlariUrunAgaclari"),
+    "tex-stokKartlariUrunAgaciKordonPaketleme": () =>
+      import(/*webpackChunkName:"TexStokKartlariUrunAgaciKordonPaketleme"*/ "../cusomview/texStokKartlariUrunAgaclari"),
+    "tex-satisSiparisi": () =>
+      import(/*webpackChunkName:"TexSatisSiparisi"*/ "../cusomview/texSatisSiparisi.vue"),
+    "tex-satisSiparisListesi": () =>
+      import(/*webpackChunkName:"TexSatisSiparisListesi"*/ "../cusomview/texSatisSiparisListesi.vue"),
+    "satis-akibetRaporu01": () =>
+      import(/*webpackChunkName:"SatisAkibetRaporu01"*/ "../cusomview/satisAkibetRaporu01.vue"),
+    "tex-satinAlmaSiparisi": () =>
+      import(/*webpackChunkName:"TexSatinAlmaSiparisi"*/ "../cusomview/texSatinalmaSiparisi.vue"),
+    "tex-satinAlmaSiparisListesi": () =>
+      import(/*webpackChunkName:"TexSatinAlmaSiparisListesi"*/ "../cusomview/texSatinalmaSiparisListesi.vue"),
 
-    "uretim-fisiGirisi": UretimFisiGirisi,
-    "texuretim-fisiGirisi": TexUretimFisiGirisi,
-    "uretim-fisiSiparisSecimEkrani": UretimFisiSiparisSecimEkrani,
-    "uretim-fisiListele": UretimFisiListele,
-    "sevk-irsaliyesi": SevkIrsaliyesi,
-    "sevk-irsaliyesiSiparisSecimEkrani": SevkIrsaliyesiSiparisSecimEkrani,
-    "sevk-irsaliyesiListele": SevkIrsaliyesiListele,
-    "satinalma-irsaliyesi": SatinalmaIrsaliyesi,
-    "satinalma-irsaliyesiSiparisSecimEkrani":
-      SatinalmaIrsaliyesiSiparisSecimEkrani,
-    "satinalma-irsaliyesiEvrakAktarim": SatinalmaIrsaliyesiEvrakAktarim,
-    "satinalma-irsaliyesiListele": SatinalmaIrsaliyesiListele,
-    "stok-acilisFisi": StokAcilisFisi,
-    "stok-durumRaporu": StokDurumRaporu,
-    "stok-girisFisi": StokGirisFisi,
-    "stok-cikisFisi": StokCikisFisi,
-    "malzeme-talep-fisleri": MalzemeTalepFisleri,
-    "malzeme-talep-fisleri-detaylari": MalzemeTalepFisleriDetaylari,
-    "satinalma-iadeIrsaliyesi": SatinalmaIadeIrsaliyesi,
-    "satis-iadeIrsaliyesi": SatisIadeIrsaliyesi,
-    "sistem-OnGorulenGiderler": OnGorulenGiderler,
-    "onay-SatinalmaSiparisiOnay": SatinalmaSiparisiOnay,
-    "satis-FoSatisTeklif": FoSatisTeklif,
+    "uretim-fisiGirisi": () =>
+      import(/*webpackChunkName:"UretimFisiGirisi"*/ "../cusomview/UretimFisiGirisi"),
+    "texuretim-fisiGirisi": () =>
+      import(/*webpackChunkName:"TexUretimFisiGirisi"*/ "../cusomview/texUretimFisiGirisi"),
+    "uretim-fisiSiparisSecimEkrani": () =>
+      import(/*webpackChunkName:"UretimFisiSiparisSecimEkrani"*/ "../cusomview/UretimFisiSiparisSecimEkrani"),
+    "uretim-fisiListele": () =>
+      import(/*webpackChunkName:"UretimFisiListele"*/ "../cusomview/UretimFisiListele"),
+    "sevk-irsaliyesi": () =>
+      import(/*webpackChunkName:"SevkIrsaliyesi"*/ "../cusomview/SevkIrsaliyesi"),
+    "sevk-irsaliyesiSiparisSecimEkrani": () =>
+      import(/*webpackChunkName:"SevkIrsaliyesiSiparisSecimEkrani"*/ "../cusomview/SevkIrsaliyesiSiparisSecimEkrani"),
+    "sevk-irsaliyesiListele": () =>
+      import(/*webpackChunkName:"SevkIrsaliyesiListele"*/ "../cusomview/SevkIrsaliyesiListele"),
+    "satinalma-irsaliyesi": () =>
+      import(/*webpackChunkName:"SatinalmaIrsaliyesi"*/ "../cusomview/SatinalmaIrsaliyesi"),
+    "satinalma-irsaliyesiSiparisSecimEkrani": () =>
+      import(/*webpackChunkName:"SatinalmaIrsaliyesiSiparisSecimEkrani"*/ "../cusomview/SatinalmaIrsaliyesiSiparisSecimEkrani"),
+    "satinalma-irsaliyesiEvrakAktarim": () =>
+      import(/*webpackChunkName:"SatinalmaIrsaliyesiEvrakAktarim"*/ "../cusomview/SatinalmaIrsaliyesiEvrakAktarim"),
+    "satinalma-irsaliyesiListele": () =>
+      import(/*webpackChunkName:"SatinalmaIrsaliyesiListele"*/ "../cusomview/SatinalmaIrsaliyesiListele"),
+    "stok-acilisFisi": () =>
+      import(/*webpackChunkName:"StokAcilisFisi"*/ "../cusomview/StokAcilisFisi"),
+    "stok-durumRaporu": () =>
+      import(/*webpackChunkName:"StokDurumRaporu"*/ "../cusomview/StokDurumRaporu"),
+    "stok-girisFisi": () =>
+      import(/*webpackChunkName:"StokGirisFisi"*/ "../cusomview/StokGirisFisi"),
+    "stok-cikisFisi": () =>
+      import(/*webpackChunkName:"StokCikisFisi"*/ "../cusomview/StokCikisFisi"),
+    "malzeme-talep-fisleri": () =>
+      import(/*webpackChunkName:"MalzemeTalepFisleri"*/ "../cusomview/malzemeTalepFisleri"),
+    "malzeme-talep-fisleri-detaylari": () =>
+      import(/*webpackChunkName:"MalzemeTalepFisleriDetaylari"*/ "../cusomview/malzemeTalepFisleriDetaylari.vue"),
+    "satinalma-iadeIrsaliyesi": () =>
+      import(/*webpackChunkName:"SatinalmaIadeIrsaliyesi"*/ "../cusomview/SatinalmaIadeIrsaliyesi"),
+    "satis-iadeIrsaliyesi": () =>
+      import(/*webpackChunkName:"SatisIadeIrsaliyesi"*/ "../cusomview/SatisIadeIrsaliyesi"),
+    "sistem-OnGorulenGiderler": () =>
+      import(/*webpackChunkName:"OnGorulenGiderler"*/ "../cusomview/OnGorulenGiderler"),
+    "onay-SatinalmaSiparisiOnay": () =>
+      import(/*webpackChunkName:"SatinalmaSiparisiOnay"*/ "../cusomview/SatinalmaSiparisiOnay"),
+    "satis-FoSatisTeklif": () =>
+      import(/*webpackChunkName:"FoSatisTeklif"*/ "../cusomview/FoSatisTeklif"),
 
-    "satis-ProformaInvoice": ProformaInvoice,
-    "satis-ProformaInvoiceList": ProformaInvoiceList,
-    "satis-ProformaCreate": ProformaCreate,
-    "satis-ProformaCreated": ProformaCreated,
-    "sabit-GrupKoduTanimlari": GrupKoduTanimlari,
-    "sabit-USSStokDevirRaporuParametreleri": USSStokDevirRaporuParametreleri,
-    "sabit-ProformaMailTanimlari": ProformaMailTanimlari,
-    "sabit-OyuncakStokTablosuTanimlari": OyuncakStokTablosuTanimlari,
-    "ucantay-SisnetSistemStokDevirRaporu": UcantaySisnetSistemStokDevirRaporu,
-    "ucantay-SistemPazarlamaSatislari": SistemPazarlamaSatislari,
-    "ucantay-SisnetBayiStoklari": SisnetBayiStoklari,
-    "ucantay-SisnetSatislari": SisnetSatislari,
+    "satis-ProformaInvoice": () =>
+      import(/*webpackChunkName:"ProformaInvoice"*/ "../cusomview/ProformaInvoice"),
+    "satis-ProformaInvoiceList": () =>
+      import(/*webpackChunkName:"ProformaInvoiceList"*/ "../cusomview/ProformaInvoiceList"),
+    "satis-ProformaCreate": () =>
+      import(/*webpackChunkName:"ProformaCreate"*/ "../cusomview/ProformaCreate"),
+    "satis-ProformaCreated": () =>
+      import(/*webpackChunkName:"ProformaCreated"*/ "../cusomview/ProformaCreated"),
+    "sabit-GrupKoduTanimlari": () =>
+      import(/*webpackChunkName:"GrupKoduTanimlari"*/ "../cusomview/GrupKoduTanimlari"),
+    "sabit-USSStokDevirRaporuParametreleri": () =>
+      import(/*webpackChunkName:"USSStokDevirRaporuParametreleri"*/ "../cusomview/USSStokDevirRaporuParametreleri"),
+    "sabit-ProformaMailTanimlari": () =>
+      import(/*webpackChunkName:"ProformaMailTanimlari"*/ "../cusomview/ProformaMailTanimlari"),
+    "sabit-OyuncakStokTablosuTanimlari": () =>
+      import(/*webpackChunkName:"OyuncakStokTablosuTanimlari"*/ "../cusomview/oyuncakStokTablosuTanimlari"),
+    "ucantay-SisnetSistemStokDevirRaporu": () =>
+      import(/*webpackChunkName:"UcantaySisnetSistemStokDevirRaporu"*/ "../cusomview/UcantaySisnetSistemStokDevirRaporu"),
+    "ucantay-SistemPazarlamaSatislari": () =>
+      import(/*webpackChunkName:"SistemPazarlamaSatislari"*/ "../cusomview/SistemPazarlamaSatislari"),
+    "ucantay-SisnetBayiStoklari": () =>
+      import(/*webpackChunkName:"SisnetBayiStoklari"*/ "../cusomview/SisnetBayiStoklari"),
+    "ucantay-SisnetSatislari": () =>
+      import(/*webpackChunkName:"SisnetSatislari"*/ "../cusomview/SisnetSatislari"),
 
-    "rapor-sevkiyatRaporuTemel": SevkiyatRaporuTemel,
-    "rapor-sevkiyatRaporuMusteri": SevkiyatRaporuMusteri,
-    "rapor-sevkiyatRaporuUrun": SevkiyatRaporuUrun,
-    "rapor-sevkiyatRaporuTemsilci": SevkiyatRaporuTemsilci,
-    magazaSatis: MagazaSatis,
-    "magaza-GecmisSiparisler": MagazaGecmisSiparisler,
-    "section-view": Section17View,
-    TexStokKartlariUrunAgaclari,
-    FazlaTuketimKontrol,
-  },
-  // props: ["type", BarkodTemelli, "url", "comp", "tasinacakveri"],
+    "rapor-sevkiyatRaporuTemel": () =>
+      import(/*webpackChunkName:"SevkiyatRaporuTemel"*/ "../cusomview/raporSevkiyatRaporuTemel"),
+    "rapor-sevkiyatRaporuMusteri": () =>
+      import(/*webpackChunkName:"SevkiyatRaporuMusteri"*/ "../cusomview/raporSevkiyatRaporuMusteri"),
+    "rapor-sevkiyatRaporuUrun": () =>
+      import(/*webpackChunkName:"SevkiyatRaporuUrun"*/ "../cusomview/raporSevkiyatRaporuUrun"),
+    "rapor-sevkiyatRaporuTemsilci": () =>
+      import(/*webpackChunkName:"SevkiyatRaporuTemsilci"*/ "../cusomview/raporSevkiyatRaporuTemsilci"),
+    magazaSatis: () =>
+      import(/*webpackChunkName:"MagazaSatis"*/ "../cusomview/magazaSatis"),
+    "magaza-GecmisSiparisler": () =>
+      import(/*webpackChunkName:"MagazaGecmisSiparisler"*/ "../cusomview/magazaGecmisSiparisler"),
+    "section-view": () =>
+      import(/*webpackChunkName:"Section17View"*/ "../cusomview/section17View"),
+    TexStokKartlariUrunAgaclari: () =>
+      import(/*webpackChunkName:"TexStokKartlariUrunAgaclari"*/ "../cusomview/texStokKartlariUrunAgaclari.vue"),
+    FazlaTuketimKontrol: () =>
+      import(/*webpackChunkName:"FazlaTuketimKontrol"*/ "../cusomview/FazlaTuketimKontrol.vue"),
+  }, 
   props: {
     type: {
       type: [String, Number, Boolean, Object, Array],
