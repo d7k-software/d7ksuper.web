@@ -5,6 +5,16 @@
       <!-- COL 2 -->
       <div class="vx-col w-full">
         <vx-card class="mt-base">
+          <div class="mb-4 flex justify-end">
+            <vs-button
+              @click="getData"
+              icon-pack="feather"
+              icon="icon-refresh-cw"
+              class="ml-2"
+            >
+              Listele
+            </vs-button>
+          </div>
           <DxDataGrid
             :data-source="logs"
             :remote-operations="false"
@@ -14,7 +24,9 @@
             :allow-column-resizing="true"
             :row-alternation-enabled="true"
             :show-borders="true"
+            height="67vh"
           >
+
             <DxFilterRow :visible="true" />
             <DxFilterPanel :visible="true" />
             <DxFilterBuilderPopup :position="filterBuilderPopupPosition" />
@@ -60,6 +72,7 @@ import {
   DxScrolling,
 } from "devextreme-vue/data-grid";
 import axios from "axios";
+import { baseURL } from "../../productionStatus";
 
 export default {
   data() {
@@ -83,7 +96,7 @@ export default {
     };
   },
   methods: {
-    async getData() {
+    async getData() { 
       this.$vs.loading();
       var token = localStorage.getItem("UserToken");
       axios
@@ -125,12 +138,12 @@ export default {
         break;
       default:
         window.location.href = "/";
-        $this.$vs.loading.close();
+        this.$vs.loading.close();
         return;
     }
     this.wasSidebarOpen = this.$store.state.reduceButton;
     this.$store.commit("TOGGLE_REDUCE_BUTTON", true);
-    this.getData();
+    // Veriler artık Listele butonu ile yüklenecek
   },
   beforeDestroy() {
     if (!this.wasSidebarOpen) this.$store.commit("TOGGLE_REDUCE_BUTTON", false);
@@ -138,6 +151,4 @@ export default {
 };
 </script>
 
-<style lang="scss">
-@import "@/assets/scss/vuexy/pages/profile.scss";
-</style>
+ 
