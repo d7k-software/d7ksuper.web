@@ -195,10 +195,10 @@
           >
             <DxEditing :allow-adding="false" mode="cell" :use-icons="true" />
 
+            <DxPaging :page-size="20" />
             <DxPager
+              :allowed-page-sizes="pageSizes"
               :show-page-size-selector="true"
-              allowed-page-sizes="20"
-              :show-info="true"
             />
             <DxHeaderFilter :visible="false" style="z-index: 11 !important" />
             <DxFilterRow :visible="true" style="z-index: 11 !important" />
@@ -877,7 +877,7 @@ export default {
       uretimBildirimWizardStep: 1,
       popupAdd: false,
       selectedRow: null,
-      pageSizes: [50, 100, 200, 500],
+      pageSizes: [20, 50, 100, 200, 500],
       filterBuilderPopupPosition: {
         of: window,
         at: "top",

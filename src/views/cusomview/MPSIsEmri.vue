@@ -231,15 +231,15 @@
           <div class="vx-col w-full lg:w-7/12">
             <small>Müşteri Adı</small>
             <vs-input
-              v-model="MMPS10E.MUSTERIKODU_AD" 
+              v-model="MMPS10E.MUSTERIKODU_AD"
               class="w-full"
               disabled
             />
           </div>
           <div class="vx-col w-full lg:w-4/12">
-           <small>Müşteri Sipariş No</small>
-            <vx-input-group class="mb-base"  >
-              <vs-input title="URL" v-model="MMPS10E.MUSTERISIPINO"  disabled />
+            <small>Müşteri Sipariş No</small>
+            <vx-input-group class="mb-base">
+              <vs-input title="URL" v-model="MMPS10E.MUSTERISIPINO" disabled />
 
               <template slot="append">
                 <div class="append-text bg-primary" @click="siparisleriGetir()">
@@ -251,17 +251,17 @@
           <div class="vx-col w-full lg:w-1/12 mt-1">
             <vs-button
               color="danger"
-              style="padding: 5px !important;height: 41px !important;"
-              class="mt-5"    
+              style="padding: 5px !important; height: 41px !important"
+              class="mt-5"
               @click="siparisTemizle()"
-            >Temizle
-          </vs-button>
+              >Temizle
+            </vs-button>
           </div>
         </div>
       </div>
     </div>
 
-    <div class="vx-row" style="margin: 0;margin-top: -40px !important;">
+    <div class="vx-row" style="margin: 0; margin-top: -40px !important">
       <div class="vx-col w-full lg:w-9/12">
         <vs-input
           v-model="MMPS10E.NOTLAR_1"
@@ -374,7 +374,6 @@
       </div>
     </div>
 
-  
     <vs-popup
       class="holamundo"
       title="Tezgah Seçme Ekranı"
@@ -490,10 +489,10 @@
             <DxColumnFixing :enabled="true" />
             <DxColumn
               data-field="ACIKKAPALI"
-              caption="Açık/Kapalı"
+              caption="A/K"
               alignment="center"
               :allow-editing="false"
-              width="100"
+              width="80"
             />
             <DxColumn
               data-field="EVRAKNO"
@@ -506,6 +505,7 @@
               caption="Müşteri Kodu"
               alignment="left"
               :allow-editing="false"
+              width="100"
             />
             <DxColumn
               data-field="MUSTERIKODU_AD"
@@ -513,7 +513,20 @@
               alignment="left"
               :allow-editing="false"
             />
-       
+            <DxColumn
+              data-field="KOD"
+              caption="Kod"
+              alignment="left"
+              :allow-editing="false"
+              width="100"
+            />
+            <DxColumn
+              data-field="AD"
+              caption="Ad"
+              alignment="left"
+              :allow-editing="false"
+            />
+
             <DxColumn
               data-field="SF_MIKTAR"
               caption="Miktar"
@@ -529,11 +542,14 @@
               width="80"
             />
             <DxColumn
-              caption="İşlemler"
+             
               alignment="center"
               :allow-editing="false"
               cellTemplate="siparisSecTemplate"
               width="100"
+              :fixed="true"
+            caption="İşlemler"
+            fixedPosition="right"
             />
             <template #siparisSecTemplate="{ data }">
               <vs-button
@@ -904,6 +920,19 @@ export default {
     urunsearchInput(newVal) {
       if (newVal.length > 3) {
         this.urunsearchlist(newVal);
+      }
+    },
+    dissecilenUrun(newVal, oldVal) {
+      // Ürün seçiliyken ürün değişimi yapıldığında
+      if (oldVal != null && oldVal != "" && newVal != null && newVal != oldVal) {
+        this.siparisTemizle();
+        // Alttaki tabloyu temizle
+        this.dataSource = new DataSource({
+          store: new ArrayStore({
+            data: null,
+            key: "ID",
+          }),
+        });
       }
     },
   },
@@ -1715,23 +1744,10 @@ export default {
         .then((res) => {
           this.$vs.loading.close();
           var satirlar = JSON.parse(res.data.data.dataJson);
-          var list = [];
-          for (var i = 0; i < satirlar.length; i++) {
-            var satir = {
-              ID: i,
-              EVRAKNO: satirlar[i].EVRAKNO || "",
-              MUSTERIKODU: satirlar[i].MUSTERIKODU || "",
-              MUSTERIKODU_AD: satirlar[i].MUSTERIKODU_AD || "",
-              ACIKKAPALI: satirlar[i].ACIKKAPALI || "",
-              SF_MIKTAR: satirlar[i].SF_MIKTAR || 0,
-              SF_SF_UNIT: satirlar[i].SF_SF_UNIT || "",
-              ARTNO: satirlar[i].ARTNO || "",
-            };
-            list.push(satir);
-          }
+           
           this.siparislerPop = new DataSource({
             store: new ArrayStore({
-              data: list,
+              data: satirlar,
               key: "ID",
             }),
           });
@@ -1740,7 +1756,11 @@ export default {
         .catch((error) => {
           this.$vs.loading.close();
           var errorMessage = "Siparişler getirilirken hata oluştu";
-          if (error.response && error.response.data && error.response.data.Message) {
+          if (
+            error.response &&
+            error.response.data &&
+            error.response.data.Message
+          ) {
             errorMessage = error.response.data.Message;
           }
           this.$vs.notify({
@@ -1752,6 +1772,27 @@ export default {
         });
     },
     siparisSec(data) {
+      // Ürün seçimi boşsa: siparişten tüm ilgili alanları doldur
+      const urunBos =
+        this.dissecilenUrun == null ||
+        this.dissecilenUrun === "" ||
+        !this.dissecilenUrun.KOD;
+
+      if (urunBos) {
+        // Ürün seçimi
+        this.dissecilenUrun = {
+          KOD: data.KOD,
+          AD: data.AD,
+          IUNIT: data.SF_SF_UNIT,
+        };
+
+        // Miktar, teslim tarihi ve A/K
+        this.MMPS10E.MIKTAR = data.SF_MIKTAR || "";
+        this.MMPS10E.URETIMDENTESTARIH = data.RTESTARIH || "";
+        this.MMPS10E.ACIK_KAPALI = data.ACIKKAPALI || "";
+      }
+
+      // Her durumda dolacak alanlar (eski davranış)
       this.MMPS10E.MUSTERISIPIARTNO = data.ARTNO || "";
       this.MMPS10E.MUSTERISIPINO = data.EVRAKNO || "";
       this.MMPS10E.MUSTERIKODU = data.MUSTERIKODU || "";
