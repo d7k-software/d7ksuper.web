@@ -78,27 +78,15 @@ export default {
   },
   methods: {
     async logout() {
+      this.$vs.loading();
       var responseLogout = await this.$http.get(
         "v1/User/TokenRemoveWeb?regToken=" + localStorage.getItem("NotifiToken")
       );
       this.logoutResponse = responseLogout.data.succeeded;
       await stopHub(session).catch(() => {});
-      localStorage.removeItem("UserToken");
-      localStorage.removeItem("SignalRToken");
-      localStorage.removeItem("UserData");
-      localStorage.removeItem("UserMenu");
-      localStorage.removeItem("RoleSetting");
-      localStorage.removeItem("secilenFirmaKeyi");
-      localStorage.removeItem("isAgent");
-      localStorage.removeItem("D7kB2bMenus");
-      localStorage.removeItem("selectedPlatform");
-      localStorage.removeItem("NotifiToken");
-      localStorage.removeItem("miniAuth");
-      localStorage.removeItem("WebOzelAnasayfa");
-      localStorage.removeItem("D7kExtractMenus");
-      localStorage.removeItem("deviceId");
+ 
       localStorage.clear();
-
+      this.$vs.loading.close();
       this.$router.push("/pages/login").catch(() => {});
       this.$store.dispatch("signalRStore/resetState");
     },

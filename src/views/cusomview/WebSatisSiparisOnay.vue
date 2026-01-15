@@ -610,13 +610,14 @@ export default {
           // Red işlemi başarılı
           const evrakNo = this.selectedEvrak && this.selectedEvrak.EVRAKNO;
           const email = this.selectedEvrak && this.selectedEvrak.EMAIL;
+          const musteriAd = this.selectedEvrak && this.selectedEvrak.MUSTERIADI;
 
           // Bildirim: iptal (sadece email varsa)
           if (email && email.trim() !== '') {
             await this.sendBasicNotify(
               email,
               "Sipariş İptal",
-              `${evrakNo} nolu siparişiniz iptal edilmiştir.`
+              `${musteriAd} adlı müşterinin ${evrakNo} nolu siparişiniz iptal edilmiştir.`
             );
           }
 
@@ -721,13 +722,14 @@ export default {
 
           const evrakNo = this.selectedEvrak && this.selectedEvrak.EVRAKNO;
           const email = this.selectedEvrak && this.selectedEvrak.EMAIL;
+          const musteriAd = this.selectedEvrak && this.selectedEvrak.MUSTERIADI;
 
           // Bildirim: onay (sadece email varsa)
           if (email && email.trim() !== '') {
             await this.sendBasicNotify(
               email,
               "Sipariş Onay",
-              `${evrakNo} nolu siparişiniz onaylanmıştır.`
+              `${musteriAd} adlı müşterinin ${evrakNo} nolu siparişiniz onaylanmıştır.`
             );
           }
 
