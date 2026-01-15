@@ -624,6 +624,164 @@
             </div>
           </vs-tab>
 
+          <!-- TAB: Müşteri Ücretsiz Değişim - Tablo + Grafik -->
+          <vs-tab label="Müşteri Ücretsiz Değişim">
+            <div class="mt-4" ref="tabChart_7">
+              <div
+                style="
+                  background: #ffffff;
+                  padding: 15px;
+                  border: 1px solid #e0e0e0;
+                  border-radius: 4px;
+                "
+              >
+                <div
+                  style="
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    margin-bottom: 10px;
+                  "
+                >
+                  <h3
+                    style="
+                      margin: 0;
+                      font-size: 18px;
+                      font-weight: 600;
+                    "
+                  >
+                    Müşteri Ücretsiz Değişim: Hata adetleri
+                  </h3>
+
+                  <div>
+                    <vs-button
+                      size="small"
+                      class="mr-2"
+                      @click="downloadCurrentChartImage"
+                    >
+                      Grafiği PNG Olarak İndir
+                    </vs-button>
+                    <vs-button
+                      size="small"
+                      color="success"
+                      @click="downloadCurrentChartPdf"
+                    >
+                      Grafiği PDF Olarak İndir
+                    </vs-button>
+                  </div>
+                </div>
+
+                <div class="vx-row">
+                  <!-- Sol: Tablo -->
+                  <div class="vx-col w-full lg:w-5/12">
+                    <div
+                      style="
+                        border: 1px solid #e0e0e0;
+                        border-radius: 4px;
+                        padding: 10px;
+                        max-height: 500px;
+                        overflow-y: auto;
+                      "
+                    >
+                      <table style="width: 100%; border-collapse: collapse;">
+                        <thead style="position: sticky; top: 0; z-index: 10; background-color: #f5f5f5;">
+                          <tr style="background-color: #f5f5f5; border-bottom: 2px solid #e0e0e0;">
+                            <th style="padding: 8px; text-align: left; font-weight: 600; background-color: #f5f5f5;">Hata Türü</th>
+                            <th style="padding: 8px; text-align: right; font-weight: 600; background-color: #f5f5f5;">Adet</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr
+                            v-for="(item, index) in tableData6"
+                            :key="index"
+                            style="border-bottom: 1px solid #e0e0e0;"
+                          >
+                            <td style="padding: 8px;">{{ item.Tanim }}</td>
+                            <td style="padding: 8px; text-align: right; font-weight: 500;">
+                              {{ item.FireMik.toLocaleString('tr-TR') }}
+                            </td>
+                          </tr>
+                          <tr v-if="tableData6.length === 0">
+                            <td colspan="2" style="padding: 20px; text-align: center; color: #999;">
+                              Veri bulunamadı
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  <!-- Sağ: Grafik -->
+                  <div class="vx-col w-full lg:w-7/12">
+                    <vue-apex-charts
+                      type="bar"
+                      height="500"
+                      :options="chart6.options"
+                      :series="chart6.series"
+                    />
+                  </div>
+                </div>
+
+                <!-- Alt Tablo: KaliteRpMusteriDegisim2 -->
+                <div class="vx-row mt-4">
+                  <div class="vx-col w-full">
+                    <div
+                      style="
+                        border: 1px solid #e0e0e0;
+                        border-radius: 4px;
+                        padding: 10px;
+                        max-height: 400px;
+                        overflow-y: auto;
+                      "
+                    >
+                      <table style="width: 100%; border-collapse: collapse;">
+                        <thead style="position: sticky; top: 0; z-index: 10; background-color: #f5f5f5;">
+                          <tr style="background-color: #f5f5f5; border-bottom: 2px solid #e0e0e0;">
+                            <th style="padding: 8px; text-align: left; font-weight: 600; background-color: #f5f5f5;">
+                              Müşteri
+                            </th>
+                            <th style="padding: 8px; text-align: right; font-weight: 600; background-color: #f5f5f5;">
+                              Değişim Parça (çeşit)
+                            </th>
+                            <th style="padding: 8px; text-align: right; font-weight: 600; background-color: #f5f5f5;">
+                              Toplam Değişim Parça(adet)
+                            </th>
+                            <th style="padding: 8px; text-align: right; font-weight: 600; background-color: #f5f5f5;">
+                              Toplam Satış Fiyatı
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr
+                            v-for="(item, index) in tableData7"
+                            :key="index"
+                            style="border-bottom: 1px solid #e0e0e0;"
+                          >
+                            <td style="padding: 8px;">{{ item.CARIAD || "" }}</td>
+                            <td style="padding: 8px; text-align: right;">
+                              {{ formatNumber(item.KOD_SAYISI) }}
+                            </td>
+                            <td style="padding: 8px; text-align: right;">
+                              {{ formatNumber(item.MIKTAR) }}
+                            </td>
+                            <td style="padding: 8px; text-align: right;">
+                              {{ formatNumber(item.TUTAR) }}
+                            </td>
+                          </tr>
+                          <tr v-if="tableData7.length === 0">
+                            <td colspan="4" style="padding: 20px; text-align: center; color: #999;">
+                              Veri bulunamadı
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </vs-tab>
+
           <!-- TAB 5: Müşteri İade PPM -->
           <vs-tab label="Müşteri PPM">
             <!-- Müşteri Butonları (Export dışında) -->
@@ -979,6 +1137,8 @@
             </div>
           </vs-tab>
 
+      
+
 
         </vs-tabs>
       </div>
@@ -1217,6 +1377,66 @@ export default {
       },
       tableData4: [],
       tableData5: [],
+      tableData6: [],
+      tableData7: [],
+      chart6: {
+        series: [],
+        options: {
+          chart: {
+            toolbar: { show: false },
+          },
+          plotOptions: {
+            bar: {
+              horizontal: false,
+              columnWidth: "60%",
+            },
+          },
+          dataLabels: {
+            enabled: true,
+            style: {
+              colors: ["#000"],
+              fontSize: "12px",
+            },
+            formatter(val) {
+              return val;
+            },
+          },
+          xaxis: {
+            categories: [],
+            title: {
+              text: "Hata Türü",
+            },
+            labels: {
+              rotate: -90,
+              rotateAlways: true,
+              style: {
+                fontSize: "11px",
+              },
+              offsetY: 0,
+              maxHeight: 120,
+            },
+          },
+          yaxis: {
+            title: {
+              text: "Adet",
+            },
+          },
+          colors: ["#3b82f6"],
+          grid: {
+            borderColor: "#e0e0e0",
+          },
+          tooltip: {
+            y: {
+              formatter(val) {
+                return `${val} adet`;
+              },
+            },
+          },
+          legend: {
+            show: false,
+          },
+        },
+      },
       ppmRawData: [],
       groupedPpmData: [],
       selectedPpmMusteri: null,
@@ -1286,11 +1506,32 @@ export default {
     },
   },
   methods: {
+    getTabRefName(tabIndex) {
+      // Tab index'ine göre doğru ref ismini döndür
+      const refMap = {
+        0: "tabChart_0", // Hata Türü
+        1: "tabChart_1", // Kaynağa Göre
+        2: "tabChart_2", // Tespit Yeri
+        3: "tabChart_6", // Hata Detayı
+        4: "tabChart_3", // Müşteri İade
+        5: "tabChart_7", // Müşteri Ücretsiz Değişim
+        6: "tabChart_4", // Müşteri PPM
+        7: "tabChart_5", // Üretim Tashihleri
+      };
+      return refMap[tabIndex] || `tabChart_${tabIndex}`;
+    },
     async downloadCurrentChartImage() {
-      // Şu an sadece ilk tabdaki grafiği (tabChart_0) çekiyoruz
-      const refName = `tabChart_${this.activeTab}`;
+      const refName = this.getTabRefName(this.activeTab);
       const el = this.$refs[refName];
-      if (!el) return;
+      if (!el) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Grafik bulunamadı.",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
 
       try {
         this.$vs.loading();
@@ -1315,9 +1556,17 @@ export default {
       }
     },
     async downloadCurrentChartPdf() {
-      const refName = `tabChart_${this.activeTab}`;
+      const refName = this.getTabRefName(this.activeTab);
       const el = this.$refs[refName];
-      if (!el) return;
+      if (!el) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Grafik bulunamadı.",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
 
       try {
         this.$vs.loading();
@@ -1374,6 +1623,8 @@ export default {
         await this.loadHataTespitYerineGore(startDateFormatted, endDateFormatted);
         await this.loadMusteriIade(startDateFormatted, endDateFormatted);
         await this.loadMusteriIade2(startDateFormatted, endDateFormatted);
+        await this.loadMusteriDegisim(startDateFormatted, endDateFormatted);
+        await this.loadMusteriDegisim2(startDateFormatted, endDateFormatted);
         await this.loadMusteriIadePpm(startDateFormatted, endDateFormatted);
         await this.loadUretimTashihleri(startDateFormatted, endDateFormatted);
         await this.loadKaliteRpDetay(startDateFormatted, endDateFormatted);
@@ -1779,6 +2030,131 @@ export default {
           this.$vs.notify({
             title: "Hata",
             text: "Müşteri iade 2 raporu alınırken bir hata oluştu.",
+            color: "red",
+            position: "top-center",
+          });
+        }
+      } catch (error) {
+        this.$vs.notify({
+          title: "Hata",
+          text: error.response ? error.response.data.Message : "Bir hata oluştu",
+          color: "red",
+          position: "top-center",
+        });
+        throw error;
+      }
+    },
+    async loadMusteriDegisim(startDateFormatted, endDateFormatted) {
+      this.kriterler1 = {
+        metin1: startDateFormatted,
+        metin2: endDateFormatted,
+        queryKey: "KaliteRpMusteriDegisim",
+      };
+
+      try {
+        const response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
+        );
+
+        if (response.status === 200) {
+          const raw = response.data.data.dataJson;
+          const parsed = JSON.parse(raw);
+          console.log("KaliteRpMusteriDegisim response:", parsed);
+
+          const rows = Array.isArray(parsed) ? parsed : parsed.data || [];
+
+          if (!Array.isArray(rows) || !rows.length) {
+            this.tableData6 = [];
+            this.chart6.series = [];
+            this.chart6.options = {
+              ...this.chart6.options,
+              xaxis: {
+                ...(this.chart6.options.xaxis || {}),
+                categories: [],
+              },
+            };
+            return;
+          }
+
+          // FireMik'e göre büyükten küçüğe sırala
+          const sorted = [...rows].sort(
+            (a, b) => (Number(b.FireMik) || 0) - (Number(a.FireMik) || 0)
+          );
+
+          // Tablo için tüm datayı sakla
+          this.tableData6 = sorted.map((x) => ({
+            Tanim: (x.Tanim || "").trim(),
+            FireMik: Number(x.FireMik) || 0,
+          }));
+
+          // Grafik için tüm datayı kullan (veya istersen sadece ilk N tanesini)
+          const categories = sorted.map((x) => (x.Tanim || "").trim());
+          const values = sorted.map((x) => Number(x.FireMik) || 0);
+
+          this.chart6.series = [
+            {
+              name: "Adet",
+              data: values,
+            },
+          ];
+
+          this.chart6.options = {
+            ...this.chart6.options,
+            xaxis: {
+              ...(this.chart6.options.xaxis || {}),
+              categories,
+            },
+          };
+        } else {
+          this.$vs.notify({
+            title: "Hata",
+            text: "Müşteri ücretsiz değişim raporu alınırken bir hata oluştu.",
+            color: "red",
+            position: "top-center",
+          });
+        }
+      } catch (error) {
+        this.$vs.notify({
+          title: "Hata",
+          text: error.response ? error.response.data.Message : "Bir hata oluştu",
+          color: "red",
+          position: "top-center",
+        });
+        throw error;
+      }
+    },
+    async loadMusteriDegisim2(startDateFormatted, endDateFormatted) {
+      this.kriterler1 = {
+        metin1: startDateFormatted,
+        metin2: endDateFormatted,
+        queryKey: "KaliteRpMusteriDegisim2",
+      };
+
+      try {
+        const response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
+        );
+
+        if (response.status === 200) {
+          const raw = response.data.data.dataJson;
+          const parsed = JSON.parse(raw);
+          console.log("KaliteRpMusteriDegisim2 response:", parsed);
+
+          const rows = Array.isArray(parsed) ? parsed : parsed.data || [];
+
+          if (!Array.isArray(rows) || !rows.length) {
+            this.tableData7 = [];
+            return;
+          }
+
+          // Tüm datayı sakla
+          this.tableData7 = rows;
+        } else {
+          this.$vs.notify({
+            title: "Hata",
+            text: "Müşteri ücretsiz değişim 2 raporu alınırken bir hata oluştu.",
             color: "red",
             position: "top-center",
           });
