@@ -364,7 +364,7 @@
               <div class="vx-col w-full">
                 <div class="p-3">
                   <div class="vx-row mb-3">
-                    <div class="vx-col w-full lg:w-4/12">
+                    <div class="vx-col w-full lg:w-3/12">
                       <vs-button
                         color="primary"
                         @click="oncekiEvraklariGetir"
@@ -383,7 +383,21 @@
                         }}
                       </vs-button>
                     </div>
-                    <div class="vx-col w-full lg:w-4/12">
+                    <div class="vx-col w-full lg:w-3/12">
+                      <v-select
+                        v-model="statuFiltresi"
+                        :options="statuFiltreOptions"
+                        :reduce="(option) => option.value"
+                        label="label"
+                        placeholder="Durum Filtresi"
+                        class="w-full"
+                      >
+                        <template slot="no-options">
+                          <div class="text-center p-2">Seçenek bulunamadı</div>
+                        </template>
+                      </v-select>
+                    </div>
+                    <div class="vx-col w-full lg:w-3/12">
                       <vs-input
                         v-model="evrakAramaEvrakNo"
                         placeholder="Evrak No ile ara..."
@@ -395,7 +409,7 @@
                         </template>
                       </vs-input>
                     </div>
-                    <div class="vx-col w-full lg:w-4/12">
+                    <div class="vx-col w-full lg:w-3/12">
                       <vs-input
                         v-model="evrakAramaMusteri"
                         placeholder="Müşteri adı ile ara..."
@@ -442,9 +456,16 @@
                           {{ evrak.PRICEUNIT }}
                         </td>
                         <td>
-                          <span class="badge badge-info">{{
+                          <span
+                            :class="
+                              evrak.STATU === 'Onay Bekliyor'
+                                ? 'badge badge-warning'
+                                : 'badge badge-info'
+                            "
+                            >{{
                             evrak.STATU || "Aktif"
-                          }}</span>
+                          }}</span
+                          >
                         </td>
                         <td class="text-center">
                           <vs-button
@@ -1217,6 +1238,7 @@ export default {
       secilenEvrak: null,
       evrakAramaEvrakNo: "",
       evrakAramaMusteri: "",
+      statuFiltresi: "onayBekliyor", // "all", "onayBekliyor", "diger"
 
       // Evrak Detay Popup'ları
       evrakDetayPopup: false,
@@ -1230,6 +1252,13 @@ export default {
     };
   },
   computed: {
+    statuFiltreOptions() {
+      return [
+        { value: "all", label: "Tümü" },
+        { value: "onayBekliyor", label: "Onay Bekliyor" },
+        { value: "diger", label: "Diğerleri" },
+      ];
+    },
     filtrelenmisUrunler() {
       if (!this.searchText || this.searchText.length === 0) {
         return this.urunler;
@@ -1255,27 +1284,46 @@ export default {
       return (this.limit && this.limit.ACIK_SIPARIS_TUTARI) || 0;
     },
     filtrelenmisOncekiEvraklar() {
-      if (!this.evrakAramaEvrakNo && !this.evrakAramaMusteri) {
-        return this.oncekiEvraklar;
+      let filtrelenmis = this.oncekiEvraklar;
+
+      // Statu filtresi - v-select obje döndürebilir, bu yüzden kontrol ediyoruz
+      const statuFiltreDegeri = 
+        typeof this.statuFiltresi === 'object' && this.statuFiltresi !== null
+          ? this.statuFiltresi.value
+          : this.statuFiltresi;
+
+      if (statuFiltreDegeri === "onayBekliyor") {
+        filtrelenmis = filtrelenmis.filter(
+          (evrak) => evrak.STATU && evrak.STATU === "Onay Bekliyor"
+        );
+      } else if (statuFiltreDegeri === "diger") {
+        filtrelenmis = filtrelenmis.filter(
+          (evrak) => !evrak.STATU || evrak.STATU === "" || evrak.STATU !== "Onay Bekliyor"
+        );
       }
 
-      return this.oncekiEvraklar.filter((evrak) => {
-        const evrakNoMatch =
-          !this.evrakAramaEvrakNo ||
-          (evrak.EVRAKNO &&
-            evrak.EVRAKNO.toLowerCase().includes(
-              this.evrakAramaEvrakNo.toLowerCase()
-            ));
+      // Evrak no ve müşteri arama filtresi
+      if (this.evrakAramaEvrakNo || this.evrakAramaMusteri) {
+        filtrelenmis = filtrelenmis.filter((evrak) => {
+          const evrakNoMatch =
+            !this.evrakAramaEvrakNo ||
+            (evrak.EVRAKNO &&
+              evrak.EVRAKNO.toLowerCase().includes(
+                this.evrakAramaEvrakNo.toLowerCase()
+              ));
 
-        const musteriMatch =
-          !this.evrakAramaMusteri ||
-          (evrak.MUSTERI &&
-            evrak.MUSTERI.toLowerCase().includes(
-              this.evrakAramaMusteri.toLowerCase()
-            ));
+          const musteriMatch =
+            !this.evrakAramaMusteri ||
+            (evrak.MUSTERI &&
+              evrak.MUSTERI.toLowerCase().includes(
+                this.evrakAramaMusteri.toLowerCase()
+              ));
 
-        return evrakNoMatch && musteriMatch;
-      });
+          return evrakNoMatch && musteriMatch;
+        });
+      }
+
+      return filtrelenmis;
     },
     toplamDetayTutar() {
       return this.filtrelenmisDetaylar.reduce(
@@ -1331,13 +1379,15 @@ export default {
         this.miktarFiyatForm.BEDELSIZ = false; 
       }
     },
+    statuFiltresi(newVal) {
+      // Debug için - v-select'in value'sunu kontrol et
+      console.log("Statu filtresi değişti:", newVal, typeof newVal);
+    },
   },
   created() {
     this.initialize();
   },
-  methods: {
-   
-
+  methods: { 
     async initialize() {
       this.$vs.loading();
       try {
@@ -1985,10 +2035,20 @@ export default {
         this.$http.post("v1/Dynamic/GetQueryReplaceData", sorgu2),
       ])
         .then(([response1, response2]) => {
-          // Şimdilik ilk sorgudan gelen veriyi kullan
+          // İki sorgudan gelen verileri birleştir
+          let birlesikVeriler = [];
+          
           if (response1.status === 200) {
-            this.oncekiEvraklar = JSON.parse(response1.data.data.dataJson);
+            const veri1 = JSON.parse(response1.data.data.dataJson);
+            birlesikVeriler = birlesikVeriler.concat(veri1 || []);
           }
+          
+          if (response2.status === 200) {
+            const veri2 = JSON.parse(response2.data.data.dataJson);
+            birlesikVeriler = birlesikVeriler.concat(veri2 || []);
+          }
+          
+          this.oncekiEvraklar = birlesikVeriler;
         })
         .catch((error) => {
           console.error("Önceki evraklar getirme hatası:", error);

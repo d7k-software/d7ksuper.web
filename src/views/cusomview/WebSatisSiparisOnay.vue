@@ -439,6 +439,25 @@ export default {
     this.getB2BSiparisOnayEvraklari();
   },
   methods: {
+    async sendBasicNotify(email, title, description) {
+      // Email kontrolü - email yoksa hiç deneme, hata alma
+      if (!email || !email.trim()) {
+        return;
+      }
+
+      try {
+        const model = {
+          Title: title,
+          Description: description,
+          Email: email.trim(),
+        };
+
+        await this.$http.post("v1/Notify/SendBasicNotify", model);
+      } catch (error) {
+        console.error("Notify send hatası:", error);
+        // Hata olsa bile sessizce devam et, ana işlemi engelleme
+      }
+    },
     async getB2BSiparisOnayEvraklari() {
       try {
         this.loading = true;
@@ -588,9 +607,26 @@ export default {
         );
 
         if (response.status === 200) {
+          // Red işlemi başarılı
+          const evrakNo = this.selectedEvrak && this.selectedEvrak.EVRAKNO;
+          const email = this.selectedEvrak && this.selectedEvrak.EMAIL;
+
+          // Bildirim: iptal (sadece email varsa)
+          if (email && email.trim() !== '') {
+            await this.sendBasicNotify(
+              email,
+              "Sipariş İptal",
+              `${evrakNo} nolu siparişiniz iptal edilmiştir.`
+            );
+          }
+
+          this.$vs.loading.close();
+
           this.$vs.notify({
             title: "Başarılı",
-            text: "Evrak reddedildi.",
+            text: email && email.trim() !== '' 
+              ? "Evrak reddedildi ve bildirim gönderildi." 
+              : "Evrak reddedildi.",
             color: "success",
             position: "top-center",
           });
@@ -601,9 +637,9 @@ export default {
           
           // Yenile
           await this.getB2BSiparisOnayEvraklari();
+        } else {
+          this.$vs.loading.close();
         }
-
-        this.$vs.loading.close();
       } catch (error) {
         console.error("Red işlemi hatası:", error);
         this.$vs.loading.close();
@@ -683,10 +719,24 @@ export default {
             return;
           }
 
+          const evrakNo = this.selectedEvrak && this.selectedEvrak.EVRAKNO;
+          const email = this.selectedEvrak && this.selectedEvrak.EMAIL;
+
+          // Bildirim: onay (sadece email varsa)
+          if (email && email.trim() !== '') {
+            await this.sendBasicNotify(
+              email,
+              "Sipariş Onay",
+              `${evrakNo} nolu siparişiniz onaylanmıştır.`
+            );
+          }
+
           this.$vs.loading.close();
           this.$vs.notify({
             title: "Başarılı",
-            text: "Evrak onaylandı.",
+            text: email && email.trim() !== '' 
+              ? "Evrak onaylandı ve bildirim gönderildi." 
+              : "Evrak onaylandı.",
             color: "success",
             position: "top-center",
           });

@@ -9,19 +9,30 @@
           color="primary"
           type="filled"
           icon-pack="feather"
+          icon="icon-refresh-cw"
+          @click="getData()"
+          >Listele
+          </vs-button>
+        <vs-button
+          style="margin-left: 5px; float: right"
+          color="primary"
+          type="filled"
+          icon-pack="feather"
           icon="icon-plus"
           @click="popupAdd = true"
-          >Bildirim Gönder</vs-button
-        >
+          >Bildirim Gönder
+          </vs-button>
         <vx-card class="mt-base">
           <DxDataGrid
             :data-source="notifications"
             :remote-operations="false"
-          column-resizing-mode="widget"
-          :column-min-width="50"
+            column-resizing-mode="widget"
+            :column-min-width="50"
+            :allow-column-resizing="true"
             :allow-column-reordering="true"
             :row-alternation-enabled="true"
             :show-borders="true"
+            height="67vh"
           >
             <DxFilterRow :visible="true" />
             <DxFilterPanel :visible="true" />
@@ -55,12 +66,7 @@
               caption="Notification Tipi"
               :width="120"
             />
-            <!-- <DxColumn data-field="labelData" caption="Etiket" />
-            <DxColumn
-              data-field="wrapCount"
-              caption="Karakter Sayısı"
-              :width="80"
-            /> -->
+            
             <DxColumn
               caption="İşlem"
               cell-template="settingTemplate"
@@ -108,15 +114,7 @@
       <vs-input style="width: 100%" label="Key" v-model="selectedLabel.key" />
       <br />
       <vs-textarea label="Etiket" v-model="selectedLabel.labelData" />
-      <!-- <vs-select
-        class="selectExample w-full"
-        label="Müşteri"
-        v-model="requestRoleAdd.customerId"
-        v-if="requestRoleAdd.roleAccessType == 1"
-      > -->
-      <!-- <span>Müşteri</span>
-      <v-select  :options="labelCustomers" :value="caption" :label="caption"/> -->
-
+    
       <vs-select
         class="selectExample w-full"
         label="Müşteri"
@@ -160,26 +158,7 @@
         label="Açıklama"
         v-model="addRequestNotification.description"
       />
-      <!-- <vs-select
-        class="selectExample w-full"
-        label="Kullanıcı"
-        v-model="addRequestNotification.userId"
-      >
-        <vs-select-item
-          :value="users.id"
-          :text="users.email"
-          v-for="(users, index) in users"
-          :key="index"
-        />
-      </vs-select> -->
-      <!-- <span>Kullanıcı</span>
-      <v-select
-        v-model="addRequestNotification.userId"
-        :options="users"
-        :value="id"
-        label="email"
-      >
-      </v-select> -->
+      
       <vs-select
         autocomplete
         class="selectExample w-full"
@@ -193,26 +172,7 @@
           :key="user.id"
         />
       </vs-select>
-      <!-- <vs-select
-        class="selectExample w-full"
-        label="Müşteri"
-        v-model="addRequestNotification.customerId"
-      >
-        <vs-select-item
-          :value="customers.id"
-          :text="customers.caption"
-          v-for="(customers, index) in customers"
-          :key="index"
-        />
-      </vs-select> -->
-      <!-- <span>Müşteri</span>
-      <v-select
-        v-model="addRequestNotification.customerId"
-        :options="customers"
-        :value="id"
-        label="caption"
-      >
-      </v-select> -->
+  
       <vs-select
         autocomplete
         class="selectExample w-full"
@@ -518,12 +478,11 @@ export default {
 
     this.wasSidebarOpen = this.$store.state.reduceButton;
     this.$store.commit("TOGGLE_REDUCE_BUTTON", true);
-    this.getData();
+ 
   },
   beforeDestroy() {
     if (!this.wasSidebarOpen) this.$store.commit("TOGGLE_REDUCE_BUTTON", false);
   },
 };
 </script>
-
-<style lang="scss">
+ 
