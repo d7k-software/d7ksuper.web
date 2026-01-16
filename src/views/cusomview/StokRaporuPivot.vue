@@ -84,6 +84,12 @@ export default {
           format: "#,##0.####",
           alignment: "right",
         },
+        {
+          dataField: "IUNIT",
+          caption: "Birim",
+          dataType: "string",
+          width: 70,           
+        },
       ];
     },
   },

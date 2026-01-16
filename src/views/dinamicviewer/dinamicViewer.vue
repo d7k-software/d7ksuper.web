@@ -986,6 +986,8 @@ export default {
       import(/*webpackChunkName:"TexStokKartlariUrunAgaclari"*/ "../cusomview/texStokKartlariUrunAgaclari.vue"),
     FazlaTuketimKontrol: () =>
       import(/*webpackChunkName:"FazlaTuketimKontrol"*/ "../cusomview/FazlaTuketimKontrol.vue"),
+    "alacak-yaslandirma-web": () =>
+      import(/*webpackChunkName:"AlacakYaslandirmaWeb"*/ "../cusomview/AlacakYaslandirmaWeb.vue"),
   }, 
   props: {
     type: {
@@ -1342,6 +1344,7 @@ export default {
           'tekliftopla': { name: 'b2b-teklif-topla', props: ['comp'] },
           'cariHesap': { name: 'b2b-cari-hesap', props: ['comp'] },
           'AddSalesActivity': { name: 'crm-added', props: ['comp'] },
+          'AlacakYaslandirmaWeb': { name: 'alacak-yaslandirma-web', props: ['comp'] }, 
         };
 
         // Check component map
