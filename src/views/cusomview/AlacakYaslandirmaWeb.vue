@@ -1,7 +1,19 @@
 <template>
   <div class="p-4">
-    <!-- Tab Butonları -->
-    <div class="vx-row mb-4">
+    <!-- Özel Kod Yoksa Boş Sayfa -->
+    <div v-if="ozelKodYok" class="flex items-center justify-center" style="min-height: 60vh;">
+      <vx-card>
+        <div class="text-center p-8">
+          <h2 class="text-2xl font-bold text-grey mb-4">Özel kod tanımlamanız yapılmamış</h2>
+          <p class="text-grey">Lütfen sistem yöneticinizle iletişime geçin.</p>
+        </div>
+      </vx-card>
+    </div>
+
+    <!-- Normal İçerik -->
+    <div v-else>
+      <!-- Tab Butonları -->
+      <div class="vx-row mb-4">
       <div class="vx-col w-full">
         <div class="flex flex-wrap gap-2" v-if="secimData && secimData.length > 0">
           <vs-button
@@ -129,6 +141,7 @@
         </vx-card>
       </div>
     </div>
+    </div>
   </div>
 </template>
 
@@ -168,6 +181,8 @@ export default {
       chartTitle: "",
       lastUpdatedText: "",
       gridData: [],
+      logoOzelKod: null,
+      ozelKodYok: false,
       chartData: {
         series: [
           {
@@ -241,8 +256,24 @@ export default {
       try {
         this.$vs.loading();
         
+        // Önce kullanıcının özel kodunu kontrol et
+        await this.checkLogoOzelKod();
+        
+        // Eğer özel kod yoksa sayfayı boş göster ve data çekme
+        if (!this.logoOzelKod || this.logoOzelKod.trim() === '') {
+          this.$vs.loading.close();
+          this.ozelKodYok = true;
+          return;
+        }
+        
+        // Özel kod varsa normal içeriği göster
+        this.ozelKodYok = false;
+        
         // Seçenekleri getir
         await this.getAlacakYaslandirmaSecenekleri();
+        
+        // Özel koda göre seçenekleri filtrele
+        this.filterSecimDataByOzelKod();
         
         // Detay verileri getir
         await this.getAlacakYaslandirmaData();
@@ -369,6 +400,79 @@ export default {
           position: "top-center"
         });
       }
+    },
+    async checkLogoOzelKod() {
+      try {
+        // localStorage'dan kullanıcı email'ini al
+        const userData = localStorage.getItem("UserData");
+        if (!userData) {
+          console.log("checkLogoOzelKod: UserData bulunamadı");
+          this.logoOzelKod = null;
+          return;
+        }
+
+        const user = JSON.parse(userData);
+        const userEmail = user.email;
+
+        if (!userEmail) {
+          console.log("checkLogoOzelKod: userEmail bulunamadı");
+          this.logoOzelKod = null;
+          return;
+        }
+
+        // LogoEmailOzelKodGetir sorgusuna email'i metin1 olarak gönder
+        const kriterler = {
+          metin1: userEmail,
+          queryKey: "LogoEmailOzelKodGetir",
+        };
+
+        const response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          kriterler
+        );
+
+        if (response.status === 200) {
+          const sonuc = JSON.parse(response.data.data.dataJson);
+          
+          // Eğer cevap gelmediyse, boşsa veya OZELKOD yoksa/boşsa null olarak ayarla
+          if (!sonuc || sonuc.length === 0 || !sonuc[0] || !sonuc[0].OZELKOD || sonuc[0].OZELKOD.trim() === '') {
+            console.log("checkLogoOzelKod: OZELKOD bulunamadı veya boş");
+            this.logoOzelKod = null;
+          } else {
+            // OZELKOD değerini kaydet
+            this.logoOzelKod = sonuc[0].OZELKOD.trim();
+            console.log("checkLogoOzelKod: OZELKOD bulundu:", this.logoOzelKod);
+          }
+        } else {
+          this.logoOzelKod = null;
+        }
+      } catch (error) {
+        console.error("Logo özel kod kontrolü hatası:", error);
+        this.logoOzelKod = null;
+      }
+    },
+    filterSecimDataByOzelKod() {
+      // Eğer özel kod yoksa veya "FULL" ise tüm seçenekleri göster
+      if (!this.logoOzelKod || this.logoOzelKod.toUpperCase() === "FULL") {
+        console.log("filterSecimDataByOzelKod: FULL yetkisi veya özel kod yok, tüm seçenekler gösteriliyor");
+        return;
+      }
+
+      // Özel koda göre filtrele - DATA alanında özel kod ile başlayanları göster
+      // Örnek: "FATİH G. - TL" gibi DATA değerlerinde "FATİH G." ile başlayanları filtrele
+      const originalData = [...this.secimData];
+      this.secimData = this.secimData.filter((item) => {
+        if (!item.DATA) return false;
+        // DATA alanı özel kod ile başlıyor mu kontrol et
+        const startsWithOzelKod = item.DATA.trim().startsWith(this.logoOzelKod);
+        return startsWithOzelKod;
+      });
+
+      console.log("filterSecimDataByOzelKod: Filtreleme yapıldı");
+      console.log("filterSecimDataByOzelKod: Özel Kod:", this.logoOzelKod);
+      console.log("filterSecimDataByOzelKod: Orijinal count:", originalData.length);
+      console.log("filterSecimDataByOzelKod: Filtrelenmiş count:", this.secimData.length);
+      console.log("filterSecimDataByOzelKod: Filtrelenmiş DATA'lar:", this.secimData.map(s => s.DATA));
     },
     changeChart(groupData) {
       if (!groupData) {
