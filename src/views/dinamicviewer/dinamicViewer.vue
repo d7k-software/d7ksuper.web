@@ -1429,8 +1429,12 @@ export default {
 </script>
 
 <style>
-.con-vs-popup.fullscreen .vs-popup {
-  width: 100%;
-  height: auto;
-}
-</style>
+  .con-vs-popup.fullscreen .vs-popup {
+    width: 100%;
+    height: auto;
+  }
+  .con-vs-popup .vs-popup{
+    min-width: 85% !important;    
+  }
+
+  </style>
