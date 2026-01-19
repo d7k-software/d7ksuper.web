@@ -485,6 +485,24 @@
                               size="10"
                             ></feather-icon>
                           </vs-button>
+                          <vs-button
+                            v-if="evrak.STATU === 'Onay Bekliyor' && evrakKullaniciyaAit(evrak)"
+                            color="danger"
+                            size="small"
+                            @click="siparisIptal(evrak)"
+                            class="d-inline-flex align-items-center justify-content-center"
+                            style="
+                              padding: 4px 8px;
+                              min-width: 28px;
+                              height: 28px;
+                            "
+                            title="Sipariş İptal"
+                          >
+                            <feather-icon
+                              icon="XCircleIcon"
+                              size="10"
+                            ></feather-icon>
+                          </vs-button>
                         </td>
                       </tr>
                     </tbody>
@@ -820,6 +838,17 @@
                 Mevcut Stok:
                 <strong
                   >{{ formatStok(secilenUrunPopup.STOKMIKTAR) }}
+                  {{ secilenUrunPopup.IUNIT }}</strong
+                >
+              </p>
+              <p
+                class="mb-0 small"
+                v-if="secilenUrunPopup.BEKLEYENMIKTAR !== undefined && secilenUrunPopup.BEKLEYENMIKTAR > 0"
+                style="color: #dc3545; margin-top: 8px;"
+              >
+                Mevcut Bekleyen Miktar:
+                <strong
+                  >{{ formatStok(secilenUrunPopup.BEKLEYENMIKTAR) }}
                   {{ secilenUrunPopup.IUNIT }}</strong
                 >
               </p>
@@ -1211,6 +1240,7 @@ export default {
         MF_MIKTAR_YUZDE: 0,
         MF_MIKTAR: 0,
         STOKMIKTAR: 0,
+        BEKLEYENMIKTAR: 0,
       },
       miktarFiyatForm: {
         MIKTAR: 0,
@@ -1252,6 +1282,10 @@ export default {
     };
   },
   computed: {
+    kullaniciEmail() {
+      const userData = JSON.parse(localStorage.getItem("UserData") || "{}");
+      return (userData && userData.email) || "";
+    },
     statuFiltreOptions() {
       return [
         { value: "all", label: "Tümü" },
@@ -1528,7 +1562,7 @@ export default {
     search() {
       // Arama işlemi filtrelenmisUrunler computed property'sinde yapılıyor
     },
-    urunSec(e) {
+    async urunSec(e) {
       const urun = e.data;
       this.secilenUrunPopup = {
         KOD: urun.KOD,
@@ -1539,6 +1573,7 @@ export default {
         MF_MIKTAR_YUZDE: urun.MF_MIKTAR_YUZDE || 0,
         MF_MIKTAR: 0,
         STOKMIKTAR: urun.STOKMIKTAR || 0,
+        BEKLEYENMIKTAR: 0,
       };
       this.miktarFiyatForm = {
         MIKTAR: 0,
@@ -1555,6 +1590,27 @@ export default {
       this.duzenlenecekUrun = null;
       this.urunEklePopup = false;
       this.miktarFiyatPopup = true;
+
+      // Bekleyen miktarı getir
+      try {
+        const kriterler = {
+          metin1: urun.KOD,
+          queryKey: "LogoStokKodBekleyenMiktar",
+        };
+        const response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          kriterler
+        );
+        if (response.status === 200) {
+          const data = JSON.parse(response.data.data.dataJson);
+          if (data && data.length > 0 && data[0].BEKLEYENMIKTAR !== undefined) {
+            this.secilenUrunPopup.BEKLEYENMIKTAR = parseFloat(data[0].BEKLEYENMIKTAR || 0);
+          }
+        }
+      } catch (error) {
+        console.error("Bekleyen miktar getirme hatası:", error);
+        // Hata durumunda sessizce devam et, bekleyen miktar 0 kalır
+      }
     },
     async miktarFiyatKaydet() {
       if (this.miktarFiyatForm.MIKTAR <= 0) {
@@ -1672,7 +1728,7 @@ export default {
         0
       );
     },
-    duzenle(urun) {
+    async duzenle(urun) {
       this.secilenUrunPopup = {
         KOD: urun.KOD,
         AD: urun.AD,
@@ -1682,6 +1738,7 @@ export default {
         MF_MIKTAR_YUZDE: urun.MF_MIKTAR_YUZDE || 0,
         MF_MIKTAR: urun.MF_MIKTAR || 0,
         STOKMIKTAR: urun.STOKMIKTAR || 0,
+        BEKLEYENMIKTAR: 0,
       };
       // Eğer REFNUM03 = 1 ise, talep edilen fiyat kullanılmış demektir
       // Bu durumda: OR_FIYAT = talep edilen fiyat, REFNUM02 = orijinal fiyat
@@ -1710,6 +1767,27 @@ export default {
       };
       this.duzenlenecekUrun = urun;
       this.miktarFiyatPopup = true;
+
+      // Bekleyen miktarı getir
+      try {
+        const kriterler = {
+          metin1: urun.KOD,
+          queryKey: "LogoStokKodBekleyenMiktar",
+        };
+        const response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          kriterler
+        );
+        if (response.status === 200) {
+          const data = JSON.parse(response.data.data.dataJson);
+          if (data && data.length > 0 && data[0].BEKLEYENMIKTAR !== undefined) {
+            this.secilenUrunPopup.BEKLEYENMIKTAR = parseFloat(data[0].BEKLEYENMIKTAR || 0);
+          }
+        }
+      } catch (error) {
+        console.error("Bekleyen miktar getirme hatası:", error);
+        // Hata durumunda sessizce devam et, bekleyen miktar 0 kalır
+      }
     },
     urunSil(urun) {
       this.$vs.dialog({
@@ -2016,6 +2094,10 @@ export default {
       this.oncekiEvraklarYukleniyor = true;
       this.oncekiEvraklar = [];
 
+      // Kullanıcı email'ini al
+      const userData = JSON.parse(localStorage.getItem("UserData") || "{}");
+      const userEmail = (userData && userData.email) || "";
+
       // İki sorguyu paralel olarak çalıştır
       const sorgu1 = {
         metin1: "A",
@@ -2045,7 +2127,24 @@ export default {
           
           if (response2.status === 200) {
             const veri2 = JSON.parse(response2.data.data.dataJson);
-            birlesikVeriler = birlesikVeriler.concat(veri2 || []);
+            // logoOzelKodModel "FULL" ise tüm verileri göster, değilse email'e göre filtrele
+            if (this.logoOzelKodModel === "FULL") {
+              // FULL yetkisi varsa tüm ön sipariş evraklarını göster
+              birlesikVeriler = birlesikVeriler.concat(veri2 || []);
+            } else {
+              // OnSatisSiparisleriGetir sorgusundan gelen verileri email'e göre filtrele
+              if (userEmail) {
+                const filtrelenmisVeri2 = (veri2 || []).filter((evrak) => {
+                  const evrakEmail = (evrak.EMAIL || "").trim().toLowerCase();
+                  const kullaniciEmail = userEmail.trim().toLowerCase();
+                  return evrakEmail === kullaniciEmail;
+                });
+                birlesikVeriler = birlesikVeriler.concat(filtrelenmisVeri2);
+              } else {
+                // Email yoksa OnSatisSiparisleriGetir verilerini ekleme
+                // (güvenlik için - email yoksa hiçbir ön sipariş gösterilmez)
+              }
+            }
           }
           
           this.oncekiEvraklar = birlesikVeriler;
@@ -2102,6 +2201,86 @@ export default {
 
     evrakArama() {
       // Arama işlemi filtrelenmisOncekiEvraklar computed property'sinde yapılıyor
+    },
+
+    evrakKullaniciyaAit(evrak) {
+      // Evrakın EMAIL bilgisi ile kullanıcının email'ini karşılaştır
+      if (!evrak.EMAIL || !this.kullaniciEmail) {
+        return false;
+      }
+      const evrakEmail = (evrak.EMAIL || "").trim().toLowerCase();
+      const kullaniciEmail = this.kullaniciEmail.trim().toLowerCase();
+      return evrakEmail === kullaniciEmail;
+    },
+
+    async siparisIptal(evrak) {
+      // Güvenlik kontrolü: Sadece kullanıcının kendi evrağını iptal edebilir
+      if (!this.evrakKullaniciyaAit(evrak)) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Sadece kendi oluşturduğunuz siparişleri iptal edebilirsiniz.",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: "Sipariş İptal",
+        text: `Evrakı silmek istediğinizden eminmisiniz? (Evrak No: ${evrak.EVRAKNO})`,
+        acceptText: "Evet, İptal Et",
+        cancelText: "Hayır, İptal",
+        accept: async () => {
+          this.$vs.loading();
+          try {
+            var kriterler2 = {
+              ModulName: "STOK40",
+              DocNo: evrak.EVRAKNO,
+            };
+            var request = {
+              FunctionName: "d7kRun",
+              MacroName: "D7KSUP007",
+              JsonParams: JSON.stringify(kriterler2),
+              MacroKey: "EvrakSil",
+            };
+            var response0 = await this.$http.post("Com/RunMacroWithAuth", request);
+            var response = JSON.parse(response0.data.data);
+            
+            if (response.result == false) {
+              this.$vs.dialog({
+                color: "danger",
+                title: "Hata",
+                text: response.message,
+                acceptText: "Kapat",
+                accept: null,
+              });
+            } else {
+              // Başarılı - listeyi güncelle
+              this.$vs.notify({
+                title: "Başarılı",
+                text: "Sipariş başarıyla iptal edildi.",
+                color: "success",
+                position: "top-center",
+              });
+              // Listeyi yeniden getir
+              await this.oncekiEvraklariGetir();
+            }
+          } catch (error) {
+            console.error("Sipariş iptal hatası:", error);
+            this.$vs.dialog({
+              color: "danger",
+              title: "Hata",
+              text: "Sipariş iptal edilirken bir hata oluştu.",
+              acceptText: "Kapat",
+              accept: null,
+            });
+          } finally {
+            this.$vs.loading.close();
+          }
+        },
+      });
     },
 
     satirSiparisDetayGoster(evrak) {
