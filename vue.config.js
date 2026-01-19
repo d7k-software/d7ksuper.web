@@ -28,8 +28,7 @@
 //   //   }
 //   // }
 // }
-const path = require("path");
-
+// Varsayılan Vue CLI ayarına çok yakın, sadece temel splitChunks açık
 module.exports = {
   publicPath: "/",
   lintOnSave: false,
@@ -39,11 +38,6 @@ module.exports = {
       splitChunks: {
         chunks: "all",
       },
-    },
-    output: {
-      filename: "js/[name].[hash].js", // Hash kullanılır
-      chunkFilename: "js/[name].[hash].js", // Dinamik chunk'larda da hash kullanılır
-      path: path.resolve(__dirname, "dist"),
     },
   },
 };

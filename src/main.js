@@ -19,6 +19,8 @@ Vue.use(notification, {
 import "material-icons/iconfont/material-icons.css"; //Material Icons
 import "vuesax/dist/vuesax.css"; // Vuesax
 
+// Devextreme CSS'leri geri global olarak yükleniyor
+// Çünkü çok fazla sayfada kullanılıyor ve lazy load performans sorunları yaratıyor
 import "devextreme/dist/css/dx.common.css";
 import "devextreme/dist/css/dx.light.css";
 import { baseURL } from "./productionStatus";
@@ -185,9 +187,18 @@ Vue.component("qr-code", VueQRCodeComponent);
 import { VueHammer } from "vue2-hammer";
 Vue.use(VueHammer);
 
-// PrismJS
-import "prismjs";
-import "prismjs/themes/prism-tomorrow.css";
+// PrismJS - Lazy load edilecek (sadece gerektiğinde yüklenecek)
+// import "prismjs";
+// import "prismjs/themes/prism-tomorrow.css";
+
+// PrismJS lazy load helper
+Vue.prototype.$loadPrismJS = async function() {
+  await Promise.all([
+    import("prismjs"),
+    import("prismjs/themes/prism-tomorrow.css")
+  ]);
+  return window.Prism;
+};
 
 // Feather font icon
 require("./assets/css/iconfont.css");
@@ -196,11 +207,8 @@ import vueCalendar from "vue2-simple-calendar";
 
 Vue.use(vueCalendar);
 
-import * as firebase from "firebase/app";
-import "firebase/messaging";
-import "firebase/firestore";
-import "firebase/analytics";
-
+// Firebase - Lazy load için hazırlık
+// Firebase sadece kullanıcı login olduğunda yüklenecek
 import { metadata } from "core-js/fn/reflect";
 
 // Vue select css
@@ -217,31 +225,86 @@ var firebaseConfig = {
   measurementId: "G-VTWBPXBJWS",
 };
 
-firebase.initializeApp(firebaseConfig);
-firebase.analytics();
+// Firebase lazy initialization
+let firebaseInitialized = false;
+let firebaseInstance = null;
+let analyticsInstance = null;
 
-navigator.serviceWorker
-  .register("../firebase-messaging-sw.js", {
-    scope: "../firebase-cloud-messaging-push-scope",
-  })
-  .then((register) => {
-    const messaging = firebase.messaging();
-    messaging.useServiceWorker(register);
-  })
-  .catch((err) => {
-    // console.log(err);
-  });
+Vue.prototype.$initFirebase = async function() {
+  if (firebaseInitialized) {
+    return firebaseInstance;
+  }
+  
+  const firebase = await import(/* webpackChunkName: "firebase" */ "firebase/app");
+  await Promise.all([
+    import(/* webpackChunkName: "firebase" */ "firebase/messaging"),
+    import(/* webpackChunkName: "firebase" */ "firebase/firestore"),
+    import(/* webpackChunkName: "firebase" */ "firebase/analytics")
+  ]);
+  
+  firebaseInstance = firebase;
+  
+  if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+  }
+  
+  analyticsInstance = firebase.analytics();
+  firebaseInitialized = true;
+  
+  // Service worker'ı kaydet
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker
+      .register("../firebase-messaging-sw.js", {
+        scope: "../firebase-cloud-messaging-push-scope",
+      })
+      .then((register) => {
+        const messaging = firebase.messaging();
+        messaging.useServiceWorker(register);
+      })
+      .catch((err) => {
+        // console.log(err);
+      });
+  }
+  
+  return firebaseInstance;
+};
+
 Vue.config.productionTip = true;
 
-//alias
-Vue.prototype.$analytics = firebase.analytics();
+// Firebase analytics proxy - lazy load için
+Vue.prototype.$analytics = {
+  setUserId: function(userId) {
+    if (analyticsInstance) {
+      analyticsInstance.setUserId(userId);
+    }
+  },
+  setUserProperties: function(properties) {
+    if (analyticsInstance) {
+      analyticsInstance.setUserProperties(properties);
+    }
+  },
+  logEvent: function(eventName, params) {
+    if (analyticsInstance) {
+      analyticsInstance.logEvent(eventName, params);
+    }
+  },
+  setCurrentScreen: function(screenName) {
+    if (analyticsInstance) {
+      analyticsInstance.setCurrentScreen(screenName);
+    }
+  }
+};
 
-Vue.prototype.$logWrite = function (propertyName, meta_data, meta_value) {
+Vue.prototype.$logWrite = async function (propertyName, meta_data, meta_value) {
+  // Firebase'i lazy load et
+  await this.$initFirebase();
+  const firebase = await this.$initFirebase();
+  
   var user = JSON.parse(localStorage.getItem("UserData"));
   this.$analytics.setUserId(user.email);
   this.$analytics.setUserProperties(user);
-  firebase.analytics().setCurrentScreen(page);
-  firebase.analytics().logEvent(propertyName, meta_data, meta_value);
+  this.$analytics.setCurrentScreen(page);
+  this.$analytics.logEvent(propertyName, meta_data, meta_value);
 };
 
 new Vue({

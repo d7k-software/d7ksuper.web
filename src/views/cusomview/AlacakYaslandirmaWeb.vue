@@ -1,93 +1,125 @@
 <template>
   <div class="p-4">
-    <!-- Özel Kod Yoksa Boş Sayfa -->
-    <div v-if="ozelKodYok" class="flex items-center justify-center" style="min-height: 60vh;">
-      <vx-card>
-        <div class="text-center p-8">
-          <h2 class="text-2xl font-bold text-grey mb-4">Özel kod tanımlamanız yapılmamış</h2>
-          <p class="text-grey">Lütfen sistem yöneticinizle iletişime geçin.</p>
-        </div>
-      </vx-card>
-    </div>
-
-    <!-- Normal İçerik -->
-    <div v-else>
-      <!-- Tab Butonları -->
-      <div class="vx-row mb-4">
+    <!-- Başlık ve Son Güncelleme -->
+    <div class="vx-row mb-4" v-if="visibleData.length || dataLoaded">
       <div class="vx-col w-full">
-        <div class="flex flex-wrap gap-2" v-if="secimData && secimData.length > 0">
-          <vs-button
-            v-for="(item, index) in secimData"
-            :key="index"
-            type="border"
-            color="primary"
-            @click="changeChart(item)"
-            class="mb-2"
-            :class="{ 'is-active-tab': selectedGroupData === item.DATA }"
-          >
-            {{ item.DATA }}
-          </vs-button>
-        </div>
-        <div v-else class="text-center p-4">
-          <p>Seçenekler yükleniyor...</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- Chart Title ve Last Updated -->
-    <div class="vx-row mb-4">
-      <div class="vx-col w-full">
-        <vx-card>
-          <div class="flex justify-between items-center">
-            <div>
-              <h3 class="mb-1">{{ chartTitle }}</h3>
-              <p class="text-sm text-grey" v-if="lastUpdatedText">{{ lastUpdatedText }}</p>
+        <div class="card">
+          <div class="vx-row" style="align-items: center;">
+            <div class="vx-col sm:w-3/4 w-full">
+              <p class="subtitle">
+                <span v-if="logoOzelKod && logoOzelKod.toUpperCase() !== 'FULL'">
+                  Kullanıcı Yetkisi: <strong>{{ logoOzelKod }}</strong> (sadece kendi müşterilerini görür)
+                </span>
+                <span v-else>
+                  Kullanıcı Yetkisi: <strong>FULL</strong> (tüm satış temsilcilerini görür)
+                </span>
+              </p>
+              <p class="subtitle" v-if="lastUpdatedText">{{ lastUpdatedText }}</p>
+            </div>
+            <div class="vx-col sm:w-1/4 w-full" style="text-align: right; margin-top: 4px;">
+              <button 
+                class="refresh-btn" 
+                @click="refreshData" 
+                :disabled="isRefreshing"
+                title="Yenile"
+              >
+                <feather-icon 
+                  icon="RefreshCwIcon" 
+                  :svgClasses="['w-4', 'h-4', { 'spinning': isRefreshing }]"
+                ></feather-icon>
+                <span style="margin-left: 6px;">Yenile</span>
+              </button>
             </div>
           </div>
-        </vx-card>
+        </div>
       </div>
     </div>
 
-    <!-- Chart -->
-    <div class="vx-row mb-4" v-if="chartData.series[0] && chartData.series[0].data && chartData.series[0].data.length > 0">
+    <!-- SPECODE Butonları -->
+    <div class="vx-row mb-4" v-if="specodeOptions.length">
       <div class="vx-col w-full">
-        <vx-card title="Alacak Yaşlandırma Grafiği">
-          <div style="text-align: right; margin-bottom: 10px;">
-            <vs-button
-              size="small"
-              color="success"
-              icon-pack="feather"
-              icon="icon-download"
-              @click="downloadChartImage"
-            >
-              PNG İndir
-            </vs-button>
-          </div>
-          <div ref="chartContainer">
-            <vue-apex-charts
-              type="bar"
-              height="350"
-              :options="chartData.chartOptions"
-              :series="chartData.series"
-            />
-          </div>
-        </vx-card>
-      </div>
-    </div>
-    <div class="vx-row mb-4" v-else-if="selectedGroup">
-      <div class="vx-col w-full">
-        <vx-card title="Alacak Yaşlandırma Grafiği">
-          <p class="text-center p-4">Grafik verisi bulunamadı.</p>
-        </vx-card>
+        <div class="specode-container">
+          <button
+            v-for="opt in specodeOptions"
+            :key="opt"
+            class="specode-btn"
+            :class="{ 'specode-btn--active': selectedSpecode === opt }"
+            @click="selectedSpecode = opt"
+          >
+            {{ opt }}
+          </button>
+        </div>
       </div>
     </div>
 
-    <!-- Grid -->
-    <div class="vx-row">
+    <!-- Özet Kutucuklar -->
+    <div class="vx-row mb-4" v-if="visibleData.length">
+      <div class="vx-col md:w-1/3 w-full">
+        <div class="card stat-card stat-card--alacak">
+          <div class="stat-label">Toplam Alacak</div>
+          <div class="stat-value">{{ formatNumber(summary.alacak) }}</div>
+        </div>
+      </div>
+      <div class="vx-col md:w-1/3 w-full">
+        <div class="card stat-card stat-card--borc">
+          <div class="stat-label">Toplam Borç</div>
+          <div class="stat-value">{{ formatNumber(summary.borc) }}</div>
+        </div>
+      </div>
+      <div class="vx-col md:w-1/3 w-full">
+        <div class="card stat-card stat-card--bakiye">
+          <div class="stat-label">Toplam Bakiye</div>
+          <div class="stat-value">{{ formatNumber(summary.bakiye) }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Yaşlandırma Grafikleri (Bar + Donut Yan Yana) -->
+    <div class="vx-row mb-4" v-if="visibleData.length">
+      <div class="vx-col w-full md:w-1/2">
+        <div class="card chart-card" style="height: 410px;">
+          <div class="chart-header">
+            <h3 class="chart-title">Sütun Grafik</h3>
+            <button class="download-btn" @click="downloadChartAsPNG('bar')" title="PNG olarak indir">
+              <feather-icon icon="DownloadIcon" :svgClasses="['w-4', 'h-4']"></feather-icon>
+              <span style="margin-left: 4px;">İndir</span>
+            </button>
+          </div>
+          <vue-apex-charts
+            ref="barChart"
+            type="bar"
+            height="350"
+            :options="chartOptions"
+            :series="chartSeries"
+          />
+        </div>
+      </div>
+      <div class="vx-col w-full md:w-1/2">
+        <div class="card chart-card" style="height: 410px;">
+          <div class="chart-header">
+            <h3 class="chart-title">Yüzde Grafik</h3>
+            <button class="download-btn" @click="downloadChartAsPNG('donut')" title="PNG olarak indir">
+              <feather-icon icon="DownloadIcon" :svgClasses="['w-4', 'h-4']"></feather-icon>
+              <span style="margin-left: 4px;">İndir</span>
+            </button>
+          </div>
+          <vue-apex-charts
+            ref="donutChart"
+            type="donut"
+            height="350"
+            :options="donutOptions"
+            :series="donutSeries"
+          />
+        </div>
+      </div>
+    </div>
+
+    <!-- Detay Tablo -->
+    <div class="vx-row" v-if="visibleData.length">
       <div class="vx-col w-full">
-        <vx-card title="Detaylı Liste">
+        <div class="card table-card">
           <DxDataGrid
-            :data-source="gridData"
+            :data-source="gridRows"
             :show-borders="true"
             :show-row-lines="true"
             :row-alternation-enabled="true"
@@ -95,52 +127,95 @@
             :allow-column-resizing="true"
             :column-auto-width="true"
             :word-wrap-enabled="true"
-            height="500px"
+            height="600px"
           >
-            <DxPaging :page-size="20" />
-            <DxPager
-              :show-page-size-selector="true"
-              :allowed-page-sizes="[10, 20, 50, 100]"
-              :show-info="true"
-            />
-            <DxExport :enabled="true" :allow-export-selected-data="true" />
-            <DxColumnChooser :enabled="true" />
+            <DxSorting mode="multiple" />
+            <DxSearchPanel :visible="true" :width="260" placeholder="Ara..." />
             <DxHeaderFilter :visible="true" />
             <DxFilterRow :visible="true" />
-            <DxColumn data-field="AD" caption="Ad" />
-            <DxColumn data-field="PRICEUNIT" caption="Birim" />
+            <DxColumnChooser :enabled="true" />
+            <DxExport :enabled="true" :allow-export-selected-data="true" />
+
+            <DxPaging :page-size="25" />
+            <DxPager
+              :show-page-size-selector="true"
+              :allowed-page-sizes="[10, 25, 50, 100]"
+              :show-info="true"
+            />
+
+            <DxColumn data-field="SPECODE_SAFE" caption="S.Elemanı" /> 
+            <DxColumn data-field="CARIKOD" caption="Cari Kod" />
+            <DxColumn data-field="CARIAD" caption="Cari Ad" :width="250"/>
+        
             <DxColumn
-              data-field="DD1"
-              caption="Geçmiş"
+              data-field="ALACAKTOPLAM"
+              caption="Alacak Toplam"
               data-type="number"
-              format="#,##0.00"
+              :customize-text="currencyText"
+              alignment="right"
             />
             <DxColumn
-              data-field="DD2"
-              caption="0-15 Gün"
+              data-field="BORCTOPLAM"
+              caption="Borç Toplam"
               data-type="number"
-              format="#,##0.00"
+              :customize-text="currencyText"
+              alignment="right"
             />
             <DxColumn
-              data-field="DD3"
-              caption="15-30 Gün"
+              data-field="BAKIYE"
+              caption="Bakiye"
               data-type="number"
-              format="#,##0.00"
+              :customize-text="currencyText"
+              alignment="right"
             />
-            <DxColumn
-              data-field="DD4"
-              caption="30+ Gün"
-              data-type="number"
-              format="#,##0.00"
-            />
-            <DxColumn
-              data-field="Pbr_Formatted"
-              caption="Para Birimi"
-            />
+
+            <DxColumn data-field="PLUS_0" caption="+ / 0" data-type="number" :customize-text="currencyText" alignment="right" />
+            <DxColumn data-field="D0_14" caption="0/14" data-type="number" :customize-text="currencyText" alignment="right" />
+            <DxColumn data-field="D15_29" caption="15/29" data-type="number" :customize-text="currencyText" alignment="right" />
+            <DxColumn data-field="D30_44" caption="30/44" data-type="number" :customize-text="currencyText" alignment="right" />
+            <DxColumn data-field="D45_59" caption="45/59" data-type="number" :customize-text="currencyText" alignment="right" />
+            <DxColumn data-field="D60_74" caption="60/74" data-type="number" :customize-text="currencyText" alignment="right" />
+            <DxColumn data-field="D75_89" caption="75/89" data-type="number" :customize-text="currencyText" alignment="right" />
+            <DxColumn data-field="D90_104" caption="90/104" data-type="number" :customize-text="currencyText" alignment="right" />
+
+            <DxColumn data-field="D105_119" caption="105/119" data-type="number" :customize-text="currencyText" alignment="right" />
+            <DxColumn data-field="D120_134" caption="120/134" data-type="number" :customize-text="currencyText" alignment="right" />
+            <DxColumn data-field="D135_149" caption="135/149" data-type="number" :customize-text="currencyText" alignment="right" />
+            <DxColumn data-field="D150_164" caption="150/164" data-type="number" :customize-text="currencyText" alignment="right" />
+            <DxColumn data-field="D165_179" caption="165/179" data-type="number" :customize-text="currencyText" alignment="right" />
+            <DxColumn data-field="D180_194" caption="180/194" data-type="number" :customize-text="currencyText" alignment="right" />
+            <DxColumn data-field="D195_209" caption="195/209" data-type="number" :customize-text="currencyText" alignment="right" />
+            <DxColumn data-field="D210_224" caption="210/224" data-type="number" :customize-text="currencyText" alignment="right" />
+            <DxColumn data-field="D225_239" caption="225/239" data-type="number" :customize-text="currencyText" alignment="right" />
+            <DxColumn data-field="D240_254" caption="240/254" data-type="number" :customize-text="currencyText" alignment="right" />
+            <DxColumn data-field="D255_269" caption="255/269" data-type="number" :customize-text="currencyText" alignment="right" />
+            <DxColumn data-field="GRUP" caption="Grup":width="250" />
+                
+            <DxColumn data-field="SON_CALISMA_ZAMANI" caption="Son Çalışma Zamanı" />
+
           </DxDataGrid>
-        </vx-card>
+        </div>
       </div>
     </div>
+
+    <!-- Data yok / yetki yok -->
+    <div
+      class="vx-row"
+      v-if="!visibleData.length && dataLoaded"
+    >
+      <div class="vx-col w-full">
+        <div class="card empty-card">
+          <p class="empty-title">Gösterilecek kayıt bulunamadı</p>
+          <p class="empty-subtitle">
+            <span v-if="ozelKodYok">
+              Kullanıcının Logo özel kodu bulunamadı. Lütfen yetkinizi kontrol ettirin.
+            </span>
+            <span v-else>
+              Filtrelere göre uygun kayıt bulunamadı.
+            </span>
+          </p>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -157,6 +232,8 @@ import {
   DxColumnChooser,
   DxHeaderFilter,
   DxFilterRow,
+  DxSearchPanel,
+  DxSorting,
 } from "devextreme-vue/data-grid";
 
 export default {
@@ -171,256 +248,330 @@ export default {
     DxColumnChooser,
     DxHeaderFilter,
     DxFilterRow,
+    DxSearchPanel,
+    DxSorting,
   },
   data() {
     return {
-      secimData: [],
-      detayData: [],
-      selectedGroup: null,
-      selectedGroupData: null,
-      chartTitle: "",
-      lastUpdatedText: "",
-      gridData: [],
+      // Yeni sorgu bağlanınca filtreleme/parametre için lazım
       logoOzelKod: null,
       ozelKodYok: false,
-      chartData: {
-        series: [
+      borcAlacakData: [],
+      dataLoaded: false,
+      selectedSpecode: "Tümü",
+      lastUpdatedText: "",
+      isRefreshing: false,
+    };
+  },
+  computed: {
+    filteredData() {
+      if (!this.borcAlacakData || !this.borcAlacakData.length) return [];
+
+      // Kullanıcının özel koduna göre filtre
+      if (!this.logoOzelKod || this.logoOzelKod.toUpperCase() === "FULL") {
+        return this.borcAlacakData;
+      }
+
+      const kod = this.logoOzelKod.trim().toUpperCase();
+      return this.borcAlacakData.filter((x) => {
+        const sp = (x.SPECODE || "").trim().toUpperCase();
+        return sp === kod;
+      });
+    },
+    specodeOptions() {
+      if (!this.filteredData.length) return [];
+      const set = new Set();
+      this.filteredData.forEach((x) => {
+        set.add(x.SPECODE || "DIGER");
+      });
+      const list = Array.from(set).sort();
+      // "Tümü" seçeneğini en başa koy
+      return ["Tümü", ...list];
+    },
+    visibleData() {
+      if (!this.filteredData.length) return [];
+      if (!this.selectedSpecode || this.selectedSpecode === "Tümü") {
+        return this.filteredData;
+      }
+      const sel = this.selectedSpecode;
+      return this.filteredData.filter((x) => (x.SPECODE || "DIGER") === sel);
+    },
+    gridRows() {
+      // DevExtreme'de "/" gibi özel karakter içeren key'ler bazen sorun çıkarabiliyor;
+      // bu yüzden grid'de güvenli field isimleri kullanıyoruz.
+      return this.visibleData.map((x) => ({
+        ...x,
+        SPECODE_SAFE: x.SPECODE || "DIGER",
+        PLUS_0: x["+ / 0"] || 0,
+        D0_14: x["0/14"] || 0,
+        D15_29: x["15/29"] || 0,
+        D30_44: x["30/44"] || 0,
+        D45_59: x["45/59"] || 0,
+        D60_74: x["60/74"] || 0,
+        D75_89: x["75/89"] || 0,
+        D90_104: x["90/104"] || 0,
+        D105_119: x["105/119"] || 0,
+        D120_134: x["120/134"] || 0,
+        D135_149: x["135/149"] || 0,
+        D150_164: x["150/164"] || 0,
+        D165_179: x["165/179"] || 0,
+        D180_194: x["180/194"] || 0,
+        D195_209: x["195/209"] || 0,
+        D210_224: x["210/224"] || 0,
+        D225_239: x["225/239"] || 0,
+        D240_254: x["240/254"] || 0,
+        D255_269: x["255/269"] || 0,
+      }));
+    },
+    summary() {
+      return this.visibleData.reduce(
+        (acc, x) => {
+          acc.alacak += x.ALACAKTOPLAM || 0;
+          acc.borc += x.BORCTOPLAM || 0;
+          acc.bakiye += x.BAKIYE || 0;
+          return acc;
+        },
+        { alacak: 0, borc: 0, bakiye: 0 }
+      );
+    },
+    chartSeries() {
+      if (!this.visibleData.length) {
+        return [
           {
             name: "Tutar",
-            data: [],
+            data: [0, 0, 0, 0],
           },
-        ],
-        chartOptions: {
-          chart: {
-            type: "bar",
-            toolbar: {
-              show: false,
+        ];
+      }
+
+      // 4 kategoriye göre toplam hesapla
+      const gecmis = this.visibleData.reduce((sum, row) => sum + Math.abs(row["+ / 0"] || 0), 0);
+      const gun0_15 = this.visibleData.reduce((sum, row) => sum + Math.abs(row["0/14"] || 0), 0);
+      const gun15_30 = this.visibleData.reduce((sum, row) => sum + Math.abs(row["15/29"] || 0), 0);
+      
+      // 30+ gün: 30/44'ten 255/269'a kadar tüm bucket'ları topla
+      const gun30Plus = this.visibleData.reduce((sum, row) => {
+        let total = 0;
+        total += Math.abs(row["30/44"] || 0);
+        total += Math.abs(row["45/59"] || 0);
+        total += Math.abs(row["60/74"] || 0);
+        total += Math.abs(row["75/89"] || 0);
+        total += Math.abs(row["90/104"] || 0);
+        total += Math.abs(row["105/119"] || 0);
+        total += Math.abs(row["120/134"] || 0);
+        total += Math.abs(row["135/149"] || 0);
+        total += Math.abs(row["150/164"] || 0);
+        total += Math.abs(row["165/179"] || 0);
+        total += Math.abs(row["180/194"] || 0);
+        total += Math.abs(row["195/209"] || 0);
+        total += Math.abs(row["210/224"] || 0);
+        total += Math.abs(row["225/239"] || 0);
+        total += Math.abs(row["240/254"] || 0);
+        total += Math.abs(row["255/269"] || 0);
+        return sum + total;
+      }, 0);
+
+      return [
+        {
+          name: "Tutar",
+          data: [gecmis, gun0_15, gun15_30, gun30Plus],
+        },
+      ];
+    },
+    donutSeries() {
+      if (!this.visibleData.length) {
+        return [0, 0, 0, 0];
+      }
+
+      const gecmis = this.visibleData.reduce((sum, row) => sum + Math.abs(row["+ / 0"] || 0), 0);
+      const gun0_15 = this.visibleData.reduce((sum, row) => sum + Math.abs(row["0/14"] || 0), 0);
+      const gun15_30 = this.visibleData.reduce((sum, row) => sum + Math.abs(row["15/29"] || 0), 0);
+      const gun30Plus = this.visibleData.reduce((sum, row) => {
+        let total = 0;
+        total += Math.abs(row["30/44"] || 0);
+        total += Math.abs(row["45/59"] || 0);
+        total += Math.abs(row["60/74"] || 0);
+        total += Math.abs(row["75/89"] || 0);
+        total += Math.abs(row["90/104"] || 0);
+        total += Math.abs(row["105/119"] || 0);
+        total += Math.abs(row["120/134"] || 0);
+        total += Math.abs(row["135/149"] || 0);
+        total += Math.abs(row["150/164"] || 0);
+        total += Math.abs(row["165/179"] || 0);
+        total += Math.abs(row["180/194"] || 0);
+        total += Math.abs(row["195/209"] || 0);
+        total += Math.abs(row["210/224"] || 0);
+        total += Math.abs(row["225/239"] || 0);
+        total += Math.abs(row["240/254"] || 0);
+        total += Math.abs(row["255/269"] || 0);
+        return sum + total;
+      }, 0);
+
+      return [gecmis, gun0_15, gun15_30, gun30Plus];
+    },
+    chartOptions() {
+      return {
+        chart: {
+          type: "bar",
+          toolbar: { show: false },
+          fontFamily: "inherit",
+        },
+        plotOptions: {
+          bar: {
+            horizontal: false,
+            columnWidth: "60%",
+            borderRadius: 6,
+            distributed: true,
+            dataLabels: {
+              position: "top",
             },
           },
-          plotOptions: {
-            bar: {
-              horizontal: false,
-              columnWidth: "55%",
-              endingShape: "rounded",
+        },
+        dataLabels: {
+          enabled: true,
+          formatter: (val) => {
+            if (val === 0) return "";
+            return (Math.abs(val) || 0).toLocaleString("tr-TR", {
+              minimumFractionDigits: 0,
+              maximumFractionDigits: 0,
+            });
+          },
+          offsetY: -20,
+          style: {
+            fontSize: "12px",
+            fontWeight: 600,
+            colors: ["#1f2937"],
+          },
+        },
+        xaxis: {
+          categories: ["Geçmiş", "0-15 Gün", "15-30 Gün", "30+ Gün"],
+          labels: {
+            style: {
+              fontSize: "13px",
+              fontWeight: 500,
             },
           },
-          dataLabels: {
-            enabled: true,
+        },
+        yaxis: {
+          labels: {
+            formatter: (val) =>
+              (Math.abs(val) || 0).toLocaleString("tr-TR", {
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0,
+              }),
             style: {
               fontSize: "12px",
-              fontWeight: "bold",
-              colors: ["#000"],
-            },
-            formatter: function (val) {
-              return val ? val.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "";
             },
           },
-          stroke: {
-            show: true,
-            width: 2,
-            colors: ["transparent"],
-          },
-          xaxis: {
-            categories: ["Geçmiş", "0-15 Gün", "15-30 Gün", "30 Gün Üzeri"],
-          },
-          yaxis: {
-            title: {
-              text: "Tutar",
-            },
-            labels: {
-              formatter: function (val) {
-                return val.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-              },
+          title: {
+            text: "Tutar",
+            style: {
+              fontSize: "13px",
+              fontWeight: 600,
             },
           },
-          fill: {
-            opacity: 1,
+        },
+        tooltip: {
+          y: {
+            formatter: (val) =>
+              (Math.abs(val) || 0).toLocaleString("tr-TR", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              }) + " ₺",
           },
-          colors: ["#03BDAD", "#FEBE2A", "#C15146", "#0277BD"],
-          tooltip: {
-            y: {
-              formatter: function (val) {
-                return val.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        },
+        colors: ["#dc2626", "#f59e0b", "#3b82f6", "#10b981"],
+        legend: {
+          show: false,
+        },
+        grid: {
+          borderColor: "#e5e7eb",
+          strokeDashArray: 4,
+        },
+      };
+    },
+    donutOptions() {
+      return {
+        labels: ["Geçmiş", "0-15 Gün", "15-30 Gün", "30+ Gün"],
+        colors: ["#dc2626", "#f59e0b", "#3b82f6", "#10b981"],
+        legend: {
+          position: "bottom",
+          fontSize: "13px",
+          markers: {
+            width: 10,
+            height: 10,
+            radius: 12,
+          },
+        },
+        dataLabels: {
+          enabled: true,
+          formatter: (val, opts) => {
+            const seriesIndex = opts.seriesIndex;
+            const seriesValue = opts.w.globals.series[seriesIndex];
+            const amount = Math.abs(seriesValue || 0);
+            const formattedAmount = amount.toLocaleString("tr-TR", {
+              minimumFractionDigits: 0,
+              maximumFractionDigits: 0,
+            });
+            return `${val.toFixed(1)}% (${formattedAmount} ₺)`;
+          },
+          style: {
+            fontSize: "11px",
+            fontWeight: 600,
+          },
+          dropShadow: {
+            enabled: false,
+          },
+        },
+        theme: {
+          mode: "light",
+        },
+        plotOptions: {
+          pie: {
+            dataLabels: {
+              style: {
+                colors: ["#000000"],
               },
             },
           },
         },
-      },
-    };
+        tooltip: {
+          y: {
+            formatter: (val) =>
+              (Math.abs(val) || 0).toLocaleString("tr-TR", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              }) + " ₺",
+          },
+        },
+        stroke: {
+          colors: ["#ffffff"],
+        },
+      };
+    },
   },
   async mounted() {
-    await this.initializeData();
+    await this.checkLogoOzelKod();
+    await this.loadBorcAlacakYaslandirma();
   },
   methods: {
-    async initializeData() {
-      try {
-        this.$vs.loading();
-        
-        // Önce kullanıcının özel kodunu kontrol et
-        await this.checkLogoOzelKod();
-        
-        // Eğer özel kod yoksa sayfayı boş göster ve data çekme
-        if (!this.logoOzelKod || this.logoOzelKod.trim() === '') {
-          this.$vs.loading.close();
-          this.ozelKodYok = true;
-          return;
-        }
-        
-        // Özel kod varsa normal içeriği göster
-        this.ozelKodYok = false;
-        
-        // Seçenekleri getir
-        await this.getAlacakYaslandirmaSecenekleri();
-        
-        // Özel koda göre seçenekleri filtrele
-        this.filterSecimDataByOzelKod();
-        
-        // Detay verileri getir
-        await this.getAlacakYaslandirmaData();
-        
-        // İlk seçeneği seç
-        if (this.secimData && this.secimData.length > 0) {
-          console.log("İlk seçenek seçiliyor:", this.secimData[0]);
-          this.changeChart(this.secimData[0]);
-        } else {
-          console.log("secimData boş, chart seçilemedi");
-        }
-      } catch (error) {
-        console.error("Initialize error:", error);
-        this.$vs.notify({
-          title: "Hata",
-          text: "Sayfa yüklenirken bir hata oluştu. Lütfen sayfayı yenileyin.",
-          color: "danger",
-          position: "top-center"
-        });
-      } finally {
-        this.$vs.loading.close();
-      }
-    },
-    async getAlacakYaslandirmaData() {
-      try {
-        const request = {
-          queryKey: "AlacakYaslandirmaKlasikDataGetir",
-        };
-
-        const response = await this.$http.post(
-          "v1/Dynamic/GetQueryReplaceData",
-          request
-        );
-
-        if (response.status == 200) {
-          const dataJson = JSON.parse(response.data.data.dataJson);
-          console.log("AlacakYaslandirmaKlasikDataGetir Response:", dataJson);
-          console.log("AlacakYaslandirmaKlasikDataGetir Data Count:", dataJson ? dataJson.length : 0);
-          
-          if (!dataJson || !Array.isArray(dataJson)) {
-            console.error("AlacakYaslandirmaKlasikDataGetir: dataJson array değil veya null");
-            this.detayData = [];
-            return;
-          }
-          
-          // DD alanlarını kopyala
-          this.detayData = dataJson.map((item) => ({
-            ...item,
-            DD1: item.D1 || 0,
-            DD2: item.D2 || 0,
-            DD3: item.D3 || 0,
-            DD4: item.D4 || 0,
-            DD5: item.D5 || 0,
-            DD6: item.D6 || 0,
-            DD7: item.D7 || 0,
-            DD8: item.D8 || 0,
-            DD9: item.D9 || 0,
-            DD10: item.D10 || 0,
-            DD11: item.D11 || 0,
-            DD12: item.D12 || 0,
-          }));
-          
-          console.log("detayData yüklendi, count:", this.detayData.length);
-
-          // Son güncelleme zamanını hesapla
-          if (this.detayData.length > 0) {
-            const firstItem = this.detayData[0];
-            if (firstItem.SON_CALISMA_ZAMANI) {
-              const dt = firstItem.SON_CALISMA_ZAMANI;
-              const gun = parseInt(dt.substring(0, 2));
-              const ay = parseInt(dt.substring(3, 5));
-              const yil = parseInt(dt.substring(6, 10));
-              const saat = parseInt(dt.substring(11, 13));
-              const dakika = parseInt(dt.substring(14, 16));
-
-              const dtt = new Date(yil, ay - 1, gun, saat, dakika, 0, 0);
-              const ts = new Date() - dtt;
-              const hours = Math.floor(ts / (1000 * 60 * 60));
-
-              this.lastUpdatedText = `En son ${hours} saat önce güncellendi`;
-            }
-          }
-        }
-      } catch (error) {
-        console.error("AlacakYaslandirmaKlasikDataGetir Error:", error);
-        if (error.response) {
-          console.error("Error Response:", error.response.data);
-        }
-        this.$vs.notify({
-          title: "Hata",
-          text: "Alacak yaşlandırma verileri yüklenemedi. Lütfen tekrar deneyin.",
-          color: "danger",
-          position: "top-center"
-        });
-      }
-    },
-    async getAlacakYaslandirmaSecenekleri() {
-      try {
-        const request = {
-          queryKey: "AlacakYaslandirmaKlasikSecenekleriGetir",
-        };
-
-        const response = await this.$http.post(
-          "v1/Dynamic/GetQueryReplaceData",
-          request
-        );
-
-        if (response.status == 200) {
-          const dataJson = JSON.parse(response.data.data.dataJson);
-          console.log("AlacakYaslandirmaKlasikSecenekleriGetir Response:", dataJson);
-          console.log("AlacakYaslandirmaKlasikSecenekleriGetir Data Count:", dataJson ? dataJson.length : 0);
-          this.secimData = dataJson || [];
-          console.log("secimData yüklendi, count:", this.secimData.length);
-        }
-      } catch (error) {
-        console.error("AlacakYaslandirmaKlasikSecenekleriGetir Error:", error);
-        if (error.response) {
-          console.error("Error Response:", error.response.data);
-        }
-        this.$vs.notify({
-          title: "Hata",
-          text: "Seçenekler yüklenemedi. Lütfen tekrar deneyin.",
-          color: "danger",
-          position: "top-center"
-        });
-      }
-    },
     async checkLogoOzelKod() {
       try {
-        // localStorage'dan kullanıcı email'ini al
         const userData = localStorage.getItem("UserData");
         if (!userData) {
-          console.log("checkLogoOzelKod: UserData bulunamadı");
           this.logoOzelKod = null;
+          this.ozelKodYok = true;
           return;
         }
 
         const user = JSON.parse(userData);
         const userEmail = user.email;
-
         if (!userEmail) {
-          console.log("checkLogoOzelKod: userEmail bulunamadı");
           this.logoOzelKod = null;
+          this.ozelKodYok = true;
           return;
         }
 
-        // LogoEmailOzelKodGetir sorgusuna email'i metin1 olarak gönder
         const kriterler = {
           metin1: userEmail,
           queryKey: "LogoEmailOzelKodGetir",
@@ -433,177 +584,254 @@ export default {
 
         if (response.status === 200) {
           const sonuc = JSON.parse(response.data.data.dataJson);
-          
-          // Eğer cevap gelmediyse, boşsa veya OZELKOD yoksa/boşsa null olarak ayarla
-          if (!sonuc || sonuc.length === 0 || !sonuc[0] || !sonuc[0].OZELKOD || sonuc[0].OZELKOD.trim() === '') {
-            console.log("checkLogoOzelKod: OZELKOD bulunamadı veya boş");
+          const ozelKod =
+            sonuc && sonuc[0] && sonuc[0].OZELKOD ? String(sonuc[0].OZELKOD) : "";
+
+          if (!ozelKod || ozelKod.trim() === "") {
             this.logoOzelKod = null;
+            this.ozelKodYok = true;
           } else {
-            // OZELKOD değerini kaydet
-            this.logoOzelKod = sonuc[0].OZELKOD.trim();
-            console.log("checkLogoOzelKod: OZELKOD bulundu:", this.logoOzelKod);
+            this.logoOzelKod = ozelKod.trim();
+            this.ozelKodYok = false;
           }
         } else {
           this.logoOzelKod = null;
+          this.ozelKodYok = true;
         }
       } catch (error) {
+        // UI boş olduğu için notify basmıyoruz; sadece state'i set ediyoruz
+        // eslint-disable-next-line no-console
         console.error("Logo özel kod kontrolü hatası:", error);
         this.logoOzelKod = null;
+        this.ozelKodYok = true;
       }
     },
-    filterSecimDataByOzelKod() {
-      // Eğer özel kod yoksa veya "FULL" ise tüm seçenekleri göster
-      if (!this.logoOzelKod || this.logoOzelKod.toUpperCase() === "FULL") {
-        console.log("filterSecimDataByOzelKod: FULL yetkisi veya özel kod yok, tüm seçenekler gösteriliyor");
-        return;
-      }
-
-      // Özel koda göre filtrele - DATA alanında özel kod ile başlayanları göster
-      // Örnek: "FATİH G. - TL" gibi DATA değerlerinde "FATİH G." ile başlayanları filtrele
-      const originalData = [...this.secimData];
-      this.secimData = this.secimData.filter((item) => {
-        if (!item.DATA) return false;
-        // DATA alanı özel kod ile başlıyor mu kontrol et
-        const startsWithOzelKod = item.DATA.trim().startsWith(this.logoOzelKod);
-        return startsWithOzelKod;
-      });
-
-      console.log("filterSecimDataByOzelKod: Filtreleme yapıldı");
-      console.log("filterSecimDataByOzelKod: Özel Kod:", this.logoOzelKod);
-      console.log("filterSecimDataByOzelKod: Orijinal count:", originalData.length);
-      console.log("filterSecimDataByOzelKod: Filtrelenmiş count:", this.secimData.length);
-      console.log("filterSecimDataByOzelKod: Filtrelenmiş DATA'lar:", this.secimData.map(s => s.DATA));
-    },
-    changeChart(groupData) {
-      if (!groupData) {
-        console.log("changeChart: groupData yok");
-        return;
-      }
-      
-      // Önce selectedGroupData'yı güncelle - bu buton görünümünü değiştirecek
-      this.selectedGroupData = groupData.DATA;
-      
-      if (!this.detayData || this.detayData.length === 0) {
-        console.log("changeChart: detayData yok veya boş");
-        this.selectedGroup = groupData;
-        this.chartTitle = groupData.DATA + " - Veri yükleniyor...";
-        return;
-      }
-
-      this.selectedGroup = groupData;
-      console.log("changeChart: selectedGroupData güncellendi:", this.selectedGroupData, "groupData.DATA:", groupData.DATA);
-      console.log("changeChart: Tüm secimData:", this.secimData.map(s => s.DATA));
-
-      // Seçilen gruba göre filtrele
-      const filteredData = this.detayData.filter((x) => x.GRUP === groupData.DATA);
-      console.log("changeChart: filteredData length:", filteredData.length, "GRUP:", groupData.DATA);
-
-      if (filteredData.length === 0) {
-        this.gridData = [];
-        this.chartData.series[0].data = [0, 0, 0, 0];
-        this.chartTitle = groupData.DATA + " - Veri bulunamadı";
-        return;
-      }
-
-      // Grid data
-      this.gridData = filteredData
-        .sort((a, b) => (a.AD + a.PRICEUNIT).localeCompare(b.AD + b.PRICEUNIT))
-        .map((item) => ({ ...item }));
-
-      // Toplam tutarları hesapla
-      const toplam = filteredData.reduce(
-        (sum, item) =>
-          sum +
-          (item.DD1 || 0) +
-          (item.DD2 || 0) +
-          (item.DD3 || 0) +
-          (item.DD4 || 0) +
-          (item.DD5 || 0) +
-          (item.DD6 || 0) +
-          (item.DD7 || 0) +
-          (item.DD8 || 0) +
-          (item.DD9 || 0) +
-          (item.DD10 || 0) +
-          (item.DD11 || 0) +
-          (item.DD12 || 0),
-        0
-      );
-
-      const paraBirimi = (filteredData[0] && filteredData[0].Pbr_Formatted && filteredData[0].Pbr_Formatted.trim()) || "₺";
-
-      // Chart title
-      this.chartTitle = `${groupData.DATA} - ${toplam.toLocaleString("tr-TR", {
+    formatNumber(val) {
+      const num = Number(val) || 0;
+      return num.toLocaleString("tr-TR", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
-      })} ${paraBirimi}`;
-
-      // Chart data - 4 kategori
-      const gecmis = filteredData.reduce((sum, item) => sum + (item.DD1 || 0), 0);
-      const gün0_15 = filteredData.reduce(
-        (sum, item) => sum + (item.DD2 || 0) + (item.DD3 || 0),
-        0
-      );
-      const gün15_30 = filteredData.reduce(
-        (sum, item) => sum + (item.DD4 || 0) + (item.DD5 || 0),
-        0
-      );
-      const gün30Plus = filteredData.reduce(
-        (sum, item) =>
-          sum +
-          (item.DD6 || 0) +
-          (item.DD7 || 0) +
-          (item.DD8 || 0) +
-          (item.DD9 || 0) +
-          (item.DD10 || 0) +
-          (item.DD11 || 0) +
-          (item.DD12 || 0),
-        0
-      );
-
-      // Chart serisini güncelle - Vue reaktivitesi için
-      this.$set(this.chartData.series[0], 'data', [gecmis, gün0_15, gün15_30, gün30Plus]);
-      console.log("Chart data güncellendi:", [gecmis, gün0_15, gün15_30, gün30Plus]);
+      });
     },
-    async downloadChartImage() {
-      const el = this.$refs.chartContainer;
-      if (!el) {
-        this.$vs.notify({
-          title: "Uyarı",
-          text: "Grafik bulunamadı.",
-          color: "warning",
-          position: "top-center",
-        });
-        return;
-      }
-
+    currencyText(cellInfo) {
+      return this.formatNumber(cellInfo.value);
+    },
+    async loadBorcAlacakYaslandirma() {
       try {
+        const request = {
+          queryKey: "BorcAlacakYaslandirmaLogo",
+          // logoOzelKod ileride parametre olarak kullanılacaksa buradan ekleyebiliriz
+          // örn: metin1: this.logoOzelKod,
+        };
+
+        const response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          request
+        );
+
+        if (response.status === 200) {
+          const dataJson = JSON.parse(response.data.data.dataJson || "[]");
+          this.borcAlacakData = Array.isArray(dataJson) ? dataJson : []; 
+
+          // Son çalışma zamanını göster (ilk kayıt üzerinden)
+          if (this.borcAlacakData.length && this.borcAlacakData[0].SON_CALISMA_ZAMANI) {
+            const dt = this.borcAlacakData[0].SON_CALISMA_ZAMANI;
+            this.lastUpdatedText = `Çalışma zamanı: ${dt}`;
+          }
+        } else {
+          // eslint-disable-next-line no-console
+          console.error("BorcAlacakYaslandirmaYeni beklenmeyen status:", response.status);
+        }
+      } catch (error) {
+        // eslint-disable-next-line no-console
+        console.error("BorcAlacakYaslandirmaYeni Error:", error);
+      } finally {
+        this.dataLoaded = true;
+        this.isRefreshing = false;
+      }
+    },
+    async refreshData() {
+      this.isRefreshing = true;
+      this.dataLoaded = false;
+      await this.loadBorcAlacakYaslandirma();
+    },
+    async downloadChartAsPNG(chartType) {
+      try {
+        await this.$nextTick();
+        const chartRef = chartType === "bar" ? this.$refs.barChart : this.$refs.donutChart;
+        
+        if (!chartRef) {
+          this.$vs.notify({
+            title: "Uyarı",
+            text: "Grafik bulunamadı.",
+            color: "warning",
+            position: "top-center",
+          });
+          return;
+        }
+
         this.$vs.loading();
-        const canvas = await html2canvas(el, {
-          scale: 2,
-          useCORS: true,
-          backgroundColor: "#ffffff",
-        });
-        const link = document.createElement("a");
-        const fileName = `alacak_yaslandirma_${this.selectedGroupData || 'grafik'}_${new Date().getTime()}.png`;
-        link.href = canvas.toDataURL("image/png");
-        link.download = fileName;
-        link.click();
-        this.$vs.notify({
-          title: "Başarılı",
-          text: "Grafik PNG olarak indirildi.",
-          color: "success",
-          position: "top-center",
-        });
-      } catch (e) {
-        console.error("Grafik PNG indirilirken hata:", e);
+        
+        // Önce ApexCharts'ın kendi export metodunu dene
+        let chart = null;
+        if (chartRef.chart) {
+          chart = chartRef.chart;
+        } else if (chartRef.$apexcharts) {
+          chart = chartRef.$apexcharts;
+        } else if (chartRef.$chart) {
+          chart = chartRef.$chart;
+        } else if (chartRef.$el && chartRef.$el.querySelector) {
+          // vue-apex-charts component'inin DOM elementini al
+          const chartElement = chartRef.$el;
+          if (chartElement) {
+            // Donut grafik için yazı renklerini siyah yap
+            let textElements = [];
+            if (chartType === "donut") {
+              textElements = chartElement.querySelectorAll("text");
+              textElements.forEach((text) => {
+                const originalFill = text.getAttribute("fill");
+                text.setAttribute("data-original-fill", originalFill || "");
+                text.setAttribute("fill", "#000000");
+                text.style.fill = "#000000";
+              });
+            }
+            
+            // html2canvas ile export et
+            const canvas = await html2canvas(chartElement, {
+              scale: 2,
+              useCORS: true,
+              backgroundColor: "#ffffff",
+            });
+            
+            // Renkleri geri yükle
+            if (chartType === "donut") {
+              textElements.forEach((text) => {
+                const originalFill = text.getAttribute("data-original-fill");
+                if (originalFill) {
+                  text.setAttribute("fill", originalFill);
+                  text.style.fill = originalFill;
+                }
+              });
+            }
+            
+            const link = document.createElement("a");
+            link.href = canvas.toDataURL("image/png");
+            link.download = `yaslandirma_${chartType}_grafik_${new Date().getTime()}.png`;
+            link.click();
+            this.$vs.loading.close();
+            this.$vs.notify({
+              title: "Başarılı",
+              text: "Grafik PNG olarak indirildi.",
+              color: "success",
+              position: "top-center",
+            });
+            return;
+          }
+        }
+        
+        // Eğer chart instance bulunduysa ApexCharts'ın dataURI metodunu kullan
+        if (chart && typeof chart.dataURI === "function") {
+          // Donut grafik için yazı renklerini siyah yap
+          if (chartType === "donut" && chart.w && chart.w.globals) {
+            // Chart'taki tüm text elementlerini siyah yap
+            const svgElement = chart.w.globals.dom.baseEl;
+            if (svgElement) {
+              const textElements = svgElement.querySelectorAll("text");
+              textElements.forEach((text) => {
+                const originalFill = text.getAttribute("fill");
+                text.setAttribute("data-original-fill", originalFill || "");
+                text.setAttribute("fill", "#000000");
+              });
+            }
+          }
+          
+          const dataURI = await chart.dataURI();
+          
+          // Renkleri geri yükle
+          if (chartType === "donut" && chart.w && chart.w.globals) {
+            const svgElement = chart.w.globals.dom.baseEl;
+            if (svgElement) {
+              const textElements = svgElement.querySelectorAll("text");
+              textElements.forEach((text) => {
+                const originalFill = text.getAttribute("data-original-fill");
+                if (originalFill) {
+                  text.setAttribute("fill", originalFill);
+                }
+              });
+            }
+          }
+          
+          const link = document.createElement("a");
+          link.href = dataURI.imgURI;
+          link.download = `yaslandirma_${chartType}_grafik_${new Date().getTime()}.png`;
+          link.click();
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Başarılı",
+            text: "Grafik PNG olarak indirildi.",
+            color: "success",
+            position: "top-center",
+          });
+          return;
+        }
+        
+        // Son çare: html2canvas ile chart container'ı export et
+        const chartContainer = chartRef.$el || chartRef;
+        if (chartContainer) {
+          // Donut grafik için yazı renklerini siyah yap
+          let textElements = [];
+          if (chartType === "donut") {
+            textElements = chartContainer.querySelectorAll("text");
+            textElements.forEach((text) => {
+              const originalFill = text.getAttribute("fill");
+              text.setAttribute("data-original-fill", originalFill || "");
+              text.setAttribute("fill", "#000000");
+              text.style.fill = "#000000";
+            });
+          }
+          
+          const canvas = await html2canvas(chartContainer, {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: "#ffffff",
+          });
+          
+          // Renkleri geri yükle
+          if (chartType === "donut") {
+            textElements.forEach((text) => {
+              const originalFill = text.getAttribute("data-original-fill");
+              if (originalFill) {
+                text.setAttribute("fill", originalFill);
+                text.style.fill = originalFill;
+              }
+            });
+          }
+          
+          const link = document.createElement("a");
+          link.href = canvas.toDataURL("image/png");
+          link.download = `yaslandirma_${chartType}_grafik_${new Date().getTime()}.png`;
+          link.click();
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Başarılı",
+            text: "Grafik PNG olarak indirildi.",
+            color: "success",
+            position: "top-center",
+          });
+          return;
+        }
+        
+        throw new Error("Grafik instance veya element bulunamadı");
+      } catch (error) {
+        // eslint-disable-next-line no-console
+        console.error("Grafik PNG indirilirken hata:", error);
+        this.$vs.loading.close();
         this.$vs.notify({
           title: "Hata",
-          text: "Grafik PNG oluşturulurken bir hata oluştu.",
+          text: "Grafik PNG oluşturulurken bir hata oluştu: " + (error.message || error),
           color: "danger",
           position: "top-center",
         });
-      } finally {
-        this.$vs.loading.close();
       }
     },
   },
@@ -611,17 +839,198 @@ export default {
 </script>
 
 <style scoped>
-.gap-2 {
-  gap: 0.5rem;
+.card {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  padding: 16px 20px;
 }
 
-.is-active-tab {
-  background: rgba(var(--vs-primary), 1) !important;
-  color: #fff !important;
-  border-color: rgba(var(--vs-primary), 1) !important;
+.refresh-btn {
+  background: #3b82f6;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.2s ease;
 }
 
-.is-active-tab:hover {
-  background: rgba(var(--vs-primary), 0.9) !important;
+.refresh-btn:hover:not(:disabled) {
+  background: #2563eb;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3);
+}
+
+.refresh-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.refresh-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.refresh-btn .spinning {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.subtitle {
+  font-size: 13px;
+  color: #6b7280;
+  margin: 0;
+  text-align: left;
+}
+
+.specode-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.specode-btn {
+  border-radius: 999px;
+  border: 1px solid #d1d5db;
+  padding: 6px 14px;
+  font-size: 13px;
+  background: #fff;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.specode-btn:hover {
+  border-color: #3b82f6;
+  color: #1d4ed8;
+}
+
+.specode-btn--active {
+  background: #3b82f6;
+  color: #fff;
+  border-color: #3b82f6;
+}
+
+.stat-card {
+  text-align: center;
+}
+
+.stat-label {
+  font-size: 13px;
+  color: #6b7280;
+  margin-bottom: 4px;
+}
+
+.stat-value {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.stat-card--alacak .stat-value {
+  color: #16a34a;
+}
+
+.stat-card--borc .stat-value {
+  color: #dc2626;
+}
+
+.stat-card--bakiye .stat-value {
+  color: #2563eb;
+}
+
+.table-card {
+  padding: 12px;
+}
+
+.chart-card {
+  padding: 12px 16px;
+}
+
+.chart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.chart-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #374151;
+  margin: 0;
+}
+
+.download-btn {
+  background: #3b82f6;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  transition: all 0.2s ease;
+}
+
+.download-btn:hover {
+  background: #2563eb;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3);
+}
+
+.download-btn:active {
+  transform: translateY(0);
+}
+
+
+.empty-card {
+  text-align: center;
+}
+
+.empty-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.empty-subtitle {
+  font-size: 13px;
+  color: #6b7280;
+}
+
+/* Donut grafik yazılarını siyah yap */
+.chart-card >>> .apexcharts-datalabel {
+  fill: #000000 !important;
+  color: #000000 !important;
+}
+
+.chart-card >>> .apexcharts-datalabel text {
+  fill: #000000 !important;
+  color: #000000 !important;
+}
+
+.chart-card >>> .apexcharts-datalabels text {
+  fill: #000000 !important;
+  color: #000000 !important;
+}
+
+.chart-card >>> .apexcharts-pie-label {
+  fill: #000000 !important;
+  color: #000000 !important;
 }
 </style>

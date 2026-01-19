@@ -15,8 +15,7 @@
 
 <script>
 import { version } from "../package.json";
-import * as firebase from "firebase/app";
-import "firebase/messaging";
+// Firebase artık lazy load edilecek - main.js'den $initFirebase kullanılacak
 import themeConfig from "@/../themeConfig.js";
 import deMessages from "devextreme/localization/messages/tr.json";
 import ruMessages from "devextreme/localization/messages/en.json";
@@ -29,8 +28,10 @@ import "bootstrap-vue/dist/bootstrap-vue.css";
 
 export default {
   metaInfo: {
-    changed(metaInfo) {
-      firebase.analytics().logEvent("sayfa", "sayfaAdi", metaInfo.title);
+    async changed(metaInfo) {
+      // Firebase lazy load
+      await this.$initFirebase();
+      this.$analytics.logEvent("sayfa", { sayfaAdi: metaInfo.title });
     },
   },
   directives: {
@@ -39,7 +40,7 @@ export default {
   data() {
     return {
       vueAppClasses: [],
-      messaging: firebase.messaging(),
+      messaging: null, // Lazy load edilecek
     };
   },
   watch: {
@@ -178,12 +179,16 @@ export default {
     // Then we set the value in the --vh custom property to the root of the document
     document.documentElement.style.setProperty("--vh", `${vh}px`);
 
-    var user = JSON.parse(localStorage.getItem("UserData"));
+    var user = JSON.parse(localStorage.getItem("UserData")) || {};
     if (user && user.email) {
-      this.$analytics.setUserId(user.email);
+      // Firebase'i kullanıcı login olduğunda yükle
+      this.$initFirebase().then(() => {
+        this.$analytics.setUserId(user.email);
+        this.$analytics.setUserProperties(user);
+        // Messaging'i başlat
+        this.initFirebaseMessaging();
+      });
     }
-
-    this.$analytics.setUserProperties(user);
 
     if (isMobile) {
       if (isAndroid)
@@ -193,7 +198,7 @@ export default {
           "https://apps.apple.com/tr/app/d7ksuper/id1528409473?l=tr";
     } else {
     }
-    if (user.email != "becoca_25@hotmail.com") {
+    if (user && user.email && user.email != "becoca_25@hotmail.com") {
       var token = localStorage.getItem("UserToken");
       if (token != null) {
         var customerJson = await this.$http.get("v1/User/GetUserInfo");
@@ -216,52 +221,147 @@ export default {
     loadMessages(deMessages);
     locale("tr");
 
-    firebase
-      .messaging()
-      .requestPermission()
-      .then(() => {
-        return firebase
-          .messaging()
-          .getToken()
-          .then((token) => {
-            localStorage.setItem("NotifiToken", token);
-
-            var userData = localStorage.getItem("UserData");
-            if (userData != null)
-              this.$http.get("v1/User/TokenRegisterWeb?regToken=" + token);
-
-            fetch(
-              "https://iid.googleapis.com/iid/v1/" +
-                token +
-                "/rel/topics/general",
-              {
-                method: "POST",
-                headers: new Headers({
-                  Authorization:
-                    "key=AAAA2RQPIqw:APA91bHmKTHP2o_IoJYBwN_XWYmgmtEQ5ESucvM7QFKPKDp675OD9Ncgo-zxiXuC5Z_c2pWcjucjWsVC4euzZzr9UbTNY_enNcPgVaZmDnF5ApQmNcKgNGWNscx7ReD1jc-WCCKL4OEo",
-                }),
-              }
-            )
-              .then((response) => {
-                if (response.status < 200 || response.status >= 400) {
-                  // throw (
-                  //   "Error subscribing to topic: " +
-                  //   response.status +
-                  //   " - " +
-                  //   response.text()
-                  // );
-                }
-              })
-              .catch((error) => {
-                // console.error(error);
-              });
-          })
-          .catch((err) => {
-            // console.log("Error", err);
-          });
-      });
-
+    // Firebase messaging sadece kullanıcı login olduğunda yüklenecek
+    // mounted() içinde user kontrolü ile çalışacak
     this.receiveMessage();
+  },
+  methods: {
+    handleVisibilityChange() {
+      if (document.hidden) {
+        const route = {
+          event: 2,
+          path: this.$route.params.paramsId
+            ? this.$route.params.paramsId
+            : this.$route.name,
+        };
+        this.$store.dispatch("signalRStore/updateCurrentLocation", route);
+      } else {
+        // console.log("Sekme veya pencere ön planda.");
+        const route = {
+          event: 1,
+          path: this.$route.params.paramsId
+            ? this.$route.params.paramsId
+            : this.$route.name,
+        };
+        this.$store.dispatch("signalRStore/updateCurrentLocation", route);
+      }
+    },
+    async manageTraceID() {
+      if (logger) {
+        await this.$store.dispatch("signalRStore/getTraceId");
+        let traceID = localStorage.getItem("traceID");
+        const route = {
+          event: 1,
+          path: this.$route.params.paramsId
+            ? this.$route.params.paramsId
+            : this.$route.name,
+        };
+        this.$store.dispatch("signalRStore/updateCurrentLocation", route);
+      }
+    },
+    onResize() {
+      const element = document.querySelector(".vx-navbar");
+      if (element) {
+        const height = element.offsetHeight;
+        this.$store.commit("horizontalNavStore/setNavbarHeight", height);
+      }
+    },
+    receiveMessage() {
+      // try {
+      //   this.messaging.onMessage(payload => {
+      //     var notification = payload.notification;
+      //     this.$vs.notify({
+      //       time: 4000,
+      //       title: notification.title,
+      //       text: notification.body,
+      //       color: "success",
+      //       position: "top-right",
+      //       icon: "mail"
+      //     });
+      //   });
+      // } catch (e) {}
+    },
+    toggleClassInBody(className) {
+      if (className === "dark") {
+        if (document.body.className.match("theme-semi-dark"))
+          document.body.classList.remove("theme-semi-dark");
+        document.body.classList.add("theme-dark");
+      } else if (className === "semi-dark") {
+        if (document.body.className.match("theme-dark"))
+          document.body.classList.remove("theme-dark");
+        document.body.classList.add("theme-semi-dark");
+      } else {
+        if (document.body.className.match("theme-dark"))
+          document.body.classList.remove("theme-dark");
+        if (document.body.className.match("theme-semi-dark"))
+          document.body.classList.remove("theme-semi-dark");
+      }
+    },
+    setAppClasses(classesStr) {
+      this.vueAppClasses.push(classesStr);
+    },
+    handleWindowResize() {
+      this.$store.commit("UPDATE_WINDOW_WIDTH", window.innerWidth);
+
+      document.documentElement.style.setProperty(
+        "--vh",
+        `${window.innerHeight * 0.01}px`
+      );
+    },
+    handleScroll() {
+      this.$store.commit("UPDATE_WINDOW_SCROLL_Y", window.scrollY);
+    },
+    async initFirebaseMessaging() {
+      // Kullanıcı login olduğunda Firebase'i başlat
+      const userData = localStorage.getItem("UserData");
+      if (!userData) return;
+      
+      try {
+        await this.$initFirebase();
+        const firebase = await this.$initFirebase();
+        const { default: messaging } = await import("firebase/messaging");
+        
+        messaging()
+          .requestPermission()
+          .then(() => {
+            return messaging()
+              .getToken()
+              .then((token) => {
+                localStorage.setItem("NotifiToken", token);
+                
+                var userData = localStorage.getItem("UserData");
+                if (userData != null)
+                  this.$http.get("v1/User/TokenRegisterWeb?regToken=" + token);
+
+                fetch(
+                  "https://iid.googleapis.com/iid/v1/" +
+                    token +
+                    "/rel/topics/general",
+                  {
+                    method: "POST",
+                    headers: new Headers({
+                      Authorization:
+                        "key=AAAA2RQPIqw:APA91bHmKTHP2o_IoJYBwN_XWYmgmtEQ5ESucvM7QFKPKDp675OD9Ncgo-zxiXuC5Z_c2pWcjucjWsVC4euzZzr9UbTNY_enNcPgVaZmDnF5ApQmNcKgNGWNscx7ReD1jc-WCCKL4OEo",
+                    }),
+                  }
+                )
+                  .then((response) => {
+                    if (response.status < 200 || response.status >= 400) {
+                      // Error handling
+                    }
+                  })
+                  .catch((error) => {
+                    // console.error(error);
+                  });
+              })
+              .catch((err) => {
+                // console.log("Error", err);
+              });
+          });
+      } catch (error) {
+        // Firebase yüklenemedi, sessizce geç
+      }
+    },
   },
   // updated: function () {
   //   this.$nextTick(function () {
