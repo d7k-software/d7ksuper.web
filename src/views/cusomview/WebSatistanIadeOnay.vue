@@ -2,7 +2,7 @@
   <div class="p-4">
     <!-- Header with Title and Refresh Button -->
     <div class="vx-row mb-4">
-      <div class="vx-col w-full flex items-center justify-between"> 
+      <div class="vx-col w-full flex items-center justify-between">
         <vs-button
           icon="refresh"
           color="primary"
@@ -35,21 +35,67 @@
           class="table table-hover table-striped"
           style="width: 100%; margin-bottom: 0"
         >
-          <thead style="background-color: #f8f9fa; position: sticky; top: 0; z-index: 10">
+          <thead
+            style="
+              background-color: #f8f9fa;
+              position: sticky;
+              top: 0;
+              z-index: 10;
+            "
+          >
             <tr>
-              <th style="padding: 12px; border-bottom: 2px solid #dee2e6; font-weight: 600; white-space: nowrap">
+              <th
+                style="
+                  padding: 12px;
+                  border-bottom: 2px solid #dee2e6;
+                  font-weight: 600;
+                  white-space: nowrap;
+                "
+              >
                 Evrak No
               </th>
-              <th style="padding: 12px; border-bottom: 2px solid #dee2e6; font-weight: 600; white-space: nowrap">
+              <th
+                style="
+                  padding: 12px;
+                  border-bottom: 2px solid #dee2e6;
+                  font-weight: 600;
+                  white-space: nowrap;
+                "
+              >
                 Cari Hesap Kodu
               </th>
-              <th style="padding: 12px; border-bottom: 2px solid #dee2e6; font-weight: 600; white-space: nowrap">
+              <th
+                style="
+                  padding: 12px;
+                  border-bottom: 2px solid #dee2e6;
+                  font-weight: 600;
+                  white-space: nowrap;
+                "
+              >
                 Cari Adı
               </th>
-              <th style="padding: 12px; border-bottom: 2px solid #dee2e6; font-weight: 600; white-space: nowrap">
+              <th
+                style="
+                  padding: 12px;
+                  border-bottom: 2px solid #dee2e6;
+                  font-weight: 600;
+                  white-space: nowrap;
+                "
+              >
                 Tarih
               </th>
-              <th style="padding: 12px; border-bottom: 2px solid #dee2e6; font-weight: 600; white-space: nowrap; text-align: center; position: sticky; right: 0; background-color: #f8f9fa">
+              <th
+                style="
+                  padding: 12px;
+                  border-bottom: 2px solid #dee2e6;
+                  font-weight: 600;
+                  white-space: nowrap;
+                  text-align: center;
+                  position: sticky;
+                  right: 0;
+                  background-color: #f8f9fa;
+                "
+              >
                 İşlemler
               </th>
             </tr>
@@ -62,7 +108,9 @@
               @dblclick="evrakDetayGoster(evrak)"
             >
               <td style="padding: 10px; border-bottom: 1px solid #dee2e6">
-                <span style="color: #e74c3c; font-weight: 600">{{ evrak.EVRAKNO }}</span>
+                <span style="color: #e74c3c; font-weight: 600">{{
+                  evrak.EVRAKNO
+                }}</span>
               </td>
               <td style="padding: 10px; border-bottom: 1px solid #dee2e6">
                 {{ evrak.CARIHESAPCODE }}
@@ -74,7 +122,14 @@
                 {{ formatDate(evrak.TARIH) }}
               </td>
               <td
-                style="padding: 10px; border-bottom: 1px solid #dee2e6; text-align: center; position: sticky; right: 0; background-color: white"
+                style="
+                  padding: 10px;
+                  border-bottom: 1px solid #dee2e6;
+                  text-align: center;
+                  position: sticky;
+                  right: 0;
+                  background-color: white;
+                "
               >
                 <vs-button
                   color="primary"
@@ -104,7 +159,9 @@
     <vs-popup
       fullscreen
       class="holamundo"
-      :title="`Satıştan İade Onay Detay - ${selectedEvrak ? selectedEvrak.EVRAKNO : ''}`"
+      :title="`Satıştan İade Onay Detay - ${
+        selectedEvrak ? selectedEvrak.EVRAKNO : ''
+      }`"
       :active.sync="popupDetay"
       style="z-index: 20000 !important"
     >
@@ -178,16 +235,41 @@
               >
                 <thead style="background-color: #f8f9fa">
                   <tr>
-                    <th style="padding: 12px; border-bottom: 2px solid #dee2e6; font-weight: 600">
+                    <th
+                      style="
+                        padding: 12px;
+                        border-bottom: 2px solid #dee2e6;
+                        font-weight: 600;
+                      "
+                    >
                       Kod
                     </th>
-                    <th style="padding: 12px; border-bottom: 2px solid #dee2e6; font-weight: 600">
+                    <th
+                      style="
+                        padding: 12px;
+                        border-bottom: 2px solid #dee2e6;
+                        font-weight: 600;
+                      "
+                    >
                       Ad
                     </th>
-                    <th style="padding: 12px; border-bottom: 2px solid #dee2e6; font-weight: 600; text-align: right">
+                    <th
+                      style="
+                        padding: 12px;
+                        border-bottom: 2px solid #dee2e6;
+                        font-weight: 600;
+                        text-align: right;
+                      "
+                    >
                       Miktar
                     </th>
-                    <th style="padding: 12px; border-bottom: 2px solid #dee2e6; font-weight: 600">
+                    <th
+                      style="
+                        padding: 12px;
+                        border-bottom: 2px solid #dee2e6;
+                        font-weight: 600;
+                      "
+                    >
                       Birim
                     </th>
                   </tr>
@@ -200,7 +282,13 @@
                     <td style="padding: 10px; border-bottom: 1px solid #dee2e6">
                       {{ satir.AD }}
                     </td>
-                    <td style="padding: 10px; border-bottom: 1px solid #dee2e6; text-align: right">
+                    <td
+                      style="
+                        padding: 10px;
+                        border-bottom: 1px solid #dee2e6;
+                        text-align: right;
+                      "
+                    >
                       {{ formatNumber(satir.SF_MIKTAR) }}
                     </td>
                     <td style="padding: 10px; border-bottom: 1px solid #dee2e6">
@@ -362,10 +450,7 @@ export default {
           MacroKey: "SatistanİadeEvrakDuzenle",
         };
 
-        const response = await this.$http.post(
-          "Com/RunMacroWithAuth",
-          request
-        );
+        const response = await this.$http.post("Com/RunMacroWithAuth", request);
 
         this.$vs.loading.close();
 
@@ -454,10 +539,7 @@ export default {
           MacroKey: "EvrakSil",
         };
 
-        const response = await this.$http.post(
-          "Com/RunMacroWithAuth",
-          request
-        );
+        const response = await this.$http.post("Com/RunMacroWithAuth", request);
 
         this.$vs.loading.close();
 

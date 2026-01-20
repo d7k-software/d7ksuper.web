@@ -261,7 +261,9 @@
                           </td>
                           <td class="text-center">
                             <span
-                              v-if="urun.REFNUM03 === 1 || urun.TALEP_BIRIM_FIYAT"
+                              v-if="
+                                urun.REFNUM03 === 1 || urun.TALEP_BIRIM_FIYAT
+                              "
                               class="badge badge-warning"
                             >
                               Evet
@@ -462,9 +464,7 @@
                                 ? 'badge badge-warning'
                                 : 'badge badge-info'
                             "
-                            >{{
-                            evrak.STATU || "Aktif"
-                          }}</span
+                            >{{ evrak.STATU || "Aktif" }}</span
                           >
                         </td>
                         <td class="text-center">
@@ -486,7 +486,10 @@
                             ></feather-icon>
                           </vs-button>
                           <vs-button
-                            v-if="evrak.STATU === 'Onay Bekliyor' && evrakKullaniciyaAit(evrak)"
+                            v-if="
+                              evrak.STATU === 'Onay Bekliyor' &&
+                              evrakKullaniciyaAit(evrak)
+                            "
                             color="danger"
                             size="small"
                             @click="siparisIptal(evrak)"
@@ -620,26 +623,25 @@
                     <span v-else class="text-muted">-</span>
                   </td>
                   <td class="text-right">
-                    <span >{{
-                      formatStok(detay.SF_MIKTAR) 
-                    }}</span> 
+                    <span>{{ formatStok(detay.SF_MIKTAR) }}</span>
                   </td>
                   <td>
-                    <span
-                      v-if="detay.SF_SF_UNIT"
-                      class="badge badge-secondary"
+                    <span v-if="detay.SF_SF_UNIT" class="badge badge-secondary"
                       >{{ detay.SF_SF_UNIT }}
-                      </span  >
+                    </span>
                     <span v-else class="text-muted">-</span>
                   </td>
                   <td class="text-right">
-                    <span v-if="detay.OR_FIYAT > 0">{{  formatNumber(detay.OR_FIYAT, 2)  }} {{detay.PRICEUNIT}}
+                    <span v-if="detay.OR_FIYAT > 0"
+                      >{{ formatNumber(detay.OR_FIYAT, 2) }}
+                      {{ detay.PRICEUNIT }}
                     </span>
                     <span v-else class="text-muted">0,00</span>
                   </td>
                   <td class="text-right">
                     <strong v-if="detay.OR_TUTAR > 0">
-                      {{ formatNumber(detay.OR_TUTAR, 2) }} {{detay.PRICEUNIT}}
+                      {{ formatNumber(detay.OR_TUTAR, 2) }}
+                      {{ detay.PRICEUNIT }}
                     </strong>
                     <span v-else class="text-muted">0,00</span>
                   </td>
@@ -653,18 +655,18 @@
                     <strong
                       v-if="detay.OR_ISKONTOLU_TUTAR > 0"
                       class="text-success"
-                      >{{ formatNumber(detay.OR_ISKONTOLU_TUTAR, 2) }} 
-                      {{detay.PRICEUNIT}}
-                      </strong
-                    >
+                      >{{ formatNumber(detay.OR_ISKONTOLU_TUTAR, 2) }}
+                      {{ detay.PRICEUNIT }}
+                    </strong>
                     <span v-else class="text-muted">0,00</span>
                   </td>
                   <td class="text-right">
                     <strong
                       v-if="detay.OR_KDVDAHILTUTAR > 0"
                       class="text-primary"
-                      >{{ formatNumber(detay.OR_KDVDAHILTUTAR, 2) }}  {{detay.PRICEUNIT}}
-                      </strong >
+                      >{{ formatNumber(detay.OR_KDVDAHILTUTAR, 2) }}
+                      {{ detay.PRICEUNIT }}
+                    </strong>
                     <span v-else class="text-muted">0,00</span>
                   </td>
                   <td>{{ formatDate(detay.RTESTARIH) }}</td>
@@ -843,8 +845,11 @@
               </p>
               <p
                 class="mb-0 small"
-                v-if="secilenUrunPopup.BEKLEYENMIKTAR !== undefined && secilenUrunPopup.BEKLEYENMIKTAR > 0"
-                style="color: #dc3545; margin-top: 8px;"
+                v-if="
+                  secilenUrunPopup.BEKLEYENMIKTAR !== undefined &&
+                  secilenUrunPopup.BEKLEYENMIKTAR > 0
+                "
+                style="color: #dc3545; margin-top: 8px"
               >
                 Mevcut Bekleyen Miktar:
                 <strong
@@ -964,7 +969,7 @@
               type="number"
               class="w-full"
               min="0"
-              step="0.001" 
+              step="0.001"
             />
           </div>
         </div>
@@ -1321,8 +1326,8 @@ export default {
       let filtrelenmis = this.oncekiEvraklar;
 
       // Statu filtresi - v-select obje döndürebilir, bu yüzden kontrol ediyoruz
-      const statuFiltreDegeri = 
-        typeof this.statuFiltresi === 'object' && this.statuFiltresi !== null
+      const statuFiltreDegeri =
+        typeof this.statuFiltresi === "object" && this.statuFiltresi !== null
           ? this.statuFiltresi.value
           : this.statuFiltresi;
 
@@ -1332,7 +1337,10 @@ export default {
         );
       } else if (statuFiltreDegeri === "diger") {
         filtrelenmis = filtrelenmis.filter(
-          (evrak) => !evrak.STATU || evrak.STATU === "" || evrak.STATU !== "Onay Bekliyor"
+          (evrak) =>
+            !evrak.STATU ||
+            evrak.STATU === "" ||
+            evrak.STATU !== "Onay Bekliyor"
         );
       }
 
@@ -1410,7 +1418,7 @@ export default {
     "miktarFiyatForm.TALEP_BIRIM_FIYAT"(newVal) {
       if (newVal) {
         // Talep edilen birim fiyat true olduğunda
-        this.miktarFiyatForm.BEDELSIZ = false; 
+        this.miktarFiyatForm.BEDELSIZ = false;
       }
     },
     statuFiltresi(newVal) {
@@ -1421,7 +1429,7 @@ export default {
   created() {
     this.initialize();
   },
-  methods: { 
+  methods: {
     async initialize() {
       this.$vs.loading();
       try {
@@ -1595,6 +1603,7 @@ export default {
       try {
         const kriterler = {
           metin1: urun.KOD,
+          metin2: this.selectedMusteri ? this.selectedMusteri.KOD : "",
           queryKey: "LogoStokKodBekleyenMiktar",
         };
         const response = await this.$http.post(
@@ -1604,7 +1613,9 @@ export default {
         if (response.status === 200) {
           const data = JSON.parse(response.data.data.dataJson);
           if (data && data.length > 0 && data[0].BEKLEYENMIKTAR !== undefined) {
-            this.secilenUrunPopup.BEKLEYENMIKTAR = parseFloat(data[0].BEKLEYENMIKTAR || 0);
+            this.secilenUrunPopup.BEKLEYENMIKTAR = parseFloat(
+              data[0].BEKLEYENMIKTAR || 0
+            );
           }
         }
       } catch (error) {
@@ -1662,7 +1673,7 @@ export default {
           return;
         }
       }
-        // Talep edilen birim fiyat varsa onu kullan, yoksa normal fiyatı kullan
+      // Talep edilen birim fiyat varsa onu kullan, yoksa normal fiyatı kullan
       const kullanilacakFiyat =
         this.miktarFiyatForm.TALEP_BIRIM_FIYAT &&
         this.miktarFiyatForm.TALEP_EDILEN_BIRIM_FIYAT > 0
@@ -1743,7 +1754,8 @@ export default {
       // Eğer REFNUM03 = 1 ise, talep edilen fiyat kullanılmış demektir
       // Bu durumda: OR_FIYAT = talep edilen fiyat, REFNUM02 = orijinal fiyat
       // Eğer REFNUM03 = 0 ise, normal fiyat kullanılmış demektir
-      const talepFiyatKullanildi = urun.REFNUM03 === 1 || urun.TALEP_BIRIM_FIYAT;
+      const talepFiyatKullanildi =
+        urun.REFNUM03 === 1 || urun.TALEP_BIRIM_FIYAT;
       const orijinalFiyat = talepFiyatKullanildi
         ? urun.REFNUM02 || urun.OR_FIYAT
         : urun.OR_FIYAT;
@@ -1772,6 +1784,7 @@ export default {
       try {
         const kriterler = {
           metin1: urun.KOD,
+          metin2: this.selectedMusteri ? this.selectedMusteri.KOD : "",
           queryKey: "LogoStokKodBekleyenMiktar",
         };
         const response = await this.$http.post(
@@ -1781,7 +1794,9 @@ export default {
         if (response.status === 200) {
           const data = JSON.parse(response.data.data.dataJson);
           if (data && data.length > 0 && data[0].BEKLEYENMIKTAR !== undefined) {
-            this.secilenUrunPopup.BEKLEYENMIKTAR = parseFloat(data[0].BEKLEYENMIKTAR || 0);
+            this.secilenUrunPopup.BEKLEYENMIKTAR = parseFloat(
+              data[0].BEKLEYENMIKTAR || 0
+            );
           }
         }
       } catch (error) {
@@ -2003,7 +2018,7 @@ export default {
         TOPLAM_TUTAR: this.tutar,
         SHIPLOC_CODE: this.shipLocCode || "",
       };
-       
+
       const request = {
         FunctionName: "d7kRun",
         MacroName: "D7KSUP007",
@@ -2076,7 +2091,9 @@ export default {
       const isInteger = num % 1 === 0;
       if (isInteger) {
         // Tam sayı - sadece binlik ayırıcı
-        return Math.floor(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        return Math.floor(num)
+          .toString()
+          .replace(/\B(?=(\d{3})+(?!\d))/g, ".");
       } else {
         // Küsüratlı - virgülden sonra gereksiz sıfırları kaldır
         const parts = num.toString().split(".");
@@ -2119,12 +2136,12 @@ export default {
         .then(([response1, response2]) => {
           // İki sorgudan gelen verileri birleştir
           let birlesikVeriler = [];
-          
+
           if (response1.status === 200) {
             const veri1 = JSON.parse(response1.data.data.dataJson);
             birlesikVeriler = birlesikVeriler.concat(veri1 || []);
           }
-          
+
           if (response2.status === 200) {
             const veri2 = JSON.parse(response2.data.data.dataJson);
             // logoOzelKodModel "FULL" ise tüm verileri göster, değilse email'e göre filtrele
@@ -2146,7 +2163,7 @@ export default {
               }
             }
           }
-          
+
           this.oncekiEvraklar = birlesikVeriler;
         })
         .catch((error) => {
@@ -2245,9 +2262,12 @@ export default {
               JsonParams: JSON.stringify(kriterler2),
               MacroKey: "EvrakSil",
             };
-            var response0 = await this.$http.post("Com/RunMacroWithAuth", request);
+            var response0 = await this.$http.post(
+              "Com/RunMacroWithAuth",
+              request
+            );
             var response = JSON.parse(response0.data.data);
-            
+
             if (response.result == false) {
               this.$vs.dialog({
                 color: "danger",
@@ -2356,9 +2376,15 @@ export default {
 
         if (response.status === 200) {
           const sonuc = JSON.parse(response.data.data.dataJson);
-          
+
           // Eğer cevap gelmediyse, boşsa veya OZELKOD yoksa/boşsa dialog göster
-          if (!sonuc || sonuc.length === 0 || !sonuc[0] || !sonuc[0].OZELKOD || sonuc[0].OZELKOD.trim() === '') {
+          if (
+            !sonuc ||
+            sonuc.length === 0 ||
+            !sonuc[0] ||
+            !sonuc[0].OZELKOD ||
+            sonuc[0].OZELKOD.trim() === ""
+          ) {
             this.ozelKodDialogPopup = true;
           } else {
             // Sadece OZELKOD değerini kaydet
