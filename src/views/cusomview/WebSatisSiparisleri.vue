@@ -767,6 +767,7 @@
                     <th>Ad</th>
                     <th>Birim</th>
                     <th class="text-right">Stok</th>
+                    <th class="text-right">Bekleyen</th>
                     <th class="text-right">Birim Fiyat</th>
                     <th>Para Birimi</th>
                   </tr>
@@ -789,6 +790,9 @@
                     </td>
                     <td class="text-right">
                       {{ formatStok(urun.STOKMIKTAR) }}
+                    </td>
+                    <td class="text-right">
+                      {{ formatStok(urun.ACIKSIPARISMIKTARI || 0) }}
                     </td>
                     <td class="text-right">
                       {{ formatNumber(urun.OR_FIYAT || 0, 2) }}
