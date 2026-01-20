@@ -724,6 +724,7 @@ import {
 import vSelect from "vue-select";
 import Datepicker from "vuejs-datepicker";
 import contextMenu from "../ui-elements/MixingMenu";
+var emitter = require("tiny-emitter/instance");
 export default {
   props: ["url", "comp"],
   mixins: [contextMenu],
@@ -1523,7 +1524,7 @@ export default {
           metin2: evrakno,
           queryKey: "SonKaydedilenEvrakGetir"
         };
-      }
+      }  
 
       this.$vs.loading();
       await this.$http
@@ -1722,6 +1723,11 @@ export default {
     }
   },
   created() {
+    var self = this;
+    emitter.on("EvragiYukleSTOK20", function (evrakno) { 
+      self.EvrakYukle(evrakno, "sonKayitGetir");
+    });
+
     var uData = JSON.parse(localStorage.getItem("UserData"));
     this.userData = uData;
     this.urunDepolariGetir();

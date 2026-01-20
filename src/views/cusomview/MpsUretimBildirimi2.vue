@@ -1115,7 +1115,7 @@ export default {
         SF_VRI_VR_R3: this.selectedRow.SF_VRI_VR_R3,
         SATIRLAR: req,
       };
-      console.log(jsonmodel);
+      
 
       var jsonconvert = JSON.stringify(jsonmodel);
 
