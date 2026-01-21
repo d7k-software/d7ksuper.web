@@ -658,21 +658,28 @@ export default {
     openIcSatinalma() {
       if (!this.selectedItems.length) return;
 
-      // Seçili satırları IcSatinAlmaTalebi'ndeki STOK47T yapısına yakın map et
-      this.icTalepSatirlari = this.selectedItems.map((x, index) => ({
-        EVRAKNO: "",
-        KOD: x.KOD,
-        KOD_STOK00_AD: x.AD,
-        SF_MIKTAR: Number(x.TOPLAM_IHTIYAC) || 0,
-        ACIKKAPALI: this.talepForm.acikkapali,
-        SATISSIPNO: this.siparisNo || "",
-        RTALEPEDILENTESTARIH: this.talepForm.talepTarihi,
-        SF_SF_UNIT: x.SF_SF_UNIT,
-        NOTE0: "",
-        NONSTOK_AD: "",
-        PROJENO: null,
-        ID: index + 1,
-      }));
+      // Seçili satırları IcSatinAlmaTalebi'ndeki STOK47T yapısına maple
+      this.icTalepSatirlari = this.selectedItems.map((x, index) => {
+        const serbestStok = Number(x.SERBEST_STOK_MIKTARI) || 0;
+        const toplamIhtiyac = Number(x.TOPLAM_IHTIYAC) || 0;
+        // Eğer serbest stok toplam ihtiyacı karşılıyorsa 0, yetmiyorsa eksik miktarı yaz
+        const hesaplananMiktar = serbestStok >= toplamIhtiyac ? 0 : toplamIhtiyac - serbestStok;
+        
+        return {
+          EVRAKNO: "",
+          KOD: x.KOD,
+          KOD_STOK00_AD: x.AD,
+          SF_MIKTAR: hesaplananMiktar,
+          ACIKKAPALI: this.talepForm.acikkapali,
+          SATISSIPNO: this.siparisNo || "",
+          RTALEPEDILENTESTARIH: this.talepForm.talepTarihi,
+          SF_SF_UNIT: x.SF_SF_UNIT,
+          NOTE0: "",
+          NONSTOK_AD: "",
+          PROJENO: null,
+          ID: index + 1,
+        };
+      });
 
       this.popupIcTalep = true;
       // Bölüm, talep cinsi ve projeler listeleri yoksa yükle
