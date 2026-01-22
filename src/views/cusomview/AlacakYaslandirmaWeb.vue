@@ -345,7 +345,8 @@ export default {
       }
 
       // 4 kategoriye göre toplam hesapla
-      const gecmis = this.visibleData.reduce((sum, row) => sum + Math.abs(row["+ / 0"] || 0), 0);
+      // Geçmiş hesap için negatif değerleri de doğru toplamak için Math.abs kullanmıyoruz
+      const gecmis = this.visibleData.reduce((sum, row) => sum + (row["+ / 0"] || 0), 0);
       const gun0_15 = this.visibleData.reduce((sum, row) => sum + Math.abs(row["0/14"] || 0), 0);
       const gun15_30 = this.visibleData.reduce((sum, row) => sum + Math.abs(row["15/29"] || 0), 0);
       
@@ -383,7 +384,8 @@ export default {
         return [0, 0, 0, 0];
       }
 
-      const gecmis = this.visibleData.reduce((sum, row) => sum + Math.abs(row["+ / 0"] || 0), 0);
+      // Geçmiş hesap için negatif değerleri de doğru toplamak için Math.abs kullanmıyoruz
+      const gecmis = this.visibleData.reduce((sum, row) => sum + (row["+ / 0"] || 0), 0);
       const gun0_15 = this.visibleData.reduce((sum, row) => sum + Math.abs(row["0/14"] || 0), 0);
       const gun15_30 = this.visibleData.reduce((sum, row) => sum + Math.abs(row["15/29"] || 0), 0);
       const gun30Plus = this.visibleData.reduce((sum, row) => {

@@ -605,7 +605,7 @@
                   <th class="text-right">Tutar</th>
                   <th class="text-right">İndirim</th>
                   <th class="text-right">İskontolu Tutar</th>
-                  <th class="text-right">KDV Dahil Tutar</th>
+                  <th class="text-right">Net Tutar</th>
                   <th>Tarih</th>
                 </tr>
               </thead>
@@ -2130,6 +2130,7 @@ export default {
       const sorgu2 = {
         metin1: "A",
         metin2: "",
+        metin3: userEmail,
         queryKey: "OnSatisSiparisleriGetir",
       };
 
@@ -2148,24 +2149,8 @@ export default {
 
           if (response2.status === 200) {
             const veri2 = JSON.parse(response2.data.data.dataJson);
-            // logoOzelKodModel "FULL" ise tüm verileri göster, değilse email'e göre filtrele
-            if (this.logoOzelKodModel === "FULL") {
-              // FULL yetkisi varsa tüm ön sipariş evraklarını göster
-              birlesikVeriler = birlesikVeriler.concat(veri2 || []);
-            } else {
-              // OnSatisSiparisleriGetir sorgusundan gelen verileri email'e göre filtrele
-              if (userEmail) {
-                const filtrelenmisVeri2 = (veri2 || []).filter((evrak) => {
-                  const evrakEmail = (evrak.EMAIL || "").trim().toLowerCase();
-                  const kullaniciEmail = userEmail.trim().toLowerCase();
-                  return evrakEmail === kullaniciEmail;
-                });
-                birlesikVeriler = birlesikVeriler.concat(filtrelenmisVeri2);
-              } else {
-                // Email yoksa OnSatisSiparisleriGetir verilerini ekleme
-                // (güvenlik için - email yoksa hiçbir ön sipariş gösterilmez)
-              }
-            }
+            // Tüm verileri ekle (email filtrelemesi kaldırıldı)
+            birlesikVeriler = birlesikVeriler.concat(veri2 || []);
           }
 
           this.oncekiEvraklar = birlesikVeriler;
