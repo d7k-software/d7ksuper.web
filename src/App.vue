@@ -29,9 +29,17 @@ import "bootstrap-vue/dist/bootstrap-vue.css";
 export default {
   metaInfo: {
     async changed(metaInfo) {
-      // Firebase lazy load
-      await this.$initFirebase();
-      this.$analytics.logEvent("sayfa", { sayfaAdi: metaInfo.title });
+      // Firebase lazy load - güvenli kontrol
+      if (this.$initFirebase && typeof this.$initFirebase === 'function') {
+        try {
+          await this.$initFirebase();
+          if (this.$analytics && this.$analytics.logEvent) {
+            this.$analytics.logEvent("sayfa", { sayfaAdi: metaInfo.title });
+          }
+        } catch (e) {
+          // Firebase yüklenemedi, sessizce geç
+        }
+      }
     },
   },
   directives: {
@@ -316,48 +324,56 @@ export default {
       const userData = localStorage.getItem("UserData");
       if (!userData) return;
       
+      // Güvenli kontrol
+      if (!this.$initFirebase || typeof this.$initFirebase !== 'function') {
+        return;
+      }
+      
       try {
-        await this.$initFirebase();
         const firebase = await this.$initFirebase();
-        const { default: messaging } = await import("firebase/messaging");
+        await import("firebase/messaging");
         
-        messaging()
-          .requestPermission()
-          .then(() => {
-            return messaging()
-              .getToken()
-              .then((token) => {
-                localStorage.setItem("NotifiToken", token);
-                
-                var userData = localStorage.getItem("UserData");
-                if (userData != null)
-                  this.$http.get("v1/User/TokenRegisterWeb?regToken=" + token);
+        if (firebase && firebase.messaging) {
+          const messaging = firebase.messaging();
+          
+          messaging
+            .requestPermission()
+            .then(() => {
+              return messaging
+                .getToken()
+                .then((token) => {
+                  localStorage.setItem("NotifiToken", token);
+                  
+                  var userData = localStorage.getItem("UserData");
+                  if (userData != null)
+                    this.$http.get("v1/User/TokenRegisterWeb?regToken=" + token);
 
-                fetch(
-                  "https://iid.googleapis.com/iid/v1/" +
-                    token +
-                    "/rel/topics/general",
-                  {
-                    method: "POST",
-                    headers: new Headers({
-                      Authorization:
-                        "key=AAAA2RQPIqw:APA91bHmKTHP2o_IoJYBwN_XWYmgmtEQ5ESucvM7QFKPKDp675OD9Ncgo-zxiXuC5Z_c2pWcjucjWsVC4euzZzr9UbTNY_enNcPgVaZmDnF5ApQmNcKgNGWNscx7ReD1jc-WCCKL4OEo",
-                    }),
-                  }
-                )
-                  .then((response) => {
-                    if (response.status < 200 || response.status >= 400) {
-                      // Error handling
+                  fetch(
+                    "https://iid.googleapis.com/iid/v1/" +
+                      token +
+                      "/rel/topics/general",
+                    {
+                      method: "POST",
+                      headers: new Headers({
+                        Authorization:
+                          "key=AAAA2RQPIqw:APA91bHmKTHP2o_IoJYBwN_XWYmgmtEQ5ESucvM7QFKPKDp675OD9Ncgo-zxiXuC5Z_c2pWcjucjWsVC4euzZzr9UbTNY_enNcPgVaZmDnF5ApQmNcKgNGWNscx7ReD1jc-WCCKL4OEo",
+                      }),
                     }
-                  })
-                  .catch((error) => {
-                    // console.error(error);
-                  });
-              })
-              .catch((err) => {
-                // console.log("Error", err);
-              });
-          });
+                  )
+                    .then((response) => {
+                      if (response.status < 200 || response.status >= 400) {
+                        // Error handling
+                      }
+                    })
+                    .catch((error) => {
+                      // console.error(error);
+                    });
+                })
+                .catch((err) => {
+                  // console.log("Error", err);
+                });
+            });
+        }
       } catch (error) {
         // Firebase yüklenemedi, sessizce geç
       }

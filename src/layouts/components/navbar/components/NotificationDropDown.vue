@@ -129,21 +129,20 @@
 
 <script>
 import VuePerfectScrollbar from "vue-perfect-scrollbar";
-import * as firebase from "firebase/app";
-import "firebase/messaging";
 export default {
   components: {
     VuePerfectScrollbar,
   },
   data() {
     return {
-      messaging: firebase.messaging(),
+      messaging: null,
       unreadNotifications: [],
       settings: {
         maxScrollbarLength: 60,
         wheelSpeed: 0.6,
       },
       notifyCount: 0,
+      notificationInterval: null,
     };
   },
   computed: {
@@ -151,7 +150,22 @@ export default {
       return this.$store.getters.scrollbarTag;
     },
   },
-  mounted() {},
+  mounted() {
+    // Periyodik olarak bildirim sayısını kontrol et (her 30 saniyede bir)
+    this.notificationInterval = setInterval(() => {
+      this.getNotificationCount();
+    }, 30000); // 30 saniye
+
+    // Firebase messaging'i güvenli bir şekilde başlat
+    this.initFirebaseMessaging();
+  },
+  beforeDestroy() {
+    // Interval'i temizle
+    if (this.notificationInterval) {
+      clearInterval(this.notificationInterval);
+      this.notificationInterval = null;
+    }
+  },
 
   methods: {
     elapsedTime(startTime) {
@@ -270,35 +284,52 @@ export default {
           });
         });
     },
+    async initFirebaseMessaging() {
+      try {
+        // Firebase'in yüklenmesini bekle - güvenli kontrol
+        if (this.$initFirebase && typeof this.$initFirebase === 'function') {
+          const firebase = await this.$initFirebase();
+          await import("firebase/messaging");
+          
+          // Firebase messaging instance'ını al
+          if (firebase && firebase.messaging) {
+            this.messaging = firebase.messaging();
+            
+            // onMessage listener'ı ekle
+            if (this.messaging && this.messaging.onMessage) {
+              this.messaging.onMessage((payload) => {
+                this.getNotificationCount();
+                var notification = payload.notification;
+                this.$vs.notify({
+                  time: 4000,
+                  title: notification.title,
+                  text: notification.body,
+                  color: "success",
+                  position: "top-right",
+                  icon: "mail",
+                });
+                this.unreadNotifications.push({
+                  index: 0,
+                  title: notification.title,
+                  msg: notification.body,
+                  icon: "CalendarIcon",
+                  time: new Date(),
+                  category: "info",
+                  isVisited: false,
+                });
+              });
+            }
+          }
+        }
+      } catch (e) {
+        // Firebase yüklenemedi, sessizce geç
+        // console.log("Firebase messaging başlatılamadı:", e);
+      }
+    },
   },
   created() {
     this.getNotification();
     this.getNotificationCount();
-    try {
-      this.messaging.onMessage((payload) => {
-        this.getNotificationCount();
-        var notification = payload.notification;
-        this.$vs.notify({
-          time: 4000,
-          title: notification.title,
-          text: notification.body,
-          color: "success",
-          position: "top-right",
-          icon: "mail",
-        });
-        this.unreadNotifications.push({
-          index: 0,
-          title: notification.title,
-          msg: notification.body,
-          icon: "CalendarIcon",
-          time: new Date(),
-          category: "info",
-          isVisited: false,
-        });
-      });
-    } catch (e) {
-      // console.log(e);
-    }
   },
 };
 </script>
