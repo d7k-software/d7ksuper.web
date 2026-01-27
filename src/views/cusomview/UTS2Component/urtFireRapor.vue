@@ -316,6 +316,14 @@
                         :allow-editing="false"
                         :visible="true"
                       />
+                      <DxColumn
+                        :width="105"
+                        data-field="AGIRLIK"
+                        caption="Ağırlık (kg)"
+                        data-type="number"
+                        :allow-editing="false"
+                        :visible="true"
+                      />
                     </DxDataGrid>
                   </div>
                 </div>
@@ -422,6 +430,14 @@
                         :width="105"
                         data-field="TOPURTMIK"
                         caption="Üretim"
+                        data-type="number"
+                        :allow-editing="false"
+                        :visible="true"
+                      />
+                      <DxColumn
+                        :width="105"
+                        data-field="AGIRLIK"
+                        caption="Ağırlık (kg)"
                         data-type="number"
                         :allow-editing="false"
                         :visible="true"
@@ -533,6 +549,14 @@
                         :width="105"
                         data-field="FIREMIK"
                         caption="Fire Miktar"
+                        data-type="number"
+                        :allow-editing="false"
+                        :visible="true"
+                      />
+                      <DxColumn
+                        :width="105"
+                        data-field="AGIRLIK"
+                        caption="Ağırlık (kg)"
                         data-type="number"
                         :allow-editing="false"
                         :visible="true"
@@ -865,7 +889,7 @@ export default {
     },
     tezgahSearch(loading, search, vm) {
       this.kriterler1 = {
-        metin1: search,
+        metin1: search.toUpperCase(),
         queryKey: "Uts2TezgahList",
       };
       this.$http

@@ -1848,6 +1848,69 @@
             Tashih
           </vs-button>
         </div>
+        <div class="vx-col w-full lg:w-2/12">
+          <vs-button
+            style="height: 60px"
+            color="dark"
+            class="w-full"
+            @click="extruderYanFireBildirMethod()"
+          >
+            Extrüder Yan Fire Bildir
+          </vs-button>
+        </div>
+      </div>
+    </vs-popup>
+
+    <vs-popup
+      class="holamundo"
+      title="Extrüder Yan Fire Bildir"
+      :active.sync="extruderYanFireBildirPopup"
+    >
+      <div class="vx-row mt-2 mb-2">
+        <div class="vx-col w-full lg:w-4/12">
+          <vs-input
+            class="w-full"
+            label="Tezgah"
+            v-model="extruderSendModel.TEZGAH"
+            disabled
+          />
+        </div>
+        <div class="vx-col w-full lg:w-4/12">
+          <vs-input
+            class="w-full"
+            label="MPS No"
+            v-model="extruderSendModel.MPSNO"
+            disabled
+          />
+        </div>
+        <div class="vx-col w-full lg:w-4/12">
+          <vs-input
+            class="w-full"
+            label="Kod"
+            v-model="extruderSendModel.KOD"
+            disabled
+          />
+        </div>
+      </div>
+      <div class="vx-row mt-2 mb-2">
+        <div class="vx-col w-full lg:w-12/12">
+          <vs-input
+            class="w-full"
+            type="number"
+            label="Yan Fire Miktar"
+            v-model.number="extruderSendModel.YANFIREMIKTAR"
+          />
+        </div>
+      </div>
+      <div class="vx-row mt-4 mb-2">
+        <div class="vx-col w-full lg:w-12/12 text-right">
+          <vs-button
+            color="success"
+            @click="extruderYanFireKaydet()"
+          >
+            Kaydet
+          </vs-button>
+        </div>
       </div>
     </vs-popup>
 
@@ -2189,6 +2252,15 @@ export default {
       otobakimBilgi: null, 
       //
       tahsisMakine: null, 
+
+      // 
+      extruderYanFireBildirPopup: false,
+      extruderSendModel: {
+        TEZGAH: "",
+        MPSNO: "",
+        KOD: "",
+        YANFIREMIKTAR: 0,
+      }
     };
   },
   created() {
@@ -2196,6 +2268,99 @@ export default {
     this.user = JSON.parse(localStorage.getItem("UserData"));
   },
   methods: {
+    async extruderYanFireBildirMethod() {
+      const tezgahKod = (this.requestModel.TEZGAHKOD || "").toUpperCase();
+
+      if (!tezgahKod || !tezgahKod.startsWith("EXT")) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Extrüder yan fire bildirimi sadece EXT ile başlayan tezgahlarda kullanılabilir.",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+
+      const tezgahAktifJob = await this.getRunWork(this.requestModel.TEZGAHKOD);
+
+      if (!tezgahAktifJob || tezgahAktifJob.length === 0) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Seçili tezgah için çalışan iş bulunamadı.",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+
+      const aktifJob = tezgahAktifJob[0];
+      const satirlar = this.dataSource && this.dataSource.store
+        ? this.dataSource.store()._array
+        : [];
+
+      this.extruderSendModel.TEZGAH = aktifJob.TEZGAH || this.requestModel.TEZGAHKOD || "";
+      this.extruderSendModel.MPSNO =
+        aktifJob.EVRAKNO ||
+        (satirlar && satirlar.length > 0 ? satirlar[0].EVRAKNO : "") ||
+        "";
+      this.extruderSendModel.KOD =
+        (satirlar && satirlar.length > 0 ? satirlar[0].KOD : "") ||
+        aktifJob.OPERATOR ||
+        this.requestModel.PERSKOD ||
+        "";
+      this.extruderSendModel.YANFIREMIKTAR = 0;
+
+      this.digerPopup = false;
+      this.extruderYanFireBildirPopup = true;
+    },
+    async extruderYanFireKaydet() {
+      if (
+        this.extruderSendModel.YANFIREMIKTAR === null ||
+        this.extruderSendModel.YANFIREMIKTAR === undefined ||
+        this.extruderSendModel.YANFIREMIKTAR === "" ||
+        Number(this.extruderSendModel.YANFIREMIKTAR) === 0
+      ) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Miktar boş olamaz!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+
+      this.kriterler1 = {
+        metin1: this.extruderSendModel.TEZGAH,
+        metin2: this.extruderSendModel.MPSNO,
+        metin3: this.extruderSendModel.KOD,
+        metin4: this.extruderSendModel.YANFIREMIKTAR.toString(),
+        queryKey: "Uts2ExtFireBildir",
+      };
+
+      this.$vs.loading();
+      try {
+        const response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
+        ); 
+        this.$vs.notify({
+          title: "Bilgi",
+          text: "Extrüder yan fire bildirimi gönderildi.",
+          color: "primary",
+          position: "top-center",
+        });
+        this.extruderYanFireBildirPopup = false;
+      } catch (error) {
+        this.$vs.notify({
+          title: "Hata",
+          text: error.response ? error.response.data : error,
+          color: "danger",
+          position: "top-center",
+        });
+      } finally {
+        this.$vs.loading.close();
+      }
+    },
     async getHataGoster() {
       this.ikazPopup = true;
     },
