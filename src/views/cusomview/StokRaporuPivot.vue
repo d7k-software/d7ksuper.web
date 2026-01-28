@@ -1,35 +1,22 @@
 <template>
   <div class="vx-row">
     <div class="vx-col w-full">
-      <DxDataGrid
-        :data-source="rows"
-        :columns="columns"
-        :show-borders="true"
-        :column-auto-width="false"
-        :row-alternation-enabled="true"
-        :allow-column-resizing="true"
-        :word-wrap-enabled="true"
-        height="65vh"
-        column-resizing-mode="widget"
-        :on-cell-prepared="onCellPrepared"
-        @context-menu-preparing="onContextMenuPreparing"
-      >
+      <DxDataGrid ref="grid" :data-source="rows" :columns="columns" :show-borders="true" :column-auto-width="false"
+        :row-alternation-enabled="true" :allow-column-resizing="true" :word-wrap-enabled="true" height="65vh"
+        column-resizing-mode="widget" :on-cell-prepared="onCellPrepared"
+        @context-menu-preparing="onContextMenuPreparing">
         <DxFilterRow :visible="true" />
         <DxHeaderFilter :visible="true" />
         <!-- başlıkta liste filtre -->
         <DxFilterPanel :visible="true" />
         <DxPager :show-page-size-selector="true" :show-info="true" />
         <!-- ✦✦ KOLON SEÇİCİ (drag-and-drop + arama) -->
-        <DxColumnChooser
-          :enabled="true"
-          :allow-search="true"
-          mode="dragAndDrop"
-        />
+        <DxColumnChooser :enabled="true" :allow-search="true" mode="dragAndDrop" />
 
         <!-- ✦✦ EXCEL’E AKTAR -->
         <DxExport :enabled="true" :allow-export-selected-data="false" />
 
-        <DxStateStoring :enabled="true" type="custom" />
+        <DxStateStoring :enabled="false" />
       </DxDataGrid>
     </div>
   </div>
@@ -43,6 +30,7 @@ import DxDataGrid, {
   DxFilterPanel,
   DxColumnChooser,
   DxExport,
+  DxStateStoring,
 } from "devextreme-vue/data-grid";
 import contextMenu from "../ui-elements/MixingMenu";
 export default {
@@ -55,6 +43,7 @@ export default {
     DxFilterPanel,
     DxColumnChooser,
     DxExport,
+    DxStateStoring,
   },
 
   data() {
@@ -69,12 +58,20 @@ export default {
           caption: "Stok Kodu",
           dataType: "string",
           width: 150,
+          visibleIndex: 0,
+          fixed: true,
+          fixedPosition: "left",
         },
         {
           dataField: "AD",
           caption: "Stok Adı",
           dataType: "string",
-           
+          visibleIndex: 1,
+          minWidth: 250,
+          fixed: true,
+          fixedPosition: "left",
+          allowHiding: false,
+          visible: true,
         },
         {
           dataField: "TOPLAM_STOK",
@@ -88,7 +85,7 @@ export default {
           dataField: "IUNIT",
           caption: "Birim",
           dataType: "string",
-          width: 70,           
+          width: 70,
         },
       ];
     },

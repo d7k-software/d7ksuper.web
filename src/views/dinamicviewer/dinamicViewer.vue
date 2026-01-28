@@ -138,6 +138,10 @@ export default {
       import(
         /*webpackChunkName:"StokRaporuPivot"*/ "../cusomview/StokRaporuPivot.vue"
       ),
+          "stok-raporu-pivot-karsilastirma": () =>
+      import(
+        /*webpackChunkName:"StokRaporuPivotKarsilastirma"*/ "../cusomview/StokRaporuPivotKarsilastirma.vue"
+      ),
     "scada-aktarim": () =>
       import(
         /*webpackChunkName:"ScadaAktarim"*/ "../cusomview/ScadaAktarim.vue"
@@ -1319,6 +1323,7 @@ export default {
           'SatinalmaTeklifListesi': { name: 'satinalma-teklif-listesi', props: ['comp'] },
           'PiyasaArastirmaOnayFormu': { name: 'piyasa-arastirma-onay', props: ['comp'] },
           'StokRaporuPivot': { name: 'stok-raporu-pivot', props: ['comp'] },
+          'StokRaporuPivotKarsilastirma': { name: 'stok-raporu-pivot-karsilastirma', props: ['comp'] },
           'VakumIsEmriOlusturma': { name: 'vakum-is-emri', props: ['comp'] },
           'CariHesapFisi': { name: 'cari-hesap-fisi', props: ['comp'] },
           'BolmeEtiketlemeUts': { name: 'bolme-etiketleme-uts', props: ['comp'] },
