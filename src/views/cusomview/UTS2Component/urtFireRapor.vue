@@ -234,12 +234,18 @@
                         :allow-deleting="false"
                         :use-icons="true"
                       />
-
-                      <DxPaging :enabled="false" />
+                      <DxPaging :page-size="50" :enabled="true" />
+                      <DxPager
+                        :show-page-size-selector="true"
+                        :allowed-page-sizes="pageSizes"
+                        :page-size="50"
+                        :show-info="true"
+                      />
 
                       <DxExport
-                        :enabled="false"
+                        :enabled="true"
                         :allow-export-selected-data="false"
+                        file-name="Özet Rapor"
                       />
                       <DxColumnFixing :enabled="true" />
                       <DxColumnChooser :enabled="false" />
@@ -353,11 +359,17 @@
                         :use-icons="true"
                       />
 
-                      <DxPaging :enabled="false" />
-
+                      <DxPaging :page-size="50" :enabled="true" />
+                      <DxPager
+                        :show-page-size-selector="true"
+                        :allowed-page-sizes="pageSizes"
+                        :page-size="50"
+                        :show-info="true"
+                      />
                       <DxExport
-                        :enabled="false"
+                        :enabled="true"
                         :allow-export-selected-data="false"
+                        file-name="Detay Rapor"
                       />
                       <DxColumnFixing :enabled="true" />
                       <DxColumnChooser :enabled="false" />
@@ -470,12 +482,18 @@
                         :allow-deleting="false"
                         :use-icons="true"
                       />
-
-                      <DxPaging :enabled="false" />
+                      
+                      <DxPaging :page-size="50" :enabled="true" />
+                      <DxPager
+                        :show-page-size-selector="true"
+                        :allowed-page-sizes="pageSizes"
+                        :show-info="true" 
+                      />
 
                       <DxExport
-                        :enabled="false"
+                        :enabled="true"
                         :allow-export-selected-data="false"
+                        file-name="Fire Raporu"
                       />
                       <DxColumnFixing :enabled="true" />
                       <DxColumnChooser :enabled="false" />
