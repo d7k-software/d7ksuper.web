@@ -600,6 +600,7 @@
                   <th>Stok Kodu</th>
                   <th>Stok Adı</th>
                   <th class="text-right">Miktar</th>
+                  <th class="text-right">Mal Fazlası</th>
                   <th>Birim</th>
                   <th class="text-right">Birim Fiyat</th>
                   <th class="text-right">Tutar</th>
@@ -624,6 +625,15 @@
                   </td>
                   <td class="text-right">
                     <span>{{ formatStok(detay.SF_MIKTAR) }}</span>
+                  </td>
+                  <td class="text-right">
+                    <span
+                      v-if="detay.MF_MIKTAR && detay.MF_MIKTAR > 0"
+                      class="badge badge-info"
+                    >
+                      {{ formatStok(detay.MF_MIKTAR) }}
+                    </span>
+                    <span v-else class="text-muted">-</span>
                   </td>
                   <td>
                     <span v-if="detay.SF_SF_UNIT" class="badge badge-secondary"
