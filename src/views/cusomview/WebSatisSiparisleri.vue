@@ -774,8 +774,8 @@
                 </thead>
                 <tbody>
                   <tr
-                    v-for="urun in filtrelenmisUrunler"
-                    :key="urun.KOD"
+                    v-for="(urun, index) in filtrelenmisUrunler"
+                    :key="`${urun.KOD}-${index}`"
                     @dblclick="urunSec({ data: urun })"
                     class="selectable-row"
                   >
@@ -1306,12 +1306,12 @@ export default {
       if (!this.searchText || this.searchText.length === 0) {
         return this.urunler;
       }
-      const searchLower = this.searchText.toLowerCase();
-      return this.urunler.filter(
-        (u) =>
-          u.KOD.toLowerCase().includes(searchLower) ||
-          u.AD.toLowerCase().includes(searchLower)
-      );
+      const searchLower = (this.searchText || "").toLocaleLowerCase("tr-TR");
+      return this.urunler.filter((u) => {
+        const kod = (u.KOD || "").toLocaleLowerCase("tr-TR");
+        const ad = (u.AD || "").toLocaleLowerCase("tr-TR");
+        return kod.includes(searchLower) || ad.includes(searchLower);
+      });
     },
     toplamMiktar() {
       return this.eklenmisUrunler.reduce(
