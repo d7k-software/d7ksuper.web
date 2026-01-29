@@ -4650,7 +4650,7 @@ export default {
       return etiket;
     },
     // hem update hem insert kontrolu
-    async aralikGuncelmi(data) {
+    async aralikGuncelmi(data) { 
       var request = {
         queryKey: "LogoOperasyonBildirimCiftlemeAra",
         args: [
@@ -7797,7 +7797,7 @@ export default {
         acceptText: "Evet",
         cancelText: "Vazgeç",
         accept: async () => {
-          var cevap = await this.aralikGuncelmi(this.seciliSatir);
+          var cevap = await this.aralikGuncelmi(this.seciliSatir); 
           if (cevap.length > 0) {
             this.$vs.notify({
               title: "Hata",

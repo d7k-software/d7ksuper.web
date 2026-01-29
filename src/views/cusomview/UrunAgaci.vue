@@ -176,13 +176,13 @@
                     <template slot="option" slot-scope="option">
                       <div class="d-center">
                         <b>{{ option["KOD"] }}</b>
-                        - {{ option["AD"] }}
+                        - {{ option["AD"] }}- {{ option["IUNIT"] }}
                       </div>
                     </template>
                     <template slot="selected-option" slot-scope="option">
                       <div class="selected d-center">
                         <b>{{ option["KOD"] }}</b>
-                        - {{ option["AD"] }}
+                        - {{ option["AD"] }} - {{ option["IUNIT"] }}
                       </div>
                     </template>
                   </v-select>

@@ -3,6 +3,16 @@
     <div class="vx-row mb-5">
       <div class="vx-col w-full lg:w-2/12">
         <vs-button
+          color="primary"
+          icon="icon-list"
+          icon-pack="feather"
+          class="w-full mt-6"
+          @click="openHataKodlariModal()"
+          >Kalite Hata Kodları
+        </vs-button>
+      </div>
+      <div class="vx-col w-full lg:w-2/12">
+        <vs-button
           color="danger"
           icon="icon-arrow-left"
           icon-pack="feather"
@@ -12,7 +22,7 @@
           >Geri Dön
         </vs-button>
       </div>
-      <div class="vx-col w-full lg:w-5/12"></div>
+      <div class="vx-col w-full lg:w-3/12"></div>
       <div class="vx-col w-full lg:w-3/12">
         <label>İrsaliye No</label>
         <v-select
@@ -273,9 +283,14 @@
                 />
 
                 <DxColumn
-                  width="180px"
+                  width="90px"
                   data-field="BIRIMGOSTERME"
                   caption="Birim"
+                  :allow-editing="false"
+                />
+                <DxColumn
+                  data-field="HATAKOD"
+                  caption="Hata Kod"
                   :allow-editing="false"
                 />
 
@@ -393,6 +408,24 @@
           </b-card>
         </div>
       </div>
+      <div class="vx-row mb-6" v-if="showHataKodField">
+        <div class="vx-col w-full lg:w-12/12">
+          <vs-select
+            class="w-full"
+            label="Hata Kodu"
+            v-model="QType0.hataId"
+            :options="filteredHataKodlariForSelect"
+            autocomplete
+          >
+            <vs-select-item
+              :key="index"
+              :value="item.ID"
+              :text="(item.HATAKOD || '')"
+              v-for="(item, index) in filteredHataKodlariForSelect"
+            />
+          </vs-select>
+        </div>
+      </div>
       <div class="vx-row mb-6">
         <div class="vx-col w-full lg:w-5/12">
           <vs-input
@@ -407,7 +440,7 @@
 
         <div class="vx-col w-full lg:w-2/12"></div>
       </div>
-      <div class="vx-row mb-6">
+      <div class="vx-row mb-6" style="height: 300px;">
         <div class="vx-col w-full lg:w-2/12">
           <vs-input
             label="Değer"
@@ -475,6 +508,24 @@
           />
         </div>
       </div>
+      <div class="vx-row mb-6" v-if="showHataKodField">
+        <div class="vx-col w-full lg:w-12/12">
+          <vs-select
+            class="w-full"
+            label="Hata Kodu"
+            v-model="QType1.hataId"
+            :options="filteredHataKodlariForSelect"
+            autocomplete
+          >
+            <vs-select-item
+              :key="index"
+              :value="item.ID"
+              :text="(item.HATAKOD || '')"
+              v-for="(item, index) in filteredHataKodlariForSelect"
+            />
+          </vs-select>
+        </div>
+      </div>
       <div class="vx-row mb-6">
         <div class="vx-col w-full lg:w-5/12">
           <vs-input
@@ -489,7 +540,7 @@
 
         <div class="vx-col w-full lg:w-2/12"></div>
       </div>
-      <div class="vx-row mb-6">
+      <div class="vx-row mb-6" style="height: 300px;">
         <div class="vx-col w-full lg:w-5/12">
           <vs-select
             class="w-full"
@@ -520,6 +571,95 @@
             @click="Qtype1Send()"
             >Kaydet
           </vs-button>
+        </div>
+      </div>
+    </vs-popup>
+
+    <vs-popup
+      title="Kalite Hata Kodları"
+      :active.sync="hataKodlariModal"
+      class="kalite-hata-popup"
+    >
+      <div class="vx-row mb-4">
+        <div class="vx-col w-full lg:w-4/12">
+          <vs-select
+            class="w-full"
+            label="Hata Grup"
+            v-model="hataKodForm.HATAGRUP"
+            :options="hataGrupList"
+            autocomplete
+          >
+            <vs-select-item
+              :key="index"
+              :value="item"
+              :text="item"
+              v-for="(item, index) in hataGrupList"
+            />
+          </vs-select>
+        </div>
+        <div class="vx-col w-full lg:w-4/12">
+          <vs-input
+            label="Hata Kod"
+            v-model="hataKodForm.HATAKOD"
+            class="w-full"
+          />
+        </div>
+        <div class="vx-col w-full lg:w-4/12 mt-2">
+          <vs-button
+            color="success"
+            icon="icon-check"
+            icon-pack="feather"
+            class="w-full mt-6"
+            @click="KaliteHataKodTanimla()"
+            >Kaydet
+          </vs-button>
+        </div>
+      </div>
+      <div class="vx-row mt-5 mb-5">
+        <div class="vx-col w-full">
+          <DxDataGrid
+            :data-source="hataKodlariDataSource"
+            height="700px"
+            :word-wrap-enabled="true"
+            :show-borders="true"
+            :show-row-lines="true"
+            :row-alternation-enabled="true"
+            :allow-column-reordering="true"
+            :allow-column-resizing="true"
+            :column-auto-width="true"
+            :remote-operations="false"
+            column-resizing-mode="widget"
+            :column-min-width="50"
+          >
+          <DxPager :allowed-page-sizes="pageSizes" :show-page-size-selector="true" />
+          <DxPaging :page-size="50" />
+            <DxFilterRow :visible="true" />
+            <DxColumnFixing :enabled="false" />
+            <DxGroupPanel :visible="false" />
+            <DxHeaderFilter :visible="true" />
+            <DxGrouping :auto-expand-all="false" />
+            <DxEditing :allow-adding="false" mode="widget" />
+            <DxColumn data-field="ID" caption="ID" :allow-editing="false" :width="50" />
+            <DxColumn data-field="HATAGRUP" caption="Hata Grup" :allow-editing="false" />
+            <DxColumn data-field="HATAKOD" caption="Hata Kod" :allow-editing="false" />
+            <DxColumn
+              caption="İşlemler"
+              :allow-editing="false"
+              :width="100"
+              cell-template="hataKodIslemlerTemplate"
+            />
+            <template #hataKodIslemlerTemplate="{ data }">
+              <vs-button
+                color="danger"
+                icon="icon-trash"
+                icon-pack="feather"
+                size="small"
+                @click="KaliteHataKoduSil(data.data)"
+              >
+                Sil
+              </vs-button>
+            </template>
+          </DxDataGrid>
         </div>
       </div>
     </vs-popup>
@@ -605,6 +745,7 @@ export default {
   },
   data() {
     return {
+      pageSizes: [50, 100, 200, 500],
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
@@ -634,6 +775,7 @@ export default {
         qDate: new Date(),
         lineXP: "",
         amount: 0,
+        hataId: null,
       },
       QType1: {
         itemRef: 0,
@@ -648,6 +790,7 @@ export default {
         qDate: new Date(),
         lineXP: "",
         amount: 0,
+        hataId: null,
       },
       QtypeModal1: false,
       QtypeRequestList: [],
@@ -669,6 +812,17 @@ export default {
         },
       ],
       selectedRow: null,
+      // Kalite Hata Kodları popup
+      hataKodlariModal: false,
+      hataKodForm: { HATAGRUP: "", HATAKOD: "" },
+      hataGrupList: [],
+      hataKodlariListForSelect: [],
+      hataKodlariDataSource: new DataSource({
+        store: new ArrayStore({
+          data: [],
+          key: "ID",
+        }),
+      }),
     };
   },
 
@@ -680,10 +834,159 @@ export default {
       return this.kaliteParameters.filter(item => 
         item.AD && item.AD.toLowerCase().includes(this.searchText.toLowerCase())
       );
-    }
+    },
+    showHataKodField() {
+      const kod = (this.fisDetay && this.fisDetay.KOD) ? String(this.fisDetay.KOD) : "";
+      return kod.startsWith("13") || kod.startsWith("12") || kod.startsWith("28");
+    },
+    filteredHataKodlariForSelect() {
+      const kod = (this.fisDetay && this.fisDetay.KOD) ? String(this.fisDetay.KOD) : "";
+      const list = this.hataKodlariListForSelect || [];
+      if (kod.startsWith("13")) {
+        return list.filter((item) => (item.HATAGRUP || "").indexOf("Ambalaj Hata Türleri") !== -1);
+      }
+      if (kod.startsWith("12")) {
+        return list.filter((item) => (item.HATAGRUP || "").indexOf("Hammadde Hata Türleri") !== -1);
+      }
+      if (kod.startsWith("28")) {
+        return list.filter((item) => (item.HATAGRUP || "").indexOf("Palet İade Hataları") !== -1);
+      }
+      return [];
+    },
   },
 
   methods: {
+    openHataKodlariModal() {
+      this.hataKodlariModal = true;
+      this.KaliteHataKodlariGetir();
+    },
+    async KaliteHataKodlariGetir() {
+      this.kriterler1 = {
+        queryKey: "KaliteHataKodlariGetir",
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((response) => {
+          if (response.status == 200) {
+            var satirlar = JSON.parse(response.data.data.dataJson);
+            this.hataKodlariDataSource.store().clear();
+            satirlar.forEach((row) => {
+              this.hataKodlariDataSource.store().insert(row);
+            });
+            this.hataKodlariDataSource.reload();
+            var gruplar = [...new Set(satirlar.map((s) => s.HATAGRUP).filter(Boolean))].sort();
+            this.hataGrupList = gruplar;
+            this.hataKodlariListForSelect = satirlar;
+          }
+          if (this.$vs.loading) this.$vs.loading.close();
+        })
+        .catch((error) => {
+          if (this.$vs.loading) this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center",
+          });
+        });
+    },
+    async KaliteHataKodTanimla() {
+      if (
+        !this.hataKodForm.HATAKOD ||
+        String(this.hataKodForm.HATAKOD).trim() === ""
+      ) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Hata Kod boş olamaz..!",
+          color: "red",
+          position: "top-center",
+        });
+        return;
+      }
+      if (
+        !this.hataKodForm.HATAGRUP ||
+        String(this.hataKodForm.HATAGRUP).trim() === ""
+      ) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Hata Grup boş olamaz..!",
+          color: "red",
+          position: "top-center",
+        });
+        return;
+      }
+      this.kriterler1 = {
+        queryKey: "KaliteHataKodTanimla",
+        metin1: String(this.hataKodForm.HATAKOD).trim(),
+        metin2: String(this.hataKodForm.HATAGRUP).trim(),
+      };
+      this.$vs.loading();
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(async (response) => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            this.$vs.notify({
+              title: "Başarılı",
+              text: "Kayıt eklendi.",
+              color: "success",
+              position: "top-center",
+            });
+            this.hataKodForm.HATAKOD = "";
+            this.hataKodForm.HATAGRUP = "";
+            await this.KaliteHataKodlariGetir();
+          }
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center",
+          });
+        });
+    },
+    KaliteHataKoduSil(satir) {
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: "Kayıt Sil",
+        text: "Bu hata kodunu silmek istediğinizden emin misiniz?",
+        acceptText: "Sil",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          this.$vs.loading();
+          this.kriterler1 = {
+            metin1: satir.ID.toString(),
+            queryKey: "KaliteHataKoduSil",
+          };
+          await this.$http
+            .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+            .then(async (response) => {
+              this.$vs.loading.close();
+              if (response.status == 200) {
+                this.$vs.notify({
+                  title: "Başarılı",
+                  text: "Kayıt silindi.",
+                  color: "success",
+                  position: "top-center",
+                });
+                await this.KaliteHataKodlariGetir();
+              }
+            })
+            .catch((error) => {
+              this.$vs.loading.close();
+              this.$vs.notify({
+                title: "Hata",
+                text: error.response.data.Message,
+                color: "red",
+                position: "top-center",
+              });
+            });
+        },
+      });
+    },
     getFilter(deger) {
       const item = this.QtypeRequestList.find(
         (element) => element.LOGICALREF === deger
@@ -781,30 +1084,21 @@ export default {
             key: "@LINEEXP",
             value: this.QType1.lineXP,
           },
+          {
+            key: "@HATAID",
+            value: this.QType1.hataId != null && this.QType1.hataId !== "" ? this.QType1.hataId.toString() : null,
+          },
         ],
       };
       this.$vs.loading();
       this.$http
         .post("v1/Dynamic/GetAllWithParams", request)
-        .then((response) => {
+        .then(async (response) => {
           if (response.status == 200) {
             this.$vs.loading.close();
-            var cevap = JSON.parse(response.data.data.dataJson);
-            var id = cevap[0].ID;
-            this.dataSource
-              .store()
-              .insert({
-                TARIH: moment(this.QType1.qDate).format("YYYY-MM-DD HH:mm:ss"),
-                ACIKLAMA: this.QType1.lineXP,
-                BIRIMGOSTERME: this.fisDetay.BIRIM,
-                DEGER: this.QType1.qcvalref,
-                QCVALREF: this.selectedQuality.QCVALREF,
-                QTYPE: 0,
-                AMOUNT: this.QType1.amount,
-                BIRIM: this.selectedQuality.QUNIT,
-                ID: id,
-              })
-              .then(() => this.dataSource.reload());
+            var t = [];
+            t.push(this.selectedQuality);
+            await this.onRowSelected(t); 
             this.QtypeModal1 = false;
           }
         })
@@ -907,30 +1201,21 @@ export default {
             key: "@LINEEXP",
             value: this.QType0.lineXP,
           },
+          {
+            key: "@HATAID",
+            value: this.QType0.hataId != null && this.QType0.hataId !== "" ? this.QType0.hataId.toString() : null,
+          },
         ],
       };
       this.$vs.loading();
       this.$http
         .post("v1/Dynamic/GetAllWithParams", request)
-        .then((response) => {
+        .then(async (response) => {
           if (response.status == 200) {
             this.$vs.loading.close();
-            var cevap = JSON.parse(response.data.data.dataJson);
-            var id = cevap[0].ID;
-            this.dataSource
-              .store()
-              .insert({
-                TARIH: moment(this.QType0.qDate).format("YYYY-MM-DD HH:mm:ss"),
-                ACIKLAMA: this.QType0.lineXP,
-                BIRIMGOSTERME: this.fisDetay.BIRIM,
-                DEGER: this.QType0.qValue,
-                QCVALREF: this.selectedQuality.QCVALREF,
-                QTYPE: this.selectedQuality.QTYPE,
-                BIRIM: this.selectedQuality.QUNIT,
-                AMOUNT: this.QType0.amount,
-                ID: id,
-              })
-              .then(() => this.dataSource.reload());
+            var t = [];
+            t.push(this.selectedQuality);
+            await this.onRowSelected(t);          
             this.QtypeModal0 = false;
           }
         })
@@ -998,6 +1283,7 @@ export default {
           qDate: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
           lineXP: "",
           amount: 0,
+          hataId: null,
         };
         // console.log(this.QType0);
         this.QtypeModal0 = true;
@@ -1015,6 +1301,7 @@ export default {
           qDate: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
           lineXP: "",
           amount: 0,
+          hataId: null,
         };
         //console.log(this.QType1);
         this.QtypeModal1 = true;
@@ -1197,12 +1484,19 @@ export default {
       };
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then((response) => {
+        .then(async (response) => {
           if (response.status == 200) {
             var satirlar = JSON.parse(response.data.data.dataJson);
             this.kaliteParameters = satirlar;
             this.isBusy = false;
-            // console.log("kaliteParameters ()=>", this.kaliteParameters);
+            this.kriterler1 = { queryKey: "KaliteHataKodlariGetir" };
+            await this.$http
+              .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+              .then((res) => {
+                if (res.status == 200) {
+                  this.hataKodlariListForSelect = JSON.parse(res.data.data.dataJson);
+                }
+              });
           }
           this.$vs.loading.close();
         })
@@ -1222,6 +1516,7 @@ export default {
       this.kaliteParameters = [];
       this.selectedQuality = null;
       this.QtypeRequestList = [];
+      this.hataKodlariListForSelect = [];
       this.isActive = false;
       this.dataSource = new DataSource({
         store: new ArrayStore({
@@ -1239,6 +1534,7 @@ export default {
       this.kaliteParameters = [];
       this.selectedQuality = null;
       this.QtypeRequestList = [];
+      this.hataKodlariListForSelect = [];
       this.isActive = false;
       this.dataSource = new DataSource({
         store: new ArrayStore({
