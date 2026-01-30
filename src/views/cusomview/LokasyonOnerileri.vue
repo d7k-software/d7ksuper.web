@@ -724,6 +724,7 @@ export default {
           .store()
           .insert(or)
           .then(() => this.evrakdataSource.reload());
+          
       });
     },
     async temizleEvrak() {
