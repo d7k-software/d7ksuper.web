@@ -1171,10 +1171,12 @@ export default {
     },
     async lookLog(satir) {
       this.logSatir = "";
-      this.logClearText = "";
-      this.logClearText = satir.id + " - ";
+      if (satir.id == null || satir.id == "") {
+        notify("Sorgu ID Seçilmedi..", "warning", 3000);
+        return;
+      }
       var response = await services.getList(
-        "Log/GetLastRequestLogs?search=" + this.logClearText,
+        "Log/GetLastRequestLogsInt?queryId=" + satir.id,
         this
       );
       if (response.length > 0) {
