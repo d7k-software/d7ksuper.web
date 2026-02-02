@@ -16,7 +16,6 @@
       <DxDataGrid ref="grid" :data-source="rows" :columns="columns" :show-borders="true" :column-auto-width="false"
         :row-alternation-enabled="true" :allow-column-resizing="true" :word-wrap-enabled="true" height="65vh"
         column-resizing-mode="widget" :on-cell-prepared="onCellPrepared"
-        
         @context-menu-preparing="onContextMenuPreparing">
         <DxFilterRow :visible="true" />
         <DxHeaderFilter :visible="true" />
@@ -30,16 +29,12 @@
         <DxColumnFixing :enabled="true" />
         <DxStateStoring :enabled="false" />
 
-<template #detailCell="{ data: cell }">
-  <button
-    class="btn btn-sm btn-outline-primary"
-    type="button"
-    :disabled="!cell || !cell.data || !cell.data.KOD"
-    @click.stop="openDetail(String(cell.data.KOD).trim())"
-  >
-    Detay
-  </button>
-</template>
+        <template #detailCell="{ data: cell }">
+          <button class="btn btn-sm btn-outline-primary" type="button" :disabled="!cell || !cell.data || !cell.data.KOD"
+            @click.stop="openDetail(String(cell.data.KOD).trim())">
+            Detay
+          </button>
+        </template>
 
       </DxDataGrid>
 
@@ -117,13 +112,25 @@ export default {
       detailKod: "",
       detailRows: [],
       detailColumns: [
-        { dataField: "MODUL", caption: "Modül", dataType: "string", width: 120 },
+        { dataField: "MODUL", caption: "Modül", dataType: "string", width: 140 },
         { dataField: "LOCAL_EVRAKNO", caption: "Local Evrak No", dataType: "string", width: 170 },
         { dataField: "MUSTERI_EVRAKNO", caption: "Müşteri Evrak No", dataType: "string", width: 170 },
-        { dataField: "L_MIKTAR", caption: "Lokal Miktar", dataType: "number", width: 120, alignment: "right", format: "#,##0.####" },
-        { dataField: "M_MIKTAR", caption: "Müşteri Miktar", dataType: "number", width: 120, alignment: "right", format: "#,##0.####" },
-        { dataField: "F_MIKTAR", caption: "Fark", dataType: "number", width: 120, alignment: "right", format: "#,##0.####" },
+        { dataField: "AMBCODE", caption: "Depo", dataType: "string", width: 80 },
+
+        // LOKAL
+        { dataField: "L_GIRIS", caption: "L Giriş", dataType: "number", width: 110, alignment: "right", format: "#,##0.####" },
+        { dataField: "L_CIKIS", caption: "L Çıkış", dataType: "number", width: 110, alignment: "right", format: "#,##0.####" },
+        { dataField: "L_NET", caption: "L Net", dataType: "number", width: 110, alignment: "right", format: "#,##0.####" },
+
+        // MÜŞTERİ
+        { dataField: "M_GIRIS", caption: "M Giriş", dataType: "number", width: 110, alignment: "right", format: "#,##0.####" },
+        { dataField: "M_CIKIS", caption: "M Çıkış", dataType: "number", width: 110, alignment: "right", format: "#,##0.####" },
+        { dataField: "M_NET", caption: "M Net", dataType: "number", width: 110, alignment: "right", format: "#,##0.####" },
+
+        // FARK (NET üzerinden)
+        { dataField: "F_NET", caption: "Fark (Net)", dataType: "number", width: 120, alignment: "right", format: "#,##0.####" },
       ],
+
     };
   },
 
@@ -194,8 +201,24 @@ export default {
 
   methods: {
 
+    detailKeyOf: function (localEvrakNo, musteriEvrakNo, amb) {
+      // 1) önce LOCAL
+      var e = this.keyOf(localEvrakNo);
+
+      // 2) LOCAL boşsa MUSTERI'ye düş
+      if (!e) e = this.keyOf(musteriEvrakNo);
+
+      // ikisi de boşsa key üretme
+      if (!e) return "";
+
+      var a = this.keyOf(amb);
+      if (!a) a = "0";
+
+      return e + "|" + a; // örn: E000417534|70 veya S0000132756|90
+    },
+
     openDetail: function (kod) {
-      alert("Detay KOD: " + kod); // TEST
+
       this.detailKod = kod;
       this.detailVisible = true;
       this.reloadDetail();
@@ -210,7 +233,7 @@ export default {
       if (!e || e.rowType !== "data") return;
 
       var df = (e.column && e.column.dataField) ? e.column.dataField : null;
-      if (df !== "F_MIKTAR") return;
+      if (df !== "F_NET") return;
 
       var v = (typeof e.value === "number") ? e.value : Number(e.value || 0);
       if (!isFinite(v)) v = 0;
@@ -224,6 +247,7 @@ export default {
 
     reloadDetail: async function () {
       if (this.detailLoading) return;
+
       var kod = this.detailKod;
       if (!kod) return;
 
@@ -246,52 +270,119 @@ export default {
         var lokalResp = res[0];
         var mustResp = res[1];
 
-        var lokalRows = JSON.parse((lokalResp.data.data.dataJson) || "[]");
-        var mustRows = JSON.parse((mustResp.data.data.dataJson) || "[]");
+        var lokalRows = [];
+        var mustRows = [];
+        try { lokalRows = JSON.parse((lokalResp.data.data.dataJson) || "[]"); } catch (e1) { lokalRows = []; }
+        try { mustRows = JSON.parse((mustResp.data.data.dataJson) || "[]"); } catch (e2) { mustRows = []; }
 
-        // LOCAL_EVRAKNO bazında topla
+        console.log("lokalRows =", lokalRows);
+        console.log("mustRows  =", mustRows);
+
+        // ---------------------------------------------------------
+        // helper: NET'ten giriş/çıkış çıkar
+        // ---------------------------------------------------------
+        var splitNet = (netVal) => {
+          var n = this.num(netVal);
+          if (n > 0) return { giris: n, cikis: 0, net: n };
+          if (n < 0) return { giris: 0, cikis: Math.abs(n), net: n };
+          return { giris: 0, cikis: 0, net: 0 };
+        };
+
+        // ---------------------------------------------------------
+        // 1) INDEXLER: KEY = (LOCAL varsa LOCAL, yoksa MUSTERI) | AMB
+        // ---------------------------------------------------------
         var idxL = {};
         var idxM = {};
         var i, r, key;
 
-        for (i = 0; i < lokalRows.length; i++) {
+        // ---- LOKAL ----
+        for (i = 0; i < (lokalRows || []).length; i++) {
           r = lokalRows[i] || {};
-          key = this.keyOf(r.LOCAL_EVRAKNO);
+
+          // alanlar
+          var localEvrak = this.keyOf(r.LOCAL_EVRAKNO);
+          var mustEvrak = this.keyOf(r.MUSTERI_EVRAKNO);
+          var amb = this.keyOf(r.AMBCODE);
+          if (!amb) amb = "0";
+
+          // KEY üretimi (senin detailKeyOf fonksiyonunla uyumlu)
+          key = this.detailKeyOf(localEvrak, mustEvrak, amb);
           if (!key) continue;
 
           if (!idxL[key]) {
             idxL[key] = {
-              MODUL: this.safeStr(r.MODUL),
-              LOCAL_EVRAKNO: key,
-              MUSTERI_EVRAKNO: this.safeStr(r.MUSTERI_EVRAKNO),
-              L_MIKTAR: 0,
+              KEY: key,
+              LOCAL_EVRAKNO: localEvrak,
+              MUSTERI_EVRAKNO: mustEvrak,
+              AMBCODE: this.num(amb),
+
+              L_GIRIS: 0,
+              L_CIKIS: 0,
+              L_NET: 0,
+
+              _modSet: {},
             };
           }
 
-          idxL[key].L_MIKTAR += this.num(r.MIKTAR);
+          // modül set
+          var md = this.keyOf(r.MODUL);
+          if (md) idxL[key]._modSet[md] = 1;
 
-          if (r.MODUL) idxL[key].MODUL = this.safeStr(r.MODUL);
-          if (r.MUSTERI_EVRAKNO) idxL[key].MUSTERI_EVRAKNO = this.safeStr(r.MUSTERI_EVRAKNO);
+          // evrak no tamamla
+          if (mustEvrak && !idxL[key].MUSTERI_EVRAKNO) idxL[key].MUSTERI_EVRAKNO = mustEvrak;
+          if (localEvrak && !idxL[key].LOCAL_EVRAKNO) idxL[key].LOCAL_EVRAKNO = localEvrak;
+
+          // NET -> giriş/çıkış
+          var sp = splitNet(r.NET_MIKTAR);
+          idxL[key].L_GIRIS += sp.giris;
+          idxL[key].L_CIKIS += sp.cikis;
+          idxL[key].L_NET += sp.net;
         }
 
-        for (i = 0; i < mustRows.length; i++) {
+        // ---- MÜŞTERİ ----
+        for (i = 0; i < (mustRows || []).length; i++) {
           r = mustRows[i] || {};
-          key = this.keyOf(r.LOCAL_EVRAKNO);
+
+          var localEvrak2 = this.keyOf(r.LOCAL_EVRAKNO);
+          var mustEvrak2 = this.keyOf(r.MUSTERI_EVRAKNO);
+          var amb2 = this.keyOf(r.AMBCODE);
+          if (!amb2) amb2 = "0";
+
+          key = this.detailKeyOf(localEvrak2, mustEvrak2, amb2);
           if (!key) continue;
 
           if (!idxM[key]) {
             idxM[key] = {
-              LOCAL_EVRAKNO: key,
-              MUSTERI_EVRAKNO: this.safeStr(r.MUSTERI_EVRAKNO),
-              M_MIKTAR: 0,
+              KEY: key,
+              LOCAL_EVRAKNO: localEvrak2,
+              MUSTERI_EVRAKNO: mustEvrak2,
+              AMBCODE: this.num(amb2),
+
+              M_GIRIS: 0,
+              M_CIKIS: 0,
+              M_NET: 0,
+
+              _modSet: {},
             };
           }
 
-          idxM[key].M_MIKTAR += this.num(r.MIKTAR);
-          if (r.MUSTERI_EVRAKNO) idxM[key].MUSTERI_EVRAKNO = this.safeStr(r.MUSTERI_EVRAKNO);
+          // modül set
+          var md2 = this.keyOf(r.MODUL);
+          if (md2) idxM[key]._modSet[md2] = 1;
+
+          // evrak no tamamla
+          if (mustEvrak2 && !idxM[key].MUSTERI_EVRAKNO) idxM[key].MUSTERI_EVRAKNO = mustEvrak2;
+          if (localEvrak2 && !idxM[key].LOCAL_EVRAKNO) idxM[key].LOCAL_EVRAKNO = localEvrak2;
+
+          var sp2 = splitNet(r.NET_MIKTAR);
+          idxM[key].M_GIRIS += sp2.giris;
+          idxM[key].M_CIKIS += sp2.cikis;
+          idxM[key].M_NET += sp2.net;
         }
 
-        // union keys
+        // ---------------------------------------------------------
+        // 2) UNION KEY LIST
+        // ---------------------------------------------------------
         var keySet = {};
         var keys = [];
         var k;
@@ -299,10 +390,12 @@ export default {
         for (k in idxL) { if (!keySet[k]) { keySet[k] = 1; keys.push(k); } }
         for (k in idxM) { if (!keySet[k]) { keySet[k] = 1; keys.push(k); } }
 
-        // desc sırala
+        // sırala: evrak desc, depo asc gibi
         keys.sort(function (a, b) { return String(b).localeCompare(String(a)); });
 
-        // merge + sadece fark olanlar
+        // ---------------------------------------------------------
+        // 3) MERGE + SADECE FARK OLANLAR (NET farkına göre)
+        // ---------------------------------------------------------
         var outRows = [];
         var EPS = 0.0001;
 
@@ -312,20 +405,36 @@ export default {
           var L = idxL[k] || {};
           var M = idxM[k] || {};
 
+          // MODUL: L varsa L, yoksa M
+          var modSet =
+            (L && L._modSet && Object.keys(L._modSet).length) ? L._modSet :
+              (M && M._modSet && Object.keys(M._modSet).length) ? M._modSet :
+                null;
+
+          var modText = modSet ? Object.keys(modSet).sort().join(", ") : "";
+
           var row = {
-            MODUL: this.safeStr(this.firstNonNull(L.MODUL, "")),
-            LOCAL_EVRAKNO: k,
+            MODUL: modText,
+            LOCAL_EVRAKNO: this.safeStr(this.firstNonNull(L.LOCAL_EVRAKNO, M.LOCAL_EVRAKNO, "")),
             MUSTERI_EVRAKNO: this.safeStr(this.firstNonNull(L.MUSTERI_EVRAKNO, M.MUSTERI_EVRAKNO, "")),
-            L_MIKTAR: this.num(L.L_MIKTAR),
-            M_MIKTAR: this.num(M.M_MIKTAR),
+            AMBCODE: this.num(this.firstNonNull(L.AMBCODE, M.AMBCODE, 0)),
+
+            L_GIRIS: this.num(L.L_GIRIS),
+            L_CIKIS: this.num(L.L_CIKIS),
+            L_NET: this.num(L.L_NET),
+
+            M_GIRIS: this.num(M.M_GIRIS),
+            M_CIKIS: this.num(M.M_CIKIS),
+            M_NET: this.num(M.M_NET),
           };
 
-          row.F_MIKTAR = row.L_MIKTAR - row.M_MIKTAR;
+          row.F_NET = row.L_NET - row.M_NET;
 
-          if (Math.abs(row.F_MIKTAR) > EPS) outRows.push(row);
+          if (Math.abs(row.F_NET) > EPS) outRows.push(row);
         }
 
         this.detailRows = outRows;
+
       } catch (err) {
         console.error("reloadDetail hatası:", err);
         if (this.$notify && this.$notify.error) {
@@ -335,6 +444,8 @@ export default {
         this.detailLoading = false;
       }
     },
+
+
 
     // -------- helpers (eski JS uyumlu) --------
     safeStr: function (v) {
@@ -484,15 +595,16 @@ export default {
 
     // -------- main load --------
     loadData: async function () {
-      if (this.loading) return; // çift tık engeli
+      if (this.loading) return;
       this.loading = true;
       this.loaded = false;
 
       try {
-        // İstersen butona basınca eski veriyi temizleyelim:
+        // temizle
         this.rows = [];
         this.columns = this.baseColumns.slice(0);
 
+        // 4 sorgu paralel
         var res = await Promise.all([
           // LOKAL
           this.$http.post("v1/Dynamic/GetQueryReplaceData", { queryKey: "StokRaporuPivotKarsilastirmaLokal" }),
@@ -503,46 +615,63 @@ export default {
           this.$http.post("v1/Dynamic/GetQueryReplaceData", { queryKey: "DepotListJsonKarsilastirmaMusteri" }),
         ]);
 
-        var pivotResp1 = res[0];
-        var depoResp1 = res[1];
-        var pivotResp2 = res[2];
-        var depoResp2 = res[3];
+        var pivotRespL = res[0];
+        var depoRespL = res[1];
+        var pivotRespM = res[2];
+        var depoRespM = res[3];
 
-        var lokalRows = JSON.parse((pivotResp1.data.data.dataJson) || "[]");
-        var mustRows = JSON.parse((pivotResp2.data.data.dataJson) || "[]");
+        // pivot json parse
+        var lokalRows = [];
+        var mustRows = [];
+        try { lokalRows = JSON.parse((pivotRespL.data.data.dataJson) || "[]"); } catch (e1) { lokalRows = []; }
+        try { mustRows = JSON.parse((pivotRespM.data.data.dataJson) || "[]"); } catch (e2) { mustRows = []; }
 
-        var lokalDepo = this.parseDepotJson(depoResp1);
-        var mustDepo = this.parseDepotJson(depoResp2);
+        // depo list parse (senin helper ile)
+        var lokalDepo = this.parseDepotJson(depoRespL); // [{KOD:'1',AD:'...'}]
+        var mustDepo = this.parseDepotJson(depoRespM);
 
+        // depo ad map
         var mapL = {};
         var mapM = {};
         var i;
+        for (i = 0; i < lokalDepo.length; i++) mapL[this.keyOf(lokalDepo[i].KOD)] = this.safeStr(lokalDepo[i].AD);
+        for (i = 0; i < mustDepo.length; i++)  mapM[this.keyOf(mustDepo[i].KOD)] = this.safeStr(mustDepo[i].AD);
 
-        for (i = 0; i < lokalDepo.length; i++) mapL[lokalDepo[i].KOD] = lokalDepo[i].AD;
-        for (i = 0; i < mustDepo.length; i++)  mapM[mustDepo[i].KOD] = mustDepo[i].AD;
+        // pivot boşsa güvenli çalışsın
+        var keysL = this.getDepotKeys(lokalRows || []);
+        var keysM = this.getDepotKeys(mustRows || []);
 
-        // Depo key union
+        // depo key union (D1, D2...)
         var allDepotKeys = [];
         var set = {};
         var dk;
 
-        var keysL = this.getDepotKeys(lokalRows);
-        var keysM = this.getDepotKeys(mustRows);
-
-        for (i = 0; i < keysL.length; i++) { dk = keysL[i]; if (!set[dk]) { set[dk] = 1; allDepotKeys.push(dk); } }
-        for (i = 0; i < keysM.length; i++) { dk = keysM[i]; if (!set[dk]) { set[dk] = 1; allDepotKeys.push(dk); } }
+        for (i = 0; i < keysL.length; i++) {
+          dk = keysL[i];
+          if (!set[dk]) { set[dk] = 1; allDepotKeys.push(dk); }
+        }
+        for (i = 0; i < keysM.length; i++) {
+          dk = keysM[i];
+          if (!set[dk]) { set[dk] = 1; allDepotKeys.push(dk); }
+        }
 
         this.sortDepotKeys(allDepotKeys);
 
-        // Index by KOD
+        // index by KOD
         var idxL = {};
         var idxM = {};
         var kod;
 
-        for (i = 0; i < lokalRows.length; i++) { kod = this.keyOf(lokalRows[i].KOD); if (kod) idxL[kod] = lokalRows[i]; }
-        for (i = 0; i < mustRows.length; i++) { kod = this.keyOf(mustRows[i].KOD); if (kod) idxM[kod] = mustRows[i]; }
+        for (i = 0; i < (lokalRows || []).length; i++) {
+          kod = this.keyOf(lokalRows[i] && lokalRows[i].KOD);
+          if (kod) idxL[kod] = lokalRows[i];
+        }
+        for (i = 0; i < (mustRows || []).length; i++) {
+          kod = this.keyOf(mustRows[i] && mustRows[i].KOD);
+          if (kod) idxM[kod] = mustRows[i];
+        }
 
-        // union kod list
+        // union KOD list
         var kodSet = {};
         var allKods = [];
         var k;
@@ -552,9 +681,11 @@ export default {
 
         allKods.sort(function (a, b) { return String(a).localeCompare(String(b)); });
 
-        // merge + fark
+        // merge
         var mergedRows = [];
         var L, M, out, dNo, lKey, mKey, fKey;
+
+        var EPS = 0.0001;
 
         for (i = 0; i < allKods.length; i++) {
           kod = allKods[i];
@@ -568,14 +699,16 @@ export default {
             KOD: kod,
             AD: AD,
             IUNIT: IUNIT,
+
             L_TOPLAM: this.num(L.TOPLAM_STOK),
             M_TOPLAM: this.num(M.TOPLAM_STOK),
           };
           out.F_TOPLAM = out.L_TOPLAM - out.M_TOPLAM;
 
+          // depo kolonları
           for (var j = 0; j < allDepotKeys.length; j++) {
-            dk = allDepotKeys[j];
-            dNo = String(dk).slice(1).trim();
+            dk = allDepotKeys[j];          // 'D1'
+            dNo = String(dk).slice(1).trim(); // '1'
 
             lKey = "L_D" + dNo;
             mKey = "M_D" + dNo;
@@ -587,7 +720,6 @@ export default {
           }
 
           // sadece fark olanlar
-          var EPS = 0.0001;
           var hasDiff = (Math.abs(out.F_TOPLAM) > EPS);
 
           if (!hasDiff) {
@@ -602,6 +734,7 @@ export default {
           if (hasDiff) mergedRows.push(out);
         }
 
+        // kolonları üret
         var depotCompareCols = this.buildDepotCompareCols(allDepotKeys, mapL, mapM);
 
         var actionCol = {
@@ -628,6 +761,7 @@ export default {
         this.loading = false;
       }
     },
+
   },
 };
 </script>

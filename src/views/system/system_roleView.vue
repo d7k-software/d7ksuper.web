@@ -1,114 +1,65 @@
-
 <template>
   <div id="profile-page">
     <!-- COL AREA -->
     <div class="vx-row">
       <!-- COL 2 -->
       <div class="vx-col w-full">
-        <vs-button
-          style="margin-left: 5px; float: right;"
-          color="primary"
-          type="filled"
-          icon-pack="feather"
-          icon="icon-plus"
-          @click="popupAdd = true"
-        >Yeni Rol Ekle</vs-button>
+        <vs-button style="margin-left: 5px; float: right;" color="primary" type="filled" icon-pack="feather"
+          icon="icon-plus" @click="popupAdd = true">Yeni Rol Ekle</vs-button>
 
         <vx-card class="mt-base">
-          <DxDataGrid
-            :data-source="tempRoles"
-            :remote-operations="false"
-            column-resizing-mode="widget"
-            :column-min-width="50"
-            :allow-column-reordering="true"
-            :row-alternation-enabled="true"
-            :show-borders="true"
-          >
+          <DxDataGrid :data-source="tempRoles" :remote-operations="false" column-resizing-mode="widget"
+            :column-min-width="50" :allow-column-reordering="true" :row-alternation-enabled="true" :show-borders="true">
             <DxFilterRow :visible="true" />
             <DxFilterPanel :visible="true" />
             <DxFilterBuilderPopup :position="filterBuilderPopupPosition" />
             <DxHeaderFilter :visible="true" />
             <DxColumn data-field="id" caption="ID" :width="50" />
             <DxColumn data-field="caption" caption="Rol Adı" :width="350" />
-            <DxColumn data-field="customer" cell-template="caption" caption="Rol Tipi" />
-            <template #caption="{ data }">
-              <div>
-                <span v-if="data.data.customer == null">Genel Rol</span>
-                <span v-if="data.data.customer != null">
-                  {{
-                  data.data.customer.caption
-                  }}
-                </span>
-              </div>
-            </template>
+            
+            <DxColumn data-field="rolTipiText" caption="Rol Tipi" selected-filter-operation="contains" />
+
+
             <DxColumn caption="İşlem" cell-template="settingTemplate" :width="225" />
             <template #settingTemplate="{ data }">
               <div class="flex flex-wrap">
                 <vx-tooltip text="Düzenle">
-                  <vs-button
-                    style="margin-left: 5px"
-                    radius
-                    color="primary"
-                    type="filled"
-                    icon-pack="feather"
-                    icon="icon-edit"
-                    @click="
+                  <vs-button style="margin-left: 5px" radius color="primary" type="filled" icon-pack="feather"
+                    icon="icon-edit" @click="
                       () => {
                         popupActivo = true;
                         selectedRole = data.data;
                       }
-                    "
-                  ></vs-button>
+                    "></vs-button>
                 </vx-tooltip>
                 <vx-tooltip text="İzinler">
-                  <vs-button
-                    style="margin-left: 5px"
-                    radius
-                    color="danger"
-                    type="filled"
-                    icon-pack="feather"
-                    icon="icon-file"
-                    @click="
+                  <vs-button style="margin-left: 5px" radius color="danger" type="filled" icon-pack="feather"
+                    icon="icon-file" @click="
                       () => {
                         //popupActivo = true;
                         selectedRole = data.data;
                         gotoPermissionPage(selectedRole);
                       }
-                    "
-                  ></vs-button>
+                    "></vs-button>
                 </vx-tooltip>
                 <vx-tooltip text="Rol Bazlı Ayarlar">
-                  <vs-button
-                    style="margin-left: 5px"
-                    radius
-                    color="warning"
-                    type="filled"
-                    icon-pack="feather"
-                    icon="icon-file"
-                    @click="
+                  <vs-button style="margin-left: 5px" radius color="warning" type="filled" icon-pack="feather"
+                    icon="icon-file" @click="
                       () => {
                         //popupActivo = true;
                         selectedRole = data.data;
                         gotoPermissionSettingsPage(selectedRole);
                       }
-                    "
-                  ></vs-button>
+                    "></vs-button>
                 </vx-tooltip>
                 <vx-tooltip text="Rol Kopyala">
-                  <vs-button
-                    style="margin-left: 5px"
-                    radius
-                    color="success"
-                    type="filled"
-                    icon-pack="feather"
-                    icon="icon-copy"
-                    @click="
+                  <vs-button style="margin-left: 5px" radius color="success" type="filled" icon-pack="feather"
+                    icon="icon-copy" @click="
                       () => {
                         selectedRole = data.data;
                         popupCopy = true;
                       }
-                    "
-                  ></vs-button>
+                    "></vs-button>
                 </vx-tooltip>
               </div>
             </template>
@@ -123,109 +74,43 @@
     </div>
     <vs-popup class="holamundo" title="Rol Düzenle" height="auto" :active.sync="popupActivo">
       <vs-input style="width: 100%" label="Başlık" v-model="selectedRole.caption" />
-      <vs-select
-        autocomplete
-        class="selectExample w-full"
-        label="Rol Tipi"
-        v-model="selectedRole.roleAccessType"
-      >
+      <vs-select autocomplete class="selectExample w-full" label="Rol Tipi" v-model="selectedRole.roleAccessType">
         <vs-select-item :value="0" text="GENEL" />
         <vs-select-item :value="1" text="MÜŞTERİ ÖZEL" />
       </vs-select>
-      <vs-select
-        autocomplete
-        class="selectExample w-full"
-        label="Müşteri"
-        v-model="selectedRole.customerId"
-        v-if="selectedRole.roleAccessType == 1"
-      >
-        <vs-select-item
-          :value="customer.id"
-          :text="customer.caption"
-          v-for="customer in customers"
-          :key="customer.id"
-        />
+      <vs-select autocomplete class="selectExample w-full" label="Müşteri" v-model="selectedRole.customerId"
+        v-if="selectedRole.roleAccessType == 1">
+        <vs-select-item :value="customer.id" :text="customer.caption" v-for="customer in customers"
+          :key="customer.id" />
       </vs-select>
-      <vs-button
-        style="width: 100%; margin-top: 10px"
-        color="success"
-        type="border"
-        @click="updateRole()"
-      >Güncelle</vs-button>
+      <vs-button style="width: 100%; margin-top: 10px" color="success" type="border"
+        @click="updateRole()">Güncelle</vs-button>
     </vs-popup>
     <vs-popup class="holamundo" title="Yeni Rol Ekle" :active.sync="popupAdd">
-      <vs-input
-        label="Başlık"
-        placeholder="Başlık"
-        v-model="requestRoleAdd.caption"
-        name="email"
-        icon-no-border
-        class="w-full"
-        icon="icon icon-user"
-        icon-pack="feather"
-      />
-      <vs-select
-        autocomplete
-        class="selectExample w-full"
-        label="Rol Tipi"
-        v-model="requestRoleAdd.roleAccessType"
-      >
+      <vs-input label="Başlık" placeholder="Başlık" v-model="requestRoleAdd.caption" name="email" icon-no-border
+        class="w-full" icon="icon icon-user" icon-pack="feather" />
+      <vs-select autocomplete class="selectExample w-full" label="Rol Tipi" v-model="requestRoleAdd.roleAccessType">
         <vs-select-item :value="0" text="GENEL" />
         <vs-select-item :value="1" text="MÜŞTERİ ÖZEL" />
       </vs-select>
-      <vs-select
-        autocomplete
-        class="selectExample w-full"
-        label="Müşteri"
-        v-model="requestRoleAdd.customerId"
-        v-if="requestRoleAdd.roleAccessType == 1"
-      >
-        <vs-select-item
-          :value="customer.id"
-          :text="customer.caption"
-          v-for="customer in customers"
-          :key="customer.id"
-        />
+      <vs-select autocomplete class="selectExample w-full" label="Müşteri" v-model="requestRoleAdd.customerId"
+        v-if="requestRoleAdd.roleAccessType == 1">
+        <vs-select-item :value="customer.id" :text="customer.caption" v-for="customer in customers"
+          :key="customer.id" />
       </vs-select>
-      <vs-button
-        style="width: 100%; margin-top: 10px"
-        color="success"
-        type="border"
-        @click="addRole()"
-      >Ekle</vs-button>
+      <vs-button style="width: 100%; margin-top: 10px" color="success" type="border" @click="addRole()">Ekle</vs-button>
     </vs-popup>
     <vs-popup class="holamundo" title="Rol Kopyala" :active.sync="popupCopy">
-      <vs-input
-        label="Yeni Rol Adı"
-        placeholder="Yeni rol adını girin"
-        v-model="requestRoleCopy.newCaption"
-        name="newCaption"
-        icon-no-border
-        class="w-full"
-        icon="icon icon-user"
-        icon-pack="feather"
-      />
-      <vs-select
-        autocomplete
-        class="selectExample w-full"
-        label="Müşteri (Opsiyonel)"
-        v-model="requestRoleCopy.customerId"
-        placeholder="Müşteri seçin (boş bırakabilirsiniz)"
-      >
+      <vs-input label="Yeni Rol Adı" placeholder="Yeni rol adını girin" v-model="requestRoleCopy.newCaption"
+        name="newCaption" icon-no-border class="w-full" icon="icon icon-user" icon-pack="feather" />
+      <vs-select autocomplete class="selectExample w-full" label="Müşteri (Opsiyonel)"
+        v-model="requestRoleCopy.customerId" placeholder="Müşteri seçin (boş bırakabilirsiniz)">
         <vs-select-item :value="null" text="Müşteri Seçme" />
-        <vs-select-item
-          :value="customer.id"
-          :text="customer.caption"
-          v-for="customer in customers"
-          :key="customer.id"
-        />
+        <vs-select-item :value="customer.id" :text="customer.caption" v-for="customer in customers"
+          :key="customer.id" />
       </vs-select>
-      <vs-button
-        style="width: 100%; margin-top: 10px"
-        color="success"
-        type="border"
-        @click="copyRole()"
-      >Rol Kopyala</vs-button>
+      <vs-button style="width: 100%; margin-top: 10px" color="success" type="border" @click="copyRole()">Rol
+        Kopyala</vs-button>
     </vs-popup>
   </div>
 </template>
@@ -288,7 +173,15 @@ export default {
   },
   methods: {
     async getRoles() {
-      this.roles = await services.get("Role/GetRoles", this);
+      const list = await services.get("Role/GetRoles", this);
+
+      // 1) customer.caption'ı düz string alana çeviriyoruz
+      this.roles = (list || []).map(r => ({
+        ...r,
+        rolTipiText: r.customer ? r.customer.caption : "Genel Rol"
+      }));
+
+      // 2) grid buna bakıyor
       this.tempRoles = this.roles;
     },
     async addRole() {
@@ -313,14 +206,15 @@ export default {
       notify("Rol Güncellendi", "success", 1500);
       this.popupActivo = false;
     },
-    async gotoPermissionPage(selectedRole) {
-      this.$router.push({
-        name: "system_permissionview",
-        params: {
-          roleId: this.selectedRole.id
-        }
-      });
-    },
+gotoPermissionPage(selectedRole) {
+  var roleId = selectedRole && selectedRole.id; // optional chaining yok
+  var routeData = this.$router.resolve({
+    name: "system_permissionview",
+    params: { roleId: roleId }
+  });
+  window.open(routeData.href, "_blank");
+},
+
     async gotoPermissionSettingsPage(selectedRole) {
       this.$router.push({
         name: "system_permissionSettingsView",
@@ -334,17 +228,17 @@ export default {
         notify("Yeni rol adı gerekli", "error", 1500);
         return;
       }
-      
+
       this.requestRoleCopy.copyRoleId = this.selectedRole.id;
-      
+
       await services.post("Role/CopyRole", this.requestRoleCopy, this);
       notify("Rol başarıyla kopyalandı", "success", 1500);
-      
+
       // Formu temizle
       this.requestRoleCopy.newCaption = "";
       this.requestRoleCopy.customerId = null;
       this.popupCopy = false;
-      
+
       // Rolleri yenile
       this.getRoles();
     }
