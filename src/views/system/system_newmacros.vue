@@ -131,6 +131,7 @@
             :row-alternation-enabled="true"
             :column-min-width="50"
             :show-borders="true"
+            height="67vh"
           >
             <DxFilterRow :visible="true" />
             <DxFilterPanel :visible="true" />
@@ -268,7 +269,7 @@
               :allowed-page-sizes="pageSizes"
               :show-page-size-selector="true"
             />
-            <DxPaging :page-size="100" />
+            <DxPaging :page-size="50" />
           </DxDataGrid>
         </div>
       </div>

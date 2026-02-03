@@ -994,6 +994,8 @@ export default {
       import(/*webpackChunkName:"AlacakYaslandirmaWeb"*/ "../cusomview/AlacakYaslandirmaWeb.vue"),
     "stok-20-list": () =>
       import(/*webpackChunkName:"Stok20List"*/ "../cusomview/Stok20List.vue"),
+    "stok-kullanilabilirlik-raporu": () =>
+      import(/*webpackChunkName:"StokKullanilabilirlikRaporu"*/ "../cusomview/StokKullanilabilirlikRaporu.vue"),
   }, 
   props: {
     type: {
@@ -1353,6 +1355,7 @@ export default {
           'AddSalesActivity': { name: 'crm-added', props: ['comp'] },
           'AlacakYaslandirmaWeb': { name: 'alacak-yaslandirma-web', props: ['comp'] }, 
           'Stok20List': { name: 'stok-20-list', props: ['comp'] },
+          'StokKullanilabilirlikRaporu': { name: 'stok-kullanilabilirlik-raporu', props: ['comp'] },
         };
 
         // Check component map
