@@ -362,7 +362,66 @@ export default {
     },
     // Bu kısımda isim alıp pdf i çağırıyorum...
     async pdfView(fileName) {
+      var link = "";
       try {
+        var token = localStorage.getItem("UserToken");
+        var userData = JSON.parse(localStorage.getItem("UserData"));
+        var companyKey = localStorage.getItem("secilenFirmaKeyi");
+        var userCompany = userData.companies.find(company => company.companyKey === companyKey);
+
+        if(userCompany == undefined || userCompany == null || userCompany == undefined) {
+          this.$vs.notify({
+            title: "Hata",
+            text: "Firma seçilmedi.",
+            color: "danger",
+            position: "top-right"
+          });
+          return;
+        }
+        else
+        {
+          link = userCompany.apiUrl.replace("api/", "Dokuman/Link/") + fileName; 
+        }
+ 
+        const config = {
+          method: "post",
+          url: "http://docsee.d7ksuper.com/api/DocSee",
+          responseType: "blob",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          data: {
+            Link: link,
+            FileName: fileName
+          }
+        };
+        this.$vs.loading();
+        axios(config)
+          .then(response => {
+            //const fileURL = window.URL.createObjectURL(new Blob([response.data]));
+            const fileURL = window.URL.createObjectURL(
+              new Blob([response.data], { type: "application/pdf" })
+            );
+            const fileLink = document.createElement("a");
+            fileLink.href = fileURL;
+            fileLink.setAttribute("target", "_blank"); // Yeni sekmede açılır
+
+            //fileLink.setAttribute("download", this.fileName);
+            fileLink.click();
+            this.$vs.loading.close();
+            this.fileName = "";
+          })
+          .catch(error => {
+            this.$vs.loading.close();
+            console.error("Error downloading the file:", error);
+          });
+      } catch (e) {
+        this.$vs.loading.close();
+        console.error("Error downloading the file:", e);
+      }
+
+      // cloudflare bozulduğu       
+     /* try {
         var token = localStorage.getItem("UserToken");
         const config = {
           method: "get",
@@ -397,7 +456,9 @@ export default {
       } catch (e) {
         this.$vs.loading.close();
         console.error("Error downloading the file:", e);
-      }
+      }*/
+
+
     },
     // Bu üst aralık
     printHtml(html, rowHtml, key) {
