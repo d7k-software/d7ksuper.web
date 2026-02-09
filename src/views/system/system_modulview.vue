@@ -11,7 +11,8 @@
           icon-pack="feather"
           icon="icon-plus"
           @click="popupAdd = true"
-          >Yeni Modül Ekle</vs-button
+          >Yeni Modül Ekle
+          </vs-button
         >
         <vx-card class="mt-base">
           <DxDataGrid
@@ -27,13 +28,24 @@
             <DxFilterPanel :visible="true" />
             <DxFilterBuilderPopup :position="filterBuilderPopupPosition" />
             <DxHeaderFilter :visible="true" />
+            <DxGroupPanel :visible="true" />
+            <DxSearchPanel :visible="true" :highlight-case-sensitive="true" />
+            <DxGrouping :auto-expand-all="true" />
+            <DxPager
+              :allowed-page-sizes="pageSizes"
+              :show-page-size-selector="true"
+            />
+            <DxPaging :page-size="100" />
             <DxColumn data-field="caption" caption="Modül Adı" :width="350" />
             <DxColumn data-field="moduleKey" caption="Modül Anahtarı" />
-
+            <DxColumn data-field="captionEn" caption="Modül Adı (EN)" :width="250" />
+            <DxColumn data-field="captionRo" caption="Modül Adı (RO)" :width="250" /> 
             <DxColumn
               caption="İşlem"
               cell-template="settingTemplate"
               :width="160"
+              fixed="right"
+              fixed-position="right"
             />
             <template #settingTemplate="{ data }">
               <div class="flex flex-wrap">
@@ -71,15 +83,7 @@
                   ></vs-button>
                 </vx-tooltip>
               </div>
-            </template>
-            <DxGroupPanel :visible="true" />
-            <DxSearchPanel :visible="true" :highlight-case-sensitive="true" />
-            <DxGrouping :auto-expand-all="true" />
-            <DxPager
-              :allowed-page-sizes="pageSizes"
-              :show-page-size-selector="true"
-            />
-            <DxPaging :page-size="100" />
+            </template> 
           </DxDataGrid>
         </vx-card>
       </div>
@@ -94,6 +98,16 @@
         style="width: 100%"
         label="Başlık"
         v-model="selectedModul.caption"
+      />
+      <vs-input
+        style="width: 100%"
+        label="Başlık (EN)"
+        v-model="selectedModul.captionEn"
+      />
+      <vs-input
+        style="width: 100%"
+        label="Başlık (RO)"
+        v-model="selectedModul.captionRo"
       />
 
       <vs-select
@@ -114,7 +128,9 @@
         color="success"
         type="border"
         @click="updateModule()"
-        >Güncelle</vs-button
+        >
+        Güncelle
+        </vs-button
       >
     </vs-popup>
     <vs-popup class="holamundo" title="Yeni Modül Ekle" :active.sync="popupAdd">
@@ -123,6 +139,26 @@
         placeholder="Başlık"
         v-model="requestModule.caption"
         name="email"
+        icon-no-border
+        class="w-full"
+        icon="icon icon-user"
+        icon-pack="feather"
+      />
+      <vs-input
+        label="Başlık (EN)"
+        placeholder="Başlık (EN)"
+        v-model="requestModule.captionEn"
+        name="captionEn"
+        icon-no-border
+        class="w-full"
+        icon="icon icon-user"
+        icon-pack="feather"
+      />
+      <vs-input
+        label="Başlık (RO)"
+        placeholder="Başlık (RO)"
+        v-model="requestModule.captionRo"
+        name="captionRo"
         icon-no-border
         class="w-full"
         icon="icon icon-user"
@@ -237,6 +273,8 @@ export default {
       },
       requestModule: {
         caption: "",
+        captionEn: "",
+        captionRo: "",
         moduleKey: "",
         icon: "",
         iconMobile: "",
@@ -265,13 +303,15 @@ export default {
         });
       this.getData();
       this.requestModule.caption = "";
+      this.requestModule.captionEn = "";
+      this.requestModule.captionRo = "";
       this.requestModule.moduleKey = "";
       this.requestModule.icon = "";
       this.requestModule.iconMobile = "";
       this.popupAdd = false;
     },
     async getData() {
-      this.modules = await services.get("Module/GetModules", this);
+      this.modules = await services.get("Module/GetModulesLang", this);
       this.tempModules = this.modules;
     },
     async updateModule() {

@@ -46,6 +46,8 @@
 
             <DxColumn data-field="siraId" caption="Menü Sırası" :width="140" />
             <DxColumn data-field="caption" caption="Başlık" />
+            <DxColumn data-field="captionEn" caption="Başlık (EN)" />
+            <DxColumn data-field="captionRo" caption="Başlık (RO)" />
             <DxColumn data-field="pageKey" caption="Sayfa Anahtarı" />
             <DxColumn
               data-field="menuType"
@@ -130,6 +132,16 @@
         class="w-full mt-3"
         label="Başlık"
         v-model="selectedPage.caption"
+      />
+      <vs-input
+        class="w-full mt-2"
+        label="Başlık (EN)"
+        v-model="selectedPage.captionEn"
+      />
+      <vs-input
+        class="w-full mt-2"
+        label="Başlık (RO)"
+        v-model="selectedPage.captionRo"
       />
       <vs-input
         class="w-full mt-2"
@@ -223,6 +235,26 @@
         name="email"
         icon-no-border
         class="w-full mt-3"
+        icon="icon icon-user"
+        icon-pack="feather"
+      />
+      <vs-input
+        label="Başlık (EN)"
+        placeholder="Başlık (EN)"
+        v-model="pageRequestAdd.captionEn"
+        name="captionEn"
+        icon-no-border
+        class="w-full mt-2"
+        icon="icon icon-user"
+        icon-pack="feather"
+      />
+      <vs-input
+        label="Başlık (RO)"
+        placeholder="Başlık (RO)"
+        v-model="pageRequestAdd.captionRo"
+        name="captionRo"
+        icon-no-border
+        class="w-full mt-2"
         icon="icon icon-user"
         icon-pack="feather"
       />
@@ -348,6 +380,8 @@ export default {
       ],
       pageRequestAdd: {
         caption: "",
+        captionEn: "",
+        captionRo: "",
         pageKey: "",
         moduleId: 0,
         icon: "",
@@ -521,6 +555,8 @@ export default {
           notify("Sayfa ekleme işlemi başarılı.", "success", 1500);
         });
       this.pageRequestAdd.caption = "";
+      this.pageRequestAdd.captionEn = "";
+      this.pageRequestAdd.captionRo = "";
       this.pageRequestAdd.pageKey = "";
       this.pageRequestAdd.icon = "";
       this.pageRequestAdd.iconMobile = "";

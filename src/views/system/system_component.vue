@@ -30,6 +30,8 @@
             <DxHeaderFilter :visible="true" />
 
             <DxColumn data-field="caption" caption="Başlık" />
+            <DxColumn data-field="captionEn" caption="Başlık (EN)" />
+            <DxColumn data-field="captionRo" caption="Başlık (RO)" />
             <DxColumn data-field="componentKey" caption="Komponent Anahtarı" />
             <DxColumn data-field="getEndPoint" caption="URL" />
             <DxColumn
@@ -102,6 +104,26 @@
             placeholder="Başlık"
             v-model="selectedComponent.caption"
             name="email"
+            icon-no-border
+            class="w-full"
+            icon="icon icon-user"
+            icon-pack="feather"
+          />
+          <vs-input
+            label="Başlık (EN)"
+            placeholder="Başlık (EN)"
+            v-model="selectedComponent.captionEn"
+            name="captionEn"
+            icon-no-border
+            class="w-full"
+            icon="icon icon-user"
+            icon-pack="feather"
+          />
+          <vs-input
+            label="Başlık (RO)"
+            placeholder="Başlık (RO)"
+            v-model="selectedComponent.captionRo"
+            name="captionRo"
             icon-no-border
             class="w-full"
             icon="icon icon-user"
@@ -206,6 +228,16 @@
           style="width: 100%"
           label="Başlık"
           v-model="componentRequest.caption"
+        />
+        <vs-input
+          style="width: 100%"
+          label="Başlık (EN)"
+          v-model="componentRequest.captionEn"
+        />
+        <vs-input
+          style="width: 100%"
+          label="Başlık (RO)"
+          v-model="componentRequest.captionRo"
         />
         <vs-input
           style="width: 100%"
@@ -419,6 +451,8 @@ export default {
 
       componentRequest: {
         caption: "",
+        captionEn: "",
+        captionRo: "",
         componentKey: "",
         componentType: 0,
         componentAccessType: 0,
@@ -482,6 +516,8 @@ export default {
           notify(response.data.message, "success", 1500);
         });
       this.componentRequest.caption = "";
+      this.componentRequest.captionEn = "";
+      this.componentRequest.captionRo = "";
       this.componentRequest.componentKey = "";
       this.componentRequest.getEndPoint = "";
       this.componentRequest.settingText = "";
