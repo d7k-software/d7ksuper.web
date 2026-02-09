@@ -125,10 +125,7 @@
               </vs-dropdown-menu>
             </vs-dropdown>
             <Language
-              v-if="
-                $platformSettings('LANGUAGE') &&
-                $platformSettings('LANGUAGE').statu === true
-              "
+            
             />
 
             <CustomerSupportNavBar />

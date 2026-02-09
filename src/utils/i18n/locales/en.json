@@ -343,6 +343,8 @@
   "siparis tarihi gecmis": "The price of the products in the order has expired. The order is being cancelled.",
   "siparis onay": "Confirm Order",
   "siparis olustur text": "Are you sure you want to create an order?",
-  "MusteriAnalizi":"customer analysis"
+  "MusteriAnalizi": "customer analysis",
+  "teklifToplamaMaliyetlendirme": "HOME",
+  "homeTitleName": "HOME"
 }
 

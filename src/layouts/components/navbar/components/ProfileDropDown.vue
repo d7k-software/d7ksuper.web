@@ -25,7 +25,7 @@
             v-if="$platformSettings('PROFILE')"
           >
             <feather-icon icon="UserIcon" svgClasses="w-4 h-4" />
-            <span class="ml-2">Profil</span>
+            <span class="ml-2">{{ $t('layout.profile.profile') }}</span>
           </li>
 
           <!-- <li class="flex py-2 px-4 cursor-pointer hover:bg-primary hover:text-white">
@@ -55,7 +55,7 @@
             @click="logout"
           >
             <feather-icon icon="LogOutIcon" svgClasses="w-4 h-4" />
-            <span class="ml-2">Çıkış Yap</span>
+            <span class="ml-2">{{ $t('layout.profile.logout') }}</span>
           </li>
         </ul>
       </vs-dropdown-menu>
@@ -65,6 +65,7 @@
 
 <script>
 import { stopHub, session } from "@/utils/signalR";
+import layoutMessages from "@/views/Languages/Layout.js";
 export default {
   data() {
     return {
@@ -75,6 +76,14 @@ export default {
     activeUserInfo() {
       return JSON.parse(localStorage.getItem("UserData"));
     },
+  },
+  mounted() {
+    // Layout çevirilerini i18n'e merge et
+    if (this.$i18n && layoutMessages) {
+      Object.keys(layoutMessages).forEach((locale) => {
+        this.$i18n.mergeLocaleMessage(locale, layoutMessages[locale]);
+      });
+    }
   },
   methods: {
     async logout() {

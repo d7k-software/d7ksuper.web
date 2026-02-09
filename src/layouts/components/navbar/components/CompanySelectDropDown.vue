@@ -50,7 +50,7 @@
             <small class="mt-1 whitespace-no-wrap">
               {{
                 selectedFirm.firmSelected == ntf.id + " - " + ntf.caption
-                  ? "AKTİF"
+                  ? $t('layout.company.active')
                   : ""
               }}
             </small>
@@ -61,8 +61,8 @@
       <div
         class="checkout-footer fixed bottom-0 rounded-b-lg text-primary w-full p-2 font-semibold text-center border border-b-0 border-l-0 border-r-0 border-solid d-theme-border-grey-light cursor-pointer"
       >
-        <vs-button @click="firmalariGetir()" size="small"
-          >Firmaları Güncelle
+        <vs-button @click="firmalariGetir()" size="small">
+          {{ $t('layout.company.refreshCompanies') }}
         </vs-button>
       </div>
     </vs-dropdown-menu>
@@ -73,6 +73,7 @@
 import VuePerfectScrollbar from "vue-perfect-scrollbar";
 import axios from "axios";
 import { baseURL } from "../../../../productionStatus";
+import layoutMessages from "@/views/Languages/Layout.js";
 export default {
   components: {
     VuePerfectScrollbar,
@@ -88,6 +89,12 @@ export default {
     };
   },
   mounted() {
+    // Layout çevirilerini i18n'e merge et
+    if (this.$i18n && layoutMessages) {
+      Object.keys(layoutMessages).forEach((locale) => {
+        this.$i18n.mergeLocaleMessage(locale, layoutMessages[locale]);
+      });
+    }
     this.getUserData();
   },
   computed: {
@@ -215,9 +222,14 @@ export default {
           localStorage.setItem("UserData", JSON.stringify(userData));
 
           const uData = JSON.parse(localStorage.getItem("UserData"));
+          const languageParam =
+            localStorage.getItem("appLanguage") ||
+            (this.$i18n && this.$i18n.locale) ||
+            "tr";
           var menuResponse = await this.$http.get(
-            `v1/User/NewGetMyMenus?platformId=${this.$store.getters["checkPlatformStore/getPlatformId"]}&roleId=` +
-              uData.roleId
+            `v1/User/NewGetMyMenus?platformId=${
+              this.$store.getters["checkPlatformStore/getPlatformId"]
+            }&roleId=${uData.roleId}&language=${languageParam}`
           );
           var menu = menuResponse.data.data;
           var extractMenus = [];
@@ -267,10 +279,10 @@ export default {
                 localStorage.getItem("NotifiToken")
             );
             this.$vs.dialog({
-              title: "Uyarı",
-              text: "Oturum Süresi Doldu Lütfen Tekrar Giriş Yapınız..!",
+              title: this.$t("layout.company.sessionExpiredTitle"),
+              text: this.$t("layout.company.sessionExpiredText"),
               color: "warning",
-              acceptText: "Tamam",
+              acceptText: this.$t("layout.company.sessionExpiredOk"),
             });
             this.logoutResponse = responseLogout.data.succeeded;
             localStorage.removeItem("UserToken");

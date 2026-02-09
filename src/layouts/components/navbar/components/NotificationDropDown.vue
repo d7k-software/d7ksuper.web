@@ -18,9 +18,11 @@
       >
         <h3 class="text-white">
           {{ notifyCount }}
-          Yeni
+          {{ $t('layout.notifications.new') }}
         </h3>
-        <p class="opacity-75">Sistem Bildirimi</p>
+        <p class="opacity-75">
+          {{ $t('layout.notifications.systemNotification') }}
+        </p>
       </div>
       <div
         class="notification-top text-center p-5 bg-primary text-white"
@@ -28,9 +30,11 @@
       >
         <h3 class="text-white">
           {{ notifyCount }}
-          Yeni
+          {{ $t('layout.notifications.new') }}
         </h3>
-        <p class="opacity-75">Sistem Bildirimi</p>
+        <p class="opacity-75">
+          {{ $t('layout.notifications.systemNotification') }}
+        </p>
       </div>
 
       <component
@@ -108,8 +112,9 @@
               icon-pack="feather"
               class="w-full"
               @click="readNotification()"
-              >Tümü Okundu</vs-button
             >
+              {{ $t('layout.notifications.markAllRead') }}
+            </vs-button>
           </div>
           <div class="vx-col w-full lg:w-6/12">
             <vs-button
@@ -118,8 +123,9 @@
               icon-pack="feather"
               class="w-full"
               @click="push()"
-              >Tüm Bildirimler</vs-button
             >
+              {{ $t('layout.notifications.allNotifications') }}
+            </vs-button>
           </div>
         </div>
       </div>
@@ -129,6 +135,7 @@
 
 <script>
 import VuePerfectScrollbar from "vue-perfect-scrollbar";
+import layoutMessages from "@/views/Languages/Layout.js";
 export default {
   components: {
     VuePerfectScrollbar,
@@ -151,6 +158,13 @@ export default {
     },
   },
   mounted() {
+    // Layout çevirilerini i18n'e merge et
+    if (this.$i18n && layoutMessages) {
+      Object.keys(layoutMessages).forEach((locale) => {
+        this.$i18n.mergeLocaleMessage(locale, layoutMessages[locale]);
+      });
+    }
+
     // Periyodik olarak bildirim sayısını kontrol et (her 30 saniyede bir)
     this.notificationInterval = setInterval(() => {
       this.getNotificationCount();
@@ -247,7 +261,7 @@ export default {
       this.$http.post("v1/Notify/ReadAllUserNotification").then((x) => {
         this.notifyCount = 0;
         this.$vs.notify({
-          title: "Başarılı",
+          title: this.$t("layout.common.successTitle"),
           text: x.data.message,
           color: "success",
           position: "top-center",
@@ -267,7 +281,7 @@ export default {
         .post("v1/Notify/UpdateReadNotification/" + notificationId)
         .then((x) => {
           this.$vs.notify({
-            title: "Başarılı",
+            title: this.$t("layout.common.successTitle"),
             text: x.data.message,
             color: "success",
             position: "bottom-right",

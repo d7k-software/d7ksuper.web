@@ -17,8 +17,19 @@
 
             <div class="vx-col sm:w-full md:w-full lg:w-1/2 d-theme-dark-bg">
               <div class="p-8 login-tabs-container">
-                <div class="vx-card__title mb-4">
+                <div class="vx-card__title mb-4 flex justify-between items-center">
                   <h4 class="mb-4">D7KSUPER</h4>
+                  <vs-select
+                    class="w-1/3"
+                    :label="$t('login.languageLabel')"
+                    v-model="selectedLanguage"
+                    @input="changeLanguage"
+                    autocomplete
+                  >
+                    <vs-select-item value="tr" :text="$t('login.languageTr')" />
+                    <vs-select-item value="en" :text="$t('login.languageEn')" />
+                    <vs-select-item value="ro" :text="$t('login.languageRo')" />
+                  </vs-select>
                 </div>
 
                 <div>
@@ -27,7 +38,7 @@
                     icon-no-border
                     icon="icon icon-user"
                     icon-pack="feather"
-                    label-placeholder="Email Adresin"
+                    :label-placeholder="$t('login.emailPlaceholder')"
                     v-model="email"
                     class="w-full"
                     @keydown="handleKeyDown"
@@ -38,14 +49,14 @@
                     icon-no-border
                     icon="icon icon-lock"
                     icon-pack="feather"
-                    label-placeholder="Şifren"
+                    :label-placeholder="$t('login.passwordPlaceholder')"
                     v-model="password"
                     class="w-full"
                     @keydown="handleKeyDown"
                   />
                   <div class="flex flex-wrap justify-between my-5">
                     <router-link to="/pages/forgotpassword"
-                      >Şifremi Unuttum</router-link
+                      >{{ $t('login.forgotPassword') }}</router-link
                     >
                   </div>
                   <div
@@ -54,7 +65,7 @@
                   >
                     <!-- <vs-button type="border">Register</vs-button> -->
                     <vs-select
-                      label="Platform Seç"
+                      :label="$t('login.platformSelectLabel')"
                       v-model="selectedPlatform"
                       autocomplete
                     >
@@ -68,7 +79,9 @@
                   </div>
                   <div class="flex flex-wrap justify-between mb-3">
                     <!-- <vs-button type="border">Register</vs-button> -->
-                    <vs-button @click="LoginUser()">GİRİŞ YAP</vs-button>
+                    <vs-button @click="LoginUser()">
+                      {{ $t('login.loginButton') }}
+                    </vs-button>
                   </div>
 
                   <div
@@ -81,7 +94,11 @@
         </div>
       </vx-card>
     </div>
-    <vs-popup class="holamundo" title="Firma Seçimi" :active.sync="popupActive">
+    <vs-popup
+      class="holamundo"
+      :title="$t('login.companySelectTitle')"
+      :active.sync="popupActive"
+    >
       <div class="items-grid-view vx-row match-height">
         <div
           class="vx-col lg:w-1/3 sm:w-1/2 w-full"
@@ -108,16 +125,16 @@
     </vs-popup>
     <vs-popup
       class="holamundo"
-      title="Sms Doğrulama"
+      :title="$t('login.smsVerifyTitle')"
       :active.sync="popupActiveSms"
     >
       <div class="vx-row" style="margin: 0">
         <div class="vx-col w-full">
           <div class="vx-row" style="margin-top: 10px">
             <div class="vx-col w-full">
-              <span class="flex justify-center"
-                >Lütfen Sms ile gelen doğrulama kodunu giriniz.</span
-              >
+              <span class="flex justify-center">
+                {{ $t('login.smsVerifyDescription') }}
+              </span>
             </div>
           </div>
           <div class="vx-row" style="margin-top: 10px">
@@ -140,7 +157,7 @@
             <div class="vx-col w-full sm:w-4/12">
               <vs-input
                 class="w-full"
-                placeholder="Gelen sms kodu"
+                :placeholder="$t('login.smsCodePlaceholder')"
                 v-model="smsCode"
               />
             </div>
@@ -149,15 +166,15 @@
           <div class="vx-row" style="margin-top: 30px">
             <div class="vx-col w-full sm:w-3/12"></div>
             <div class="vx-col w-full sm:w-3/12">
-              <vs-button class="w-full" color="danger" @click="cancelSms()"
-                >İptal</vs-button
-              >
+              <vs-button class="w-full" color="danger" @click="cancelSms()">
+                {{ $t('login.smsCancel') }}
+              </vs-button>
             </div>
 
             <div class="vx-col w-full sm:w-3/12">
-              <vs-button class="w-full" color="success" @click="okSms()"
-                >Tamam</vs-button
-              >
+              <vs-button class="w-full" color="success" @click="okSms()">
+                {{ $t('login.smsOk') }}
+              </vs-button>
             </div>
             <div class="vx-col w-full sm:w-3/12"></div>
           </div>
@@ -168,8 +185,9 @@
                 style="width: 100%; margin-top: 10px"
                 @click="TryCode()"
                 class="flex justify-center"
-                >Sms kodu oluşturulamadı.Yeniden Gönderiniz.</vs-button
               >
+                {{ $t('login.smsResend') }}
+              </vs-button>
             </div>
           </div>
         </div>
@@ -189,6 +207,7 @@ import {
   allPlatforms,
 } from "../../utils/checkPlatform";
 import { startHub, session } from "@/utils/signalR";
+import loginMessages from "../Languages/Login.js";
 export default {
   components: {
     ItemGridView: () => import("./components/ItemGridView.vue"),
@@ -214,6 +233,7 @@ export default {
       cariName: null,
       allPlatforms: allPlatforms,
       isLocalhost: isLocalhost,
+      selectedLanguage: "tr",
     };
   },
   metaInfo() {
@@ -222,6 +242,13 @@ export default {
     };
   },
   methods: {
+    changeLanguage(lang) {
+      this.selectedLanguage = lang;
+      if (this.$i18n) {
+        this.$i18n.locale = lang;
+      }
+      localStorage.setItem("appLanguage", lang);
+    },
     handleKeyDown(event) {
       if (event.keyCode === 13) {
         this.LoginUser();
@@ -333,13 +360,13 @@ export default {
             this.$vs.loading.close();
             this.popupActiveSms = false;
             notify(
-              "Hesap askıya alınmıştır.Lütfen yetkili ile iletişime geçiniz.",
+              this.$t("login.smsAccountSuspended"),
               "error",
               3000
             );
           } else {
             if (data.data.succeeded == true) {
-              notify("Sms doğrulama kodunuz doğru.", "success", 3000);
+              notify(this.$t("login.smsCodeCorrect"), "success", 3000);
               this.cancelSms();
               this.$vs.loading.close();
 
@@ -382,7 +409,7 @@ export default {
               }
             } else {
               notify(
-                "Sms doğrulama kodunuz hatalı lütfen tekrar deneyiniz.",
+                this.$t("login.smsCodeWrong"),
                 "error",
                 3000
               );
@@ -411,12 +438,16 @@ export default {
         password: this.tempPassword,
         PlatformId: this.platformId,
       });
-      notify("Kodunuz gönderildi.", "success", 3000);
+      notify(this.$t("login.smsCodeSent"), "success", 3000);
     },
     getAuthentication() {
       return {
         headers: {
           Authorization: "Bearer " + this.token,
+          "Accept-Language":
+            localStorage.getItem("appLanguage") ||
+            (this.$i18n && this.$i18n.locale) ||
+            "tr",
         },
       };
     },
@@ -512,9 +543,15 @@ export default {
 
           localStorage.setItem("RoleSetting", response.data);
 
+          const languageParam =
+            localStorage.getItem("appLanguage") ||
+            (this.$i18n && this.$i18n.locale) ||
+            "tr";
+
           var menuResponse = await this.$http.get(
-            `v1/User/NewGetMyMenus?platformId=${this.$store.getters["checkPlatformStore/getPlatformId"]}&roleId=` +
-              uData.roleId
+            `v1/User/NewGetMyMenus?platformId=${
+              this.$store.getters["checkPlatformStore/getPlatformId"]
+            }&roleId=${uData.roleId}&language=${languageParam}`
           );
 
           var menu = menuResponse.data.data;
@@ -590,6 +627,16 @@ export default {
   },
   async mounted() {
     checkPlatform(this.$store);
+    // Login sayfasına özel dil mesajlarını i18n içerisine merge et
+    if (this.$i18n && loginMessages) {
+      Object.keys(loginMessages).forEach((locale) => {
+        this.$i18n.mergeLocaleMessage(locale, loginMessages[locale]);
+      });
+      const storedLang =
+        localStorage.getItem("appLanguage") || this.$i18n.locale || "tr";
+      this.selectedLanguage = storedLang;
+      this.$i18n.locale = storedLang;
+    }
   },
   watch: {
     selectedPlatform(value) {

@@ -19,7 +19,7 @@
 
         <vs-spacer />
         <CustomerSupportNavBar />
-        <Language v-if="$platformSettings('LANGUAGE')" />
+        <Language />
         <!-- <search-bar class="mr-4" /> -->
         <company-select-drop-down v-if="$platformSettings('COMPANYSELECT')" />
 

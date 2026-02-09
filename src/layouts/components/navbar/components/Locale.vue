@@ -1,36 +1,5 @@
 <template>
-  <div>
-    <!-- <b-nav-item-dropdown
-      id="dropdown-grouped"
-      variant="link"
-      class="dropdown-language"
-      right
-    >
-      <template #button-content>
-        <b-img
-          :src="currentLocale != null ? currentLocale.img : ''"
-          height="14px"
-          width="22px"
-          :alt="currentLocale.locale"
-        />
-        <span class="ml-50 text-body">{{
-          currentLocale != null ? currentLocale.name : ""
-        }}</span>
-      </template>
-      <b-dropdown-item
-        v-for="localeObj in locales"
-        :key="localeObj.locale"
-        @click="localeSet(localeObj)"
-      >
-        <b-img
-          :src="localeObj.img"
-          height="14px"
-          width="22px"
-          :alt="localeObj.locale"
-        />
-        <span class="ml-50">{{ localeObj.name }}</span>
-      </b-dropdown-item>
-    </b-nav-item-dropdown> -->
+  <div> 
     <vs-dropdown vs-custom-content vs-trigger-click class="cursor-pointer">
       <feather-icon
         icon="GlobeIcon"
@@ -43,14 +12,17 @@
           v-for="localeObj in locales"
           :key="localeObj.locale"
           @click="localeSet(localeObj)"
+          class="locale-item"
         >
-          <b-img
-            :src="localeObj.img"
-            height="14px"
-            width="22px"
-            :alt="localeObj.locale"
-          />
-          <span class="ml-2">{{ localeObj.name }}</span>
+          <div class="locale-item-content">
+            <b-img
+              :src="localeObj.img"
+              height="14px"
+              width="22px"
+              :alt="localeObj.locale"
+            />
+            <span class="ml-2">{{ localeObj.name }}</span>
+          </div>
         </vs-dropdown-item>
       </vs-dropdown-menu>
     </vs-dropdown>
@@ -71,17 +43,17 @@ export default {
       {
         locale: "en",
         img: require("@/assets/images/flags/en.png"),
-        name: "English",
+        name: "EN",
       },
       {
-        locale: "de",
-        img: require("@/assets/images/flags/de.png"),
-        name: "German",
+        locale: "ro",
+        img: require("@/assets/images/flags/ro.png"),
+        name: "RO",
       },
       {
         locale: "tr",
         img: require("@/assets/images/flags/tr.png"),
-        name: "Turkish",
+        name: "TR",
       },
     ];
 
@@ -92,25 +64,104 @@ export default {
     };
   },
   created() {
-    let locale = localStorage.getItem("locale");
+    let locale = localStorage.getItem("appLanguage") || localStorage.getItem("locale");
     if (locale) {
       this.$i18n.locale = locale;
       locale = this.locales.find((l) => l.locale === locale);
     } else {
       locale = this.locales.find((l) => l.locale === this.$i18n.locale);
     }
+    if (locale) {
+      localStorage.setItem("appLanguage", locale.locale);
+      localStorage.setItem("locale", locale.locale);
+    }
     this.currentLocale = locale;
   },
   methods: {
-    localeSet(set) {
-      //console.log(set);
+    async localeSet(set) {
       this.$i18n.locale = set.locale;
       localStorage.setItem("locale", set.locale);
+      localStorage.setItem("appLanguage", set.locale);
       this.currentLocale = set;
+
+      // Login olmamışsa menü yenilemeye çalışma
+      const uData = JSON.parse(localStorage.getItem("UserData"));
+      if (!uData) return;
+
+      try {
+        if (this.$vs && this.$vs.loading) {
+          this.$vs.loading();
+        }
+
+        const languageParam =
+          localStorage.getItem("appLanguage") || this.$i18n.locale || "tr";
+
+        const platformId =
+          this.$store.getters["checkPlatformStore/getPlatformId"];
+
+        const menuResponse = await this.$http.get(
+          `v1/User/NewGetMyMenus?platformId=${platformId}&roleId=${uData.roleId}&language=${languageParam}`
+        );
+
+        let menu = menuResponse.data.data;
+        let extractMenus = [];
+
+        await this.$store.dispatch(
+          "platformSettingsStore/fetchPlatformSettings"
+        );
+        const mainPage =
+          this.$store.getters[
+            "platformSettingsStore/getPlatformSettingByKey"
+          ]("ANASAYFA");
+
+        menu = menu.filter((item) => {
+          item.pages = item.pages.filter((pages) => {
+            pages.components = pages.components.filter((components) => {
+              if (components.isMenu === true) {
+                if (!mainPage || components.key !== mainPage) {
+                  extractMenus.push({
+                    url: "/Modules/" + components.key,
+                    name: components.name.toUpperCase(),
+                    slug: components.key,
+                    icon: "HomeIcon",
+                    key: components.key,
+                    caption: components.name.toUpperCase(),
+                    componentType: components.componentType,
+                    endPoint: components.endPoint,
+                  });
+                }
+                return false;
+              }
+              return true;
+            });
+
+            return pages.components.length > 0;
+          });
+          return item.pages.length > 0;
+        });
+
+        localStorage.setItem("UserMenu", JSON.stringify(menu));
+        localStorage.setItem(
+          "D7kExtractMenus",
+          JSON.stringify(extractMenus)
+        );
+      } catch (e) {
+        // sessiz geç
+      } finally {
+        if (this.$vs && this.$vs.loading) {
+          this.$vs.loading.close();
+        }
+        // Menüleri ve layout'u yeni dille yeniden yükle
+        window.location.reload();
+      }
     },
   },
 };
 </script>
 
-<style>
+<style scoped>
+.locale-item-content {
+  display: inline-flex;
+  align-items: center;
+}
 </style>

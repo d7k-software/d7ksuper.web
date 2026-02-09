@@ -77,10 +77,18 @@ import Vue2OrgTree from "vue2-org-tree";
 Vue.use(Vue2OrgTree);
 
 axios.interceptors.request.use((config) => {
-  //Token Bilgisi Global Olarak
+  // Token Bilgisi Global Olarak
   var token = localStorage.getItem("UserToken");
-  config.headers["Authorization"] = "Bearer " + token;
+  const language =
+    localStorage.getItem("appLanguage") || (i18n && i18n.locale) || "tr";
+
+  if (token) {
+    config.headers["Authorization"] = "Bearer " + token;
+  }
+
   config.headers["Content-Type"] = "application/json";
+  config.headers["Accept-Language"] = language;
+
   return config;
 });
 

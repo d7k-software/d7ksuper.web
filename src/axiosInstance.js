@@ -8,11 +8,13 @@ const fileAx = axios.create({
 });
 fileAx.interceptors.request.use(
   (config) => {
-    // Token bilgisi global olarak ekleniyor
     const token = localStorage.getItem("UserToken");
+    const language = localStorage.getItem("appLanguage") || "tr";
+
     if (token) {
       config.headers["Authorization"] = `Bearer ${token}`;
     }
+    config.headers["Accept-Language"] = language;
     // config.headers["Content-Type"] = "application/json";
     return config;
   },
@@ -28,9 +30,12 @@ const fileAxWP = axios.create({
 fileAxWP.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem("UserToken");
+    const language = localStorage.getItem("appLanguage") || "tr";
+
     if (token) {
       config.headers["Authorization"] = `Bearer ${token}`;
     }
+    config.headers["Accept-Language"] = language;
     return config;
   },
   (error) => {
@@ -44,12 +49,14 @@ const discAx = axios.create({
 
 discAx.interceptors.request.use(
   (config) => {
-    // Token bilgisi global olarak ekleniyor
     const token = localStorage.getItem("UserToken");
+    const language = localStorage.getItem("appLanguage") || "tr";
+
     if (token) {
       config.headers["Authorization"] = `Bearer ${token}`;
     }
     config.headers["Content-Type"] = "application/json";
+    config.headers["Accept-Language"] = language;
     return config;
   },
   (error) => {
