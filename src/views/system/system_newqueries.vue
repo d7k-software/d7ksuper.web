@@ -896,6 +896,41 @@
           </div>
         </div>
 
+        <!-- Sadece gösterim için ek alanlar (en altta) -->
+        <div class="vx-row" style="margin-top: 15px; margin-bottom: 40px">
+          <div class="vx-col w-full lg:w-10/12">
+            <vs-textarea
+              :value="selectedQuery.oldQueryText"
+              label="Eski Sorgu Metni"
+              height="120px"
+              readonly
+            />
+          </div>
+          <div class="vx-col w-full lg:w-2/12">
+            <div class="vx-row" >
+              <div class="vx-col w-full">
+                <vs-input
+              :value="selectedQuery.ipAdres"
+              label="IP Adresi"
+              class="w-full"
+              readonly
+            />
+              </div>
+            </div>
+            <div class="vx-row" >
+              <div class="vx-col w-full">
+                <vs-input
+              :value="selectedQuery.lastUpdateTime"
+              label="Son Güncelleme Zamanı"
+              class="w-full"
+              readonly
+            />
+              </div>
+            </div>
+          </div>
+          
+        </div>
+
         <div style="position: fixed; bottom: 30px; right: 50px; z-index: 9999">
           <div class="vx-col w-full">
             <vs-button
@@ -1498,34 +1533,39 @@ export default {
       this.customers = await services.get("Customer/GetCustomers", this);
     },
     async updateQuery() {
-      if (this.selectedQuery.queryAccessType == 0) {
-        this.selectedQuery.customerId = null;
-        this.selectedQuery.companyId = null;
-        this.selectedQuery.userId = null;
+      // Güncelleme için gönderilecek obje (orijinali bozma)
+      const payload = { ...this.selectedQuery };
+
+      if (payload.queryAccessType == 0) {
+        payload.customerId = null;
+        payload.companyId = null;
+        payload.userId = null;
       }
-      if (this.selectedQuery.queryAccessType == 1) {
-        this.selectedQuery.companyId = null;
-        this.selectedQuery.userId = null;
+      if (payload.queryAccessType == 1) {
+        payload.companyId = null;
+        payload.userId = null;
       }
-      if (this.selectedQuery.queryAccessType == 2) {
-        this.selectedQuery.customerId = null;
-        this.selectedQuery.userId = null;
+      if (payload.queryAccessType == 2) {
+        payload.customerId = null;
+        payload.userId = null;
       }
-      if (this.selectedQuery.queryAccessType == 3) {
-        this.selectedQuery.customerId = null;
-        this.selectedQuery.companyId = null;
+      if (payload.queryAccessType == 3) {
+        payload.customerId = null;
+        payload.companyId = null;
       }
-      if (
-        this.selectedQuery.neredeCalissin == false ||
-        this.selectedQuery.neredeCalissin == null
-      ) {
-        this.selectedQuery.neredeCalissin = null;
+      if (payload.neredeCalissin == false || payload.neredeCalissin == null) {
+        payload.neredeCalissin = null;
       } else {
-        this.selectedQuery.neredeCalissin = "LocalERP";
+        payload.neredeCalissin = "LocalERP";
       }
 
+      // Sadece gösterilen alanları API'ye gönderme
+      delete payload.oldQueryText;
+      delete payload.ipAdres;
+      delete payload.lastUpdateTime;
+
       await services
-        .post("Query/UpdateQuery", this.selectedQuery, this)
+        .post("Query/UpdateQuery", payload, this)
         .then(async (response) => {
           if (response == false) {
             this.$vs.dialog({
