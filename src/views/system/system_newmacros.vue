@@ -588,6 +588,42 @@
             />
           </div>
         </div>
+        <div class="vx-row" style="margin-top: 10px">
+          <div class="vx-col w-full lg:w-10/12">
+            <vs-textarea
+              :value="selectedQuery.oldMacroText"
+              label="Eski Makro Metni"
+              height="120px"
+              :disabled="true"
+            />
+          </div>
+          <div class="vx-col w-full lg:w-2/12">
+            <div class="vx-row">
+              <div class="vx-col w-full">
+                <vs-input
+                  :value="selectedQuery.lastUpdateTime"
+                  label="Son Güncelleme Zamanı"
+                  class="w-full"
+                  icon-no-border
+                  :disabled="true"
+                />
+              </div>
+            </div>
+            <div class="vx-row">
+              <div class="vx-col w-full">
+                <vs-input
+                  :value="selectedQuery.ipAdres"
+                  label="IP Adresi"
+                  class="w-full"
+                  icon-no-border
+                  :disabled="true"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sadece görüntüleme amaçlı ekstra alanlar -->
       </vs-popup>
       <vs-popup
         class="holamundo"
@@ -990,8 +1026,26 @@ export default {
         this.selectedQuery.companyId = null;
       }
 
+      // Request'e sadece gerekli alanları gönder (sadece gösterim alanlarını gönderme)
+      const payload = {
+        id: this.selectedQuery.id,
+        caption: this.selectedQuery.caption,
+        macroKey: this.selectedQuery.macroKey,
+        macroText: this.selectedQuery.macroText,
+        macroAccessType: this.selectedQuery.macroAccessType,
+        erpType: this.selectedQuery.erpType,
+        customerId: this.selectedQuery.customerId,
+        companyId: this.selectedQuery.companyId,
+        userId: this.selectedQuery.userId,
+        componentId: this.selectedQuery.componentId,
+        reftexT01: this.selectedQuery.reftexT01,
+        reftexT02: this.selectedQuery.reftexT02,
+        reftexT03: this.selectedQuery.reftexT03,
+        runType: this.selectedQuery.runType,
+      };
+
       await services
-        .post("NewMacro/UpdateMacro", this.selectedQuery, this)
+        .post("NewMacro/UpdateMacro", payload, this)
         .then(async (response) => {
           this.detailsQueryPopup = false;
           await this.getData();

@@ -88,6 +88,16 @@ export default {
       const uData = JSON.parse(localStorage.getItem("UserData"));
       if (!uData) return;
 
+      if (uData.email == "becoca_25@hotmail.com") {
+        this.$vs.notify({
+          title: "Admin kullanıcısı için dil seçimi yapılamaz.",
+          text: "Admin kullanıcısı için dil seçimi yapılamaz.",
+          color: "warning",
+          position: "top-right",
+        });
+        return;
+      }
+
       try {
         if (this.$vs && this.$vs.loading) {
           this.$vs.loading();
@@ -141,10 +151,7 @@ export default {
         });
 
         localStorage.setItem("UserMenu", JSON.stringify(menu));
-        localStorage.setItem(
-          "D7kExtractMenus",
-          JSON.stringify(extractMenus)
-        );
+        localStorage.setItem("D7kExtractMenus",JSON.stringify(extractMenus));
       } catch (e) {
         // sessiz geç
       } finally {
