@@ -1,13 +1,13 @@
 <template>
   <div>
     <b-tabs v-model="activeTabIndex">
-      <b-tab title="İş Listesi" key="0">
+      <b-tab :title="$t('tezgahPlanlama.tabs.jobList')" key="0">
         <div class="vx-row mt-3">
           <div class="vx-col w-full lg:w-3/12">
             <vs-select
               autocomplete
               class="w-full"
-              label="Tezgahlar"
+              :label="$t('tezgahPlanlama.labels.machines')"
               v-model="selectedTezgah"
             >
               <vs-select-item
@@ -19,8 +19,8 @@
             </vs-select>
           </div>
           <div class="vx-col w-full lg:w-2/12">
-            <vs-button class="w-full mt-6" color="success" @click="listele()"
-              >Listele
+            <vs-button class="w-full mt-6" color="success" @click="listele()">
+              {{ $t("tezgahPlanlama.buttons.list") }}
             </vs-button>
           </div>
           <div class="vx-col w-full lg:w-2/12">
@@ -28,12 +28,13 @@
               class="w-full mt-6"
               color="warning"
               @click="isEmriListele()"
-              >İş Emri Listele
+            >
+              {{ $t("tezgahPlanlama.buttons.listJob") }}
             </vs-button>
           </div>
           <div class="vx-col w-full lg:w-2/12">
-            <vs-button class="w-full mt-6" color="danger" @click="ListeKaydet()"
-              >Kaydet
+            <vs-button class="w-full mt-6" color="danger" @click="ListeKaydet()">
+              {{ $t("tezgahPlanlama.buttons.save") }}
             </vs-button>
           </div>
         </div>
@@ -43,16 +44,32 @@
               <table class="table table-sm vr-cols" style="width: 100%">
                 <thead>
                   <tr>
-                    <th style="width: 110px">Durum</th>
-                    <th style="width: 80px">Sıra</th>
-                    <th>İş Emri No</th>
-                    <th>Kod</th>
-                    <th>Ad</th>
-                    <th style="width: 120px; text-align: right">Miktar</th>
-                    <th style="width: 120px; text-align: right">Üretilen</th>
-                    <th style="width: 120px; text-align: right">Bakiye</th>
-                    <th>İş Emri Notu</th>
-                    <th style="width: 80px">İşlemler</th>
+                    <th style="width: 110px">
+                      {{ $t("tezgahPlanlama.tables.main.status") }}
+                    </th>
+                    <th style="width: 80px">
+                      {{ $t("tezgahPlanlama.tables.main.order") }}
+                    </th>
+                    <th>
+                      {{ $t("tezgahPlanlama.tables.main.workOrderNo") }}
+                    </th>
+                    <th>{{ $t("tezgahPlanlama.tables.main.code") }}</th>
+                    <th>{{ $t("tezgahPlanlama.tables.main.name") }}</th>
+                    <th style="width: 120px; text-align: right">
+                      {{ $t("tezgahPlanlama.tables.main.quantity") }}
+                    </th>
+                    <th style="width: 120px; text-align: right">
+                      {{ $t("tezgahPlanlama.tables.main.produced") }}
+                    </th>
+                    <th style="width: 120px; text-align: right">
+                      {{ $t("tezgahPlanlama.tables.main.balance") }}
+                    </th>
+                    <th>
+                      {{ $t("tezgahPlanlama.tables.main.workOrderNote") }}
+                    </th>
+                    <th style="width: 80px">
+                      {{ $t("tezgahPlanlama.tables.main.actions") }}
+                    </th>
                   </tr>
                 </thead>
                 <draggable
@@ -69,9 +86,9 @@
                     style="cursor: grab"
                   >
                     <td>
-                      <vs-chip v-if="item.DURUM == 1" color="success"
-                        >Çalışıyor</vs-chip
-                      >
+                      <vs-chip v-if="item.DURUM == 1" color="success">
+                        {{ $t("tezgahPlanlama.statuses.working") }}
+                      </vs-chip>
                     </td>
                     <td style="text-align: right">{{ item.SATIRNO }}</td>
                     <td>{{ item.MPSNO }}</td>
@@ -88,16 +105,18 @@
                           color="primary"
                           size="small"
                           @click.stop="islemTiklandi(item)"
-                          >Değiştir</vs-button
                         >
+                          {{ $t("tezgahPlanlama.buttons.change") }}
+                        </vs-button>
                         <vs-button
                           type="filled"
                           color="danger"
                           size="small"
                           :disabled="Number(item.DURUM) !== 0"
                           @click.stop="deleteMainRow(item)"
-                          >Sil</vs-button
                         >
+                          {{ $t("tezgahPlanlama.buttons.delete") }}
+                        </vs-button>
                       </div>
                     </td>
                   </tr>
@@ -107,28 +126,35 @@
           </div>
         </div>
       </b-tab>
-      <b-tab title="Detay" title-link-class="disabled-tab">
+      <b-tab
+        :title="$t('tezgahPlanlama.tabs.detail')"
+        title-link-class="disabled-tab"
+      >
         <div class="vx-row mt-3">
           <div class="vx-col w-full lg:w-4/12">
-            <vs-button class="w-full" color="danger" @click="tabback()"
-              >Geri
+            <vs-button class="w-full" color="danger" @click="tabback()">
+              {{ $t("tezgahPlanlama.buttons.back") }}
             </vs-button>
           </div>
         </div>
         <div class="vx-row mt-3">
           <div class="vx-col w-full lg:w-4/12">
             <div class="vx-row mt-3">
-              <div class="vx-col w-full lg:w-3/12"><span>Statü</span></div>
+              <div class="vx-col w-full lg:w-3/12">
+                <span>{{ $t("tezgahPlanlama.labels.status") }}</span>
+              </div>
               <div class="vx-col w-full lg:w-9/12">
                 <vs-input
                   class="w-full"
                   v-model="isEmri.statu"
-                  placeholder="İş Emri Statusü"
+                  :placeholder="$t('tezgahPlanlama.labels.status')"
                 />
               </div>
             </div>
             <div class="vx-row mt-3">
-              <div class="vx-col w-full lg:w-3/12"><span>Tarih</span></div>
+              <div class="vx-col w-full lg:w-3/12">
+                <span>{{ $t("tezgahPlanlama.labels.date") }}</span>
+              </div>
               <div class="vx-col w-full lg:w-9/12">
                 <div class="vx-row">
                   <div class="vx-col w-full lg:w-5/12">
@@ -161,7 +187,9 @@
               </div>
             </div>
             <div class="vx-row mt-3">
-              <div class="vx-col w-full lg:w-3/12"><span>Parça Kodu</span></div>
+              <div class="vx-col w-full lg:w-3/12">
+                <span>{{ $t("tezgahPlanlama.labels.partCode") }}</span>
+              </div>
               <div class="vx-col w-full lg:w-9/12">
                 <vs-input
                   class="w-full"
@@ -174,9 +202,9 @@
           <div class="vx-col w-full lg:w-8/12">
             <div class="vx-row mt-3">
               <div class="vx-col w-full">
-                <vs-checkbox v-model="isEmri.ayniGrup"
-                  >Aynı gruptaki tüm tezgahlarda ara</vs-checkbox
-                >
+                <vs-checkbox v-model="isEmri.ayniGrup">
+                  {{ $t("tezgahPlanlama.labels.sameGroupSearch") }}
+                </vs-checkbox>
               </div>
             </div>
             <div class="vx-row mt-3">
@@ -185,8 +213,9 @@
                   class="w-full"
                   color="success"
                   @click="detayListele()"
-                  >Listele</vs-button
                 >
+                  {{ $t("tezgahPlanlama.buttons.list") }}
+                </vs-button>
               </div>
               <div class="vx-col w-full lg:w-3/12">
                 <vs-button
@@ -194,12 +223,13 @@
                   color="warning"
                   :disabled="!detaySelected"
                   @click="secileniAktar()"
-                  >Aktar</vs-button
                 >
+                  {{ $t("tezgahPlanlama.buttons.transfer") }}
+                </vs-button>
               </div>
               <div class="vx-col w-full lg:w-3/12">
-                <vs-button class="w-full" color="danger" @click="temizle()"
-                  >Temizle
+                <vs-button class="w-full" color="danger" @click="temizle()">
+                  {{ $t("tezgahPlanlama.buttons.clear") }}
                 </vs-button>
               </div>
             </div>
@@ -207,10 +237,10 @@
         </div>
         <div class="vx-row mt-3" style="height: 65vh">
           <div class="vx-col w-full">
-            <b-table
+      <b-table
               ref="detayTable"
               :items="detayRows"
-              :fields="detayFields"
+              :fields="localizedDetayFields"
               selectable
               select-mode="single"
               @row-selected="onDetayRowSelected"
@@ -221,65 +251,93 @@
               table-class="vr-cols"
             >
               <template #cell(ACTIONS)="{ item }">
-                <vs-button
-                  type="filled"
-                  color="primary"
-                  size="small"
-                  @click.stop="islemTiklandi(item)"
-                  >Değiştir</vs-button
-                >
+        <vs-button
+          type="filled"
+          color="primary"
+          size="small"
+          @click.stop="islemTiklandi(item)"
+        >
+          {{ $t("tezgahPlanlama.buttons.change") }}
+        </vs-button>
               </template>
             </b-table>
           </div>
         </div>
       </b-tab>
     </b-tabs>
-    <vs-popup title="Güncelle" :active.sync="miktarPopup">
+    <vs-popup
+      :title="$t('tezgahPlanlama.popup.updateTitle')"
+      :active.sync="miktarPopup"
+    >
       <div v-if="selectedActionRow">
         <div class="vx-row mt-2">
-          <div class="vx-col w-full lg:w-4/12"><strong>EVRAKNO</strong></div>
+          <div class="vx-col w-full lg:w-4/12">
+            <strong>{{
+              $t("tezgahPlanlama.popup.fields.evrakNo")
+            }}</strong>
+          </div>
           <div class="vx-col w-full lg:w-8/12">
             {{ selectedActionRow.EVRAKNO }}
           </div>
         </div>
         <div class="vx-row mt-2">
-          <div class="vx-col w-full lg:w-4/12"><strong>MPSMIK</strong></div>
+          <div class="vx-col w-full lg:w-4/12">
+            <strong>{{
+              $t("tezgahPlanlama.popup.fields.mpsMik")
+            }}</strong>
+          </div>
           <div class="vx-col w-full lg:w-8/12">
             {{ selectedActionRow.MPSMIK }}
           </div>
         </div>
         <div class="vx-row mt-2">
-          <div class="vx-col w-full lg:w-4/12"><strong>URTMIK</strong></div>
+          <div class="vx-col w-full lg:w-4/12">
+            <strong>{{
+              $t("tezgahPlanlama.popup.fields.urtMik")
+            }}</strong>
+          </div>
           <div class="vx-col w-full lg:w-8/12">
             {{ selectedActionRow.URTMIK }}
           </div>
         </div>
         <div class="vx-row mt-2">
-          <div class="vx-col w-full lg:w-4/12"><strong>BAK</strong></div>
+          <div class="vx-col w-full lg:w-4/12">
+            <strong>{{
+              $t("tezgahPlanlama.popup.fields.bak")
+            }}</strong>
+          </div>
           <div class="vx-col w-full lg:w-8/12">{{ selectedActionRow.BAK }}</div>
         </div>
         <div class="vx-row mt-2">
-          <div class="vx-col w-full lg:w-4/12"><strong>ORAN</strong></div>
+          <div class="vx-col w-full lg:w-4/12">
+            <strong>{{
+              $t("tezgahPlanlama.popup.fields.oran")
+            }}</strong>
+          </div>
           <div class="vx-col w-full lg:w-8/12">
             {{ selectedActionRow.ORAN }}
           </div>
         </div>
         <div class="vx-row mt-4">
           <div class="vx-col w-full lg:w-4/12">
-            <strong>Yeni Miktar</strong>
+            <strong>{{
+              $t("tezgahPlanlama.labels.newQuantity")
+            }}</strong>
           </div>
           <div class="vx-col w-full lg:w-4/12">
             <vs-input type="number" class="w-full" v-model="yeniMiktar" />
           </div>
           <div class="vx-col w-full lg:w-4/12">
             <vs-button class="w-full" color="primary" @click="onGuncelleClick">
-              Miktar Güncelle
+              {{ $t("tezgahPlanlama.buttons.updateQuantity") }}
             </vs-button>
           </div>
         </div>
         <div class="vx-row mt-5">
           <div class="vx-col w-full lg:w-8/12">
-            <strong>Yeni Not</strong>
+            <strong>{{
+              $t("tezgahPlanlama.labels.newNote")
+            }}</strong>
             <vs-textarea class="w-full" v-model="yeniNot" />
           </div>
           <div class="vx-col w-full lg:w-4/12">
@@ -288,7 +346,7 @@
               color="primary"
               @click="onGuncelleNot"
             >
-              Not Güncelle
+              {{ $t("tezgahPlanlama.buttons.updateNote") }}
             </vs-button>
           </div>
         </div>
@@ -299,8 +357,9 @@
               class="w-full"
               color="danger"
               @click="miktarPopup = false"
-              >Kapat</vs-button
             >
+              {{ $t("tezgahPlanlama.buttons.close") }}
+            </vs-button>
           </div>
         </div>
       </div>
@@ -345,6 +404,7 @@ import ArrayStore from "devextreme/data/array_store";
 import * as lang from "vuejs-datepicker/src/locale";
 import Datepicker from "vuejs-datepicker";
 import moment from "moment";
+import tezgahPlanlamaMessages from "@/views/Languages/TezgahPlanlama.js";
 export default {
   components: {
     BTable,
@@ -398,8 +458,8 @@ export default {
       tezgahlar: [],
       selectedTezgah: null,
       durumLookup: [
-        { value: 1, text: "Aktif" },
-        { value: 0, text: "Pasif" },
+        { value: 1, text: "tezgahPlanlama.statuses.active" },
+        { value: 0, text: "tezgahPlanlama.statuses.passive" },
       ],
       satirNoOptions: [],
       dataSource: new DataSource({
@@ -409,28 +469,28 @@ export default {
       }),
       mainRows: [],
       mainFields: [
-        { key: "DURUM", label: "Durum" },
-        { key: "SATIRNO", label: "Sıra" },
-        { key: "MPSNO", label: "İş Emri No" },
-        { key: "KOD", label: "Kod" },
-        { key: "AD", label: "Ad" },
-        { key: "MPSMIK", label: "Miktar" },
-        { key: "URTMIK", label: "Üretilen" },
-        { key: "BAK", label: "Bakiye" },
-        { key: "ACK", label: "İş Emri Notu" },
+        { key: "DURUM", label: "tezgahPlanlama.tables.main.status" },
+        { key: "SATIRNO", label: "tezgahPlanlama.tables.main.order" },
+        { key: "MPSNO", label: "tezgahPlanlama.tables.main.workOrderNo" },
+        { key: "KOD", label: "tezgahPlanlama.tables.main.code" },
+        { key: "AD", label: "tezgahPlanlama.tables.main.name" },
+        { key: "MPSMIK", label: "tezgahPlanlama.tables.main.quantity" },
+        { key: "URTMIK", label: "tezgahPlanlama.tables.main.produced" },
+        { key: "BAK", label: "tezgahPlanlama.tables.main.balance" },
+        { key: "ACK", label: "tezgahPlanlama.tables.main.workOrderNote" },
       ],
       detayRows: [],
       detayFields: [
-        { key: "STATUS", label: "Durum" },
-        { key: "SRNUM", label: "Sıra" },
-        { key: "MPSNO", label: "İş Emri No" },
-        { key: "JOBNO", label: "Job No" },
-        { key: "KOD", label: "Kod" },
-        { key: "AD", label: "Ad" },
-        { key: "MPSMIK", label: "Miktar" },
-        { key: "URTMIK", label: "Üretilen" },
-        { key: "BAK", label: "Bakiye" },
-        { key: "ACTIONS", label: "İşlemler" },
+        { key: "STATUS", label: "tezgahPlanlama.tables.detail.status" },
+        { key: "SRNUM", label: "tezgahPlanlama.tables.detail.order" },
+        { key: "MPSNO", label: "tezgahPlanlama.tables.detail.workOrderNo" },
+        { key: "JOBNO", label: "tezgahPlanlama.tables.detail.jobNo" },
+        { key: "KOD", label: "tezgahPlanlama.tables.detail.code" },
+        { key: "AD", label: "tezgahPlanlama.tables.detail.name" },
+        { key: "MPSMIK", label: "tezgahPlanlama.tables.detail.quantity" },
+        { key: "URTMIK", label: "tezgahPlanlama.tables.detail.produced" },
+        { key: "BAK", label: "tezgahPlanlama.tables.detail.balance" },
+        { key: "ACTIONS", label: "tezgahPlanlama.tables.detail.actions" },
       ],
       selectedActionRow: null,
       selectedActionOriginalRow: null,
@@ -447,6 +507,14 @@ export default {
       yeniMiktar: null,
       yeniNot: "",
     };
+  },
+  computed: {
+    localizedDetayFields() {
+      return (this.detayFields || []).map((field) => ({
+        ...field,
+        label: this.$t(field.label),
+      }));
+    },
   },
   methods: {
     async tabback() {
@@ -466,10 +534,12 @@ export default {
       this.$vs.dialog({
         type: "confirm",
         color: "warning",
-        title: "Onay",
-        text: "İş Listesi Kaydetilecek Onaylıyor musunuz?",
-        acceptText: "Evet",
-        cancelText: "Vazgeç",
+        title: this.$t("tezgahPlanlama.messages.confirmTitle"),
+        text: this.$t(
+          "tezgahPlanlama.messages.listSaveConfirmText"
+        ),
+        acceptText: this.$t("tezgahPlanlama.dialogs.accept"),
+        cancelText: this.$t("tezgahPlanlama.dialogs.cancel"),
         accept: async () => {
           var sendRows = [];
           for (var i = 0; i < this.mainRows.length; i++) {
@@ -500,7 +570,9 @@ export default {
                   var cevap = satirlar[0];
                   if (cevap.SONUC == 0) {
                     this.$vs.notify({
-                      title: "Hata",
+                      title: this.$t(
+                        "tezgahPlanlama.messages.errorTitle"
+                      ),
                       text: cevap.ACIKLAMA,
                       color: "danger",
                       position: "top-center",
@@ -508,8 +580,12 @@ export default {
                     return;
                   } else if (cevap.SONUC == 1) {
                     this.$vs.notify({
-                      title: "Başarılı",
-                      text: "İş Listesi Kaydedildi.",
+                      title: this.$t(
+                        "tezgahPlanlama.messages.successTitle"
+                      ),
+                      text: this.$t(
+                        "tezgahPlanlama.messages.listSaveSuccess"
+                      ),
                       color: "success",
                       position: "top-center",
                     });
@@ -526,8 +602,12 @@ export default {
                     await this.listele();
                   } else {
                     this.$vs.notify({
-                      title: "Hata",
-                      text: "Beklenmeyen Hata Oluştu.",
+                      title: this.$t(
+                        "tezgahPlanlama.messages.errorTitle"
+                      ),
+                      text: this.$t(
+                        "tezgahPlanlama.messages.unexpectedError"
+                      ),
                       color: "danger",
                       position: "top-center",
                     });
@@ -539,8 +619,12 @@ export default {
             .catch((error) => {
               this.$vs.loading.close();
               this.$vs.notify({
-                title: "Hata",
-                text: error.response.data.Message,
+                title: this.$t("tezgahPlanlama.messages.errorTitle"),
+                text:
+                  (error.response &&
+                    error.response.data &&
+                    error.response.data.Message) ||
+                  this.$t("tezgahPlanlama.messages.apiGeneralError"),
                 color: "red",
                 position: "top-center",
               });
@@ -590,10 +674,10 @@ export default {
       this.$vs.dialog({
         type: "confirm",
         color: "warning",
-        title: "Not Güncelle",
-        text: "Not Kısmını Güncellemek istiyor musunuz?",
-        acceptText: "Evet",
-        cancelText: "Vazgeç",
+        title: this.$t("tezgahPlanlama.messages.noteUpdateTitle"),
+        text: this.$t("tezgahPlanlama.messages.noteUpdateText"),
+        acceptText: this.$t("tezgahPlanlama.dialogs.accept"),
+        cancelText: this.$t("tezgahPlanlama.dialogs.cancel"),
         accept: async () => {
           this.$vs.loading();
           this.kriterler1 = {
@@ -613,8 +697,12 @@ export default {
                   original.ACK = this.yeniNot;
                 }
                 this.$vs.notify({
-                  title: "Başarılı",
-                  text: "Not güncellendi.",
+                  title: this.$t(
+                    "tezgahPlanlama.messages.successTitle"
+                  ),
+                  text: this.$t(
+                    "tezgahPlanlama.messages.noteUpdateSuccess"
+                  ),
                   color: "success",
                   position: "top-center",
                 });
@@ -624,8 +712,12 @@ export default {
             .catch((error) => {
               this.$vs.loading.close();
               this.$vs.notify({
-                title: "Hata",
-                text: error.response.data.Message,
+                title: this.$t("tezgahPlanlama.messages.errorTitle"),
+                text:
+                  (error.response &&
+                    error.response.data &&
+                    error.response.data.Message) ||
+                  this.$t("tezgahPlanlama.messages.apiGeneralError"),
                 color: "red",
                 position: "top-center",
               });
@@ -637,8 +729,8 @@ export default {
       if (!this.selectedActionRow) return;
       if (this.yeniMiktar == null || this.yeniMiktar == "") {
         this.$vs.notify({
-          title: "Hata",
-          text: "Miktar boş olamaz.",
+          title: this.$t("tezgahPlanlama.messages.errorTitle"),
+          text: this.$t("tezgahPlanlama.messages.quantityEmpty"),
           color: "danger",
           position: "top-center",
         });
@@ -647,10 +739,12 @@ export default {
       this.$vs.dialog({
         type: "confirm",
         color: "warning",
-        title: "Onay",
-        text: "Miktarı güncellemek istediğinize emin misiniz?",
-        acceptText: "Evet",
-        cancelText: "Vazgeç",
+        title: this.$t("tezgahPlanlama.messages.confirmTitle"),
+        text: this.$t(
+          "tezgahPlanlama.messages.quantityUpdateConfirm"
+        ),
+        acceptText: this.$t("tezgahPlanlama.dialogs.accept"),
+        cancelText: this.$t("tezgahPlanlama.dialogs.cancel"),
         accept: async () => {
           this.$vs.loading();
           this.kriterler1 = {
@@ -680,15 +774,21 @@ export default {
                       original.BAK = newBak;
                     }
                     this.$vs.notify({
-                      title: "Başarılı",
-                      text: "Miktar güncellendi.",
+                      title: this.$t(
+                        "tezgahPlanlama.messages.successTitle"
+                      ),
+                      text: this.$t(
+                        "tezgahPlanlama.messages.quantityUpdateSuccess"
+                      ),
                       color: "success",
                       position: "top-center",
                     });
                     this.miktarPopup = false;
                   } else {
                     this.$vs.notify({
-                      title: "Hata",
+                      title: this.$t(
+                        "tezgahPlanlama.messages.errorTitle"
+                      ),
                       text: cevap.ACIKLAMA,
                       color: "danger",
                       position: "top-center",
@@ -701,8 +801,12 @@ export default {
             .catch((error) => {
               this.$vs.loading.close();
               this.$vs.notify({
-                title: "Hata",
-                text: error.response.data.Message,
+                title: this.$t("tezgahPlanlama.messages.errorTitle"),
+                text:
+                  (error.response &&
+                    error.response.data &&
+                    error.response.data.Message) ||
+                  this.$t("tezgahPlanlama.messages.apiGeneralError"),
                 color: "red",
                 position: "top-center",
               });
@@ -748,10 +852,10 @@ export default {
       this.$vs.dialog({
         type: "confirm",
         color: "danger",
-        title: "Silme Onayı",
-        text: "Seçili satırı silmek istiyor musunuz?",
-        acceptText: "Evet",
-        cancelText: "Vazgeç",
+        title: this.$t("tezgahPlanlama.messages.deleteConfirmTitle"),
+        text: this.$t("tezgahPlanlama.messages.rowTransferConfirm"),
+        acceptText: this.$t("tezgahPlanlama.dialogs.accept"),
+        cancelText: this.$t("tezgahPlanlama.dialogs.cancel"),
         accept: () => {
           // Satırı düşür
           var rows = Array.isArray(this.mainRows) ? this.mainRows.slice() : [];
@@ -795,8 +899,8 @@ export default {
               var cevap = satirlar[0];
               if (cevap.SONUC == 1) {
                 this.$vs.notify({
-                  title: "Başarılı",
-                  text: "Seçilen satır aktarıma uygun.",
+                  title: this.$t("tezgahPlanlama.messages.successTitle"),
+                  text: this.$t("tezgahPlanlama.messages.rowTransferOk"),
                   color: "success",
                   position: "top-center",
                 });
@@ -807,10 +911,16 @@ export default {
                   this.$vs.dialog({
                     type: "confirm",
                     color: "warning",
-                    title: "Aktarım",
-                    text: "Seçilen satırı ana listeye aktarmak istiyor musunuz?",
-                    acceptText: "Evet",
-                    cancelText: "Vazgeç",
+                    title: this.$t("tezgahPlanlama.messages.transferTitle"),
+                    text: this.$t(
+                      "tezgahPlanlama.messages.rowTransferConfirm"
+                    ),
+                    acceptText: this.$t(
+                      "tezgahPlanlama.dialogs.accept"
+                    ),
+                    cancelText: this.$t(
+                      "tezgahPlanlama.dialogs.cancel"
+                    ),
                     accept: async () => {
                       // Ana liste: mainRows üzerinde çalış
                       var mainRows = Array.isArray(this.mainRows)
@@ -855,7 +965,7 @@ export default {
                 } catch (e) {}
               } else {
                 this.$vs.notify({
-                  title: "Hata",
+                  title: this.$t("tezgahPlanlama.messages.errorTitle"),
                   text: cevap.ACIKLAMA,
                   color: "danger",
                   position: "top-center",
@@ -868,8 +978,12 @@ export default {
         .catch((error) => {
           this.$vs.loading.close();
           this.$vs.notify({
-            title: "Hata",
-            text: error.response.data.Message,
+            title: this.$t("tezgahPlanlama.messages.errorTitle"),
+            text:
+              (error.response &&
+                error.response.data &&
+                error.response.data.Message) ||
+              this.$t("tezgahPlanlama.messages.apiGeneralError"),
             color: "red",
             position: "top-center",
           });
@@ -884,8 +998,8 @@ export default {
         this.isEmri.parcaKod == ""
       ) {
         this.$vs.notify({
-          title: "Hata",
-          text: "En az 1 tane kriter seçilmeli",
+          title: this.$t("tezgahPlanlama.messages.errorTitle"),
+          text: this.$t("tezgahPlanlama.messages.minOneCriteria"),
           color: "danger",
           position: "top-center",
         });
@@ -925,8 +1039,12 @@ export default {
         .catch((error) => {
           this.$vs.loading.close();
           this.$vs.notify({
-            title: "Hata",
-            text: error.response.data.Message,
+            title: this.$t("tezgahPlanlama.messages.errorTitle"),
+            text:
+              (error.response &&
+                error.response.data &&
+                error.response.data.Message) ||
+              this.$t("tezgahPlanlama.messages.apiGeneralError"),
             color: "red",
             position: "top-center",
           });
@@ -935,8 +1053,8 @@ export default {
     async isEmriListele() {
       if (this.selectedTezgah == null || this.selectedTezgah == "") {
         this.$vs.notify({
-          title: "Hata",
-          text: "Tezgah seçilmedi",
+          title: this.$t("tezgahPlanlama.messages.errorTitle"),
+          text: this.$t("tezgahPlanlama.messages.machineNotSelected"),
           color: "danger",
           position: "top-center",
         });
@@ -978,8 +1096,12 @@ export default {
         .catch((error) => {
           this.$vs.loading.close();
           this.$vs.notify({
-            title: "Hata",
-            text: error.response.data.Message,
+            title: this.$t("tezgahPlanlama.messages.errorTitle"),
+            text:
+              (error.response &&
+                error.response.data &&
+                error.response.data.Message) ||
+              this.$t("tezgahPlanlama.messages.apiGeneralError"),
             color: "red",
             position: "top-center",
           });
@@ -1004,8 +1126,12 @@ export default {
         .catch((error) => {
           this.$vs.loading.close();
           this.$vs.notify({
-            title: "Hata",
-            text: error.response.data.Message,
+            title: this.$t("tezgahPlanlama.messages.errorTitle"),
+            text:
+              (error.response &&
+                error.response.data &&
+                error.response.data.Message) ||
+              this.$t("tezgahPlanlama.messages.apiGeneralError"),
             color: "red",
             position: "top-center",
           });
@@ -1060,6 +1186,14 @@ export default {
     },
   },
   created() {
+    if (this.$i18n && tezgahPlanlamaMessages) {
+      Object.keys(tezgahPlanlamaMessages).forEach((locale) => {
+        this.$i18n.mergeLocaleMessage(
+          locale,
+          tezgahPlanlamaMessages[locale]
+        );
+      });
+    }
     this.tezgahListesiGetir();
   },
 };

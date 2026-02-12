@@ -98,6 +98,7 @@ export default {
     "uts-1": () => import(/*webpackChunkName:"Uts1"*/ "../cusomview/Uts1.vue"),
     "uts-2": () => import(/*webpackChunkName:"Uts2"*/ "../cusomview/Uts2.vue"),
     "uts-3": () => import(/*webpackChunkName:"Uts3"*/ "../cusomview/Uts3.vue"),
+    "uts-4": () => import(/*webpackChunkName:"Uts4"*/ "../cusomview/Uts4.vue"), 
 
     "adresleme-web": () =>
       import(
@@ -1356,6 +1357,7 @@ export default {
           'AlacakYaslandirmaWeb': { name: 'alacak-yaslandirma-web', props: ['comp'] }, 
           'Stok20List': { name: 'stok-20-list', props: ['comp'] },
           'StokKullanilabilirlikRaporu': { name: 'stok-kullanilabilirlik-raporu', props: ['comp'] },
+          'UTS4': { name: 'uts-4', props: ['comp'] }, 
         };
 
         // Check component map
