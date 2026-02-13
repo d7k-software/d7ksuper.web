@@ -214,6 +214,7 @@ export default {
       import(
         /*webpackChunkName:"IcSatinalmaSiparisiListesi"*/ "../cusomview/IcSatinalmaSiparisiListesi.vue"
       ),
+    
     "siparis-maliyet-analizi": () =>
       import(
         /*webpackChunkName:"SiparisMaliyetAnalizi"*/ "../cusomview/SiparisMaliyetAnalizi.vue"
@@ -390,6 +391,10 @@ export default {
       import(
         /*webpackChunkName:"IcSatinAlmaTalebi"*/ "../cusomview/IcSatinAlmaTalebi.vue"
       ),
+      "ic-satinalma-talebi-logo": () =>
+        import(
+          /*webpackChunkName:"IcSatinalmaTalebiLogo"*/ "../cusomview/IcSatinalmaTalebiLogo.vue"
+        ),
     "hammadde-maliyet-tanimi": () =>
       import(
         /*webpackChunkName:"HammaddeMaliyetTanimi"*/ "../cusomview/HammaddeMaliyetTanimi.vue"
@@ -1358,6 +1363,7 @@ export default {
           'Stok20List': { name: 'stok-20-list', props: ['comp'] },
           'StokKullanilabilirlikRaporu': { name: 'stok-kullanilabilirlik-raporu', props: ['comp'] },
           'UTS4': { name: 'uts-4', props: ['comp'] }, 
+          "IcSatinalmaTalebiLogo": { name: 'ic-satinalma-talebi-logo', props: ['comp'] },
         };
 
         // Check component map
