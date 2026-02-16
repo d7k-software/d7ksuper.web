@@ -264,6 +264,82 @@
           </div>
         </div>
       </b-tab>
+      <b-tab :title="$t('tezgahPlanlama.tabs.jobCreate')" key="1">
+        <div class="vx-row mt-3">
+          <div class="vx-col w-full lg:w-2/12">
+            <input
+              ref="excelFileInput"
+              type="file"
+              accept=".xlsx,.xls"
+              style="display: none"
+              @change="onExcelFileSelected"
+            />
+            <vs-button
+              class="w-full"
+              color="primary"
+              @click="$refs.excelFileInput && $refs.excelFileInput.click()"
+            >
+              {{ $t("tezgahPlanlama.buttons.jobExcelUpload") }}
+            </vs-button>
+          </div>
+          <div class="vx-col w-full lg:w-2/12">
+            <vs-button class="w-full" color="warning" @click="excelTemizle">
+              {{ $t("tezgahPlanlama.buttons.clear") }}
+            </vs-button>
+          </div>
+          <div class="vx-col w-full lg:w-2/12">
+            <vs-button
+              class="w-full"
+              color="success"
+              :disabled="!excelTableData.length"
+              @click="isEmriOlusturOnay"
+            >
+              {{ $t("tezgahPlanlama.buttons.createJobs") }}
+            </vs-button>
+          </div>
+        </div>
+        <div class="vx-row mt-3">
+          <div class="vx-col w-full">
+            <div style="height: 60vh; overflow: auto; min-height: 200px">
+              <table class="table table-sm vr-cols" style="width: 100%">
+                <thead>
+                  <tr>
+                    <th
+                      v-for="col in excelTableColumns"
+                      :key="col"
+                      style="min-width: 100px"
+                    >
+                      {{ col }}
+                    </th>
+                    <th v-if="!excelTableData.length" style="min-width: 100px">
+                      &nbsp;
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="(row, idx) in excelTableData" :key="idx">
+                    <td
+                      v-for="col in excelTableColumns"
+                      :key="col"
+                      style="min-width: 100px"
+                    >
+                      {{ row[col] }}
+                    </td>
+                  </tr>
+                  <tr v-if="!excelTableData.length">
+                    <td
+                      :colspan="excelTableColumns.length || 1"
+                      class="text-center text-muted"
+                    >
+                      {{ $t("tezgahPlanlama.messages.noExcelRows") }}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </b-tab>
     </b-tabs>
     <vs-popup
       :title="$t('tezgahPlanlama.popup.updateTitle')"
@@ -506,9 +582,27 @@ export default {
       },
       yeniMiktar: null,
       yeniNot: "",
+      excelTableData: [],
     };
   },
   computed: {
+    excelTableColumns() {
+      if (!this.excelTableData || !this.excelTableData.length) return [];
+      return Object.keys(this.excelTableData[0]);
+    },
+    excelTableModel() {
+      return (this.excelTableData || []).map(function (row) {
+        return {
+          PartCode: row.A != null ? row.A : row.PartCode,
+          Quantity:
+            row.B != null
+              ? String(row.B)
+              : row.Quantity != null
+              ? String(row.Quantity)
+              : "",
+        };
+      });
+    },
     localizedDetayFields() {
       return (this.detayFields || []).map((field) => ({
         ...field,
@@ -529,6 +623,167 @@ export default {
         parcaKod: "",
         ayniGrup: false,
       };
+    },
+    excelTemizle() {
+      this.excelTableData = [];
+      if (this.$refs.excelFileInput) {
+        this.$refs.excelFileInput.value = "";
+      }
+    },
+    async onExcelFileSelected(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const formData = new FormData();
+      formData.append("file", file);
+
+      this.$vs.loading();
+      try {
+        const response = await this.$http.post("ExcelReader/read", formData, {
+          headers: { "Content-Type": "multipart/form-data" },
+        });
+        const data = response.data;
+        let rows = [];
+        if (Array.isArray(data)) {
+          rows = data;
+        } else if (data && Array.isArray(data.data)) {
+          rows = data.data;
+        } else if (data && typeof data.dataJson === "string") {
+          try {
+            const parsed = JSON.parse(data.dataJson);
+            if (Array.isArray(parsed)) rows = parsed;
+          } catch (e) {
+            rows = [];
+          }
+        } else if (data && Array.isArray(data.dataJson)) {
+          rows = data.dataJson;
+        }
+        this.excelTableData = Array.isArray(rows) ? rows : [];
+        this.$vs.notify({
+          title: this.$t("tezgahPlanlama.messages.successTitle"),
+          text: this.$t("tezgahPlanlama.messages.excelUploadSuccess"),
+          color: "success",
+          position: "top-center",
+        });
+      } catch (err) {
+        this.$vs.notify({
+          title: this.$t("tezgahPlanlama.messages.errorTitle"),
+          text:
+            (err.response &&
+              err.response.data &&
+              err.response.data.message) ||
+            err.message ||
+            this.$t("tezgahPlanlama.messages.apiGeneralError"),
+          color: "danger",
+          position: "top-center",
+        });
+      } finally {
+        this.$vs.loading.close();
+        if (event && event.target) {
+          event.target.value = "";
+        }
+      }
+    },
+    async isEmriOlusturOnay() {
+      if (!this.excelTableModel.length) {
+        this.$vs.notify({
+          title: this.$t("tezgahPlanlama.messages.errorTitle"),
+          text: this.$t("tezgahPlanlama.messages.excelNoData"),
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+      if (
+        this.excelTableModel.some(function (row) {
+          return !row.PartCode || !row.Quantity;
+        })
+      ) {
+        this.$vs.notify({
+          title: this.$t("tezgahPlanlama.messages.errorTitle"),
+          text: this.$t("tezgahPlanlama.messages.excelEmptyRows"),
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+
+      var language = localStorage.getItem("locale");
+      this.$vs.dialog({
+        type: "confirm",
+        color: "warning",
+        title: this.$t("tezgahPlanlama.messages.confirmTitle"),
+        text: this.$t("tezgahPlanlama.messages.jobCreateConfirm"),
+        acceptText: this.$t("tezgahPlanlama.dialogs.accept"),
+        cancelText: this.$t("tezgahPlanlama.dialogs.cancel"),
+        accept: async () => {
+          this.$vs.loading();
+          var jsonList = {
+            list: this.excelTableModel,
+          };
+          var jsonmodel = {
+            JSONMODEL: JSON.stringify(jsonList),
+            LNG: language || "tr",
+          };
+          var jsonconvert = JSON.stringify(jsonmodel);
+          var request = {
+            FunctionName: "d7kRun",
+            MacroName: "D7KSUP0071",
+            JsonParams: jsonconvert,
+            MacroKey: "TopluIsEmriOlustur",
+          };
+
+          await this.$http
+            .post("Com/RunMacroWithAuth", request)
+            .then((response0) => {
+              this.$vs.loading.close();
+              var response = JSON.parse(response0.data.data);
+              if (response.result === true) {
+                var messageHtml = (response.message || "")
+                  .replace(/<\/br>/gi, "<br/>")
+                  .replace(/<br\s*\/?>/gi, "<br/>");
+                this.$vs.dialog({
+                  title: this.$t("tezgahPlanlama.messages.successTitle"),
+                  text: messageHtml,
+                  color: "success",
+                  dangerouslyUseHTMLString: true,
+                  contentClass: "dialog-preline",
+                  acceptText: this.$t("tezgahPlanlama.dialogs.accept"),
+                  accept: () => {
+                    this.excelTableData = [];
+                    if (this.$refs.excelFileInput) {
+                      this.$refs.excelFileInput.value = "";
+                    }
+                  },
+                });
+              } else {
+                this.$vs.dialog({
+                  title: this.$t("tezgahPlanlama.messages.errorTitle"),
+                  text:
+                    response.message ||
+                    this.$t("tezgahPlanlama.messages.apiGeneralError"),
+                  color: "danger",
+                  acceptText: this.$t("tezgahPlanlama.dialogs.accept"),
+                  time: 6000,
+                });
+              }
+            })
+            .catch((err) => {
+              this.$vs.loading.close();
+              this.$vs.notify({
+                title: this.$t("tezgahPlanlama.messages.errorTitle"),
+                text:
+                  (err.response &&
+                    err.response.data &&
+                    err.response.data.message) ||
+                  err.message ||
+                  this.$t("tezgahPlanlama.messages.apiGeneralError"),
+                color: "danger",
+                position: "top-center",
+              });
+            });
+        },
+      });
     },
     async ListeKaydet() {
       this.$vs.dialog({

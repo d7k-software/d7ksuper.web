@@ -4,6 +4,7 @@ const tezgahPlanlamaMessages = {
       tabs: {
         jobList: "İş Listesi",
         detail: "Detay",
+        jobCreate: "İş Emri Oluştur",
       },
       labels: {
         machines: "Tezgahlar",
@@ -26,6 +27,8 @@ const tezgahPlanlamaMessages = {
         close: "Kapat",
         change: "Değiştir",
         delete: "Sil",
+        jobExcelUpload: "İş Emri Excel Yükle",
+        createJobs: "İş Emri Oluştur",
       },
       statuses: {
         active: "Aktif",
@@ -94,6 +97,11 @@ const tezgahPlanlamaMessages = {
           "En az 1 tane kriter seçilmeli",
         machineNotSelected: "Tezgah seçilmedi",
         apiGeneralError: "Bir hata oluştu.",
+        excelNoData: "Excel dosyasında hiçbir veri yok.",
+        excelEmptyRows: "Excel dosyasında boş veri var.",
+        jobCreateConfirm: "İş emri oluşturmak istediğinize emin misiniz?",
+        noExcelRows: "Veri yok",
+        excelUploadSuccess: "Excel yüklendi.",
       },
       dialogs: {
         accept: "Evet",
@@ -106,6 +114,7 @@ const tezgahPlanlamaMessages = {
       tabs: {
         jobList: "Job List",
         detail: "Detail",
+        jobCreate: "Create Work Orders",
       },
       labels: {
         machines: "Machines",
@@ -128,6 +137,8 @@ const tezgahPlanlamaMessages = {
         close: "Close",
         change: "Change",
         delete: "Delete",
+        jobExcelUpload: "Upload Work Order Excel",
+        createJobs: "Create Work Orders",
       },
       statuses: {
         active: "Active",
@@ -196,6 +207,11 @@ const tezgahPlanlamaMessages = {
           "At least one criteria must be selected.",
         machineNotSelected: "Machine is not selected.",
         apiGeneralError: "An error occurred.",
+        excelNoData: "There is no data in the Excel file.",
+        excelEmptyRows: "There are empty rows in the Excel file.",
+        jobCreateConfirm: "Are you sure you want to create work orders?",
+        noExcelRows: "No data",
+        excelUploadSuccess: "Excel file has been loaded.",
       },
       dialogs: {
         accept: "Yes",
@@ -208,6 +224,7 @@ const tezgahPlanlamaMessages = {
       tabs: {
         jobList: "Listă lucrări",
         detail: "Detaliu",
+        jobCreate: "Creează ordine de lucru",
       },
       labels: {
         machines: "Mașini",
@@ -231,6 +248,8 @@ const tezgahPlanlamaMessages = {
         close: "Închide",
         change: "Modifică",
         delete: "Șterge",
+        jobExcelUpload: "Încarcă Excel ordine lucru",
+        createJobs: "Creează ordine de lucru",
       },
       statuses: {
         active: "Activ",
@@ -306,6 +325,12 @@ const tezgahPlanlamaMessages = {
           "Mașina nu este selectată.",
         apiGeneralError:
           "A apărut o eroare.",
+        excelNoData: "Nu există date în fișierul Excel.",
+        excelEmptyRows: "Există rânduri goale în fișierul Excel.",
+        jobCreateConfirm:
+          "Ești sigur că vrei să creezi ordinele de lucru?",
+        noExcelRows: "Nu există date",
+        excelUploadSuccess: "Fișierul Excel a fost încărcat.",
       },
       dialogs: {
         accept: "Da",
