@@ -618,6 +618,7 @@ export default {
       };
 
       this.$vs.loading();
+      
       try {
         var request = {
           FunctionName: "MalKabulDuzenleme",
