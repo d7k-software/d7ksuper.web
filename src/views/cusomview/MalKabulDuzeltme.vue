@@ -10,7 +10,7 @@
       <div class="vx-col w-full">
         <DxDataGrid
           :data-source="dataSource"
-          height="650px"
+          height="67vh"
           :word-wrap-enabled="true"
           :show-borders="true"
           :show-row-lines="true"
@@ -126,6 +126,12 @@
             caption="SKT Tarih"
             :allow-editing="false"
             data-type="date"
+          />
+          <DxColumn
+           :width="250"
+            data-field="ACIKLAMA"
+            caption="Açıklama"
+            :allow-editing="false"
           />
 
           <DxColumn
@@ -267,6 +273,14 @@
         </div>
         <div class="vx-col sm:w-3/12 w-full" style="margin-top: 18px"></div>
       </div>
+        <div class="vx-row" style="margin-top: 20px"> 
+          <div class="vx-col sm:w-3/12 w-full"></div>
+          <div class="vx-col sm:w-6/12 w-full">
+            <label>Açıklama</label>
+            <vs-textarea class="w-full" v-model="selectedRow.ACIKLAMA" maxlength="250" />
+          </div>
+          <div class="vx-col sm:w-3/12 w-full" style="margin-top: 18px"></div>
+        </div>
       <div class="vx-row mt-5">
         <div class="vx-col sm:w-3/12 w-full"></div>
         <div class="vx-col sm:w-6/12 w-full">
@@ -482,10 +496,8 @@ export default {
       yazdirPopup: false,
       serinoQr: "",
       barcode: "bos",
-      qcOnayArr: [
-        { KOD: "I", AD: "Red, İade için Hareket Edebilir" },
-        { KOD: "E", AD: "Kabul" },
-        { KOD: "H", AD: "Hayır,Beklemede" },
+      qcOnayArr: [ 
+        { KOD: "E", AD: "Kabul" }, 
         { KOD: "R", AD: "Red, Hareket Ettirilemez" },
         { KOD: "S", AD: "Şartlı Kabul" },
       ],
@@ -553,6 +565,12 @@ export default {
       this.editPopup = true;
     },
     async saveLoad() {
+      if (this.selectedRow.QCONAY == 'S') {
+        if (this.selectedRow.ACIKLAMA == null || this.selectedRow.ACIKLAMA == "") {
+          notify("Lütfen Açıklama Giriniz !", "error", 2000);
+          return;
+        }
+      }
       if (this.lotno == null || this.lotno == "") {
         notify("Lütfen Yeni Lot Numarasını Giriniz !", "error", 2000);
         return;
@@ -596,6 +614,7 @@ export default {
         Y_SKT_TARIH: moment(this.sktTarih).format("YYYY/MM/DD"),
         Y_TED_LOTNUMBER: this.lotno,
         QCONAY: this.selectedRow.QCONAY,
+        ACIKLAMA: this.selectedRow.ACIKLAMA,
       };
 
       this.$vs.loading();
