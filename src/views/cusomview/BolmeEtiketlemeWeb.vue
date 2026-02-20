@@ -184,7 +184,7 @@
                   >Lot</vs-button
                 >
               </div>
-              <div class="vx-col w-full lg:w-4/12">
+              <div class="vx-col w-full lg:w-4/12"  v-if="lotGirmeYetkisi == 'var'">
                 <vs-button
                   style="padding: 4px"
                   class="w-full"
@@ -353,6 +353,7 @@
                 format="YYYY/MM/DD"
                 valueType="format"
                 v-model="editVRI_NUM1"
+                lang="tr"
               ></date-picker>
             </div>
 
@@ -368,10 +369,12 @@
                 format="YYYY/MM/DD"
                 valueType="format"
                 v-model="editVRI_NUM2"
+                lang="tr"
               ></date-picker>
             </div>
             <div class="vx-col w-full lg:w-4/12"></div>
           </div>
+          
         </div>
       </div>
 
@@ -437,6 +440,7 @@ import * as lang from "vuejs-datepicker/src/locale";
 import etiketServisi from "../../etiketServisi.js";
 import DatePicker from "vue2-datepicker";
 import "vue2-datepicker/index.css";
+import "vue2-datepicker/locale/tr";
 var emitter = require("tiny-emitter/instance");
 export default {
   components: {

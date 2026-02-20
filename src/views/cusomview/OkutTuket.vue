@@ -8529,10 +8529,7 @@ export default {
         "@SAAT",
         moment(new Date()).format("HH:mm:ss")
       );
-      etiket = etiket.replaceAll(
-        "@TARIH",
-        moment(new Date()).format("DD/MM/YYYY")
-      );
+      etiket = etiket.replaceAll( "@TARIH",data.OLUSMATARIH == null ? "" : data.OLUSMATARIH );
       etiket = etiket.replaceAll("@SKTTarih", data.SKT_TARIH);
       etiket = etiket.replaceAll("@PartiNo", data.LOTNUMBER);
       etiket = etiket.replaceAll("@MIKTAR", data.SF_MIKTAR);
@@ -8543,6 +8540,7 @@ export default {
     },
     //Ucantay Hedef Palet Etiketi
     async yazdirStandartHedef(selectedEtiketRow) {
+      console.log(selectedEtiketRow);
       this.barcode.serinoQr = selectedEtiketRow.SERINO;
       this.barcode.eankod = selectedEtiketRow.EANKODU;
       this.barcode.sktTarih = selectedEtiketRow.SKT_TARIH;
@@ -8635,10 +8633,7 @@ export default {
         "@SAAT",
         moment(new Date()).format("HH:mm:ss")
       );
-      etiket = etiket.replaceAll(
-        "@TARIH",
-        moment(new Date()).format("DD/MM/YYYY")
-      );
+      etiket = etiket.replaceAll( "@TARIH",data.OLUSMATARIH == null ? "" : data.OLUSMATARIH );
       etiket = etiket.replaceAll("@SKTTarih", data.SKT_TARIH);
       etiket = etiket.replaceAll("@PartiNo", data.LOTNUMBER);
       etiket = etiket.replaceAll("@MIKTAR", data.SF_MIKTAR);
@@ -8682,6 +8677,7 @@ export default {
     },
     // Bu kısmda etiket satırı için gerekli mapleme işlemini yapıyorum satır datasını ona göre oluşturyorum
     async paletYazdir(data) {
+      console.log(data);
       var satir = data.data;
       this.selectedEtiketRow = satir;
       this.selectedEtiketRow.UE_NO = this.seciliSatir.UE_NO;
