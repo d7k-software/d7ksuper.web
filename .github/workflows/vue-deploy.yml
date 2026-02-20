@@ -26,7 +26,7 @@ jobs:
         env:
           NODE_OPTIONS: --openssl-legacy-provider
 
-      - name: Deploy to all IIS folders (preserve web.config)
+      - name: Deploy to all IIS folders (preserve web.config, vue.config)
         id: deploy
         run: |
           $folders = @(
@@ -52,30 +52,36 @@ jobs:
               exit 1
             }
 
-            # 2. Staging hazir, simdi canliya aktar
-            $webConfig = Join-Path $dest "web.config"
-            $webConfigBak = Join-Path $dest "web.config.deploybak"
-
-            if (Test-Path $webConfig) {
-              Copy-Item $webConfig $webConfigBak -Force
+            # 2. Staging hazir, simdi canliya aktar - bu dosyalara dokunma (yedekle / geri yukle)
+            $preserveFiles = @("web.config", "vue.config", "vue.config.js")
+            $backups = @()
+            foreach ($f in $preserveFiles) {
+              $path = Join-Path $dest $f
+              $bak = Join-Path $dest "$f.deploybak"
+              if (Test-Path $path) {
+                Copy-Item $path $bak -Force
+                $backups += @{ src = $bak; dest = $path }
+              }
             }
 
             robocopy $staging $dest /MIR /R:3 /W:5 /NFL /NDL /NP | Out-Null
             if ($LASTEXITCODE -ge 8) {
               Write-Host "Robocopy ERROR (live): exit code $LASTEXITCODE"
-              if (Test-Path $webConfigBak) { Copy-Item $webConfigBak $webConfig -Force }
+              foreach ($b in $backups) { Copy-Item $b.src $b.dest -Force -ErrorAction SilentlyContinue }
+              foreach ($b in $backups) { Remove-Item $b.src -Force -ErrorAction SilentlyContinue }
               Remove-Item $staging -Recurse -Force -ErrorAction SilentlyContinue
               exit 1
             }
 
-            if (Test-Path $webConfigBak) {
-              Copy-Item $webConfigBak $webConfig -Force
-              Remove-Item $webConfigBak -Force -ErrorAction SilentlyContinue
+            foreach ($b in $backups) {
+              Copy-Item $b.src $b.dest -Force -ErrorAction SilentlyContinue
+              Remove-Item $b.src -Force -ErrorAction SilentlyContinue
             }
 
             Remove-Item $staging -Recurse -Force -ErrorAction SilentlyContinue
-            Write-Host "Deployed to $dest (web.config preserved)"
+            Write-Host "Deployed to $dest (web.config, vue.config preserved)"
           }
+          exit 0
         shell: powershell
 
       - name: Send success email
