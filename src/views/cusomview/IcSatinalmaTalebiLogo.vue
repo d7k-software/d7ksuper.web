@@ -5,94 +5,119 @@
             <div class="vx-col w-full lg:w-8/12">
                 <div class="vx-row items-end">
 
+                    <!-- Talep No (Entry) -->
                     <div class="vx-col w-full lg:w-4/12">
                         <div class="field-label">Talep No</div>
                         <vs-input disabled class="w-full" style="width:100% !important" v-model="talepNo" />
                     </div>
 
-                    <div class="vx-col w-full lg:w-4/12 ">
-                        <div class="field-label text-danger">Talep Eden Bölüm</div>
-                        <vx-input-group prependClasses="border border-solid border-grey border-r-0" class="w-full">
-                            <template slot="prepend">
-                                <div class="prepend-text">
-                                    <a href="#" @click="
-                                        popupAc(
-                                            'Talep Edilen Bölümler',
-                                            'GECOUST',
-                                            'DEPT',
-                                            talepEdenBolum
-                                        )
-                                        " class="flex items-center text-sm">
-                                        <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
-                                    </a>
-                                </div>
-                            </template>
-                            <v-select :getOptionLabel="(talepEdenBolumList) => talepEdenBolumList.AD"
-                                :options="talepEdenBolumList" v-model="selectedBolum" autocomplete
-                                class="selectExample w-full" width="100%" @search="TalepEdenBolumTextChange">
-                                <template slot="no-options">bölüm ara..</template>
-                                <template slot="option" slot-scope="option">
-                                    <div class="d-center m-0">
-                                        {{ option["KOD"] + " - " + option["AD"] }}
-                                    </div>
-                                </template>
-                                <template slot="selected-option" slot-scope="option">
-                                    <div class="selected d-center m-0">
-                                        {{ option["KOD"] + " - " + option["AD"] }}
-                                    </div>
-                                </template>
-                                <v-select-item v-for="(item, index) in talepEdenPersonelList" :key="index"
-                                    :value="item.KOD" :text="item.AD" />
-                            </v-select>
-                        </vx-input-group>
-                    </div>
-
+                    <!-- İşyeri (Picker - iconsuz) -->
                     <div class="vx-col w-full lg:w-4/12">
-                        <div class="field-label text-danger">Talep Eden Personel</div>
-                        <vx-input-group prependClasses="border border-solid border-grey border-r-0" class="w-full">
-                            <template slot="prepend">
-                                <div class="prepend-text">
-                                    <a href="#" @click="
-                                        popupAc(
-                                            'Talep Edilen Bölümler',
-                                            'GECOUST',
-                                            'DEPT',
-                                            talepEdenBolum
-                                        )
-                                        " class="flex items-center text-sm">
-                                        <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
-                                    </a>
+                        <div class="field-label text-danger">İşyeri</div>
+                        <v-select :getOptionLabel="(x) => x.AD" :options="isyeriList" v-model="selectedIsyeri"
+                            autocomplete class="selectExample w-full" width="100%" @search="IsyeriTextChange">
+                            <template slot="no-options">İşyeri ara..</template>
+                            <template slot="option" slot-scope="option">
+                                <div class="d-center m-0">
+                                    {{ option["KOD"] + " - " + option["AD"] }}
                                 </div>
                             </template>
-                            <v-select :getOptionLabel="(talepEdenPersonelList) => talepEdenPersonelList.AD"
-                                :options="talepEdenPersonelList" v-model="selectedPersonel" autocomplete
-                                class="selectExample w-full" width="100%" @search="PersonelTextChange">
-                                <template slot="no-options">Personel ara..</template>
-                                <template slot="option" slot-scope="option">
-                                    <div class="d-center m-0">
-                                        {{ option["KOD"] + " - " + option["AD"] }}
-                                    </div>
-                                </template>
-                                <template slot="selected-option" slot-scope="option">
-                                    <div class="selected d-center m-0">
-                                        {{ option["KOD"] + " - " + option["AD"] }}
-                                    </div>
-                                </template>
-                                <v-select-item v-for="(item, index) in talepEdenPersonelList" :key="index"
-                                    :value="item.KOD" :text="item.AD" />
-                            </v-select>
-                        </vx-input-group>
+                            <template slot="selected-option" slot-scope="option">
+                                <div class="selected d-center m-0">
+                                    {{ option["KOD"] + " - " + option["AD"] }}
+                                </div>
+                            </template>
+                        </v-select>
                     </div>
 
-                    <div class="vx-col w-full mt-2">
+                    <!-- Bölüm (Picker - iconsuz) -->
+                    <div class="vx-col w-full lg:w-4/12">
+                        <div class="field-label text-danger">Bölüm</div>
+                        <v-select :getOptionLabel="(x) => x.AD" :options="bolumList" v-model="selectedBolum"
+                            autocomplete class="selectExample w-full" width="100%" @search="BolumTextChange">
+                            <template slot="no-options">Bölüm ara..</template>
+                            <template slot="option" slot-scope="option">
+                                <div class="d-center m-0">
+                                    {{ option["KOD"] + " - " + option["AD"] }}
+                                </div>
+                            </template>
+                            <template slot="selected-option" slot-scope="option">
+                                <div class="selected d-center m-0">
+                                    {{ option["KOD"] + " - " + option["AD"] }}
+                                </div>
+                            </template>
+                        </v-select>
+                    </div>
+
+                    <!-- Fabrika (Picker) -->
+                    <div class="vx-col w-full lg:w-4/12 mt-2">
+                        <div class="field-label text-danger">Fabrika</div>
+                        <v-select :getOptionLabel="(x) => x.AD" :options="fabrikaList" v-model="selectedFabrika"
+                            autocomplete class="selectExample w-full" width="100%" @search="FabrikaTextChange">
+                            <template slot="no-options">Fabrika ara..</template>
+                            <template slot="option" slot-scope="option">
+                                <div class="d-center m-0">{{ option['KOD'] + ' - ' + option['AD'] }}</div>
+                            </template>
+                            <template slot="selected-option" slot-scope="option">
+                                <div class="selected d-center m-0">{{ option['KOD'] + ' - ' + option['AD'] }}</div>
+                            </template>
+                        </v-select>
+                    </div>
+
+                    <!-- Ambar (Picker) -->
+                    <div class="vx-col w-full lg:w-4/12 mt-2">
+                        <div class="field-label text-danger">Ambar</div>
+                        <v-select :getOptionLabel="(x) => x.AD" :options="ambarList" v-model="selectedAmbar"
+                            autocomplete class="selectExample w-full" width="100%" @search="AmbarTextChange">
+                            <template slot="no-options">Ambar ara..</template>
+                            <template slot="option" slot-scope="option">
+                                <div class="d-center m-0">{{ option['KOD'] + ' - ' + option['AD'] }}</div>
+                            </template>
+                            <template slot="selected-option" slot-scope="option">
+                                <div class="selected d-center m-0">{{ option['KOD'] + ' - ' + option['AD'] }}</div>
+                            </template>
+                        </v-select>
+                    </div>
+
+                    <!-- Özel Kod (Picker) -->
+                    <div class="vx-col w-full lg:w-4/12 mt-2">
+                        <div class="field-label">Özel Kod</div>
+                        <v-select :getOptionLabel="(x) => x.AD" :options="ozelKodList" v-model="selectedOzelKod"
+                            autocomplete class="selectExample w-full" width="100%" @search="OzelKodTextChange">
+                            <template slot="no-options">Özel kod ara..</template>
+                            <template slot="option" slot-scope="option">
+                                <div class="d-center m-0">{{ option['KOD'] + ' - ' + option['AD'] }}</div>
+                            </template>
+                            <template slot="selected-option" slot-scope="option">
+                                <div class="selected d-center m-0">{{ option['KOD'] + ' - ' + option['AD'] }}</div>
+                            </template>
+                        </v-select>
+                    </div>
+
+                    <!-- Talep Eden (Picker) -->
+                    <div class="vx-col w-full lg:w-4/12 mt-2">
+                        <div class="field-label text-danger">Personel</div>
+                        <v-select :getOptionLabel="(x) => x.AD" :options="personelList" v-model="selectedPersonel"
+                            autocomplete class="selectExample w-full" width="100%" @search="PersonelTextChange">
+                            <template slot="no-options">Personel ara..</template>
+                            <template slot="option" slot-scope="option">
+                                <div class="d-center m-0">{{ option['KOD'] + ' - ' + option['AD'] }}</div>
+                            </template>
+                            <template slot="selected-option" slot-scope="option">
+                                <div class="selected d-center m-0">{{ option['KOD'] + ' - ' + option['AD'] }}</div>
+                            </template>
+                        </v-select>
+                    </div>
+
+                    <!-- Acıklama (Entry) -->
+                    <div class="vx-col w-full lg:w-8/12">
                         <div class="field-label">Açıklama</div>
                         <vs-input class="w-full" style="width:100% !important" v-model="aciklama" />
                     </div>
-
                 </div>
             </div>
 
-            <div class="vx-col w-full lg:w-4/12 flex flex-col justify-end mt-4 lg:mt-0">
+            <div class="vx-col w-full lg:w-4/12 flex flex-col justify-center mt-4 lg:mt-0">
                 <div class="vx-row ">
 
                     <!-- SATIR 1 -->
@@ -161,14 +186,27 @@
                     <DxHeaderFilter :visible="true" />
 
                     <DxColumnFixing :enabled="true" />
+                    <DxColumn data-field="TUR" :width="160" caption="Tür" :visible="true" :allow-editing="false" />
+                    <DxColumn data-field="KOD" :width="160" caption="Kod" :visible="true" :allow-editing="false" />
 
-                    <DxColumn data-field="KOD" :width="160" caption="Stok Kodu" :visible="true"
-                        :allow-editing="false" />
+                    <DxColumn data-field="AD" caption="Ad" :allow-editing="false" />
 
-                    <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" />
+                    <DxColumn data-field="ACIKLAMA" caption="Açıklama" :visible="true" :allow-editing="true"
+                        cssClass="ColumnsAutomatic" />
+
                     <DxColumn :width="120" data-field="MIKTAR" caption="Miktar" alignment="right" format="#,##0.###"
                         data-type="number" cssClass="ColumnsAutomatic" />
-                    <DxColumn :width="160" data-field="BIRIM" caption="Birim" :allow-editing="false" />
+
+                    <DxColumn :visible="true" :width="160" data-field="BIRIM" caption="Birim" :allow-editing="true"
+                        cssClass="ColumnsAutomatic">
+                        <DxLookup style="z-index: 35" :data-source="birimListesi" value-expr="KOD" display-expr="AD"
+                            :drop-down-options="{ container: 'body' }" />
+                    </DxColumn>
+
+                    <DxColumn :width="160" data-field="TESLIMTARIHI" caption="Teslim Tarihi" data-type="date"
+                        alignment="right" format="dd/MM/yyyy" :allow-editing="true" :visible="true"
+                        cssClass="ColumnsAutomatic" />
+
                     <DxColumn caption="İşlemler" :width="80" cell-template="activity"></DxColumn>
                     <template #activity="{ data }">
                         <div class="vx-row">
@@ -193,8 +231,7 @@
             </div>
         </div>
 
-        <vs-popup style="z-index: 5 !important" class="holamundo" title="Talepler"
-            :active.sync="taleplerimiGoruntulePopupVisible">
+        <vs-popup class="holamundo" title="Talepler" :active.sync="taleplerimiGoruntulePopupVisible">
 
             <div class="vx-row">
                 <div class="vx-col w-full">
@@ -214,8 +251,18 @@
                         <DxColumn data-field="TARIH" :width="160" caption="Tarih" :allow-editing="false"
                             data-type="datetime" sort-order="desc" />
 
-                        <DxColumn :width="160" data-field="DEPO_KOD" caption="Depo Kod" :allow-editing="false" />
-                        <DxColumn :width="160" data-field="STATUS" caption="Durum" :allow-editing="false" />
+                        <DxColumn :width="160" data-field="STATUS" caption="Durum" :allow-editing="false"
+                            cell-template="statusTemplate" />
+
+                        <template #statusTemplate="{ data }">
+                            <span :class="{
+                                'badge badge-warning': data.data.STATUS == 0,
+                                'badge badge-info': data.data.STATUS == 1 || data.data.STATUS == 2,
+                                'badge badge-success': data.data.STATUS == 3
+                            }">
+                                {{ statusDisplay(data.data) }}
+                            </span>
+                        </template>
                         <DxColumn :width="160" data-field="OLUSTURAN_AD" caption="Oluşturan Kullanıcı"
                             :allow-editing="false" />
                         <DxColumn data-field="ACIKLAMA" caption="Açıklama" cssClass="ColumnsColor"
@@ -245,21 +292,38 @@
             </div>
         </vs-popup>
 
-        <vs-popup style="z-index: 10 !important" class="holamundo" title="Stok Kartı Seç"
-            :active.sync="satirEklePopupVisible">
+        <vs-popup class="holamundo" title="Satır Türü Seçin" height="auto" :active.sync="satirTuruSecmePopupVisible">
+
+            <div style="display:flex; justify-content:center;">
+                <div style="display:inline-flex; gap:12px; padding:20px 0;">
+
+                    <vs-button color="primary" size="medium" style="min-width:140px" @click="malzemeEkle">
+                        Malzeme Ekle
+                    </vs-button>
+
+                    <vs-button color="success" size="medium" style="min-width:140px" @click="hizmetEkle">
+                        Hizmet Ekle
+                    </vs-button>
+
+                </div>
+            </div>
+
+        </vs-popup>
+
+        <vs-popup class="holamundo" :title="satirSecimTitle" :active.sync="satirEklePopupVisible">
 
             <div class="vx-col mt-3">
-                <div class="field-label mb-1">Ürün Ara</div>
+                <div class="field-label mb-1">{{ satirSecimSearchTitle }}</div>
 
                 <div class="vx-row ">
                     <div class="vx-col w-full lg:w-8/12">
-                        <vs-input class="w-full" v-model="UrunSearchInput" placeholder="Ürün ara..." />
+                        <vs-input class="w-full" v-model="UrunSearchInput" :placeholder="satirSecimSearchTitle" />
                     </div>
 
                     <div class="vx-col w-full lg:w-4/12 mt-4 lg:mt-0">
                         <vs-button color="success" icon-pack="feather" class="w-full" style="height: 44px;"
                             @click="UrunEkle">
-                            Seçilen Ürünleri Ekle
+                            Ekle
                         </vs-button>
                     </div>
                 </div>
@@ -307,8 +371,7 @@
             </div>
         </vs-popup>
 
-        <vs-popup style="z-index: 15 !important" class="holamundo" title="Ürün Resmi" height="auto"
-            :active.sync="ImagePopupVisible">
+        <vs-popup class="holamundo" title="Ürün Resmi" height="auto" :active.sync="ImagePopupVisible">
             <div class="vx-row">
                 <div class="vx-col sm:w-3/12 w-full"></div>
                 <div class="vx-col sm:w-6/12 w-full flex justify-center">
@@ -317,6 +380,8 @@
                 <div class="vx-col sm:w-3/12 w-full"></div>
             </div>
         </vs-popup>
+
+
     </div>
 </template>
 
@@ -358,6 +423,7 @@ import ArrayStore from "devextreme/data/array_store";
 import * as lang from "vuejs-datepicker/src/locale";
 import moment from "moment";
 import vSelect from "vue-select";
+import notify from "devextreme/ui/notify";
 import DxSelectBox from "devextreme-vue/select-box";
 export default
     {
@@ -421,16 +487,33 @@ export default
                         key: "ID",
                     }),
                 }),
-                talepEdenBolumList: [],
-                talepEdenPersonelList: [],
-                selectedBolum: null,
-                selectedPersonel: null,
+
                 talepNo: "",
+                talepStatus: "0",
                 aciklama: "",
+                isyeriList: [],
+                bolumList: [],
+                fabrikaList: [],
+                ambarList: [],
+                ozelKodList: [],
+                personelList: [],
+                birimListesi: [],
+
+                selectedIsyeri: "",
+                selectedBolum: "",
+                selectedFabrika: "",
+                selectedAmbar: "",
+                selectedOzelKod: "",
+                selectedPersonel: "",
 
                 taleplerimiGoruntulePopupVisible: false,
                 satirEklePopupVisible: false,
                 ImagePopupVisible: false,
+                satirTuruSecmePopupVisible: false,
+
+                satirTuru: "Malzeme",
+                satirSecimTitle: "",
+                satirSecimSearchTitle: "",
 
                 seciliTalep: "",
                 UrunSearchInput: "",
@@ -450,53 +533,56 @@ export default
         watch:
         {
             UrunSearchInput(newVal) {
-                if (newVal.length > 3) {
-                    this.urunler = new DataSource({
-                        store: new ArrayStore({
-                            data: null,
-                            key: "ID",
-                        }),
-                    });
-                    this.$vs.loading();
-                    this.kriterler1 = {
-                        metin1: newVal,
-                        queryKey: "UrunkodAdSource",
-                    };
-                    this.$http
-                        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-                        .then((res) => {
-                            this.$vs.loading.close();
-                            var satirlar = JSON.parse(res.data.data.dataJson);
-                            var list = [];
-                            for (var i = 0; i < satirlar.length; i++) {
-                                var satir = {
-                                    ID: i,
-                                    KDV: satirlar[i].KDV || 0,
-                                    KOD: satirlar[i].KOD,
-                                    PICTURE: satirlar[i].PICTURE,
-                                    KOD2: satirlar[i].KOD2,
-                                    AD: satirlar[i].AD,
-                                    AD2: satirlar[i].AD2,
-                                    SON_KUL: satirlar[i].SON_KUL,
-                                    IUNIT: satirlar[i].IUNIT,
-                                    GK_1_AD: satirlar[i].GK_1_AD,
-                                    GK_2_AD: satirlar[i].GK_2_AD,
-                                    GK_3_AD: satirlar[i].GK_3_AD,
-                                    GK_4_AD: satirlar[i].GK_4_AD,
-                                    GK_5_AD: satirlar[i].GK_5_AD,
-                                    ORT_GUN: satirlar[i].ORT_GUN,
-                                };
-                                list.push(satir);
-                            }
+                if (!newVal || newVal.length <= 3) return;
 
-                            this.urunler = new DataSource({
-                                store: new ArrayStore({
-                                    data: list,
-                                }),
-                            });
+                // grid reset
+                this.urunler = new DataSource({
+                    store: new ArrayStore({ data: [], key: "ID" }),
+                });
+
+                this.$vs.loading();
+
+                const queryKey =
+                    this.satirTuru === "Hizmet"
+                        ? "LogoHizmetkodAdSource"   // senin hizmet sorgu key'in
+                        : "LogoMalzemeKodAdSearch";    // malzeme sorgu key'in
+
+                this.kriterler1 = {
+                    metin1: newVal,
+                    queryKey,
+                };
+
+                this.$http
+                    .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+                    .then((res) => {
+                        this.$vs.loading.close();
+
+                        const satirlar = JSON.parse(res.data.data.dataJson) || [];
+                        const list = satirlar.map((x, i) => ({
+                            ID: i,
+                            KDV: x.KDV || 0,
+                            KOD: x.KOD,
+                            PICTURE: x.PICTURE,
+                            KOD2: x.KOD2,
+                            AD: x.AD,
+                            AD2: x.AD2,
+                            SON_KUL: x.SON_KUL,
+                            IUNIT: x.IUNIT,
+                            GK_1_AD: x.GK_1_AD,
+                            GK_2_AD: x.GK_2_AD,
+                            GK_3_AD: x.GK_3_AD,
+                            GK_4_AD: x.GK_4_AD,
+                            GK_5_AD: x.GK_5_AD,
+                            ORT_GUN: x.ORT_GUN,
+                        }));
+
+                        this.urunler = new DataSource({
+                            store: new ArrayStore({ data: list, key: "ID" }),
                         });
-                }
+                    })
+                    .catch(() => this.$vs.loading.close());
             },
+
         },
         methods:
         {
@@ -520,9 +606,14 @@ export default
                 });
                 this.talepNo = "";
                 this.aciklama = "";
-                this.selectedBolum = null;
-                this.selectedPersonel = null;
-                this.seciliTalep = null;
+                this.talepStatus = "0";
+                this.selectedIsyeri = "";
+                this.selectedFabrika = "";
+                this.selectedAmbar = "";
+                this.selectedOzelKod = "";
+                this.selectedPersonel = "";
+                this.seciliTalep = "";
+                this.selectedBolum = "";
             },
             async TalepSec() {
                 this.talepSource = new DataSource({
@@ -559,7 +650,6 @@ export default
 
             },
             async TalepDetayiGoruntule(data) {
-                console.log(data);
 
                 this.seciliTalep = data;
                 this.talepSatirlariSource = new DataSource({
@@ -583,22 +673,42 @@ export default
                                 .insert(or)
                                 .then(() => this.talepSatirlariSource.reload());
                         });
+                        console.log(satirlar);
                         this.taleplerimiGoruntulePopupVisible = false;
 
                     });
                 this.talepNo = data.FICHENO;
                 this.aciklama = data.ACIKLAMA;
-                this.selectedBolum = new Object({
-                    KOD: data.BOLUM_KOD,
-                    AD: data.BOLUM_AD
-                });
-                this.selectedPersonel = new Object({
-                    KOD: data.OLUSTURAN_KOD,
-                    AD: data.OLUSTURAN_AD
-                });
+                this.talepStatus = data.STATUS;
+                const validValue = v => v !== null && v !== undefined && v !== "";
+
+                if (data && validValue(data.OLUSTURAN_KOD)) {
+                    this.selectedPersonel = { KOD: data.OLUSTURAN_KOD, AD: data.OLUSTURAN_AD };
+                }
+
+                if (data && validValue(data.ISYERI_KOD)) {
+                    this.selectedIsyeri = { KOD: data.ISYERI_KOD, AD: data.ISYERI_AD };
+                }
+
+                if (data && validValue(data.BOLUM_KOD)) {
+                    this.selectedBolum = { KOD: data.BOLUM_KOD, AD: data.BOLUM_AD };
+                }
+
+                if (data && validValue(data.FABRIKA_KOD)) {
+                    this.selectedFabrika = { KOD: data.FABRIKA_KOD, AD: data.FABRIKA_AD };
+                }
+
+                if (data && validValue(data.DEPO_KOD)) {
+                    this.selectedAmbar = { KOD: data.DEPO_KOD, AD: data.DEPO_AD };
+                }
+
+                if (data && validValue(data.OZELKOD_KOD)) {
+                    this.selectedOzelKod = { KOD: data.OZELKOD_KOD, AD: data.OZELKOD_AD };
+                }
+
+
             },
             async TalepSatirSil(data) {
-                console.log(data.ID);
                 this.$vs.dialog({
                     type: "confirm",
                     color: "danger",
@@ -613,6 +723,36 @@ export default
                 });
             },
             async SatirEkle() {
+
+                this.satirTuruSecmePopupVisible = true;
+
+            },
+            async UrunEkle() {
+
+                var satirlar = this.selectedRows;
+                for (var i = 0; i < satirlar.length; i++) {
+                    var or = satirlar[i];
+
+                    this.talepSatirlariSource.store().insert({
+                        KOD: or.KOD,
+                        AD: or.AD,                   // <-- burası önemli
+                        MIKTAR: 0,                   // <-- burası önemli
+                        BIRIM: or.IUNIT,             // <-- burası önemli
+                        TUR: this.satirTuru,
+                        TESLIMTARIHI: new Date()
+                    });
+                }
+                this.talepSatirlariSource.reload();
+                this.selectedRows = [];
+                this.satirEklePopupVisible = false;
+
+            },
+            async hizmetEkle() {
+                this.satirSecimTitle = "Hizmet Seçin";
+                this.satirSecimSearchTitle = "Hizmet Ara";
+                this.satirTuru = "Hizmet";
+                this.satirTuruSecmePopupVisible = false;
+
                 this.urunler = new DataSource({
                     store: new ArrayStore({
                         data: null,
@@ -621,32 +761,25 @@ export default
                 });
                 this.UrunSearchInput = "";
                 this.selectedRows = [];
-
                 this.satirEklePopupVisible = true;
-            },
-            async UrunEkle() {
-                var satirlar = this.selectedRows;
-                for (var i = 0; i < satirlar.length; i++) {
-                    var or = satirlar[i];
-                    // console.log(or);
-                    if (or.ORT_GUN == 0) {
-                        or.ORT_GUN = 3;
-                    }
 
-                    const newDate = this.addDays(new Date(), or.ORT_GUN);
-                    this.today = newDate;
-                    this.talepSatirlariSource.store().insert({
-                        KOD: or.KOD,
-                        AD: or.AD,                   // <-- burası önemli
-                        MIKTAR: 0,                   // <-- burası önemli
-                        BIRIM: or.IUNIT,             // <-- burası önemli
-                        ORT_GUN: or.ORT_GUN,
-                        RTALEPEDILENTESTARIH: this.formatDate(newDate),
-                    });
-                }
-                this.talepSatirlariSource.reload();
+            },
+            async malzemeEkle() {
+
+                this.satirSecimTitle = "Malzeme Seçin";
+                this.satirSecimSearchTitle = "Malzeme Ara";
+                this.satirTuru = "Malzeme";
+
+                this.satirTuruSecmePopupVisible = false;
+                this.urunler = new DataSource({
+                    store: new ArrayStore({
+                        data: null,
+                        key: "ID",
+                    }),
+                });
+                this.UrunSearchInput = "";
                 this.selectedRows = [];
-                this.satirEklePopupVisible = false;
+                this.satirEklePopupVisible = true;
 
             },
             async UrunSelectionChange(e) {
@@ -677,8 +810,21 @@ export default
                 result.setDate(result.getDate() + days);
                 return result;
             },
+            statusDisplay(rowData) {
+                switch (rowData.STATUS) {
+                    case 0:
+                        return "Öneri";
+                    case 1:
+                    case 2:
+                        return "Karşılanıyor";
+                    case 3:
+                        return "Karşılandı";
+                    default:
+                        return "";
+                }
+            },
             PersonelTextChange(search, loading) {
-                if (search.length >= 4) {
+                if (search.length >= 3) {
                     loading(true);
                     search = search.toUpperCase();
                     var kriterler = {
@@ -688,36 +834,231 @@ export default
                     this.$http
                         .post("v1/Dynamic/GetQueryReplaceData", kriterler)
                         .then((res) => {
-                            this.talepEdenPersonelList = JSON.parse(res.data.data.dataJson);
+                            this.personelList = JSON.parse(res.data.data.dataJson);
                         });
                     loading(false);
 
                 }
 
             },
-            TalepEdenBolumTextChange(search, loading) {
-                if (search.length >= 4) {
+            FabrikaTextChange(search, loading) {
+                if (search.length >= 3) {
                     loading(true);
                     search = search.toUpperCase();
                     var kriterler = {
                         metin1: search,
-                        queryKey: "LogoTalepEdenBolumGetir" /* personel sorgu getir sorgusu */,
+                        queryKey: "LogoFabrikaGetir" /* fabrika sorgu getir sorgusu */,
                     };
                     this.$http
                         .post("v1/Dynamic/GetQueryReplaceData", kriterler)
                         .then((res) => {
-                            this.talepEdenBolumList = JSON.parse(res.data.data.dataJson);
+                            this.fabrikaList = JSON.parse(res.data.data.dataJson);
                         });
                     loading(false);
 
                 }
 
             },
-        },
-        async Kaydet() {
+            AmbarTextChange(search, loading) {
+                if (search.length >= 3) {
+                    loading(true);
+                    search = search.toUpperCase();
+                    var kriterler = {
+                        metin1: search,
+                        queryKey: "LogoAmbarGetir" /* ambar sorgu getir sorgusu */,
+                    };
+                    this.$http
+                        .post("v1/Dynamic/GetQueryReplaceData", kriterler)
+                        .then((res) => {
+                            this.ambarList = JSON.parse(res.data.data.dataJson);
+                        });
+                    loading(false);
 
+                }
+
+            },
+            OzelKodTextChange(search, loading) {
+                if (search.length >= 3) {
+                    loading(true);
+                    search = search.toUpperCase();
+                    var kriterler = {
+                        metin1: search,
+                        queryKey: "LogoOzelKodGetir" /* özel kod sorgu getir sorgusu */,
+                    };
+                    this.$http
+                        .post("v1/Dynamic/GetQueryReplaceData", kriterler)
+                        .then((res) => {
+                            this.ozelKodList = JSON.parse(res.data.data.dataJson);
+                        });
+                    loading(false);
+
+                }
+            },
+            BolumTextChange(search, loading) {
+                if (search.length >= 3) {
+                    loading(true);
+                    search = search.toUpperCase();
+                    var kriterler = {
+                        metin1: search,
+                        queryKey: "LogoBolumGetir" /* bölüm sorgu getir sorgusu */,
+                    };
+                    this.$http
+                        .post("v1/Dynamic/GetQueryReplaceData", kriterler)
+                        .then((res) => {
+                            this.bolumList = JSON.parse(res.data.data.dataJson);
+                        });
+                    loading(false);
+
+                }
+            },
+            IsyeriTextChange(search, loading) {
+                if (search.length >= 3) {
+                    loading(true);
+                    search = search.toUpperCase();
+                    var kriterler = {
+                        metin1: search,
+                        queryKey: "LogoIsyeriGetir" /* isyeri sorgu getir sorgusu */,
+                    };
+                    this.$http
+                        .post("v1/Dynamic/GetQueryReplaceData", kriterler)
+                        .then((res) => {
+                            this.isyeriList = JSON.parse(res.data.data.dataJson);
+                        });
+                    loading(false);
+
+                }
+            },
+            async Kaydet() {
+
+                var satirdata = this.talepSatirlariSource.store()._array;
+                const newList = [];
+                satirdata.forEach((or) => {
+                    const reqItem = {
+                        ID: or.ID,
+                        KOD: or.KOD,
+                        AD: or.AD,
+                        ACIKLAMA: or.ACIKLAMA,
+                        MIKTAR: or.MIKTAR,
+                        BIRIM: or.IUNIT,
+                        TUR: or.TUR == "Hizmet" ? "4" : "0",
+                        TESLIMTARIHI: this.formatDate(or.TESLIMTARIHI),
+                    };
+                    newList.push(reqItem);
+                });
+
+                if (newList.length == 0 || newList == null) {
+                    notify("Devam etmek için satır eklemesi yapınız", "error", 2000);
+                    return;
+                }
+                if (this.talepStatus != "0") {
+                    notify("Öneri dışındaki asamalarda evrak düzenlemesi yapılamaz.", "error", 2000);
+                    return;
+                }
+                if (this.selectedPersonel == null) {
+                    notify("Lütfen Personel Seçiniz", "error", 2000);
+                    return;
+                }
+                if (this.selectedIsyeri == null) {
+                    notify("Lütfen İşyeri Seçiniz", "error", 2000);
+                    return;
+                }
+                if (this.selectedBolum == null) {
+                    notify("Lütfen Bölüm Seçiniz", "error", 2000);
+                    return;
+                }
+                if (this.selectedFabrika == null) {
+                    notify("Lütfen Fabrika Seçiniz", "error", 2000);
+                    return;
+                }
+                if (this.selectedAmbar == null) {
+                    notify("Lütfen Ambar Seçiniz", "error", 2000);
+                    return;
+                }
+
+                this.$vs.loading();
+                var json = {
+                    TALEPNO: this.talepNo,
+                    STATUS: this.talepStatus,
+                    PERSONEL: this.selectedPersonel,
+                    ISYERI: this.selectedIsyeri,
+                    BOLUM: this.selectedBolum,
+                    FABRIKA: this.selectedFabrika,
+                    AMBAR: this.selectedAmbar,
+                    OZELKOD: this.selectedOzelKod,
+                    ACIKLAMA: this.aciklama,
+                    Items: newList
+                };
+                var jsonconvert = JSON.stringify(json);
+                var request = {
+                    FunctionName: "d7kRun",
+                    MacroName: "D7KSUP007",
+                    JsonParams: jsonconvert,
+                    MacroKey: "IcMalzemeTalebiOlustur"
+                };
+                try {
+                    await this.$http
+                        .post("Com/RunMacroWithAuth", request)
+                        .then(response => {
+                            if (response.status == 200) {
+                                if (response.data.succeeded == false) {
+                                    this.$vs.loading.close();
+                                    this.$vs.dialog({
+                                        color: "danger",
+                                        title: "Makro Hatası",
+                                        text: response.data.message,
+                                        acceptText: "Kapat",
+                                        accept: null
+                                    });
+                                    return;
+                                } else {
+                                    this.$vs.loading.close();
+
+                                    for (var i = 0; i < this.selectedUretilecekler.length; i++) {
+                                        this.uretilecekler
+                                            .store()
+                                            .remove(this.selectedUretilecekler[i].ID);
+                                    }
+                                    this.uretilecekler.reload();
+
+                                    notify("İşlem Başarılı..", "success", 2000);
+                                }
+                            } else {
+                                // Api dönüş hatasına bakıcam
+                                this.$vs.loading.close();
+                                this.$vs.dialog({
+                                    color: "danger",
+                                    title: "Api Hatası",
+                                    text: response.data.message,
+                                    position: "top-center"
+                                });
+                            }
+                        });
+                } catch {
+                    this.$vs.loading.close();
+                    this.$vs.dialog({
+                        color: "danger",
+                        title: "Web Hatası",
+                        text:
+                            "Web tarafın bir sorun oluştu sistem yöneticiniz ile görüşünüz.!",
+                        acceptText: "Kapat",
+                        accept: null
+                    });
+                }
+
+            },
         },
         mounted() {
+            var kriterler = {
+                queryKey: "LogoBirimlerGetir"
+            };
+
+            this.$http
+                .post("v1/Dynamic/GetQueryReplaceData", kriterler)
+                .then((res) => {
+
+                    this.birimListesi = JSON.parse(res.data.data.dataJson) || [];
+                });
+
 
         }
     };
