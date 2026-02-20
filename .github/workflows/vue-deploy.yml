@@ -26,12 +26,11 @@ jobs:
         env:
           NODE_OPTIONS: --openssl-legacy-provider
 
-      - name: Deploy to all IIS folders (preserve web.config, vue.config)
-        id: deploy
+      - name: Deploy to all IIS folders (preserve web.config)
         run: |
           $folders = @(
             "C:\Hosting\dev-panel.d7ksuper.com",
-            "C:\Hosting\panel.d7ksuper.com"
+            "C:\Hosting\panel.d7ksuper.com" 
           )
 
           foreach ($dest in $folders) {
@@ -39,52 +38,17 @@ jobs:
               New-Item -ItemType Directory -Path $dest -Force
             }
 
-            # Staging: Once canli klasore dokunmadan once tam kopya hazirla
-            $staging = "$dest.deploy-staging"
-            if (Test-Path $staging) { Remove-Item $staging -Recurse -Force -ErrorAction SilentlyContinue }
-            New-Item -ItemType Directory -Path $staging -Force | Out-Null
+            # Remove all files except web.config
+            Get-ChildItem $dest -Exclude "web.config" | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
 
-            # 1. dist -> staging (canli klasor dokunulmadi)
-            robocopy "$env:GITHUB_WORKSPACE\dist" $staging /E /R:3 /W:5 /NFL /NDL /NP | Out-Null
-            if ($LASTEXITCODE -ge 8) {
-              Write-Host "Robocopy ERROR (staging): exit code $LASTEXITCODE - canli klasor DOKUNULMADI"
-              Remove-Item $staging -Recurse -Force -ErrorAction SilentlyContinue
-              exit 1
-            }
+            # Copy dist content
+            Copy-Item "$env:GITHUB_WORKSPACE\dist\*" $dest -Recurse -Force
 
-            # 2. Staging hazir, simdi canliya aktar - bu dosyalara dokunma (yedekle / geri yukle)
-            $preserveFiles = @("web.config", "vue.config", "vue.config.js")
-            $backups = @()
-            foreach ($f in $preserveFiles) {
-              $path = Join-Path $dest $f
-              $bak = Join-Path $dest "$f.deploybak"
-              if (Test-Path $path) {
-                Copy-Item $path $bak -Force
-                $backups += @{ src = $bak; dest = $path }
-              }
-            }
-
-            robocopy $staging $dest /MIR /R:3 /W:5 /NFL /NDL /NP | Out-Null
-            if ($LASTEXITCODE -ge 8) {
-              Write-Host "Robocopy ERROR (live): exit code $LASTEXITCODE"
-              foreach ($b in $backups) { Copy-Item $b.src $b.dest -Force -ErrorAction SilentlyContinue }
-              foreach ($b in $backups) { Remove-Item $b.src -Force -ErrorAction SilentlyContinue }
-              Remove-Item $staging -Recurse -Force -ErrorAction SilentlyContinue
-              exit 1
-            }
-
-            foreach ($b in $backups) {
-              Copy-Item $b.src $b.dest -Force -ErrorAction SilentlyContinue
-              Remove-Item $b.src -Force -ErrorAction SilentlyContinue
-            }
-
-            Remove-Item $staging -Recurse -Force -ErrorAction SilentlyContinue
-            Write-Host "Deployed to $dest (web.config, vue.config preserved)"
+            Write-Host "Deployed to $dest (web.config preserved)"
           }
-          exit 0
         shell: powershell
 
-      - name: Send success email
+      - name: Send email notification
         if: success()
         run: |
           try {
@@ -116,14 +80,14 @@ jobs:
           }
         shell: powershell
 
-      - name: Send failure email
+      - name: Send email on failure
         if: failure()
         run: |
           try {
             $apiKey = "secretkey-dev-api-d7ksuper-qf8mdkxdc34"
             $emailApiUrl = "https://yukle.d7ksuper.com/api/email/send"
-            $emailSubject = "Panel deploy HATA"
-            $emailBody = "Panel deploy basarisiz oldu! GitHub Actions workflow'da hata var, kontrol et."
+            $emailSubject = "Panel guncelleme HATASI"
+            $emailBody = "Vue deploy workflow hata verdi. GitHub Actions loglarini kontrol edin."
 
             $jsonBody = "{`"subject`":`"$emailSubject`",`"body`":`"$emailBody`"}"
 
@@ -132,9 +96,9 @@ jobs:
               -Headers @{ "x-api-key" = $apiKey; "Content-Type" = "application/json" } `
               -Body $jsonBody
 
-            Write-Host "Failure mail sent: $($response | ConvertTo-Json -Compress)"
+            Write-Host "Hata maili gonderildi: $($response | ConvertTo-Json -Compress)"
           }
           catch {
-            Write-Host "Failure mail could not be sent: $($_.Exception.Message)"
+            Write-Host "Hata maili gonderilemedi: $($_.Exception.Message)"
           }
         shell: powershell
