@@ -27,13 +27,11 @@ jobs:
           NODE_OPTIONS: --openssl-legacy-provider
 
       - name: Deploy to all IIS folders (preserve web.config)
+        id: deploy
         run: |
           $folders = @(
             "C:\Hosting\dev-panel.d7ksuper.com",
-            "C:\Hosting\panel.d7ksuper.com",
-            "C:\Hosting\panel.faraero.com.tr",
-            "C:\Hosting\panel.farhym.com",
-            "C:\Hosting\panel.plastenltd.com"
+            "C:\Hosting\panel.d7ksuper.com"
           )
 
           foreach ($dest in $folders) {
@@ -41,17 +39,46 @@ jobs:
               New-Item -ItemType Directory -Path $dest -Force
             }
 
-            # Remove all files except web.config
-            Get-ChildItem $dest -Exclude "web.config" | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+            # Staging: Once canli klasore dokunmadan once tam kopya hazirla
+            $staging = "$dest.deploy-staging"
+            if (Test-Path $staging) { Remove-Item $staging -Recurse -Force -ErrorAction SilentlyContinue }
+            New-Item -ItemType Directory -Path $staging -Force | Out-Null
 
-            # Copy dist content
-            Copy-Item "$env:GITHUB_WORKSPACE\dist\*" $dest -Recurse -Force
+            # 1. dist -> staging (canli klasor dokunulmadi)
+            robocopy "$env:GITHUB_WORKSPACE\dist" $staging /E /R:3 /W:5 /NFL /NDL /NP | Out-Null
+            if ($LASTEXITCODE -ge 8) {
+              Write-Host "Robocopy ERROR (staging): exit code $LASTEXITCODE - canli klasor DOKUNULMADI"
+              Remove-Item $staging -Recurse -Force -ErrorAction SilentlyContinue
+              exit 1
+            }
 
+            # 2. Staging hazir, simdi canliya aktar
+            $webConfig = Join-Path $dest "web.config"
+            $webConfigBak = Join-Path $dest "web.config.deploybak"
+
+            if (Test-Path $webConfig) {
+              Copy-Item $webConfig $webConfigBak -Force
+            }
+
+            robocopy $staging $dest /MIR /R:3 /W:5 /NFL /NDL /NP | Out-Null
+            if ($LASTEXITCODE -ge 8) {
+              Write-Host "Robocopy ERROR (live): exit code $LASTEXITCODE"
+              if (Test-Path $webConfigBak) { Copy-Item $webConfigBak $webConfig -Force }
+              Remove-Item $staging -Recurse -Force -ErrorAction SilentlyContinue
+              exit 1
+            }
+
+            if (Test-Path $webConfigBak) {
+              Copy-Item $webConfigBak $webConfig -Force
+              Remove-Item $webConfigBak -Force -ErrorAction SilentlyContinue
+            }
+
+            Remove-Item $staging -Recurse -Force -ErrorAction SilentlyContinue
             Write-Host "Deployed to $dest (web.config preserved)"
           }
         shell: powershell
 
-      - name: Send email notification
+      - name: Send success email
         if: success()
         run: |
           try {
@@ -80,5 +107,28 @@ jobs:
                 $responseBody = $reader.ReadToEnd()
                 Write-Host "API Response Body: $responseBody"
             }
+          }
+        shell: powershell
+
+      - name: Send failure email
+        if: failure()
+        run: |
+          try {
+            $apiKey = "secretkey-dev-api-d7ksuper-qf8mdkxdc34"
+            $emailApiUrl = "https://yukle.d7ksuper.com/api/email/send"
+            $emailSubject = "Panel deploy HATA"
+            $emailBody = "Panel deploy basarisiz oldu! GitHub Actions workflow'da hata var, kontrol et."
+
+            $jsonBody = "{`"subject`":`"$emailSubject`",`"body`":`"$emailBody`"}"
+
+            $response = Invoke-RestMethod -Uri $emailApiUrl `
+              -Method POST `
+              -Headers @{ "x-api-key" = $apiKey; "Content-Type" = "application/json" } `
+              -Body $jsonBody
+
+            Write-Host "Failure mail sent: $($response | ConvertTo-Json -Compress)"
+          }
+          catch {
+            Write-Host "Failure mail could not be sent: $($_.Exception.Message)"
           }
         shell: powershell
