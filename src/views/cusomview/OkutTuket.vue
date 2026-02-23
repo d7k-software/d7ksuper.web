@@ -32,6 +32,7 @@
           </div>
           <div class="vx-col w-full lg:w-3/12 mt-3">
             <vs-button
+            v-if="listeleButonlariGizliDegil"
               class="mt-5"
               color="success"
               @click="listele('ACIKISLER')"
@@ -41,6 +42,7 @@
           <div class="vx-col w-full lg:w-3/12"></div>
           <div class="vx-col w-full lg:w-3/12">
             <vs-button
+            v-if="listeleButonlariGizliDegil"
               class="mt-6"
               color="warning"
               @click="listele('TUMISLER')"
@@ -3327,6 +3329,7 @@ export default {
   },
   data() {
     return {
+      listeleButonlariGizliDegil: false,
       durusButonLoading: false,
       vardiyaButonLoading: false,
       uretimToleransYuzdesi: 0,
@@ -3568,6 +3571,7 @@ export default {
   },
 
   mounted() {
+    this.listeleButonlariGizliKontrol();
     this.vardiyalariGetir();
     this.duruslariGetir();
     this.butonbasmaYetkisi();
@@ -3583,6 +3587,24 @@ export default {
   },
 
   methods: {
+    async listeleButonlariGizliKontrol() {
+      var userData = JSON.parse(localStorage.getItem("UserData"));
+      var customerIdCode = userData.companies[0].customerId;
+      this.$http
+        .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
+        .then((cevapYetkisi) => {
+          var yetkiKontrol = cevapYetkisi.data.data;
+          yetkiKontrol.forEach((or) => {
+            if (or.key == "OkutTüketButonlariGizle") {
+              if (or.value.includes(userData.email)) {
+                this.listeleButonlariGizliDegil = false;
+              } else {
+              this.listeleButonlariGizliDegil = true;  
+              }           
+            }
+          });
+        });
+    },
     async topluIndirEtiketCikar() {
       var satirlar = this.topluStokDataSource.store()._array;
       if (satirlar.length == 0) {
@@ -8507,10 +8529,7 @@ export default {
         "@SAAT",
         moment(new Date()).format("HH:mm:ss")
       );
-      etiket = etiket.replaceAll(
-        "@TARIH",
-        moment(new Date()).format("DD/MM/YYYY")
-      );
+      etiket = etiket.replaceAll( "@TARIH",data.OLUSMATARIH == null ? "" : data.OLUSMATARIH );
       etiket = etiket.replaceAll("@SKTTarih", data.SKT_TARIH);
       etiket = etiket.replaceAll("@PartiNo", data.LOTNUMBER);
       etiket = etiket.replaceAll("@MIKTAR", data.SF_MIKTAR);
@@ -8521,6 +8540,7 @@ export default {
     },
     //Ucantay Hedef Palet Etiketi
     async yazdirStandartHedef(selectedEtiketRow) {
+      console.log(selectedEtiketRow);
       this.barcode.serinoQr = selectedEtiketRow.SERINO;
       this.barcode.eankod = selectedEtiketRow.EANKODU;
       this.barcode.sktTarih = selectedEtiketRow.SKT_TARIH;
@@ -8613,10 +8633,7 @@ export default {
         "@SAAT",
         moment(new Date()).format("HH:mm:ss")
       );
-      etiket = etiket.replaceAll(
-        "@TARIH",
-        moment(new Date()).format("DD/MM/YYYY")
-      );
+      etiket = etiket.replaceAll( "@TARIH",data.OLUSMATARIH == null ? "" : data.OLUSMATARIH );
       etiket = etiket.replaceAll("@SKTTarih", data.SKT_TARIH);
       etiket = etiket.replaceAll("@PartiNo", data.LOTNUMBER);
       etiket = etiket.replaceAll("@MIKTAR", data.SF_MIKTAR);
@@ -8660,6 +8677,7 @@ export default {
     },
     // Bu kısmda etiket satırı için gerekli mapleme işlemini yapıyorum satır datasını ona göre oluşturyorum
     async paletYazdir(data) {
+      console.log(data);
       var satir = data.data;
       this.selectedEtiketRow = satir;
       this.selectedEtiketRow.UE_NO = this.seciliSatir.UE_NO;

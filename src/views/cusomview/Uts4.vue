@@ -1,7 +1,7 @@
 <template>
   <div>
     <b-tabs v-model="activeTabIndex">
-      <b-tab title="Üretim" active @click="backButton">
+      <b-tab :title="$t('uts4.tabs.production')" active @click="backButton">
         <div
           class="vx-row"
           :style="`margin:0px;border-radius: 10px
@@ -12,7 +12,7 @@
               <div class="vx-col w-full lg:w-10/12">
                 <div class="vx-row">
                   <div class="vx-col w-full lg:w-3/12">
-                    <small for="">Barkod Okut</small>
+                    <small for="">{{ $t("uts4.labels.scanBarcode") }}</small>
                     <vx-input-group
                       class="mb-base"
                       prependClasses="border border-solid border-grey border-r-0"
@@ -28,7 +28,7 @@
                         </div>
                       </template>
                       <vs-input
-                        placeholder="Barkod"
+                        :placeholder="$t('uts4.placeholders.barcode')"
                         v-model="barcodeCode"
                         icon-no-border
                         class="w-full"
@@ -41,14 +41,14 @@
                       <div class="vx-col w-full lg:w-6/12">
                         <div class="vx-row">
                           <div class="vx-col w-full">
-                            <vs-button
-                              class="w-full"
-                              color="success"
-                              @click="getJobs()"
-                              style="padding: 3px"
-                            >
-                              İş Emri Seç
-                            </vs-button>
+                        <vs-button
+                          class="w-full"
+                          color="success"
+                          @click="getJobs()"
+                          style="padding: 3px"
+                        >
+                          {{ $t("uts4.buttons.selectWorkOrder") }}
+                        </vs-button>
                           </div>
                         </div>
                         <div class="vx-row">
@@ -59,7 +59,7 @@
                               @click="operatorSec()"
                               style="padding: 3px"
                             >
-                              Opr.Bul
+                              {{ $t("uts4.buttons.findOperator") }}
                             </vs-button>
                           </div>
                         </div>
@@ -72,29 +72,29 @@
                           style="padding: 3px"
                           v-if="ikazMusteriBut == true"
                         >
-                          Müşteri İkazı
+                          {{ $t("uts4.buttons.customerWarning") }}
                         </vs-button>
                       </div>
                     </div>
                   </div>
 
                   <div class="vx-col w-full lg:w-2/12">
-                    <small for="">İstasyon</small>
+                    <small for="">{{ $t("uts4.labels.station") }}</small>
                     <vs-input
                       disabled
                       style="color: red"
-                      placeholder="İstasyon"
+                      :placeholder="$t('uts4.placeholders.station')"
                       v-model="requestModel.TEZGAHKOD"
                       icon-no-border
                       class="w-full"
                     />
                   </div>
                   <div class="vx-col w-full lg:w-1/12">
-                    <small for="">Vardiya</small>
+                    <small for="">{{ $t("uts4.labels.shift") }}</small>
                     <vs-input
                       style="color: red"
                       disabled
-                      placeholder="Vardiya"
+                      :placeholder="$t('uts4.placeholders.shift')"
                       v-model="requestModel.VARD"
                       icon-no-border
                       class="w-full"
@@ -102,12 +102,15 @@
                   </div>
                   <div class="vx-col w-full lg:w-3/12">
                     <small for="">
-                      {{ requestModel.PERSAD || "Operator" }}
+                      {{
+                        requestModel.PERSAD ||
+                          $t("uts4.placeholders.operator")
+                      }}
                     </small>
                     <vs-input
                       style="color: red"
                       disabled
-                      placeholder="Operator"
+                      :placeholder="$t('uts4.placeholders.operator')"
                       v-model="requestModel.PERSKOD"
                       icon-no-border
                       class="w-full"
@@ -156,27 +159,27 @@
                       <DxColumn
                         :width="105"
                         data-field="EVRAKNO"
-                        caption="Evrak No"
+                        :caption="$t('uts4.tables.main.docNo')"
                         :allow-editing="false"
                         :visible="true"
                       />
                       <DxColumn
                         :width="120"
                         data-field="KOD"
-                        caption="Kod"
+                        :caption="$t('uts4.tables.main.code')"
                         :allow-editing="false"
                         :visible="true"
                       />
                       <DxColumn
                         data-field="AD"
-                        caption="Ad"
+                        :caption="$t('uts4.tables.main.name')"
                         :allow-editing="false"
                         :visible="true"
                       />
                       <DxColumn
                         :width="75"
                         data-field="VRDURT"
-                        caption="Vr Urt"
+                        :caption="$t('uts4.tables.main.vrProd')"
                         data-type="number"
                         :allow-editing="false"
                         :visible="true"
@@ -184,7 +187,7 @@
                       <DxColumn
                         :width="75"
                         data-field="TOPLAM"
-                        caption="Toplam"
+                        :caption="$t('uts4.tables.main.total')"
                         data-type="number"
                         :allow-editing="false"
                         :visible="true"
@@ -193,7 +196,7 @@
                       <DxColumn
                         :width="75"
                         data-field="TOPURT"
-                        caption="Üretim"
+                        :caption="$t('uts4.tables.main.production')"
                         data-type="number"
                         :allow-editing="false"
                         :visible="true"
@@ -201,7 +204,7 @@
                       <DxColumn
                         :width="75"
                         data-field="TOPFIRE"
-                        caption="Fire"
+                        :caption="$t('uts4.tables.main.scrap')"
                         data-type="number"
                         :allow-editing="false"
                         :visible="true"
@@ -209,7 +212,7 @@
                       <DxColumn
                         :width="75"
                         data-field="BAKIYE"
-                        caption="Bakiye"
+                        :caption="$t('uts4.tables.main.balance')"
                         data-type="number"
                         :allow-editing="false"
                         :visible="true"
@@ -218,7 +221,7 @@
                       <DxColumn
                         :width="120"
                         :fixed="true"
-                        caption="İşlemler"
+                        :caption="$t('uts4.tables.main.actions')"
                         fixedPosition="right"
                         cellTemplate="KartTemplate"
                       ></DxColumn>
@@ -239,7 +242,8 @@
                             size="sm"
                             color="danger"
                             @click="rowChangeStatu(data.data, 'DURUSBASLA')"
-                            >Duruş Başla
+                          >
+                            {{ $t("uts4.buttons.startDowntime") }}
                           </vs-button>
 
                           <vs-button
@@ -250,7 +254,8 @@
                             size="sm"
                             color="success"
                             @click="rowChangeStatu(data.data, 'DURUSSONLANDIR')"
-                            >Duruş Bitir
+                          >
+                            {{ $t("uts4.buttons.finishDowntime") }}
                           </vs-button>
                         </div>
                       </template>
@@ -261,7 +266,9 @@
                   <div class="vx-col w-full lg:w-6/12">
                     <div class="vx-row mt-2">
                       <div class="vx-col w-full">
-                        <h3 style="color: red">NOT:</h3>
+                        <h3 style="color: red">
+                          {{ $t("uts4.labels.noteTitle") }}
+                        </h3>
                       </div>
                     </div>
                     <div class="vx-row mt-2">
@@ -312,20 +319,20 @@
                       <DxColumn
                         :width="145"
                         data-field="TARIH"
-                        caption="Tarih"
+                        :caption="$t('uts4.tables.shift.date')"
                         :allow-editing="false"
                         :visible="true"
                       />
                       <DxColumn
                         data-field="VARDIYA"
-                        caption="Vardiya"
+                        :caption="$t('uts4.tables.shift.shift')"
                         :allow-editing="false"
                         :visible="true"
                       />
                       <DxColumn
                         :width="120"
                         data-field="TOPURT"
-                        caption="Top. Urt"
+                        :caption="$t('uts4.tables.shift.totalProduction')"
                         data-type="number"
                         :allow-editing="false"
                         :visible="true"
@@ -333,7 +340,7 @@
                       <DxColumn
                         :width="120"
                         data-field="FIRE"
-                        caption="Fire"
+                        :caption="$t('uts4.tables.shift.scrap')"
                         data-type="number"
                         :allow-editing="false"
                         :visible="true"
@@ -349,7 +356,7 @@
                   >
                     <img
                       :src="resim"
-                      alt="Resim"
+                      :alt="$t('uts4.labels.image')"
                       style="
                         height: 100px;
                         max-height: 100px;
@@ -366,7 +373,9 @@
                       <div class="vx-col w-full lg:w-6/12">
                         <div class="vx-row">
                           <div class="vx-col w-full">
-                            <h6 style="color: red">KALIP/STAND KODU</h6>
+                            <h6 style="color: red">
+                              {{ $t("uts4.labels.mouldCode") }}
+                            </h6>
                           </div>
                         </div>
                         <div class="vx-row">
@@ -380,7 +389,9 @@
                       <div class="vx-col w-full lg:w-6/12">
                         <div class="vx-row">
                           <div class="vx-col w-full">
-                            <h6 style="color: red">ADRES</h6>
+                            <h6 style="color: red">
+                              {{ $t("uts4.labels.address") }}
+                            </h6>
                           </div>
                         </div>
                         <div class="vx-row">
@@ -435,13 +446,13 @@
                       <DxColumn
                         :width="135"
                         data-field="R_KAYNAKKODU"
-                        caption="Kod"
+                        :caption="$t('uts4.tables.materialUsage.code')"
                         :allow-editing="false"
                         :visible="true"
                       />
                       <DxColumn
                         data-field="AD"
-                        caption="Ad"
+                        :caption="$t('uts4.tables.materialUsage.name')"
                         :allow-editing="false"
                         :visible="true"
                       />
@@ -449,7 +460,7 @@
                       <DxColumn
                         :width="125"
                         data-field="R_MIKTAR0"
-                        caption="Kul. Miktar"
+                        :caption="$t('uts4.tables.materialUsage.usedQty')"
                         data-type="number"
                         :allow-editing="false"
                         :visible="true"
@@ -457,7 +468,7 @@
                       <DxColumn
                         :width="90"
                         data-field="STOK"
-                        caption="Stok"
+                        :caption="$t('uts4.tables.materialUsage.stock')"
                         data-type="number"
                         :allow-editing="false"
                         :visible="true"
@@ -465,20 +476,20 @@
                       <DxColumn
                         :width="75"
                         data-field="BR"
-                        caption="Birim"
+                        :caption="$t('uts4.tables.materialUsage.unit')"
                         :allow-editing="false"
                         :visible="true"
                       />
                       <DxColumn
                         data-field="DEPO"
-                        caption="Depo"
+                        :caption="$t('uts4.tables.materialUsage.warehouse')"
                         :allow-editing="false"
                         :visible="true"
                       />
 
                       <DxColumn
                         data-field="ADRES"
-                        caption="Adres"
+                        :caption="$t('uts4.tables.materialUsage.address')"
                         :allow-editing="false"
                         :visible="true"
                       />
@@ -489,7 +500,7 @@
               <div class="vx-col w-full lg:w-2/12">
                 <div class="vx-row">
                   <div class="vx-col w-full">
-                    <small> Durum:</small>
+                    <small>{{ $t("uts4.labels.status") }}</small>
                     <vs-textarea
                       style="color: red"
                       disabled
@@ -506,7 +517,7 @@
                       class="w-full"
                       @click="isEmriBaslatBitir()"
                     >
-                      İş Emri Başlat / Bitir
+                      {{ $t("uts4.buttons.startFinishWorkOrder") }}
                     </vs-button>
                   </div>
                 </div>
@@ -518,7 +529,7 @@
                       color="warning"
                       @click="vardiyaBaslatBitir()"
                     >
-                      Vardiya Başlat / Bitir
+                      {{ $t("uts4.buttons.startFinishShift") }}
                     </vs-button>
                   </div>
                 </div>
@@ -530,7 +541,7 @@
                       class="w-full"
                       @click="uretimGiris()"
                     >
-                      Üretim Giriş
+                      {{ $t("uts4.buttons.productionEntry") }}
                     </vs-button>
                   </div>
                 </div>
@@ -542,7 +553,7 @@
                       class="w-full"
                       @click="uretimFireRapor()"
                     >
-                      Üretim / Fire Raporu
+                      {{ $t("uts4.buttons.productionScrapReport") }}
                     </vs-button>
                   </div>
                 </div>
@@ -554,7 +565,7 @@
                       class="w-full"
                       @click="ekranTemizle()"
                     >
-                      Ekranı Temizle
+                      {{ $t("uts4.buttons.clearScreen") }}
                     </vs-button>
                   </div>
                 </div>
@@ -566,7 +577,7 @@
                       class="w-full"
                       @click="kalitePage()"
                     >
-                      Kalite Veri Giriş
+                      {{ $t("uts4.buttons.qualityDataEntry") }}
                     </vs-button>
                   </div>
                 </div>
@@ -578,7 +589,7 @@
                       class="w-full"
                       @click="etiketleriGoruntule()"
                     >
-                      Etiket İşlemleri
+                      {{ $t("uts4.buttons.labelOperations") }}
                     </vs-button>
                   </div>
                 </div>
@@ -590,7 +601,7 @@
                       class="w-full"
                       @click="() => (digerPopup = true)"
                     >
-                      DİĞER
+                      {{ $t("uts4.buttons.others") }}
                     </vs-button>
                   </div>
                 </div>
@@ -601,7 +612,7 @@
           <vs-popup
             style="z-index: 50 !important"
             class="holamundo"
-            title="Operator Sayısı"
+            :title="$t('uts4.popups.operatorCount')"
             :active.sync="operatorPop"
           >
             <div class="vx-row mb-5">
@@ -609,7 +620,7 @@
                 <vs-input
                   class="w-full"
                   type="number"
-                  label="Operator Sayısı"
+                  :label="$t('uts4.popups.operatorCount')"
                   v-model="requestModel.OPRTSAYI"
                 />
               </div>
@@ -620,7 +631,8 @@
                   icon-pack="feather"
                   class="w-full mt-5"
                   @click="isEmriBaslatBitir()"
-                  >Devam Et
+                >
+                  {{ $t("uts4.popups.continue") }}
                 </vs-button>
               </div>
             </div>
@@ -628,7 +640,7 @@
           <vs-popup
             style="z-index: 50 !important"
             class="holamundo"
-            title="Operator Sayısı"
+            :title="$t('uts4.popups.operatorCount')"
             :active.sync="operatorPopVardiya"
           >
             <div class="vx-row mb-5">
@@ -636,7 +648,7 @@
                 <vs-input
                   class="w-full"
                   type="number"
-                  label="Operator Sayısı"
+                  :label="$t('uts4.popups.operatorCount')"
                   v-model="requestModel.OPRTSAYI"
                 />
               </div>
@@ -647,7 +659,8 @@
                   icon-pack="feather"
                   class="w-full mt-5"
                   @click="vardiyaBaslatBitir()"
-                  >Vardiya Başlat
+                >
+                  {{ $t("uts4.popups.startShift") }}
                 </vs-button>
               </div>
             </div>
@@ -655,12 +668,12 @@
           <vs-popup
             style="z-index: 50 !important"
             class="holamundo"
-            title="Duruş Seçim"
+            :title="$t('uts4.popups.downtimeSelect')"
             :active.sync="durusPop"
           >
             <div class="vx-row mb-2">
               <div class="vx-col w-full">
-                <label for="">Açıklama</label>
+                <label for="">{{ $t("uts4.popups.description") }}</label>
                 <vs-textarea
                   height="120px"
                   placeholder=""
@@ -688,7 +701,7 @@
           <vs-popup
             style="z-index: 50 !important"
             class="holamundo"
-            title="Üretim Bildir 1"
+            :title="$t('uts4.popups.productionNotify1')"
             :active.sync="form1Modal"
           >
             <div
@@ -698,7 +711,7 @@
               <div class="vx-col w-full p-3">
                 <div class="vx-row mb-2">
                   <div class="vx-col w-full">
-                    <small for="">Barkod Okut</small>
+                    <small for="">{{ $t("uts4.labels.scanBarcode") }}</small>
                     <vx-input-group
                       class="mb-base"
                       prependClasses="border border-solid border-grey border-r-0"
@@ -714,7 +727,7 @@
                         </div>
                       </template>
                       <vs-input
-                        placeholder="Barkod"
+                        :placeholder="$t('uts4.placeholders.barcode')"
                         v-model="form1Barcode"
                         icon-no-border
                         class="w-full"
@@ -728,7 +741,7 @@
                   <div class="vx-col w-full">
                     <div class="vx-row mb-1">
                       <div class="vx-col lg:w-2/12">
-                        <h4>Ürün:</h4>
+                        <h4>{{ $t("uts4.popups.product") }}</h4>
                       </div>
                       <div class="vx-col lg:w-3/12">
                         <h4>{{ form1LastRead.KOD }}</h4>
@@ -739,7 +752,7 @@
                     </div>
                     <div class="vx-row mb-1">
                       <div class="vx-col lg:w-2/12">
-                        <h4>Seri No:</h4>
+                        <h4>{{ $t("uts4.popups.serialNo") }}</h4>
                       </div>
                       <div class="vx-col lg:w-3/12">
                         <h4>{{ form1LastRead.SERINO }}</h4>
@@ -747,7 +760,7 @@
                     </div>
                     <div class="vx-row mb-1">
                       <div class="vx-col lg:w-2/12">
-                        <h4>Şase No:</h4>
+                        <h4>{{ $t("uts4.popups.chassisNo") }}</h4>
                       </div>
                       <div class="vx-col lg:w-3/12">
                         <h4>{{ form1LastRead.SASENO }}</h4>
@@ -755,7 +768,7 @@
                     </div>
                     <div class="vx-row mb-1">
                       <div class="vx-col lg:w-2/12">
-                        <h4>Miktar:</h4>
+                        <h4>{{ $t("uts4.popups.quantity") }}</h4>
                       </div>
                       <div class="vx-col lg:w-3/12">
                         <h4>{{ form1LastRead.MIK }}</h4>
@@ -763,7 +776,7 @@
                     </div>
                     <div class="vx-row mb-1">
                       <div class="vx-col lg:w-2/12">
-                        <h4>Müşteri:</h4>
+                        <h4>{{ $t("uts4.popups.customer") }}</h4>
                       </div>
                       <div class="vx-col lg:w-3/12">
                         <h4>{{ form1LastRead.CHKODU }}</h4>
@@ -776,7 +789,7 @@
                 </div>
                 <div class="vx-row mt-2 mb-2">
                   <div class="vx-col lg:w-4/12">
-                    <h2>Okutulanlar: {{ form1List.length }}</h2>
+                    <h2>{{ $t("uts4.popups.scannedCount") }} {{ form1List.length }}</h2>
                   </div>
                   <div class="vx-col lg:w-4/12"></div>
                   <div class="vx-col lg:w-2/12">
@@ -785,7 +798,7 @@
                       class="w-full"
                       @click="form1Onayla()"
                     >
-                      ONAYLA
+                      {{ $t("uts4.popups.confirm") }}
                     </vs-button>
                   </div>
                   <div class="vx-col lg:w-2/12">
@@ -794,7 +807,7 @@
                       class="w-full"
                       @click="closeModal()"
                     >
-                      ÇIKIŞ
+                      {{ $t("uts4.buttons.exit") }}
                     </vs-button>
                   </div>
                 </div>
@@ -804,7 +817,7 @@
           <vs-popup
             style="z-index: 60 !important; background-color: azure"
             class="holamundo"
-            title="Alt Malzeme Doğrula"
+            :title="$t('uts4.popups.subMaterialVerify')"
             :active.sync="form1AltModal"
           >
             <div
@@ -814,13 +827,13 @@
               <div class="vx-col w-full p-3">
                 <div class="vx-row mb-2">
                   <div class="vx-col w-full">
-                    <h4>Kodlar: {{ form1AltKodlar }}</h4>
+                    <h4>{{ $t("uts4.popups.codes") }} {{ form1AltKodlar }}</h4>
                   </div>
                 </div>
 
                 <div class="vx-row mb-2">
                   <div class="vx-col w-full">
-                    <small for="">Barkod Okut</small>
+                    <small for="">{{ $t("uts4.labels.scanBarcode") }}</small>
                     <vx-input-group
                       class="mb-base"
                       prependClasses="border border-solid border-grey border-r-0"
@@ -836,7 +849,7 @@
                         </div>
                       </template>
                       <vs-input
-                        placeholder="Barkod"
+                        :placeholder="$t('uts4.placeholders.barcode')"
                         v-model="form1AltBarcode"
                         icon-no-border
                         class="w-full"
@@ -848,12 +861,12 @@
 
                 <div class="vx-row mb-2">
                   <div class="vx-col w-full">
-                    <h2>Okutulacak: {{ form1AltToplam }}</h2>
+                    <h2>{{ $t("uts4.popups.toScan") }} {{ form1AltToplam }}</h2>
                   </div>
                 </div>
                 <div class="vx-row mb-2">
                   <div class="vx-col w-full">
-                    <h2>Okutulanlar: {{ form1AltToplamOnay }}</h2>
+                    <h2>{{ $t("uts4.popups.scannedCount") }} {{ form1AltToplamOnay }}</h2>
                   </div>
                 </div>
                 <div class="vx-row mt-2 mb-2">
@@ -866,7 +879,7 @@
                       class="w-full"
                       @click="closeAltModal()"
                     >
-                      KAPAT
+                      {{ $t("uts4.popups.closeBtn") }}
                     </vs-button>
                   </div>
                 </div>
@@ -876,19 +889,19 @@
           <vs-popup
             style="z-index: 50 !important"
             class="holamundo"
-            title="Üretim Bildir 2"
+            :title="$t('uts4.popups.productionNotify2')"
             :active.sync="form2SelectModal"
           >
             <div class="vx-row mb-2">
               <div class="vx-col w-full" style="text-align: center">
-                <h2>Üretim Bilgilerinizi Giriniz..</h2>
+                <h2>{{ $t("uts4.popups.enterProductionInfo") }}</h2>
               </div>
             </div>
             <div class="vx-row mt-3 mb-5">
               <div class="vx-col w-full">
                 <div class="vx-row mb-1">
                   <div class="vx-col lg:w-2/12">
-                    <h4>MPSNO:</h4>
+                    <h4>{{ $t("uts4.popups.mpsNoLabel") }}</h4>
                   </div>
                   <div class="vx-col lg:w-3/12">
                     <h4>{{ form2SelectedRow.EVRAKNO }}</h4>
@@ -897,7 +910,7 @@
                 <hr />
                 <div class="vx-row mb-1">
                   <div class="vx-col lg:w-2/12">
-                    <h4>KOD:</h4>
+                    <h4>{{ $t("uts4.popups.codeLabel") }}</h4>
                   </div>
                   <div class="vx-col lg:w-3/12">
                     <h4>{{ form2SelectedRow.KOD }}</h4>
@@ -909,7 +922,7 @@
                 <hr />
                 <div class="vx-row mb-1">
                   <div class="vx-col lg:w-2/12">
-                    <h4>ŞASE:</h4>
+                    <h4>{{ $t("uts4.popups.chassisLabel") }}</h4>
                   </div>
                   <div class="vx-col lg:w-3/12">
                     <h4>{{ form2SelectedRow.SASENO }}</h4>
@@ -920,7 +933,7 @@
             <div class="vx-row mt-3 mb-5">
               <div class="vx-col lg:w-4/12">
                 <vs-input
-                  label="Miktar"
+                  :label="$t('uts4.popups.quantityLabel')"
                   type="number"
                   v-model="form2Miktar"
                   class="w-full"
@@ -936,12 +949,12 @@
                   class="w-full"
                   @click="form2Onayla()"
                 >
-                  ONAYLA
+                  {{ $t("uts4.popups.confirm") }}
                 </vs-button>
               </div>
               <div class="vx-col w-full lg:w-3/12">
                 <vs-button color="danger" class="w-full" @click="closeModal()">
-                  ÇIKIŞ
+                  {{ $t("uts4.buttons.exit") }}
                 </vs-button>
               </div>
             </div>
@@ -950,14 +963,29 @@
           <vs-popup
             style="z-index: 50 !important"
             class="holamundo"
-            title="İş Emri Seçimi"
+            :title="$t('uts4.tabs.workOrder')"
             :active.sync="jobsPopup"
             fullscreen
           >
+            <div class="vx-row mb-2">
+              <div class="vx-col w-full lg:w-1/12">
+                <vs-button
+                  block
+                  color="dark"
+                  class="w-full"
+                  size="small"
+                  icon-pack="feather"
+                  icon="icon-arrow-left"
+                  @click="jobsPopup = false"
+                >
+                  {{ $t("uts4.buttons.back") }}
+                </vs-button>
+              </div>
+            </div>
             <div class="vx-row mb-2" style="height: 50vh">
               <div class="vx-col w-full">
                 <b-tabs v-model="tabIndex">
-                  <b-tab title="İş Listesi" active>
+                  <b-tab :title="$t('uts4.tabs.jobList')" active>
                     <div class="vx-row mt-2">
                       <div class="vx-col">
                         <DxDataGrid
@@ -996,7 +1024,7 @@
                           <DxColumn
                             :width="105"
                             data-field="SATIRNO"
-                            caption="Sıra No"
+                            :caption="$t('uts4.tables.jobs.rowNo')"
                             :allow-editing="false"
                             :visible="true"
                             :allow-sorting="false"
@@ -1004,7 +1032,7 @@
                           <DxColumn
                             :width="105"
                             data-field="MPSNO"
-                            caption="Mps No"
+                            :caption="$t('uts4.tables.jobs.workOrderNo')"
                             :allow-editing="false"
                             :visible="true"
                             :allow-sorting="false"
@@ -1012,7 +1040,7 @@
                           <DxColumn
                             :width="120"
                             :fixed="true"
-                            caption="Durum"
+                            :caption="$t('uts4.tables.jobs.status')"
                             cellTemplate="StatuTemplate"
                           ></DxColumn>
 
@@ -1023,21 +1051,21 @@
                                 variant="danger"
                                 v-if="data.data.DURUM == 0"
                               >
-                                ÇALIŞMIYOR
+                                {{ $t("uts4.statuses.notRunning") }}
                               </b-badge>
                               <b-badge
                                 pill
                                 variant="success"
                                 v-if="data.data.DURUM == 1"
                               >
-                                ÇALIŞIYOR
+                                {{ $t("uts4.statuses.running") }}
                               </b-badge>
                             </div>
                           </template>
                           <DxColumn
                             :width="120"
                             data-field="KOD"
-                            caption="Kod"
+                            :caption="$t('uts4.tables.jobs.code')"
                             :allow-editing="false"
                             :allow-sorting="false"
                             :visible="true"
@@ -1045,14 +1073,14 @@
 
                           <DxColumn
                             data-field="MKOD"
-                            caption="Müş.Kod"
+                            :caption="$t('uts4.tables.jobs.customerCode')"
                             :allow-editing="false"
                             :allow-sorting="false"
                             :visible="true"
                           />
                           <DxColumn
                             data-field="AD"
-                            caption="Ad"
+                            :caption="$t('uts4.tables.jobs.name')"
                             :allow-editing="false"
                             :allow-sorting="false"
                             :visible="true"
@@ -1060,7 +1088,7 @@
                           <DxColumn
                             :width="75"
                             data-field="VRDURT"
-                            caption="Vr Urt"
+                            :caption="$t('uts4.tables.jobs.vrProd')"
                             data-type="number"
                             :allow-editing="false"
                             :allow-sorting="false"
@@ -1069,7 +1097,7 @@
                           <DxColumn
                             :width="75"
                             data-field="MPSMIK"
-                            caption="Mps Mik"
+                            :caption="$t('uts4.tables.jobs.mpsQty')"
                             data-type="number"
                             :allow-editing="false"
                             :allow-sorting="false"
@@ -1079,7 +1107,7 @@
                           <DxColumn
                             :width="75"
                             data-field="URTMIK"
-                            caption="Urt Mik"
+                            :caption="$t('uts4.tables.jobs.prodQty')"
                             data-type="number"
                             :allow-editing="false"
                             :allow-sorting="false"
@@ -1088,7 +1116,7 @@
                           <DxColumn
                             :width="75"
                             data-field="BAK"
-                            caption="Bakiye"
+                            :caption="$t('uts4.tables.jobs.balance')"
                             data-type="number"
                             :allow-editing="false"
                             :allow-sorting="false"
@@ -1096,7 +1124,7 @@
                           />
                           <DxColumn
                             data-field="ACK"
-                            caption="Açıklama"
+                            :caption="$t('uts4.tables.jobs.description')"
                             :allow-editing="false"
                             :allow-sorting="false"
                             :visible="true"
@@ -1105,7 +1133,7 @@
                           <DxColumn
                             :width="120"
                             :fixed="true"
-                            caption="İşlemler"
+                            :caption="$t('uts4.tables.jobs.actions')"
                             fixedPosition="right"
                             cellTemplate="KartTemplate"
                           ></DxColumn>
@@ -1119,7 +1147,8 @@
                                 size="sm"
                                 color="success"
                                 @click="selectJob(data.data)"
-                                >Seç
+                              >
+                                {{ $t("uts4.buttons.select") }}
                               </vs-button>
                             </div>
                           </template>
@@ -1127,19 +1156,19 @@
                       </div>
                     </div>
                   </b-tab>
-                  <b-tab title="Tüm İş Emirleri">
+                  <b-tab :title="$t('uts4.tabs.allJobs')">
                     <div class="vx-row mt-2">
                       <div class="vx-col lg:w-3/12">
                         <vs-input
                           v-model="allJobBarcode"
-                          label="Bul"
+                          :label="$t('uts4.buttons.search')"
                           class="w-full"
                         >
                         </vs-input>
                       </div>
                       <div class="vx-col lg:w-2/12 mt-2">
                         <vs-button @click="jobSearch()" class="w-full mt-6">
-                          Bul
+                          {{ $t("uts4.buttons.search") }}
                         </vs-button>
                       </div>
                       <div class="vx-col lg:w-7/12"></div>
@@ -1189,7 +1218,7 @@
                           <DxColumn
                             :width="105"
                             data-field="MPSNO"
-                            caption="MPS No"
+                            :caption="$t('uts4.tables.allJobs.workOrderNo')"
                             :allow-editing="false"
                             :visible="true"
                             :allow-sorting="false"
@@ -1197,14 +1226,14 @@
                           <DxColumn
                             :width="120"
                             data-field="KOD"
-                            caption="Kod"
+                            :caption="$t('uts4.tables.allJobs.code')"
                             :allow-editing="false"
                             :visible="true"
                             :allow-sorting="false"
                           />
                           <DxColumn
                             data-field="AD"
-                            caption="Ad"
+                            :caption="$t('uts4.tables.allJobs.name')"
                             :allow-editing="false"
                             :visible="true"
                             :allow-sorting="false"
@@ -1212,7 +1241,7 @@
                           <DxColumn
                             :width="105"
                             data-field="PLN"
-                            caption="Baskı Say."
+                            :caption="$t('uts4.tables.allJobs.printCount')"
                             :allow-editing="false"
                             :visible="true"
                             :allow-sorting="false"
@@ -1221,7 +1250,7 @@
                           <DxColumn
                             :width="120"
                             data-field="TOPMPSMIK"
-                            caption="Top Mps Mik"
+                            :caption="$t('uts4.tables.allJobs.totalMpsQty')"
                             data-type="number"
                             :allow-editing="false"
                             :visible="true"
@@ -1231,7 +1260,7 @@
                           <DxColumn
                             :width="120"
                             data-field="TOPURTMIK"
-                            caption="Top Urt Mik"
+                            :caption="$t('uts4.tables.allJobs.totalProdQty')"
                             data-type="number"
                             :allow-editing="false"
                             :visible="true"
@@ -1240,7 +1269,7 @@
                           <DxColumn
                             :width="90"
                             data-field="URT"
-                            caption="Urt Mik"
+                            :caption="$t('uts4.tables.allJobs.prodQty')"
                             data-type="number"
                             :allow-editing="false"
                             :visible="true"
@@ -1250,7 +1279,7 @@
                           <DxColumn
                             :width="120"
                             :fixed="true"
-                            caption="İşlemler"
+                            :caption="$t('uts4.tables.allJobs.actions')"
                             fixedPosition="right"
                             cellTemplate="KartTemplate"
                           ></DxColumn>
@@ -1264,7 +1293,8 @@
                                 size="sm"
                                 color="success"
                                 @click="selectJob(data.data)"
-                                >Seç
+                              >
+                                {{ $t("uts4.buttons.select") }}
                               </vs-button>
                             </div>
                           </template>
@@ -1279,14 +1309,14 @@
         </div>
       </b-tab>
 
-      <b-tab title="Ürt/Fire Rapor">
+      <b-tab :title="$t('uts4.tabs.productionScrapReport')">
         <div class="vx-row mt-3">
           <div class="vx-col w-full">
             <rapor-Screen @some-event="backButton" />
           </div>
         </div>
       </b-tab>
-      <b-tab title="Kalite Planı" title-link-class="disabled-tab">
+      <b-tab :title="$t('uts4.tabs.qualityPlan')" title-link-class="disabled-tab">
         <div class="vx-row mt-2">
           <div class="vx-col w-full lg:w-1/12">
             <vs-button
@@ -1298,7 +1328,7 @@
               icon-pack="feather"
               icon="icon-arrow-left"
             >
-              Geri
+              {{ $t("uts4.buttons.back") }}
             </vs-button>
           </div>
         </div>
@@ -1313,7 +1343,7 @@
           </div>
         </div>
       </b-tab>
-      <b-tab title="Kalite Rapor" title-link-class="disabled-tab">
+      <b-tab :title="$t('uts4.tabs.qualityReport')" title-link-class="disabled-tab">
         <div class="vx-row mt-2">
           <div class="vx-col w-full lg:w-1/12">
             <vs-button
@@ -1325,7 +1355,7 @@
               icon-pack="feather"
               icon="icon-arrow-left"
             >
-              Geri
+              {{ $t("uts4.buttons.back") }}
             </vs-button>
           </div>
         </div>
@@ -1339,7 +1369,7 @@
           </div>
         </div>
       </b-tab>
-      <b-tab title="Ürün Ağacı" title-link-class="disabled-tab">
+      <b-tab :title="$t('uts4.tabs.productTree')" title-link-class="disabled-tab">
         <div class="vx-row mt-2">
           <div class="vx-col w-full lg:w-1/12">
             <vs-button
@@ -1351,7 +1381,7 @@
               icon-pack="feather"
               icon="icon-arrow-left"
             >
-              Geri
+              {{ $t("uts4.buttons.back") }}
             </vs-button>
           </div>
         </div>
@@ -1365,7 +1395,7 @@
           </div>
         </div>
       </b-tab>     
-      <b-tab title="Red Bildirimi" title-link-class="disabled-tab">
+      <b-tab :title="$t('uts4.tabs.rejectNotification')" title-link-class="disabled-tab">
         <div class="vx-row mt-2">
           <div class="vx-col w-full lg:w-1/12">
             <vs-button
@@ -1377,7 +1407,7 @@
               icon-pack="feather"
               icon="icon-arrow-left"
             >
-              Geri
+              {{ $t("uts4.buttons.back") }}
             </vs-button>
           </div>
         </div>
@@ -1387,7 +1417,7 @@
           </div>
         </div>
       </b-tab>
-      <b-tab title="Üretim Bildirimi" title-link-class="disabled-tab">
+      <b-tab :title="$t('uts4.tabs.productionNotification')" title-link-class="disabled-tab">
         <div class="vx-row mt-2">
           <div class="vx-col w-full lg:w-1/12">
             <vs-button
@@ -1399,7 +1429,7 @@
               icon-pack="feather"
               icon="icon-arrow-left"
             >
-              Geri
+              {{ $t("uts4.buttons.back") }}
             </vs-button>
           </div>
         </div>
@@ -1413,7 +1443,7 @@
           </div>
         </div>
       </b-tab>
-      <b-tab title="Etiket Bölme" title-link-class="disabled-tab">
+      <b-tab :title="$t('uts4.tabs.labelSplit')" title-link-class="disabled-tab">
         <div class="vx-row mt-2">
           <div class="vx-col w-full lg:w-1/12">
             <vs-button
@@ -1425,7 +1455,7 @@
               icon-pack="feather"
               icon="icon-arrow-left"
             >
-              Geri
+              {{ $t("uts4.buttons.back") }}
             </vs-button>
           </div>
         </div>
@@ -1435,7 +1465,7 @@
           </div>
         </div>
       </b-tab> 
-      <b-tab title="Etiket Gor" title-link-class="disabled-tab">
+      <b-tab :title="$t('uts4.tabs.labelView')" title-link-class="disabled-tab">
         <div class="vx-row mt-2">
           <div class="vx-col w-full lg:w-1/12">
             <vs-button
@@ -1447,7 +1477,7 @@
               icon-pack="feather"
               icon="icon-arrow-left"
             >
-              Geri
+              {{ $t("uts4.buttons.back") }}
             </vs-button>
           </div>
         </div>
@@ -1460,7 +1490,7 @@
           </div>
         </div>
       </b-tab>
-      <b-tab title="Ürün Bul" title-link-class="disabled-tab">
+      <b-tab :title="$t('uts4.tabs.productFind')" title-link-class="disabled-tab">
         <div class="vx-row mt-2">
           <div class="vx-col w-full lg:w-1/12">
             <vs-button
@@ -1472,7 +1502,7 @@
               icon-pack="feather"
               icon="icon-arrow-left"
             >
-              Geri
+              {{ $t("uts4.buttons.back") }}
             </vs-button>
           </div>
         </div>
@@ -1486,7 +1516,7 @@
           </div>
         </div>
       </b-tab>
-      <b-tab title="İs Emri" title-link-class="disabled-tab">
+      <b-tab :title="$t('uts4.tabs.workOrder')" title-link-class="disabled-tab">
         <div class="vx-row mt-2">
           <div class="vx-col w-full lg:w-1/12">
             <vs-button
@@ -1498,7 +1528,7 @@
               icon-pack="feather"
               icon="icon-arrow-left"
             >
-              Geri
+              {{ $t("uts4.buttons.back") }}
             </vs-button>
           </div>
         </div>
@@ -1512,7 +1542,7 @@
           </div>
         </div>
       </b-tab>
-      <b-tab title="Sis. Etk." title-link-class="disabled-tab">
+      <b-tab :title="$t('uts4.tabs.systemEffect')" title-link-class="disabled-tab">
         <div class="vx-row mt-2">
           <div class="vx-col w-full lg:w-1/12">
             <vs-button
@@ -1524,7 +1554,7 @@
               icon-pack="feather"
               icon="icon-arrow-left"
             >
-              Geri
+              {{ $t("uts4.buttons.back") }}
             </vs-button>
           </div>
         </div>
@@ -1537,7 +1567,7 @@
           </div>
         </div>
       </b-tab>
-      <b-tab title="Otonom" title-link-class="disabled-tab">
+      <b-tab :title="$t('uts4.tabs.autonomous')" title-link-class="disabled-tab">
         <div class="vx-row mt-2">
           <div class="vx-col w-full lg:w-1/12">
             <vs-button
@@ -1549,7 +1579,7 @@
               icon-pack="feather"
               icon="icon-arrow-left"
             >
-              Geri
+              {{ $t("uts4.buttons.back") }}
             </vs-button>
           </div>
         </div>
@@ -1564,7 +1594,7 @@
           </div>
         </div>
       </b-tab>
-      <b-tab title="Tashih" title-link-class="disabled-tab">
+      <b-tab :title="$t('uts4.tabs.correction')" title-link-class="disabled-tab">
         <div class="vx-row mt-2">
           <div class="vx-col w-full lg:w-1/12">
             <vs-button
@@ -1576,7 +1606,7 @@
               icon-pack="feather"
               icon="icon-arrow-left"
             >
-              Geri
+              {{ $t("uts4.buttons.back") }}
             </vs-button>
           </div>
         </div>
@@ -1590,12 +1620,12 @@
         </div>
       </b-tab>
     </b-tabs>
-    <vs-popup title="Malzeme Transfer" :active.sync="malzemePopup">
+    <vs-popup :title="$t('uts4.popups.materialTransfer')" :active.sync="malzemePopup">
       <div class="vx-row mt-2 mb-6">
         <div class="vx-col w-full lg:w-7/12">
           <div class="vx-row">
             <div class="vx-col w-full">
-              <small for="">Barkod Okut</small>
+              <small for="">{{ $t("uts4.labels.scanBarcode") }}</small>
               <vx-input-group
                 class="mb-base"
                 prependClasses="border border-solid border-grey border-r-0"
@@ -1608,7 +1638,7 @@
                   </div>
                 </template>
                 <vs-input
-                  placeholder="Barkod"
+                  :placeholder="$t('uts4.placeholders.barcode')"
                   v-model="malzemeForm.barcode"
                   icon-no-border
                   class="w-full"
@@ -1619,7 +1649,7 @@
           </div>
           <div class="vx-row">
             <div class="vx-col w-full">
-              <small for="">Malzeme Kod</small>
+              <small for="">{{ $t("uts4.popups.materialCode") }}</small>
               <vs-input
                 v-model="malzemeForm.malzKod"
                 style="color: red"
@@ -1630,7 +1660,7 @@
           </div>
           <div class="vx-row">
             <div class="vx-col w-full">
-              <small for="">Malzeme Ad</small>
+              <small for="">{{ $t("uts4.popups.materialName") }}</small>
               <vs-input
                 v-model="malzemeForm.malzAd"
                 disabled
@@ -1641,7 +1671,7 @@
           </div>
           <div class="vx-row">
             <div class="vx-col w-full">
-              <small for="">Seri No</small>
+              <small for="">{{ $t("uts4.popups.serialNoLabel") }}</small>
               <vs-input
                 v-model="malzemeForm.seriNo"
                 disabled
@@ -1652,7 +1682,7 @@
           </div>
           <div class="vx-row">
             <div class="vx-col w-full">
-              <small for="">Lot No</small>
+              <small for="">{{ $t("uts4.popups.lotNo") }}</small>
               <vs-input
                 v-model="malzemeForm.lotNo"
                 disabled
@@ -1663,7 +1693,7 @@
           </div>
           <div class="vx-row">
             <div class="vx-col w-full">
-              <small for="">Aşama Kod</small>
+              <small for="">{{ $t("uts4.popups.stageCode") }}</small>
               <vs-input
                 v-model="malzemeForm.asamaKod"
                 disabled
@@ -1674,7 +1704,7 @@
           </div>
           <div class="vx-row">
             <div class="vx-col w-full">
-              <small for="">Miktar</small>
+              <small for="">{{ $t("uts4.popups.quantityLabel") }}</small>
               <vs-input
                 v-model="malzemeForm.miktar"
                 disabled
@@ -1691,14 +1721,15 @@
             color="success"
             class="w-full"
             @click="malzemeTransferSend()"
-            >Malzeme Transfer Et
+          >
+            {{ $t("uts4.popups.materialTransferDo") }}
           </vs-button>
         </div>
       </div>
     </vs-popup>
     <vs-popup
       class="fullscreen"
-      title="Diğer Butonlar"
+      :title="$t('uts4.popups.otherButtons')"
       :active.sync="digerPopup"
     >
       <div class="vx-row mt-2 mb-6">
@@ -1708,7 +1739,8 @@
             color="danger"
             class="w-full"
             @click="malzemeTransfer()"
-            >Malzeme Transfer
+          >
+            {{ $t("uts4.popups.materialTransferBtn") }}
           </vs-button>
         </div>
         <div class="vx-col w-full lg:w-2/12">
@@ -1717,17 +1749,18 @@
             color="danger"
             class="w-full"
             @click="urunAgaciGetir()"
-            >Ürün Ağacı Gör
+          >
+            {{ $t("uts4.popups.viewProductTree") }}
           </vs-button>
         </div>
-     
         <div class="vx-col w-full lg:w-2/12">
           <vs-button
             style="height: 60px"
             color="danger"
             class="w-full"
             @click="redBildirimMethod()"
-            >Red Bildirimi Dep. Depoya Transfer
+          >
+            {{ $t("uts4.popups.rejectNotifyWarehouseTransfer") }}
           </vs-button>
         </div>
         <div class="vx-col w-full lg:w-2/12">
@@ -1736,7 +1769,8 @@
             color="danger"
             class="w-full"
             @click="etiketBolmeMethod()"
-            >Etiket Bölme
+          >
+            {{ $t("uts4.popups.labelSplitBtn") }}
           </vs-button>
         </div>
         <div class="vx-col w-full lg:w-2/12">
@@ -1746,7 +1780,7 @@
             class="w-full"
             @click="tahsisMethod()"
           >
-            Tashih
+            {{ $t("uts4.popups.correctionBtn") }}
           </vs-button>
         </div>
         <div class="vx-col w-full lg:w-2/12">
@@ -1756,10 +1790,9 @@
             class="w-full"
             @click="etiketYazdirmaSayfasi()"
           >
-            Sistem Etiket Yazdırma
+            {{ $t("uts4.popups.systemLabelPrint") }}
           </vs-button>
         </div>
-      
       </div>
       <div class="vx-row mt-2 mb-6">
         <div class="vx-col w-full lg:w-2/12">
@@ -1769,7 +1802,7 @@
             class="w-full"
             @click="kaliteRapor()"
           >
-            Kalite Rapor
+            {{ $t("uts4.popups.qualityReportBtn") }}
           </vs-button>
         </div>
         <div class="vx-col w-full lg:w-2/12">
@@ -1779,26 +1812,23 @@
             class="w-full"
             @click="urunBulTransfer()"
           >
-            Ürün Bul Transfer Et
+            {{ $t("uts4.popups.productFindTransfer") }}
           </vs-button>
         </div>
- 
-       
-        
       </div>
     </vs-popup>
 
  
 
-    <vs-popup title="Operator Seç" :active.sync="operatorPopup">
+    <vs-popup :title="$t('uts4.popups.operatorSelect')" :active.sync="operatorPopup">
       <div class="vx-row mt-2 mb-6" style="height: 40vh">
         <div class="vx-col w-full lg:w-2/12"></div>
         <div class="vx-col w-full lg:w-6/12">
-          <small>Operator</small>
+          <small>{{ $t("uts4.placeholders.operator") }}</small>
 
           <v-select
             class="w-full"
-            label="KOD"
+            :label="$t('uts4.tables.main.code')"
             :filterable="false"
             :options="kontrolEdenler"
             v-model="operatorSecim"
@@ -1806,7 +1836,7 @@
             :getOptionLabel="(kontrolEdenler) => kontrolEdenler.KOD"
             @search="onSearch"
           >
-            <template slot="no-options">Ara..</template>
+            <template slot="no-options">{{ $t("uts4.popups.searchPlaceholder") }}</template>
 
             <template slot="option" slot-scope="option">
               <div class="d-center">{{ option.KOD }} - {{ option.AD }}</div>
@@ -1826,13 +1856,13 @@
             class="w-full"
             @click="operatorOnay()"
           >
-            Operator Seç
+            {{ $t("uts4.popups.selectOperator") }}
           </vs-button>
         </div>
       </div>
     </vs-popup>
 
-    <vs-popup title="Hata Mesaj" :active.sync="ikazPopup">
+    <vs-popup :title="$t('uts4.popups.errorMessage')" :active.sync="ikazPopup">
       <div class="vx-row mt-2 mb-6" style="height: 30vh">
         <div class="vx-col w-full mt-4">
           <h4 style="color: red">{{ ikazHataMsg }}</h4>
@@ -1846,7 +1876,7 @@
             class="w-full"
             @click="() => (ikazPopup = false)"
           >
-            Kapat
+            {{ $t("uts4.buttons.close") }}
           </vs-button>
         </div>
       </div>
@@ -1894,9 +1924,9 @@ import ArrayStore from "devextreme/data/array_store";
 import raporScreen from "./UTS4Component/urtFireRapor.vue";
 import kalitePlan from "./UTS4Component/kalitePlani.vue";
 import kaliteRapor from "./UTS4Component/kaliteRapor.vue";
-import urunAgaci from "./UTS4Component/urunAgaci.vue"; 
+import urunAgaci from "./UTS4Component/urunAgaci.vue";
 import redBildirimi from "./UTS4Component/redBildirimi.vue";
-import uretimBildirimi from "./UTS4Component/uretimBildirimi.vue"; 
+import uretimBildirimi from "./UTS4Component/uretimBildirimi.vue";
 import etiketBolme from "./UTS4Component/etiketBolme.vue";
 import etiketGoruntule from "./UTS4Component/etiketGoruntule.vue";
 import otonomBakim from "./UTS4Component/otonomBakim.vue";
@@ -1905,6 +1935,7 @@ import urunBul from "./UTS4Component/urunBul.vue";
 import vSelect from "vue-select";
 import etiketYazdirma from "./UTS4Component/etiketYazdirma.vue";
 import tahsisEkrani from "./UTS4Component/tahsisEkrani.vue";
+import uts4Messages from "@/views/Languages/Uts4.js";
 export default {
   components: {
     otonomBakim,
@@ -2126,6 +2157,11 @@ export default {
     };
   },
   created() {
+    if (this.$i18n && uts4Messages) {
+      Object.keys(uts4Messages).forEach((locale) => {
+        this.$i18n.mergeLocaleMessage(locale, uts4Messages[locale]);
+      });
+    }
     this.duruslariGetir();
     this.user = JSON.parse(localStorage.getItem("UserData"));
   },
@@ -2171,7 +2207,7 @@ export default {
         .catch((error) => {
           this.$vs.loading.close();
           this.$vs.notify({
-            title: "Hata",
+            title: this.$t("uts4.messages.errorTitle"),
             text: error.response.data,
             color: "danger",
             position: "top-center",
@@ -2263,8 +2299,8 @@ export default {
     async malzemeTransferSend() {
       if (this.malzemeForm.seriNo == "" || this.malzemeForm.seriNo == null) {
         this.$vs.notify({
-          title: "Hata",
-          text: "Seri No Boş Olamaz..!",
+          title: this.$t("uts4.messages.errorTitle"),
+          text: this.$t("uts4.messages.serialCannotBeEmpty"),
           color: "danger",
           position: "top-center",
         });
@@ -2273,8 +2309,8 @@ export default {
       var satirlar = this.dataSource.store()._array;
       if (satirlar.length == 0) {
         this.$vs.notify({
-          title: "Hata",
-          text: "Mps Boş Olamaz..!",
+          title: this.$t("uts4.messages.errorTitle"),
+          text: this.$t("uts4.messages.mpsCannotBeEmpty"),
           color: "danger",
           position: "top-center",
         });
@@ -2283,10 +2319,10 @@ export default {
       this.$vs.dialog({
         type: "confirm",
         color: "danger",
-        title: `Transfer`,
-        text: "Malzeme Transferi Yapmak İstediğinize Eminmisiniz ?",
-        acceptText: "Evet",
-        cancelText: "Vazgeç",
+        title: this.$t("uts4.dialogs.transferTitle"),
+        text: this.$t("uts4.messages.materialTransferConfirm"),
+        acceptText: this.$t("uts4.dialogs.accept"),
+        cancelText: this.$t("uts4.dialogs.cancel"),
         accept: async () => {
           this.$vs.loading();
           var jsonmodel = {
@@ -2309,8 +2345,8 @@ export default {
               var response = JSON.parse(response0.data.data);
               if (response.result == true) {
                 this.$vs.notify({
-                  title: "Başarılı",
-                  text: "İşlem Başarılı",
+                  title: this.$t("uts4.messages.successTitle"),
+                  text: this.$t("uts4.messages.operationSuccess"),
                   color: "success",
                   position: "top-center",
                 });
@@ -2321,9 +2357,9 @@ export default {
               } else {
                 this.$vs.loading.close();
                 this.$vs.notify({
-                  title: "Hata",
+                  title: this.$t("uts4.messages.errorTitle"),
                   text:
-                    "İşlem Hatalı Lütfen Tekrar Deneyiniz !!" +
+                    this.$t("uts4.messages.operationError") +
                     response.message,
                   color: "danger",
                   position: "top-center",
@@ -2335,9 +2371,11 @@ export default {
             .catch((response) => {
               this.$vs.loading.close();
               this.$vs.notify({
-                title: "Hata",
+                title: this.$t("uts4.messages.errorTitle"),
                 text:
-                  "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
+                  this.$t("uts4.messages.operationErrorWithMsg") +
+                  " " +
+                  response.message,
                 color: "danger",
                 position: "top-center",
               });
@@ -2384,7 +2422,7 @@ export default {
         .catch((error) => {
           this.$vs.loading.close();
           this.$vs.notify({
-            title: "Hata",
+            title: this.$t("uts4.messages.errorTitle"),
             text: error.response.data,
             color: "danger",
             position: "top-center",
@@ -2437,9 +2475,9 @@ export default {
         this.requestModel.DURUM == null ||
         this.requestModel.DURUM == ""
       ) {
-        this.$vs.notify({
-          title: "Uyarı",
-          text: "Makine Çalışır Durumda Değil..!",
+          this.$vs.notify({
+          title: this.$t("uts4.messages.warningTitle"),
+          text: this.$t("uts4.messages.machineNotRunning"),
           color: "warning",
           position: "top-center",
         });
@@ -2448,8 +2486,8 @@ export default {
         var satirlar = this.dataSource.store()._array;
         if (satirlar.length == 0) {
           this.$vs.notify({
-            title: "Uyarı",
-            text: "MPS Bulunamadı...!",
+            title: this.$t("uts4.messages.warningTitle"),
+            text: this.$t("uts4.messages.mpsNotFound"),
             color: "warning",
             position: "top-center",
           });
@@ -2467,8 +2505,8 @@ export default {
       //
       if (this.requestModel.TEZGAHKOD == "") {
         this.$vs.notify({
-          title: "Uyarı",
-          text: "Tezgah Boş Olamaz...!",
+          title: this.$t("uts4.messages.warningTitle"),
+          text: this.$t("uts4.messages.machineCannotBeEmpty"),
           color: "warning",
           position: "top-center",
         });
@@ -2479,7 +2517,7 @@ export default {
       //   this.requestModel.DURUM !== "VB"
       // ) {
       //   this.$vs.notify({
-      //     title: "Uyarı",
+      //     title: this.$t("uts4.messages.warningTitle"),
       //     text: "Tezgah Çalışır Durumda Olmalı..!",
       //     color: "warning",
       //     position: "top-center",
@@ -2495,8 +2533,8 @@ export default {
     async getJobs() {
       if (this.requestModel.TEZGAHKOD == "") {
         this.$vs.notify({
-          title: "Uyarı",
-          text: "Tezgah Bilgisi Boş Olamaz..!",
+          title: this.$t("uts4.messages.warningTitle"),
+          text: this.$t("uts4.messages.machineInfoCannotBeEmpty"),
           color: "warning",
           position: "top-center",
         });
@@ -2535,7 +2573,7 @@ export default {
         .catch((error) => {
           this.$vs.loading.close();
           this.$vs.notify({
-            title: "Hata",
+            title: this.$t("uts4.messages.errorTitle"),
             text: error.response.data,
             color: "danger",
             position: "top-center",
@@ -2570,7 +2608,7 @@ export default {
         .catch((error) => {
           this.$vs.loading.close();
           this.$vs.notify({
-            title: "Hata",
+            title: this.$t("uts4.messages.errorTitle"),
             text: error.response.data,
             color: "danger",
             position: "top-center",
@@ -2585,8 +2623,8 @@ export default {
     async isEmriBaslatBitir() {
       if (this.requestModel.TEZGAHKOD == "") {
         this.$vs.notify({
-          title: "Hata",
-          text: "Tezgah Bilgisi Boş Olamaz..!",
+          title: this.$t("uts4.messages.errorTitle"),
+          text: this.$t("uts4.messages.machineInfoCannotBeEmpty"),
           color: "danger",
           position: "top-center",
         });
@@ -2594,8 +2632,8 @@ export default {
       }
       if (this.requestModel.PERSKOD == "") {
         this.$vs.notify({
-          title: "Hata",
-          text: "Personel Bilgisi Boş Olamaz..!",
+          title: this.$t("uts4.messages.errorTitle"),
+          text: this.$t("uts4.messages.personnelInfoCannotBeEmpty"),
           color: "danger",
           position: "top-center",
         });
@@ -2603,8 +2641,8 @@ export default {
       }
       if (this.requestModel.VARD == "") {
         this.$vs.notify({
-          title: "Hata",
-          text: "Vardiya Bilgisi Boş Olamaz..!",
+          title: this.$t("uts4.messages.errorTitle"),
+          text: this.$t("uts4.messages.shiftInfoCannotBeEmpty"),
           color: "danger",
           position: "top-center",
         });
@@ -2623,8 +2661,8 @@ export default {
       }
       if (this.requestModel.OPRTSAYI == "") {
         this.$vs.notify({
-          title: "Hata",
-          text: "Operator Sayısı Boş Olamaz..!",
+          title: this.$t("uts4.messages.errorTitle"),
+          text: this.$t("uts4.messages.operatorCountCannotBeEmpty"),
           color: "danger",
           position: "top-center",
         });
@@ -2635,8 +2673,8 @@ export default {
       var durusKontrol = satirlar.filter((x) => x.SONDURUSRT == "DB");
       if (durusKontrol.length > 0) {
         this.$vs.notify({
-          title: "Hata",
-          text: "Önce duruşları bitirmelisiniz..!",
+          title: this.$t("uts4.messages.errorTitle"),
+          text: this.$t("uts4.messages.finishDowntimesFirst"),
           color: "danger",
           position: "top-center",
         });
@@ -2650,10 +2688,10 @@ export default {
         this.$vs.dialog({
           type: "confirm",
           color: "danger",
-          title: `İş Emri Bitir`,
-          text: "İş Emirlerini Bitirmek İstediğinizden Emin misiniz ?",
-          acceptText: "Bitir",
-          cancelText: "İptal",
+          title: this.$t("uts4.dialogs.finishWorkOrder"),
+          text: this.$t("uts4.dialogs.finishWorkOrderConfirm"),
+          acceptText: this.$t("uts4.dialogs.finish"),
+          cancelText: this.$t("uts4.dialogs.cancelLabel"),
           accept: async () => {
             var listeTezgah = this.requestModel.TEZGAHKOD;
             var listeMps = satirlar[0].EVRAKNO;
@@ -2718,10 +2756,10 @@ export default {
                   this.$vs.dialog({
                     type: "confirm",
                     color: "warning",
-                    title: `İş Emri Listesi`,
-                    text: "İş Emrini İş Listesinden Çıkarmak İstiyor musunuz?",
-                    acceptText: "Çıkart",
-                    cancelText: "Hayır",
+                    title: this.$t("uts4.dialogs.workOrderList"),
+                    text: this.$t("uts4.dialogs.removeFromJobListConfirm"),
+                    acceptText: this.$t("uts4.dialogs.remove"),
+                    cancelText: this.$t("uts4.dialogs.no"),
                     accept: async () => {
                       this.isListesindenCikar(listeTezgah, listeMps);
                     },
@@ -2740,7 +2778,7 @@ export default {
               .catch((error) => {
                 this.$vs.loading.close();
                 this.$vs.notify({
-                  title: "Hata",
+                  title: this.$t("uts4.messages.errorTitle"),
                   text: error.response.data,
                   color: "danger",
                   position: "top-center",
@@ -2752,8 +2790,8 @@ export default {
         var satirlar = this.dataSource.store()._array;
         if (satirlar.length == 0) {
           this.$vs.notify({
-            title: "Uyarı",
-            text: "Başlatılacak İş Emri Seçili Değil..!",
+            title: this.$t("uts4.messages.warningTitle"),
+            text: this.$t("uts4.messages.noWorkOrderSelectedToStart"),
             color: "danger",
             position: "top-center",
           });
@@ -2762,10 +2800,10 @@ export default {
         this.$vs.dialog({
           type: "confirm",
           color: "success",
-          title: `İş Emri Başlat`,
-          text: "İş Emirlerini Başlatmak İstediğinizden Emin misiniz ?",
-          acceptText: "Başlat",
-          cancelText: "İptal",
+          title: this.$t("uts4.dialogs.startWorkOrder"),
+          text: this.$t("uts4.dialogs.startWorkOrderConfirm"),
+          acceptText: this.$t("uts4.dialogs.start"),
+          cancelText: this.$t("uts4.dialogs.cancelLabel"),
           accept: async () => {
             this.$vs.loading();
 
@@ -2892,7 +2930,7 @@ export default {
               .catch((error) => {
                 this.$vs.loading.close();
                 this.$vs.notify({
-                  title: "Hata",
+                  title: this.$t("uts4.messages.errorTitle"),
                   text: error.response.data,
                   color: "danger",
                   position: "top-center",
@@ -2929,8 +2967,8 @@ export default {
     async uretimGiris() {
       if (this.requestModel.TEZGAHKOD == "") {
         this.$vs.notify({
-          title: "Hata",
-          text: "Tezgah Boş Olamaz..!",
+          title: this.$t("uts4.messages.errorTitle"),
+          text: this.$t("uts4.messages.machineCannotBeEmpty"),
           color: "danger",
           position: "top-center",
           time: 4000,
@@ -2943,8 +2981,8 @@ export default {
         this.requestModel.DURUM !== "DS"
       ) {
         this.$vs.notify({
-          title: "Hata",
-          text: "Tezgah Çalışır Durumda Olmalı..!",
+          title: this.$t("uts4.messages.errorTitle"),
+          text: this.$t("uts4.messages.machineMustBeRunning"),
           color: "danger",
           position: "top-center",
           time: 4000,
@@ -2983,7 +3021,7 @@ export default {
                 this.activeTabIndex = 6;
               } else if (satir.SONUC == 0) {
                 this.$vs.notify({
-                  title: "Uyarı",
+                  title: this.$t("uts4.messages.warningTitle"),
                   text: satir.ACIKLAMA,
                   color: "danger",
                   position: "top-center",
@@ -2996,7 +3034,7 @@ export default {
         .catch((error) => {
           this.$vs.loading.close();
           this.$vs.notify({
-            title: "Hata",
+            title: this.$t("uts4.messages.errorTitle"),
             text: error.response.data.Message,
             color: "red",
             position: "top-center",
@@ -3026,7 +3064,7 @@ export default {
                 var satir = satirlar[0];
                 if (satir.otBakimKnt == 0) {
                   this.$vs.notify({
-                    title: "Uyarı",
+                    title: this.$t("uts4.messages.warningTitle"),
                     text: satir.mtn,
                     color: "danger",
                     position: "top-center",
@@ -3052,7 +3090,7 @@ export default {
           .catch((error) => {
             this.$vs.loading.close();
             this.$vs.notify({
-              title: "Hata",
+              title: this.$t("uts4.messages.errorTitle"),
               text: error.response.data.Message,
               color: "red",
               position: "top-center",
@@ -3082,8 +3120,8 @@ export default {
           if (item) {
             this.form1Color = "#F3686D"; // Kırmızı
             this.$vs.notify({
-              title: "Hata",
-              text: "Aynı kod daha önce okutulmuş...!",
+              title: this.$t("uts4.messages.errorTitle"),
+              text: this.$t("uts4.messages.sameCodeScannedBefore"),
               color: "danger",
               position: "top-center",
             });
@@ -3093,8 +3131,8 @@ export default {
           this.readProd = readProds[0];
           if (this.readProd.MPSNO == undefined) {
             this.$vs.notify({
-              title: "Hata",
-              text: "MPS Boş Olamaz...!",
+              title: this.$t("uts4.messages.errorTitle"),
+              text: this.$t("uts4.messages.mpsCannotBeEmpty"),
               color: "danger",
               position: "top-center",
             });
@@ -3102,8 +3140,8 @@ export default {
           }
           if (this.readProd.MPSNO.trim() == "") {
             this.$vs.notify({
-              title: "Hata",
-              text: "MPS Boş Olamaz...!",
+              title: this.$t("uts4.messages.errorTitle"),
+              text: this.$t("uts4.messages.mpsCannotBeEmpty"),
               color: "danger",
               position: "top-center",
             });
@@ -3126,7 +3164,7 @@ export default {
             } else if (this.readProd.SONUC == 0) {
               this.form1Color = "#F3686D"; // Kırmızı
               this.$vs.notify({
-                title: "Uyarı",
+                title: this.$t("uts4.messages.warningTitle"),
                 text: this.readProd.ACIKLAMA,
                 color: "danger",
                 position: "top-center",
@@ -3187,9 +3225,9 @@ export default {
       } else {
         this.form1AltBarcode = "";
         this.form1AltColor = "#F3686D"; // Kırmızı
-        this.$vs.notify({
-          title: "Hata",
-          text: "Hatalı Kod...!",
+          this.$vs.notify({
+          title: this.$t("uts4.messages.errorTitle"),
+          text: this.$t("uts4.messages.invalidCode"),
           color: "danger",
           position: "top-center",
         });
@@ -3265,7 +3303,7 @@ export default {
             this.form1Modal = false;
             this.$vs.loading.close();
             this.$vs.notify({
-              title: "Başarılı",
+              title: this.$t("uts4.messages.successTitle"),
               text: message,
               color: "success",
               position: "top-center",
@@ -3276,7 +3314,7 @@ export default {
         .catch((error) => {
           this.$vs.loading.close();
           this.$vs.notify({
-            title: "Hata",
+            title: this.$t("uts4.messages.errorTitle"),
             text: error.response.data,
             color: "danger",
             position: "top-center",
@@ -3285,9 +3323,9 @@ export default {
     },
     async form1Onayla() {
       if (this.form1List.length == 0) {
-        this.$vs.notify({
-          title: "Hata",
-          text: "İşlem Hatalı Lütfen Tekrar Deneyiniz !!",
+     this.$vs.notify({
+          title: this.$t("uts4.messages.errorTitle"),
+          text: this.$t("uts4.messages.operationError"),
           color: "danger",
           position: "top-center",
         });
@@ -3299,8 +3337,8 @@ export default {
       );
       if (list.length == 0) {
         this.$vs.notify({
-          title: "Hata",
-          text: "Liste eşleşmiyor..!",
+          title: this.$t("uts4.messages.errorTitle"),
+          text: this.$t("uts4.messages.listMismatch"),
           color: "danger",
           position: "top-center",
         });
@@ -3344,9 +3382,9 @@ export default {
           } else {
             this.$vs.loading.close();
             this.$vs.notify({
-              title: "Hata",
+              title: this.$t("uts4.messages.errorTitle"),
               text:
-                "İşlem Hatalı Lütfen Tekrar Deneyiniz !!" + response.message,
+                this.$t("uts4.messages.operationError") + " " + response.message,
               color: "danger",
               position: "top-center",
               time: 6000,
@@ -3357,8 +3395,8 @@ export default {
         .catch((response) => {
           this.$vs.loading.close();
           this.$vs.notify({
-            title: "Hata",
-            text: "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
+            title: this.$t("uts4.messages.errorTitle"),
+            text: this.$t("uts4.messages.operationErrorWithMsg") + " " + response.message,
             color: "danger",
             position: "top-center",
           });
@@ -3373,9 +3411,9 @@ export default {
     },
     async form2Onayla() {
       if (this.form2Miktar == 0 || this.form2Miktar == null) {
-        this.$vs.notify({
-          title: "Hata",
-          text: "Hatalı Miktar Girişi...!",
+  this.$vs.notify({
+          title: this.$t("uts4.messages.errorTitle"),
+          text: this.$t("uts4.messages.invalidQuantityEntry"),
           color: "danger",
           position: "top-center",
         });
@@ -3414,9 +3452,9 @@ export default {
           } else {
             this.$vs.loading.close();
             this.$vs.notify({
-              title: "Hata",
+              title: this.$t("uts4.messages.errorTitle"),
               text:
-                "İşlem Hatalı Lütfen Tekrar Deneyiniz !!" + response.message,
+                this.$t("uts4.messages.operationError") + " " + response.message,
               color: "danger",
               position: "top-center",
               time: 6000,
@@ -3427,8 +3465,8 @@ export default {
         .catch((response) => {
           this.$vs.loading.close();
           this.$vs.notify({
-            title: "Hata",
-            text: "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
+            title: this.$t("uts4.messages.errorTitle"),
+            text: this.$t("uts4.messages.operationErrorWithMsg") + " " + response.message,
             color: "danger",
             position: "top-center",
           });
@@ -3529,8 +3567,8 @@ export default {
             }
             this.form2SelectModal = false;
             this.$vs.loading.close();
-            this.$vs.notify({
-              title: "Başarılı",
+ this.$vs.notify({
+              title: this.$t("uts4.messages.successTitle"),
               text: message,
               color: "success",
               position: "top-center",
@@ -3541,7 +3579,7 @@ export default {
         .catch((error) => {
           this.$vs.loading.close();
           this.$vs.notify({
-            title: "Hata",
+            title: this.$t("uts4.messages.errorTitle"),
             text: error.response.data,
             color: "danger",
             position: "top-center",
@@ -3584,9 +3622,9 @@ export default {
     // VARDIYA BASLANGIC
     async vardiyaBaslatBitir() {
       if (this.requestModel.TEZGAHKOD == "") {
-        this.$vs.notify({
-          title: "Hata",
-          text: "Tezgah Bilgisi Boş Olamaz..!",
+ this.$vs.notify({
+          title: this.$t("uts4.messages.errorTitle"),
+          text: this.$t("uts4.messages.machineInfoCannotBeEmpty"),
           color: "danger",
           position: "top-center",
         });
@@ -3594,9 +3632,9 @@ export default {
       }
       var durum = await this.selectStatu(this.requestModel.TEZGAHKOD);
       if (durum == null) {
-        this.$vs.notify({
-          title: "Hata",
-          text: "İş Emri Bilgisi Bulunamadı...",
+  this.$vs.notify({
+          title: this.$t("uts4.messages.errorTitle"),
+          text: this.$t("uts4.messages.workOrderInfoNotFound"),
           color: "danger",
           position: "top-center",
           time: 3000,
@@ -3604,9 +3642,9 @@ export default {
         return;
       } else {
         if (durum.length == 0) {
-          this.$vs.notify({
-            title: "Hata",
-            text: "İş Emri Bilgisi Bulunamadı...",
+  this.$vs.notify({
+            title: this.$t("uts4.messages.errorTitle"),
+            text: this.$t("uts4.messages.workOrderInfoNotFound"),
             color: "danger",
             position: "top-center",
             time: 3000,
@@ -3616,18 +3654,18 @@ export default {
       }
 
       if (this.requestModel.PERSKOD == "") {
-        this.$vs.notify({
-          title: "Hata",
-          text: "Personel Bilgisi Boş Olamaz..!",
+ this.$vs.notify({
+          title: this.$t("uts4.messages.errorTitle"),
+          text: this.$t("uts4.messages.personnelInfoCannotBeEmpty"),
           color: "danger",
           position: "top-center",
         });
         return;
       }
       if (this.requestModel.VARD == "") {
-        this.$vs.notify({
-          title: "Hata",
-          text: "Vardiya Bilgisi Boş Olamaz..!",
+  this.$vs.notify({
+          title: this.$t("uts4.messages.errorTitle"),
+          text: this.$t("uts4.messages.shiftInfoCannotBeEmpty"),
           color: "danger",
           position: "top-center",
         });
@@ -3648,13 +3686,13 @@ export default {
       }
     },
     async vardiyaBitir() {
-      this.$vs.dialog({
+ this.$vs.dialog({
         type: "confirm",
         color: "danger",
-        title: `Vardiya Bitir`,
-        text: "Vardiya Bitirmek İstediğinizden Emin misiniz ?",
-        acceptText: "Bitir",
-        cancelText: "İptal",
+        title: this.$t("uts4.tabs.productionNotification"),
+        text: this.$t("uts4.dialogs.finishShiftConfirm"),
+        acceptText: this.$t("uts4.dialogs.finish"),
+        cancelText: this.$t("uts4.dialogs.cancelLabel"),
         accept: async () => {
           var req = {
             queryKey: "Uts1VardiyaBitir",
@@ -3775,7 +3813,7 @@ export default {
             .catch((error) => {
               this.$vs.loading.close();
               this.$vs.notify({
-                title: "Hata",
+                title: this.$t("uts4.messages.errorTitle"),
                 text: error.response.data,
                 color: "danger",
                 position: "top-center",
@@ -3785,13 +3823,13 @@ export default {
       });
     },
     async vardiyaBasla() {
-      this.$vs.dialog({
+ this.$vs.dialog({
         type: "confirm",
         color: "success",
-        title: `Vardiya Basla`,
-        text: "Vardiya Başlamak İstediğinizden Emin misiniz ?",
-        acceptText: "Başlat",
-        cancelText: "İptal",
+        title: this.$t("uts4.tabs.productionNotification"),
+        text: this.$t("uts4.dialogs.startShiftConfirm"),
+        acceptText: this.$t("uts4.dialogs.start"),
+        cancelText: this.$t("uts4.dialogs.cancelLabel"),
         accept: async () => {
           var req = {
             queryKey: "Uts1VardiyaBasla",
@@ -3911,7 +3949,7 @@ export default {
             .catch((error) => {
               this.$vs.loading.close();
               this.$vs.notify({
-                title: "Hata",
+                title: this.$t("uts4.messages.errorTitle"),
                 text: error.response.data,
                 color: "danger",
                 position: "top-center",
@@ -3924,22 +3962,22 @@ export default {
     // DURUS BASLANGIC
     async sendDurus(item) {
       if (item.ACIKLAMA == "VAR" && this.durusAciklama == "") {
-        this.$vs.notify({
-          title: "Uyarı",
-          text: "Lütfen açıklama girişi yapınız..!",
+this.$vs.notify({
+          title: this.$t("uts4.messages.warningTitle"),
+          text: this.$t("uts4.messages.pleaseEnterDescription"),
           color: "warning",
           position: "top-center",
         });
         return;
       }
 
-      this.$vs.dialog({
+this.$vs.dialog({
         type: "confirm",
         color: "success",
-        title: `Duruş Başlat`,
-        text: "Duruş Başlatmak İstediğinizden Emin misiniz ?",
-        acceptText: "Başlat",
-        cancelText: "İptal",
+        title: this.$t("uts4.buttons.startDowntime"),
+        text: this.$t("uts4.dialogs.startDowntimeConfirm"),
+        acceptText: this.$t("uts4.dialogs.start"),
+        cancelText: this.$t("uts4.dialogs.cancelLabel"),
         accept: async () => {
           var req = {
             queryKey: "Uts1DurusBaslat",
@@ -4019,7 +4057,7 @@ export default {
             .catch((error) => {
               this.$vs.loading.close();
               this.$vs.notify({
-                title: "Hata",
+                title: this.$t("uts4.messages.errorTitle"),
                 text: error.response.data,
                 color: "danger",
                 position: "top-center",
@@ -4029,13 +4067,13 @@ export default {
       });
     },
     async sendDurusBitir() {
-      this.$vs.dialog({
+ this.$vs.dialog({
         type: "confirm",
         color: "success",
-        title: `Duruş Bitir`,
-        text: "Duruş Bitirmek İstediğinizden Emin misiniz ?",
-        acceptText: "Bitir",
-        cancelText: "İptal",
+        title: this.$t("uts4.buttons.finishDowntime"),
+        text: this.$t("uts4.dialogs.finishDowntimeConfirm"),
+        acceptText: this.$t("uts4.dialogs.finish"),
+        cancelText: this.$t("uts4.dialogs.cancelLabel"),
         accept: async () => {
           var req = {
             queryKey: "Uts1DurusBitir",
@@ -4114,7 +4152,7 @@ export default {
             .catch((error) => {
               this.$vs.loading.close();
               this.$vs.notify({
-                title: "Hata",
+                title: this.$t("uts4.messages.errorTitle"),
                 text: error.response.data,
                 color: "danger",
                 position: "top-center",
@@ -4158,10 +4196,10 @@ export default {
                   this.sendDurusBitir();
                 }
               } else {
-                this.$vs.notify({
-                  title: "Uyarı",
-                  text: "İş Emrinde Değişiklik Yapılmış Satırlar Güncelleniyor..!",
-                  color: "Warning",
+this.$vs.notify({
+                  title: this.$t("uts4.messages.warningTitle"),
+                  text: this.$t("uts4.messages.workOrderRowsUpdating"),
+                  color: "warning",
                   position: "top-center",
                 });
                 this.dataSource = new DataSource({
@@ -4190,7 +4228,7 @@ export default {
         .catch((error) => {
           this.$vs.loading.close();
           this.$vs.notify({
-            title: "Hata",
+            title: this.$t("uts4.messages.errorTitle"),
             text: error.response.data.Message,
             color: "red",
             position: "top-center",
@@ -4302,9 +4340,9 @@ export default {
           if (this.requestModel.DURUM == "") {
             if (this.requestModel.TEZGAHKOD != "") {
               if (mpsBilgileri[0].ACIK_KAPALI == "K") {
-                this.$vs.notify({
-                  title: "Hata",
-                  text: "Kapalı İş Emrini Okutamazsınız..!",
+  this.$vs.notify({
+                  title: this.$t("uts4.messages.errorTitle"),
+                  text: this.$t("uts4.messages.cannotScanClosedWorkOrder"),
                   color: "danger",
                   position: "top-center",
                 });
@@ -4312,9 +4350,9 @@ export default {
                 var satirlar = this.dataSource.store()._array;
 
                 if (satirlar.length > 0) {
-                  this.$vs.notify({
-                    title: "Uyarı",
-                    text: "Birden Fazla İş Emri Çalıştıramazsınız...!",
+    this.$vs.notify({
+                    title: this.$t("uts4.messages.warningTitle"),
+                    text: this.$t("uts4.messages.cannotRunMultipleWorkOrders"),
                     color: "danger",
                     position: "top-center",
                   });
@@ -4329,17 +4367,17 @@ export default {
                 }
               }
             } else {
-              this.$vs.notify({
-                title: "Uyarı",
-                text: "Önce Tezgah Okutmanız Gerekiyor...!",
+   this.$vs.notify({
+                title: this.$t("uts4.messages.warningTitle"),
+                text: this.$t("uts4.messages.scanMachineFirst"),
                 color: "danger",
                 position: "top-center",
               });
             }
           } else {
-            this.$vs.notify({
-              title: "Hata",
-              text: "Sonradan İş Emri Ekleyemezsiniz..!",
+  this.$vs.notify({
+              title: this.$t("uts4.messages.errorTitle"),
+              text: this.$t("uts4.messages.cannotAddWorkOrderLater"),
               color: "danger",
               position: "top-center",
             });
@@ -4394,7 +4432,7 @@ export default {
         .catch((error) => {
           this.$vs.loading.close();
           this.$vs.notify({
-            title: "Hata",
+            title: this.$t("uts4.messages.errorTitle"),
             text: error.response.data,
             color: "danger",
             position: "top-center",
@@ -4431,7 +4469,7 @@ export default {
         .catch((error) => {
           this.$vs.loading.close();
           this.$vs.notify({
-            title: "Hata",
+            title: this.$t("uts4.messages.errorTitle"),
             text: error.response.data,
             color: "danger",
             position: "top-center",
@@ -4461,7 +4499,7 @@ export default {
         .catch((error) => {
           this.$vs.loading.close();
           this.$vs.notify({
-            title: "Hata",
+            title: this.$t("uts4.messages.errorTitle"),
             text: error.response.data,
             color: "danger",
             position: "top-center",
@@ -4544,7 +4582,7 @@ export default {
         .catch((error) => {
           this.$vs.loading.close();
           this.$vs.notify({
-            title: "Hata",
+            title: this.$t("uts4.messages.errorTitle"),
             text: error.response.data,
             color: "danger",
             position: "top-center",
@@ -4586,7 +4624,7 @@ export default {
         .catch((error) => {
           this.$vs.loading.close();
           this.$vs.notify({
-            title: "Hata",
+            title: this.$t("uts4.messages.errorTitle"),
             text: error.response.data,
             color: "danger",
             position: "top-center",
@@ -4668,7 +4706,7 @@ export default {
         .catch((error) => {
           this.$vs.loading.close();
           this.$vs.notify({
-            title: "Hata",
+            title: this.$t("uts4.messages.errorTitle"),
             text: error.response.data,
             color: "danger",
             position: "top-center",
@@ -4781,13 +4819,13 @@ export default {
       }
     },
     getForStatus(status) {
-      switch (status) {
+    switch (status) {
         case "OB":
-          return (this.requestModel.STATU = "Çalışma Devam Ediyor");
+          return (this.requestModel.STATU = this.$t("uts4.statuses.working"));
         case "VB":
-          return (this.requestModel.STATU = "Çalışma Devam Ediyor");
+          return (this.requestModel.STATU = this.$t("uts4.statuses.working"));
         case "VS":
-          return (this.requestModel.STATU = "Vardiya Bitti"); // mor çerçeve Operator ve Vardiya alanı boş olacak...! Adam vardiyayı okutup tekrar vardiya başlatacak..
+          return (this.requestModel.STATU = this.$t("uts4.statuses.shiftFinished")); // mor çerçeve Operator ve Vardiya alanı boş olacak...! Adam vardiyayı okutup tekrar vardiya başlatacak..
 
         default:
           return (this.requestModel.STATU = ""); // Diğer durumlar için sınıf eklenmez

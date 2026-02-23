@@ -30,10 +30,7 @@ jobs:
         run: |
           $folders = @(
             "C:\Hosting\dev-panel.d7ksuper.com",
-            "C:\Hosting\panel.d7ksuper.com",
-            "C:\Hosting\panel.faraero.com.tr",
-            "C:\Hosting\panel.farhym.com",
-            "C:\Hosting\panel.plastenltd.com"
+            "C:\Hosting\panel.d7ksuper.com" 
           )
 
           foreach ($dest in $folders) {
@@ -80,5 +77,28 @@ jobs:
                 $responseBody = $reader.ReadToEnd()
                 Write-Host "API Response Body: $responseBody"
             }
+          }
+        shell: powershell
+
+      - name: Send email on failure
+        if: failure()
+        run: |
+          try {
+            $apiKey = "secretkey-dev-api-d7ksuper-qf8mdkxdc34"
+            $emailApiUrl = "https://yukle.d7ksuper.com/api/email/send"
+            $emailSubject = "Panel guncelleme HATASI"
+            $emailBody = "Vue deploy workflow hata verdi. GitHub Actions loglarini kontrol edin."
+
+            $jsonBody = "{`"subject`":`"$emailSubject`",`"body`":`"$emailBody`"}"
+
+            $response = Invoke-RestMethod -Uri $emailApiUrl `
+              -Method POST `
+              -Headers @{ "x-api-key" = $apiKey; "Content-Type" = "application/json" } `
+              -Body $jsonBody
+
+            Write-Host "Hata maili gonderildi: $($response | ConvertTo-Json -Compress)"
+          }
+          catch {
+            Write-Host "Hata maili gonderilemedi: $($_.Exception.Message)"
           }
         shell: powershell
