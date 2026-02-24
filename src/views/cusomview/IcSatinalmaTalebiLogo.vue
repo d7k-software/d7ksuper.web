@@ -323,6 +323,7 @@
                   class="w-full"
                   autocomplete
                   v-model="data.data.PRODUCT"
+                  @input="urunSecildi($event, data.data)"
                   @input-change="(e) => UrunAra(e, data.data)"
                 >
                   <vs-select-item
@@ -842,6 +843,16 @@ export default {
         .store()
         .insert(newRow)
         .then(() => this.talepSatirlariSource.reload());
+    },
+    async urunSecildi(seciliUrun, row) {
+      var urunBirim = seciliUrun && seciliUrun.BIRIM ? seciliUrun.BIRIM : "";
+      var birim = this.birimListesi.find(function (b) {
+        return b.KOD === urunBirim;
+      });
+      console.log("Seçilen ürünün birimi:", urunBirim);
+      console.log("Birim listesinde bulunan birim:", birim);
+      row.BIRIM = birim ? birim.KOD : "";
+      this.talepSatirlariSource.reload();
     },
     async editRow(e) {
       var satir = e.data;
