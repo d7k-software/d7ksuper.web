@@ -2,38 +2,24 @@
   <div>
     <b-tabs v-model="activeTabIndex">
       <b-tab title="Üretim" active @click="backButton">
-        <div
-          class="vx-row"
-          :style="`margin:0px;border-radius: 10px
-    ;border: 10px solid ${getBorderColor(requestModel.DURUM)};`"
-        >
+        <div class="vx-row" :style="`margin:0px;border-radius: 10px
+    ;border: 10px solid ${getBorderColor(requestModel.DURUM)};`">
           <div class="vx-col w-full p-3">
             <div class="vx-row">
               <div class="vx-col w-full lg:w-10/12">
                 <div class="vx-row">
                   <div class="vx-col w-full lg:w-3/12">
                     <small for="">Barkod Okut</small>
-                    <vx-input-group
-                      class="mb-base"
-                      prependClasses="border border-solid border-grey border-r-0"
-                    >
+                    <vx-input-group class="mb-base" prependClasses="border border-solid border-grey border-r-0">
                       <template slot="prepend">
                         <div class="prepend-text" @click="listele()">
                           <a class="flex items-center text-sm">
-                            <feather-icon
-                              icon="SearchIcon"
-                              svgClasses="w-5 h-5"
-                            />
+                            <feather-icon icon="SearchIcon" svgClasses="w-5 h-5" />
                           </a>
                         </div>
                       </template>
-                      <vs-input
-                        placeholder="Barkod"
-                        v-model="barcodeCode"
-                        icon-no-border
-                        class="w-full"
-                        @keyup.enter="listele()"
-                      />
+                      <vs-input placeholder="Barkod" v-model="barcodeCode" icon-no-border class="w-full"
+                        @keyup.enter="listele()" />
                     </vx-input-group>
                   </div>
                   <div class="vx-col w-full lg:w-3/12">
@@ -41,37 +27,22 @@
                       <div class="vx-col w-full lg:w-6/12">
                         <div class="vx-row">
                           <div class="vx-col w-full">
-                            <vs-button
-                              class="w-full"
-                              color="success"
-                              @click="getJobs()"
-                              style="padding: 3px"
-                            >
+                            <vs-button class="w-full" color="success" @click="getJobs()" style="padding: 3px">
                               İş Emri Seç
                             </vs-button>
                           </div>
                         </div>
                         <div class="vx-row">
                           <div class="vx-col w-full">
-                            <vs-button
-                              class="w-full mt-6"
-                              color="warning"
-                              @click="operatorSec()"
-                              style="padding: 3px"
-                            >
+                            <vs-button class="w-full mt-6" color="warning" @click="operatorSec()" style="padding: 3px">
                               Opr.Bul
                             </vs-button>
                           </div>
                         </div>
                       </div>
                       <div class="vx-col w-full lg:w-6/12">
-                        <vs-button
-                          class="w-full"
-                          color="danger"
-                          @click="getHataGoster()"
-                          style="padding: 3px"
-                          v-if="ikazMusteriBut == true"
-                        >
+                        <vs-button class="w-full" color="danger" @click="getHataGoster()" style="padding: 3px"
+                          v-if="ikazMusteriBut == true">
                           Müşteri İkazı
                         </vs-button>
                       </div>
@@ -80,71 +51,35 @@
 
                   <div class="vx-col w-full lg:w-2/12">
                     <small for="">İstasyon</small>
-                    <vs-input
-                      disabled
-                      style="color: red"
-                      placeholder="İstasyon"
-                      v-model="requestModel.TEZGAHKOD"
-                      icon-no-border
-                      class="w-full"
-                    />
+                    <vs-input disabled style="color: red" placeholder="İstasyon" v-model="requestModel.TEZGAHKOD"
+                      icon-no-border class="w-full" />
                   </div>
                   <div class="vx-col w-full lg:w-1/12">
                     <small for="">Vardiya</small>
-                    <vs-input
-                      style="color: red"
-                      disabled
-                      placeholder="Vardiya"
-                      v-model="requestModel.VARD"
-                      icon-no-border
-                      class="w-full"
-                    />
+                    <vs-input style="color: red" disabled placeholder="Vardiya" v-model="requestModel.VARD"
+                      icon-no-border class="w-full" />
                   </div>
                   <div class="vx-col w-full lg:w-3/12">
                     <small for="">
                       {{ requestModel.PERSAD || "Operator" }}
                     </small>
-                    <vs-input
-                      style="color: red"
-                      disabled
-                      placeholder="Operator"
-                      v-model="requestModel.PERSKOD"
-                      icon-no-border
-                      class="w-full"
-                    />
+                    <vs-input style="color: red" disabled placeholder="Operator" v-model="requestModel.PERSKOD"
+                      icon-no-border class="w-full" />
                   </div>
                 </div>
                 <div class="vx-row">
                   <div class="vx-col w-full">
-                    <DxDataGrid
-                      :data-source="dataSource"
-                      :show-borders="true"
-                      :remote-operations="false"
-                      :column-min-width="50"
-                      :show-row-lines="true"
-                      :word-wrap-enabled="false"
-                      :row-alternation-enabled="false"
-                      :allow-column-reordering="false"
-                      :allow-column-resizing="false"
-                      :column-auto-width="true"
-                      column-resizing-mode="widget"
-                      height="12vh"
-                      @row-prepared="onRowPrepared"
-                    >
-                      <DxEditing
-                        :allow-updating="false"
-                        :allow-adding="false"
-                        mode="cell"
-                        :allow-deleting="false"
-                        :use-icons="true"
-                      />
+                    <DxDataGrid :data-source="dataSource" :show-borders="true" :remote-operations="false"
+                      :column-min-width="50" :show-row-lines="true" :word-wrap-enabled="false"
+                      :row-alternation-enabled="false" :allow-column-reordering="false" :allow-column-resizing="false"
+                      :column-auto-width="true" column-resizing-mode="widget" height="12vh"
+                      @row-prepared="onRowPrepared">
+                      <DxEditing :allow-updating="false" :allow-adding="false" mode="cell" :allow-deleting="false"
+                        :use-icons="true" />
 
                       <DxPaging :enabled="false" />
 
-                      <DxExport
-                        :enabled="false"
-                        :allow-export-selected-data="false"
-                      />
+                      <DxExport :enabled="false" :allow-export-selected-data="false" />
                       <DxColumnFixing :enabled="true" />
                       <DxColumnChooser :enabled="false" />
                       <DxGroupPanel :visible="false" />
@@ -153,104 +88,38 @@
                       <DxFilterPanel :visible="false" />
                       <DxGrouping :auto-expand-all="false" />
 
-                      <DxColumn
-                        :width="105"
-                        data-field="EVRAKNO"
-                        caption="Evrak No"
-                        :allow-editing="false"
-                        :visible="true"
-                      />
-                      <DxColumn
-                        :width="120"
-                        data-field="KOD"
-                        caption="Kod"
-                        :allow-editing="false"
-                        :visible="true"
-                      />
-                      <DxColumn
-                        data-field="AD"
-                        caption="Ad"
-                        :allow-editing="false"
-                        :visible="true"
-                      />
-                      <DxColumn
-                        :width="75"
-                        data-field="VRDURT"
-                        caption="Vr Urt"
-                        data-type="number"
-                        :allow-editing="false"
-                        :visible="true"
-                      />
-                      <DxColumn
-                        :width="75"
-                        data-field="TOPLAM"
-                        caption="Toplam"
-                        data-type="number"
-                        :allow-editing="false"
-                        :visible="true"
-                      />
+                      <DxColumn :width="105" data-field="EVRAKNO" caption="Evrak No" :allow-editing="false"
+                        :visible="true" />
+                      <DxColumn :width="120" data-field="KOD" caption="Kod" :allow-editing="false" :visible="true" />
+                      <DxColumn data-field="AD" caption="Ad" :allow-editing="false" :visible="true" />
+                      <DxColumn :width="75" data-field="VRDURT" caption="Vr Urt" data-type="number"
+                        :allow-editing="false" :visible="true" />
+                      <DxColumn :width="75" data-field="TOPLAM" caption="Toplam" data-type="number"
+                        :allow-editing="false" :visible="true" />
 
-                      <DxColumn
-                        :width="75"
-                        data-field="TOPURT"
-                        caption="Üretim"
-                        data-type="number"
-                        :allow-editing="false"
-                        :visible="true"
-                      />
-                      <DxColumn
-                        :width="75"
-                        data-field="TOPFIRE"
-                        caption="Fire"
-                        data-type="number"
-                        :allow-editing="false"
-                        :visible="true"
-                      />
-                      <DxColumn
-                        :width="75"
-                        data-field="BAKIYE"
-                        caption="Bakiye"
-                        data-type="number"
-                        :allow-editing="false"
-                        :visible="true"
-                      />
+                      <DxColumn :width="75" data-field="TOPURT" caption="Üretim" data-type="number"
+                        :allow-editing="false" :visible="true" />
+                      <DxColumn :width="75" data-field="TOPFIRE" caption="Fire" data-type="number"
+                        :allow-editing="false" :visible="true" />
+                      <DxColumn :width="75" data-field="BAKIYE" caption="Bakiye" data-type="number"
+                        :allow-editing="false" :visible="true" />
 
-                      <DxColumn
-                        :width="120"
-                        :fixed="true"
-                        caption="İşlemler"
-                        fixedPosition="right"
-                        cellTemplate="KartTemplate"
-                      ></DxColumn>
+                      <DxColumn :width="120" :fixed="true" caption="İşlemler" fixedPosition="right"
+                        cellTemplate="KartTemplate">
+                      </DxColumn>
 
                       <template #KartTemplate="{ data }">
-                        <div
-                          class="flex flex-wrap"
-                          v-if="requestModel.DURUM != 'VS'"
-                        >
-                          <vs-button
-                            :disabled="requestModel.DURUM == ''"
-                            v-if="
-                              data.data.SONDURUSRT == 'DS' ||
-                              data.data.SONDURUSRT == ''
-                            "
-                            class="w-full"
-                            style="padding: 2px"
-                            size="sm"
-                            color="danger"
-                            @click="rowChangeStatu(data.data, 'DURUSBASLA')"
-                            >Duruş Başla
+                        <div class="flex flex-wrap" v-if="requestModel.DURUM != 'VS'">
+                          <vs-button :disabled="requestModel.DURUM == ''" v-if="
+                            data.data.SONDURUSRT == 'DS' ||
+                            data.data.SONDURUSRT == ''
+                          " class="w-full" style="padding: 2px" size="sm" color="danger"
+                            @click="rowChangeStatu(data.data, 'DURUSBASLA')">Duruş Başla
                           </vs-button>
 
-                          <vs-button
-                            :disabled="requestModel.DURUM == ''"
-                            v-if="data.data.SONDURUSRT == 'DB'"
-                            style="padding: 2px"
-                            class="w-full"
-                            size="sm"
-                            color="success"
-                            @click="rowChangeStatu(data.data, 'DURUSSONLANDIR')"
-                            >Duruş Bitir
+                          <vs-button :disabled="requestModel.DURUM == ''" v-if="data.data.SONDURUSRT == 'DB'"
+                            style="padding: 2px" class="w-full" size="sm" color="success"
+                            @click="rowChangeStatu(data.data, 'DURUSSONLANDIR')">Duruş Bitir
                           </vs-button>
                         </div>
                       </template>
@@ -273,34 +142,16 @@
                     </div>
                   </div>
                   <div class="vx-col w-full lg:w-6/12">
-                    <DxDataGrid
-                      :data-source="vardiyaSource"
-                      :show-borders="true"
-                      :remote-operations="false"
-                      :column-min-width="50"
-                      :show-row-lines="true"
-                      :word-wrap-enabled="false"
-                      :row-alternation-enabled="false"
-                      :allow-column-reordering="false"
-                      :allow-column-resizing="false"
-                      :column-auto-width="true"
-                      column-resizing-mode="widget"
-                      height="14vh"
-                    >
-                      <DxEditing
-                        :allow-updating="false"
-                        :allow-adding="false"
-                        mode="cell"
-                        :allow-deleting="false"
-                        :use-icons="true"
-                      />
+                    <DxDataGrid :data-source="vardiyaSource" :show-borders="true" :remote-operations="false"
+                      :column-min-width="50" :show-row-lines="true" :word-wrap-enabled="false"
+                      :row-alternation-enabled="false" :allow-column-reordering="false" :allow-column-resizing="false"
+                      :column-auto-width="true" column-resizing-mode="widget" height="14vh">
+                      <DxEditing :allow-updating="false" :allow-adding="false" mode="cell" :allow-deleting="false"
+                        :use-icons="true" />
 
                       <DxPaging :enabled="false" />
 
-                      <DxExport
-                        :enabled="false"
-                        :allow-export-selected-data="false"
-                      />
+                      <DxExport :enabled="false" :allow-export-selected-data="false" />
                       <DxColumnFixing :enabled="true" />
                       <DxColumnChooser :enabled="false" />
                       <DxGroupPanel :visible="false" />
@@ -309,59 +160,26 @@
                       <DxFilterPanel :visible="false" />
                       <DxGrouping :auto-expand-all="false" />
 
-                      <DxColumn
-                        :width="145"
-                        data-field="TARIH"
-                        caption="Tarih"
-                        :allow-editing="false"
-                        :visible="true"
-                      />
-                      <DxColumn
-                        data-field="VARDIYA"
-                        caption="Vardiya"
-                        :allow-editing="false"
-                        :visible="true"
-                      />
-                      <DxColumn
-                        :width="120"
-                        data-field="TOPURT"
-                        caption="Top. Urt"
-                        data-type="number"
-                        :allow-editing="false"
-                        :visible="true"
-                      />
-                      <DxColumn
-                        :width="120"
-                        data-field="FIRE"
-                        caption="Fire"
-                        data-type="number"
-                        :allow-editing="false"
-                        :visible="true"
-                      />
+                      <DxColumn :width="145" data-field="TARIH" caption="Tarih" :allow-editing="false"
+                        :visible="true" />
+                      <DxColumn data-field="VARDIYA" caption="Vardiya" :allow-editing="false" :visible="true" />
+                      <DxColumn :width="120" data-field="TOPURT" caption="Top. Urt" data-type="number"
+                        :allow-editing="false" :visible="true" />
+                      <DxColumn :width="120" data-field="FIRE" caption="Fire" data-type="number" :allow-editing="false"
+                        :visible="true" />
                     </DxDataGrid>
                   </div>
                 </div>
                 <div class="vx-row mt-2" style="height: 120px !important">
-                  <div
-                    class="vx-col w-full lg:w-3/12"
-                    v-for="(resim, index) in images"
-                    :key="index"
-                  >
-                    <img
-                      :src="resim"
-                      alt="Resim"
-                      style="
+                  <div class="vx-col w-full lg:w-3/12" v-for="(resim, index) in images" :key="index">
+                    <img :src="resim" alt="Resim" style="
                         height: 100px;
                         max-height: 100px;
                         object-fit: contain;
                         width: 100%;
-                      "
-                    />
+                      " />
                   </div>
-                  <div
-                    class="vx-col w-full lg:w-3/12"
-                    style="margin-left: auto"
-                  >
+                  <div class="vx-col w-full lg:w-3/12" style="margin-left: auto">
                     <div class="vx-row">
                       <div class="vx-col w-full lg:w-6/12">
                         <div class="vx-row">
@@ -396,34 +214,16 @@
                 </div>
                 <div class="vx-row">
                   <div class="vx-col w-full">
-                    <DxDataGrid
-                      :data-source="detaySource"
-                      :show-borders="true"
-                      :remote-operations="false"
-                      :column-min-width="50"
-                      :show-row-lines="true"
-                      :word-wrap-enabled="false"
-                      :row-alternation-enabled="false"
-                      :allow-column-reordering="false"
-                      :allow-column-resizing="false"
-                      :column-auto-width="true"
-                      column-resizing-mode="widget"
-                      height="18vh"
-                    >
-                      <DxEditing
-                        :allow-updating="false"
-                        :allow-adding="false"
-                        mode="cell"
-                        :allow-deleting="false"
-                        :use-icons="true"
-                      />
+                    <DxDataGrid :data-source="detaySource" :show-borders="true" :remote-operations="false"
+                      :column-min-width="50" :show-row-lines="true" :word-wrap-enabled="false"
+                      :row-alternation-enabled="false" :allow-column-reordering="false" :allow-column-resizing="false"
+                      :column-auto-width="true" column-resizing-mode="widget" height="18vh">
+                      <DxEditing :allow-updating="false" :allow-adding="false" mode="cell" :allow-deleting="false"
+                        :use-icons="true" />
 
                       <DxPaging :enabled="false" />
 
-                      <DxExport
-                        :enabled="false"
-                        :allow-export-selected-data="false"
-                      />
+                      <DxExport :enabled="false" :allow-export-selected-data="false" />
                       <DxColumnFixing :enabled="true" />
                       <DxColumnChooser :enabled="false" />
                       <DxGroupPanel :visible="false" />
@@ -432,56 +232,18 @@
                       <DxFilterPanel :visible="false" />
                       <DxGrouping :auto-expand-all="false" />
 
-                      <DxColumn
-                        :width="135"
-                        data-field="R_KAYNAKKODU"
-                        caption="Kod"
-                        :allow-editing="false"
-                        :visible="true"
-                      />
-                      <DxColumn
-                        data-field="AD"
-                        caption="Ad"
-                        :allow-editing="false"
-                        :visible="true"
-                      />
+                      <DxColumn :width="135" data-field="R_KAYNAKKODU" caption="Kod" :allow-editing="false"
+                        :visible="true" />
+                      <DxColumn data-field="AD" caption="Ad" :allow-editing="false" :visible="true" />
 
-                      <DxColumn
-                        :width="125"
-                        data-field="R_MIKTAR0"
-                        caption="Kul. Miktar"
-                        data-type="number"
-                        :allow-editing="false"
-                        :visible="true"
-                      />
-                      <DxColumn
-                        :width="90"
-                        data-field="STOK"
-                        caption="Stok"
-                        data-type="number"
-                        :allow-editing="false"
-                        :visible="true"
-                      />
-                      <DxColumn
-                        :width="75"
-                        data-field="BR"
-                        caption="Birim"
-                        :allow-editing="false"
-                        :visible="true"
-                      />
-                      <DxColumn
-                        data-field="DEPO"
-                        caption="Depo"
-                        :allow-editing="false"
-                        :visible="true"
-                      />
+                      <DxColumn :width="125" data-field="R_MIKTAR0" caption="Kul. Miktar" data-type="number"
+                        :allow-editing="false" :visible="true" />
+                      <DxColumn :width="90" data-field="STOK" caption="Stok" data-type="number" :allow-editing="false"
+                        :visible="true" />
+                      <DxColumn :width="75" data-field="BR" caption="Birim" :allow-editing="false" :visible="true" />
+                      <DxColumn data-field="DEPO" caption="Depo" :allow-editing="false" :visible="true" />
 
-                      <DxColumn
-                        data-field="ADRES"
-                        caption="Adres"
-                        :allow-editing="false"
-                        :visible="true"
-                      />
+                      <DxColumn data-field="ADRES" caption="Adres" :allow-editing="false" :visible="true" />
                     </DxDataGrid>
                   </div>
                 </div>
@@ -490,106 +252,61 @@
                 <div class="vx-row">
                   <div class="vx-col w-full">
                     <small> Durum:</small>
-                    <vs-textarea
-                      style="color: red"
-                      disabled
-                      rows="2"
-                      v-model="requestModel.STATU"
-                    />
+                    <vs-textarea style="color: red" disabled rows="2" v-model="requestModel.STATU" />
                   </div>
                 </div>
                 <div class="vx-row mt-1">
                   <div class="vx-col w-full mt-1">
-                    <vs-button
-                      style="height: 60px"
-                      color="#5AA3EF"
-                      class="w-full"
-                      @click="isEmriBaslatBitir()"
-                    >
+                    <vs-button style="height: 60px" color="#5AA3EF" class="w-full" @click="isEmriBaslatBitir()">
                       İş Emri Başlat / Bitir
                     </vs-button>
                   </div>
                 </div>
                 <div class="vx-row mt-3">
                   <div class="vx-col w-full">
-                    <vs-button
-                      style="height: 60px"
-                      class="w-full"
-                      color="warning"
-                      @click="vardiyaBaslatBitir()"
-                    >
+                    <vs-button style="height: 60px" class="w-full" color="warning" @click="vardiyaBaslatBitir()">
                       Vardiya Başlat / Bitir
                     </vs-button>
                   </div>
                 </div>
                 <div class="vx-row mt-3">
                   <div class="vx-col w-full">
-                    <vs-button
-                      style="height: 60px"
-                      color="success"
-                      class="w-full"
-                      @click="uretimGiris()"
-                    >
+                    <vs-button style="height: 60px" color="success" class="w-full" @click="uretimGiris()">
                       Üretim Giriş
                     </vs-button>
                   </div>
                 </div>
                 <div class="vx-row mt-3">
                   <div class="vx-col w-full">
-                    <vs-button
-                      style="height: 60px"
-                      color="black"
-                      class="w-full"
-                      @click="uretimFireRapor()"
-                    >
+                    <vs-button style="height: 60px" color="black" class="w-full" @click="uretimFireRapor()">
                       Üretim / Fire Raporu
                     </vs-button>
                   </div>
                 </div>
                 <div class="vx-row mt-3">
                   <div class="vx-col w-full">
-                    <vs-button
-                      style="height: 60px"
-                      color="danger"
-                      class="w-full"
-                      @click="ekranTemizle()"
-                    >
+                    <vs-button style="height: 60px" color="danger" class="w-full" @click="ekranTemizle()">
                       Ekranı Temizle
                     </vs-button>
                   </div>
                 </div>
                 <div class="vx-row mt-3">
                   <div class="vx-col w-full">
-                    <vs-button
-                      style="height: 60px"
-                      color="dark"
-                      class="w-full"
-                      @click="kalitePage()"
-                    >
+                    <vs-button style="height: 60px" color="dark" class="w-full" @click="kalitePage()">
                       Kalite Veri Giriş
                     </vs-button>
                   </div>
                 </div>
                 <div class="vx-row mt-3">
                   <div class="vx-col w-full">
-                    <vs-button
-                      style="height: 60px"
-                      color="warning"
-                      class="w-full"
-                      @click="etiketleriGoruntule()"
-                    >
+                    <vs-button style="height: 60px" color="warning" class="w-full" @click="etiketleriGoruntule()">
                       Etiket İşlemleri
                     </vs-button>
                   </div>
                 </div>
                 <div class="vx-row mt-3">
                   <div class="vx-col w-full">
-                    <vs-button
-                      style="height: 60px"
-                      color="blue"
-                      class="w-full"
-                      @click="() => (digerPopup = true)"
-                    >
+                    <vs-button style="height: 60px" color="blue" class="w-full" @click="() => (digerPopup = true)">
                       DİĞER
                     </vs-button>
                   </div>
@@ -598,86 +315,43 @@
             </div>
           </div>
 
-          <vs-popup
-            style="z-index: 50 !important"
-            class="holamundo"
-            title="Operator Sayısı"
-            :active.sync="operatorPop"
-          >
+          <vs-popup style="z-index: 50 !important" class="holamundo" title="Operator Sayısı" :active.sync="operatorPop">
             <div class="vx-row mb-5">
               <div class="vx-col w-full lg:w-9/12">
-                <vs-input
-                  class="w-full"
-                  type="number"
-                  label="Operator Sayısı"
-                  v-model="requestModel.OPRTSAYI"
-                />
+                <vs-input class="w-full" type="number" label="Operator Sayısı" v-model="requestModel.OPRTSAYI" />
               </div>
               <div class="vx-col w-full lg:w-3/12 mt-2">
-                <vs-button
-                  color="danger"
-                  icon="icon-print"
-                  icon-pack="feather"
-                  class="w-full mt-5"
-                  @click="isEmriBaslatBitir()"
-                  >Devam Et
+                <vs-button color="danger" icon="icon-print" icon-pack="feather" class="w-full mt-5"
+                  @click="isEmriBaslatBitir()">Devam Et
                 </vs-button>
               </div>
             </div>
           </vs-popup>
-          <vs-popup
-            style="z-index: 50 !important"
-            class="holamundo"
-            title="Operator Sayısı"
-            :active.sync="operatorPopVardiya"
-          >
+          <vs-popup style="z-index: 50 !important" class="holamundo" title="Operator Sayısı"
+            :active.sync="operatorPopVardiya">
             <div class="vx-row mb-5">
               <div class="vx-col w-full lg:w-9/12">
-                <vs-input
-                  class="w-full"
-                  type="number"
-                  label="Operator Sayısı"
-                  v-model="requestModel.OPRTSAYI"
-                />
+                <vs-input class="w-full" type="number" label="Operator Sayısı" v-model="requestModel.OPRTSAYI" />
               </div>
               <div class="vx-col w-full lg:w-3/12 mt-2">
-                <vs-button
-                  color="danger"
-                  icon="icon-print"
-                  icon-pack="feather"
-                  class="w-full mt-5"
-                  @click="vardiyaBaslatBitir()"
-                  >Vardiya Başlat
+                <vs-button color="danger" icon="icon-print" icon-pack="feather" class="w-full mt-5"
+                  @click="vardiyaBaslatBitir()">Vardiya Başlat
                 </vs-button>
               </div>
             </div>
           </vs-popup>
-          <vs-popup
-            style="z-index: 50 !important"
-            class="holamundo"
-            title="Duruş Seçim"
-            :active.sync="durusPop"
-          >
+          <vs-popup style="z-index: 50 !important" class="holamundo" title="Duruş Seçim" :active.sync="durusPop">
             <div class="vx-row mb-2">
               <div class="vx-col w-full">
                 <label for="">Açıklama</label>
-                <vs-textarea
-                  height="120px"
-                  placeholder=""
-                  v-model="durusAciklama"
-                />
+                <vs-textarea height="120px" placeholder="" v-model="durusAciklama" />
               </div>
             </div>
             <div class="vx-row mb-5">
               <div class="vx-col w-full">
                 <div class="grid grid-cols-4 gap-2">
                   <div v-for="(item, index) in durusTipleri" :key="index">
-                    <vs-button
-                      style="height: 90px"
-                      color="danger"
-                      class="w-full"
-                      @click="sendDurus(item)"
-                    >
+                    <vs-button style="height: 90px" color="danger" class="w-full" @click="sendDurus(item)">
                       {{ item.AD }}
                     </vs-button>
                   </div>
@@ -685,41 +359,22 @@
               </div>
             </div>
           </vs-popup>
-          <vs-popup
-            style="z-index: 50 !important"
-            class="holamundo"
-            title="Üretim Bildir 1"
-            :active.sync="form1Modal"
-          >
-            <div
-              class="vx-row"
-              :style="`margin:0px;border-radius: 10px;border: 10px solid ${form1Color};`"
-            >
+          <vs-popup style="z-index: 50 !important" class="holamundo" title="Üretim Bildir 1" :active.sync="form1Modal">
+            <div class="vx-row" :style="`margin:0px;border-radius: 10px;border: 10px solid ${form1Color};`">
               <div class="vx-col w-full p-3">
                 <div class="vx-row mb-2">
                   <div class="vx-col w-full">
                     <small for="">Barkod Okut</small>
-                    <vx-input-group
-                      class="mb-base"
-                      prependClasses="border border-solid border-grey border-r-0"
-                    >
+                    <vx-input-group class="mb-base" prependClasses="border border-solid border-grey border-r-0">
                       <template slot="prepend">
                         <div class="prepend-text" @click="formSearch()">
                           <a class="flex items-center text-sm">
-                            <feather-icon
-                              icon="SearchIcon"
-                              svgClasses="w-5 h-5"
-                            />
+                            <feather-icon icon="SearchIcon" svgClasses="w-5 h-5" />
                           </a>
                         </div>
                       </template>
-                      <vs-input
-                        placeholder="Barkod"
-                        v-model="form1Barcode"
-                        icon-no-border
-                        class="w-full"
-                        @keyup.enter="formSearch()"
-                      />
+                      <vs-input placeholder="Barkod" v-model="form1Barcode" icon-no-border class="w-full"
+                        @keyup.enter="formSearch()" />
                     </vx-input-group>
                   </div>
                 </div>
@@ -780,20 +435,12 @@
                   </div>
                   <div class="vx-col lg:w-4/12"></div>
                   <div class="vx-col lg:w-2/12">
-                    <vs-button
-                      color="success"
-                      class="w-full"
-                      @click="form1Onayla()"
-                    >
+                    <vs-button color="success" class="w-full" @click="form1Onayla()">
                       ONAYLA
                     </vs-button>
                   </div>
                   <div class="vx-col lg:w-2/12">
-                    <vs-button
-                      color="danger"
-                      class="w-full"
-                      @click="closeModal()"
-                    >
+                    <vs-button color="danger" class="w-full" @click="closeModal()">
                       ÇIKIŞ
                     </vs-button>
                   </div>
@@ -801,16 +448,9 @@
               </div>
             </div>
           </vs-popup>
-          <vs-popup
-            style="z-index: 60 !important; background-color: azure"
-            class="holamundo"
-            title="Alt Malzeme Doğrula"
-            :active.sync="form1AltModal"
-          >
-            <div
-              class="vx-row"
-              :style="`margin:0px;border-radius: 10px;border: 10px solid ${form1AltColor};`"
-            >
+          <vs-popup style="z-index: 60 !important; background-color: azure" class="holamundo"
+            title="Alt Malzeme Doğrula" :active.sync="form1AltModal">
+            <div class="vx-row" :style="`margin:0px;border-radius: 10px;border: 10px solid ${form1AltColor};`">
               <div class="vx-col w-full p-3">
                 <div class="vx-row mb-2">
                   <div class="vx-col w-full">
@@ -821,27 +461,16 @@
                 <div class="vx-row mb-2">
                   <div class="vx-col w-full">
                     <small for="">Barkod Okut</small>
-                    <vx-input-group
-                      class="mb-base"
-                      prependClasses="border border-solid border-grey border-r-0"
-                    >
+                    <vx-input-group class="mb-base" prependClasses="border border-solid border-grey border-r-0">
                       <template slot="prepend">
                         <div class="prepend-text" @click="form1AltSearch()">
                           <a class="flex items-center text-sm">
-                            <feather-icon
-                              icon="SearchIcon"
-                              svgClasses="w-5 h-5"
-                            />
+                            <feather-icon icon="SearchIcon" svgClasses="w-5 h-5" />
                           </a>
                         </div>
                       </template>
-                      <vs-input
-                        placeholder="Barkod"
-                        v-model="form1AltBarcode"
-                        icon-no-border
-                        class="w-full"
-                        @keyup.enter="form1AltSearch()"
-                      />
+                      <vs-input placeholder="Barkod" v-model="form1AltBarcode" icon-no-border class="w-full"
+                        @keyup.enter="form1AltSearch()" />
                     </vx-input-group>
                   </div>
                 </div>
@@ -861,11 +490,7 @@
                   <div class="vx-col lg:w-4/12"></div>
                   <div class="vx-col lg:w-2/12"></div>
                   <div class="vx-col lg:w-2/12">
-                    <vs-button
-                      color="danger"
-                      class="w-full"
-                      @click="closeAltModal()"
-                    >
+                    <vs-button color="danger" class="w-full" @click="closeAltModal()">
                       KAPAT
                     </vs-button>
                   </div>
@@ -873,12 +498,8 @@
               </div>
             </div>
           </vs-popup>
-          <vs-popup
-            style="z-index: 50 !important"
-            class="holamundo"
-            title="Üretim Bildir 2"
-            :active.sync="form2SelectModal"
-          >
+          <vs-popup style="z-index: 50 !important" class="holamundo" title="Üretim Bildir 2"
+            :active.sync="form2SelectModal">
             <div class="vx-row mb-2">
               <div class="vx-col w-full" style="text-align: center">
                 <h2>Üretim Bilgilerinizi Giriniz..</h2>
@@ -919,23 +540,14 @@
             </div>
             <div class="vx-row mt-3 mb-5">
               <div class="vx-col lg:w-4/12">
-                <vs-input
-                  label="Miktar"
-                  type="number"
-                  v-model="form2Miktar"
-                  class="w-full"
-                />
+                <vs-input label="Miktar" type="number" v-model="form2Miktar" class="w-full" />
               </div>
             </div>
             <div class="vx-row mt-5">
               <div class="vx-col w-full lg:w-3/12"></div>
               <div class="vx-col w-full lg:w-3/12"></div>
               <div class="vx-col w-full lg:w-3/12">
-                <vs-button
-                  color="success"
-                  class="w-full"
-                  @click="form2Onayla()"
-                >
+                <vs-button color="success" class="w-full" @click="form2Onayla()">
                   ONAYLA
                 </vs-button>
               </div>
@@ -947,179 +559,68 @@
             </div>
           </vs-popup>
           <!-- İş emri Seçim -->
-          <vs-popup
-            style="z-index: 50 !important"
-            class="holamundo"
-            title="İş Emri Seçimi"
-            :active.sync="jobsPopup"
-            fullscreen
-          >
+          <vs-popup style="z-index: 50 !important" class="holamundo" title="İş Emri Seçimi" :active.sync="jobsPopup"
+            fullscreen>
             <div class="vx-row mb-2" style="height: 50vh">
               <div class="vx-col w-full">
                 <b-tabs v-model="tabIndex">
                   <b-tab title="İş Listesi" active>
                     <div class="vx-row mt-2">
                       <div class="vx-col">
-                        <DxDataGrid
-                          :data-source="jobSource"
-                          :show-borders="true"
-                          :remote-operations="false"
-                          :column-min-width="50"
-                          :show-row-lines="true"
-                          :word-wrap-enabled="false"
-                          :row-alternation-enabled="false"
-                          :allow-column-reordering="false"
-                          :allow-column-resizing="false"
-                          :column-auto-width="true"
-                          column-resizing-mode="widget"
-                          height="40vh"
-                        >
-                          <DxEditing
-                            :allow-updating="false"
-                            :allow-adding="false"
-                            mode="cell"
-                            :allow-deleting="false"
-                            :use-icons="true"
-                          />
+                        <DxDataGrid :data-source="jobSource" :show-borders="true" :remote-operations="false"
+                          :column-min-width="50" :show-row-lines="true" :word-wrap-enabled="false"
+                          :row-alternation-enabled="false" :allow-column-reordering="false"
+                          :allow-column-resizing="false" :column-auto-width="true" column-resizing-mode="widget"
+                          height="40vh">
+                          <DxEditing :allow-updating="false" :allow-adding="false" mode="cell" :allow-deleting="false"
+                            :use-icons="true" />
 
                           <DxPaging :enabled="true" />
-                          <DxPager
-                            :show-page-size-selector="true"
-                            :allowed-page-sizes="pageSizes"
-                            :show-info="true"
-                          />
-                          <DxExport
-                            :enabled="false"
-                            :allow-export-selected-data="false"
-                          />
+                          <DxPager :show-page-size-selector="true" :allowed-page-sizes="pageSizes" :show-info="true" />
+                          <DxExport :enabled="false" :allow-export-selected-data="false" />
 
-                          <DxColumn
-                            :width="105"
-                            data-field="SATIRNO"
-                            caption="Sıra No"
-                            :allow-editing="false"
-                            :visible="true"
-                            :allow-sorting="false"
-                          />
-                          <DxColumn
-                            :width="105"
-                            data-field="MPSNO"
-                            caption="Mps No"
-                            :allow-editing="false"
-                            :visible="true"
-                            :allow-sorting="false"
-                          />
-                          <DxColumn
-                            :width="120"
-                            :fixed="true"
-                            caption="Durum"
-                            cellTemplate="StatuTemplate"
-                          ></DxColumn>
+                          <DxColumn :width="105" data-field="SATIRNO" caption="Sıra No" :allow-editing="false"
+                            :visible="true" :allow-sorting="false" />
+                          <DxColumn :width="105" data-field="MPSNO" caption="Mps No" :allow-editing="false"
+                            :visible="true" :allow-sorting="false" />
+                          <DxColumn :width="120" :fixed="true" caption="Durum" cellTemplate="StatuTemplate"></DxColumn>
 
                           <template #StatuTemplate="{ data }">
                             <div class="flex flex-wrap">
-                              <b-badge
-                                pill
-                                variant="danger"
-                                v-if="data.data.DURUM == 0"
-                              >
+                              <b-badge pill variant="danger" v-if="data.data.DURUM == 0">
                                 ÇALIŞMIYOR
                               </b-badge>
-                              <b-badge
-                                pill
-                                variant="success"
-                                v-if="data.data.DURUM == 1"
-                              >
+                              <b-badge pill variant="success" v-if="data.data.DURUM == 1">
                                 ÇALIŞIYOR
                               </b-badge>
                             </div>
                           </template>
-                          <DxColumn
-                            :width="120"
-                            data-field="KOD"
-                            caption="Kod"
-                            :allow-editing="false"
-                            :allow-sorting="false"
-                            :visible="true"
-                          />
+                          <DxColumn :width="120" data-field="KOD" caption="Kod" :allow-editing="false"
+                            :allow-sorting="false" :visible="true" />
 
-                          <DxColumn
-                            data-field="MKOD"
-                            caption="Müş.Kod"
-                            :allow-editing="false"
-                            :allow-sorting="false"
-                            :visible="true"
-                          />
-                          <DxColumn
-                            data-field="AD"
-                            caption="Ad"
-                            :allow-editing="false"
-                            :allow-sorting="false"
-                            :visible="true"
-                          />
-                          <DxColumn
-                            :width="75"
-                            data-field="VRDURT"
-                            caption="Vr Urt"
-                            data-type="number"
-                            :allow-editing="false"
-                            :allow-sorting="false"
-                            :visible="true"
-                          />
-                          <DxColumn
-                            :width="75"
-                            data-field="MPSMIK"
-                            caption="Mps Mik"
-                            data-type="number"
-                            :allow-editing="false"
-                            :allow-sorting="false"
-                            :visible="true"
-                          />
+                          <DxColumn data-field="MKOD" caption="Müş.Kod" :allow-editing="false" :allow-sorting="false"
+                            :visible="true" />
+                          <DxColumn data-field="AD" caption="Ad" :allow-editing="false" :allow-sorting="false"
+                            :visible="true" />
+                          <DxColumn :width="75" data-field="VRDURT" caption="Vr Urt" data-type="number"
+                            :allow-editing="false" :allow-sorting="false" :visible="true" />
+                          <DxColumn :width="75" data-field="MPSMIK" caption="Mps Mik" data-type="number"
+                            :allow-editing="false" :allow-sorting="false" :visible="true" />
 
-                          <DxColumn
-                            :width="75"
-                            data-field="URTMIK"
-                            caption="Urt Mik"
-                            data-type="number"
-                            :allow-editing="false"
-                            :allow-sorting="false"
-                            :visible="true"
-                          />
-                          <DxColumn
-                            :width="75"
-                            data-field="BAK"
-                            caption="Bakiye"
-                            data-type="number"
-                            :allow-editing="false"
-                            :allow-sorting="false"
-                            :visible="true"
-                          />
-                          <DxColumn
-                            data-field="ACK"
-                            caption="Açıklama"
-                            :allow-editing="false"
-                            :allow-sorting="false"
-                            :visible="true"
-                          />
+                          <DxColumn :width="75" data-field="URTMIK" caption="Urt Mik" data-type="number"
+                            :allow-editing="false" :allow-sorting="false" :visible="true" />
+                          <DxColumn :width="75" data-field="BAK" caption="Bakiye" data-type="number"
+                            :allow-editing="false" :allow-sorting="false" :visible="true" />
+                          <DxColumn data-field="ACK" caption="Açıklama" :allow-editing="false" :allow-sorting="false"
+                            :visible="true" />
 
-                          <DxColumn
-                            :width="120"
-                            :fixed="true"
-                            caption="İşlemler"
-                            fixedPosition="right"
-                            cellTemplate="KartTemplate"
-                          ></DxColumn>
+                          <DxColumn :width="120" :fixed="true" caption="İşlemler" fixedPosition="right"
+                            cellTemplate="KartTemplate"></DxColumn>
 
                           <template #KartTemplate="{ data }">
                             <div class="flex flex-wrap">
-                              <vs-button
-                                :disabled="requestModel.DURUM != ''"
-                                class="w-full"
-                                style="padding: 2px"
-                                size="sm"
-                                color="success"
-                                @click="selectJob(data.data)"
-                                >Seç
+                              <vs-button :disabled="requestModel.DURUM != ''" class="w-full" style="padding: 2px"
+                                size="sm" color="success" @click="selectJob(data.data)">Seç
                               </vs-button>
                             </div>
                           </template>
@@ -1130,11 +631,7 @@
                   <b-tab title="Tüm İş Emirleri">
                     <div class="vx-row mt-2">
                       <div class="vx-col lg:w-3/12">
-                        <vs-input
-                          v-model="allJobBarcode"
-                          label="Bul"
-                          class="w-full"
-                        >
+                        <vs-input v-model="allJobBarcode" label="Bul" class="w-full">
                         </vs-input>
                       </div>
                       <div class="vx-col lg:w-2/12 mt-2">
@@ -1146,38 +643,17 @@
                     </div>
                     <div class="vx-row mt-2">
                       <div class="vx-col">
-                        <DxDataGrid
-                          :data-source="allJobSource"
-                          :show-borders="true"
-                          :remote-operations="false"
-                          :column-min-width="50"
-                          :show-row-lines="true"
-                          :word-wrap-enabled="false"
-                          :row-alternation-enabled="false"
-                          :allow-column-reordering="false"
-                          :allow-column-resizing="false"
-                          :column-auto-width="true"
-                          column-resizing-mode="widget"
-                          height="40vh"
-                        >
-                          <DxEditing
-                            :allow-updating="false"
-                            :allow-adding="false"
-                            mode="cell"
-                            :allow-deleting="false"
-                            :use-icons="true"
-                          />
+                        <DxDataGrid :data-source="allJobSource" :show-borders="true" :remote-operations="false"
+                          :column-min-width="50" :show-row-lines="true" :word-wrap-enabled="false"
+                          :row-alternation-enabled="false" :allow-column-reordering="false"
+                          :allow-column-resizing="false" :column-auto-width="true" column-resizing-mode="widget"
+                          height="40vh">
+                          <DxEditing :allow-updating="false" :allow-adding="false" mode="cell" :allow-deleting="false"
+                            :use-icons="true" />
 
                           <DxPaging :enabled="true" />
-                          <DxPager
-                            :show-page-size-selector="true"
-                            :allowed-page-sizes="pageSizes"
-                            :show-info="true"
-                          />
-                          <DxExport
-                            :enabled="false"
-                            :allow-export-selected-data="false"
-                          />
+                          <DxPager :show-page-size-selector="true" :allowed-page-sizes="pageSizes" :show-info="true" />
+                          <DxExport :enabled="false" :allow-export-selected-data="false" />
                           <DxColumnFixing :enabled="false" />
                           <DxColumnChooser :enabled="false" />
                           <DxGroupPanel :visible="false" />
@@ -1186,85 +662,30 @@
                           <DxFilterPanel :visible="false" />
                           <DxGrouping :auto-expand-all="false" />
 
-                          <DxColumn
-                            :width="105"
-                            data-field="MPSNO"
-                            caption="MPS No"
-                            :allow-editing="false"
-                            :visible="true"
-                            :allow-sorting="false"
-                          />
-                          <DxColumn
-                            :width="120"
-                            data-field="KOD"
-                            caption="Kod"
-                            :allow-editing="false"
-                            :visible="true"
-                            :allow-sorting="false"
-                          />
-                          <DxColumn
-                            data-field="AD"
-                            caption="Ad"
-                            :allow-editing="false"
-                            :visible="true"
-                            :allow-sorting="false"
-                          />
-                          <DxColumn
-                            :width="105"
-                            data-field="PLN"
-                            caption="Baskı Say."
-                            :allow-editing="false"
-                            :visible="true"
-                            :allow-sorting="false"
-                          />
+                          <DxColumn :width="105" data-field="MPSNO" caption="MPS No" :allow-editing="false"
+                            :visible="true" :allow-sorting="false" />
+                          <DxColumn :width="120" data-field="KOD" caption="Kod" :allow-editing="false" :visible="true"
+                            :allow-sorting="false" />
+                          <DxColumn data-field="AD" caption="Ad" :allow-editing="false" :visible="true"
+                            :allow-sorting="false" />
+                          <DxColumn :width="105" data-field="PLN" caption="Baskı Say." :allow-editing="false"
+                            :visible="true" :allow-sorting="false" />
 
-                          <DxColumn
-                            :width="120"
-                            data-field="TOPMPSMIK"
-                            caption="Top Mps Mik"
-                            data-type="number"
-                            :allow-editing="false"
-                            :visible="true"
-                            :allow-sorting="false"
-                          />
+                          <DxColumn :width="120" data-field="TOPMPSMIK" caption="Top Mps Mik" data-type="number"
+                            :allow-editing="false" :visible="true" :allow-sorting="false" />
 
-                          <DxColumn
-                            :width="120"
-                            data-field="TOPURTMIK"
-                            caption="Top Urt Mik"
-                            data-type="number"
-                            :allow-editing="false"
-                            :visible="true"
-                            :allow-sorting="false"
-                          />
-                          <DxColumn
-                            :width="90"
-                            data-field="URT"
-                            caption="Urt Mik"
-                            data-type="number"
-                            :allow-editing="false"
-                            :visible="true"
-                            :allow-sorting="false"
-                          />
+                          <DxColumn :width="120" data-field="TOPURTMIK" caption="Top Urt Mik" data-type="number"
+                            :allow-editing="false" :visible="true" :allow-sorting="false" />
+                          <DxColumn :width="90" data-field="URT" caption="Urt Mik" data-type="number"
+                            :allow-editing="false" :visible="true" :allow-sorting="false" />
 
-                          <DxColumn
-                            :width="120"
-                            :fixed="true"
-                            caption="İşlemler"
-                            fixedPosition="right"
-                            cellTemplate="KartTemplate"
-                          ></DxColumn>
+                          <DxColumn :width="120" :fixed="true" caption="İşlemler" fixedPosition="right"
+                            cellTemplate="KartTemplate"></DxColumn>
 
                           <template #KartTemplate="{ data }">
                             <div class="flex flex-wrap">
-                              <vs-button
-                                :disabled="requestModel.DURUM != ''"
-                                class="w-full"
-                                style="padding: 2px"
-                                size="sm"
-                                color="success"
-                                @click="selectJob(data.data)"
-                                >Seç
+                              <vs-button :disabled="requestModel.DURUM != ''" class="w-full" style="padding: 2px"
+                                size="sm" color="success" @click="selectJob(data.data)">Seç
                               </vs-button>
                             </div>
                           </template>
@@ -1289,94 +710,53 @@
       <b-tab title="Kalite Planı" title-link-class="disabled-tab">
         <div class="vx-row mt-2">
           <div class="vx-col w-full lg:w-1/12">
-            <vs-button
-              block
-              @click="backButton()"
-              color="dark"
-              class="w-full"
-              size="small"
-              icon-pack="feather"
-              icon="icon-arrow-left"
-            >
+            <vs-button block @click="backButton()" color="dark" class="w-full" size="small" icon-pack="feather"
+              icon="icon-arrow-left">
               Geri
             </vs-button>
           </div>
         </div>
         <div class="vx-row mt-2" v-if="kaliteModel">
           <div class="vx-col w-full">
-            <kalite-Plan
-              @some-event="backButton"
-              :makine="kaliteModel"
-              :mps="kaliteMPS"
-              :ikaz="kaliteIkaz"
-            />
+            <kalite-Plan @some-event="backButton" :makine="kaliteModel" :mps="kaliteMPS" :ikaz="kaliteIkaz" />
           </div>
         </div>
       </b-tab>
       <b-tab title="Kalite Rapor" title-link-class="disabled-tab">
         <div class="vx-row mt-2">
           <div class="vx-col w-full lg:w-1/12">
-            <vs-button
-              block
-              @click="backButton()"
-              color="dark"
-              class="w-full"
-              size="small"
-              icon-pack="feather"
-              icon="icon-arrow-left"
-            >
+            <vs-button block @click="backButton()" color="dark" class="w-full" size="small" icon-pack="feather"
+              icon="icon-arrow-left">
               Geri
             </vs-button>
           </div>
         </div>
         <div class="vx-row mt-2" v-if="kaliteRaporModel">
           <div class="vx-col w-full">
-            <kalite-Rapor
-              @some-event="backButton"
-              :makine="kaliteRaporModel"
-              :mps="kaliteRaporMPS"
-            />
+            <kalite-Rapor @some-event="backButton" :makine="kaliteRaporModel" :mps="kaliteRaporMPS" />
           </div>
         </div>
       </b-tab>
       <b-tab title="Ürün Ağacı" title-link-class="disabled-tab">
         <div class="vx-row mt-2">
           <div class="vx-col w-full lg:w-1/12">
-            <vs-button
-              block
-              @click="backButton()"
-              color="dark"
-              class="w-full"
-              size="small"
-              icon-pack="feather"
-              icon="icon-arrow-left"
-            >
+            <vs-button block @click="backButton()" color="dark" class="w-full" size="small" icon-pack="feather"
+              icon="icon-arrow-left">
               Geri
             </vs-button>
           </div>
         </div>
         <div class="vx-row mt-2" v-if="urunAgaciMakine">
           <div class="vx-col w-full">
-            <urun-agaci
-              @some-event="backButton"
-              :makine="urunAgaciMakine"
-              :mps="urunAgaciMps"
-            />
+            <urun-agaci @some-event="backButton" :makine="urunAgaciMakine" :mps="urunAgaciMps" />
           </div>
         </div>
       </b-tab>
       <b-tab title="Plaka Bölme" title-link-class="disabled-tab">
         <div class="vx-row mt-2">
           <div class="vx-col w-full lg:w-1/12">
-            <vs-button
-              block
-              @click="backButton()"
-              color="dark"
-              class="w-full"
-              size="small"
-              icon-pack="feather"
-              icon="icon-arrow-left"
-            >
+            <vs-button block @click="backButton()" color="dark" class="w-full" size="small" icon-pack="feather"
+              icon="icon-arrow-left">
               Geri
             </vs-button>
           </div>
@@ -1390,15 +770,8 @@
       <b-tab title="Red Bildirimi" title-link-class="disabled-tab">
         <div class="vx-row mt-2">
           <div class="vx-col w-full lg:w-1/12">
-            <vs-button
-              block
-              @click="backButton()"
-              color="dark"
-              class="w-full"
-              size="small"
-              icon-pack="feather"
-              icon="icon-arrow-left"
-            >
+            <vs-button block @click="backButton()" color="dark" class="w-full" size="small" icon-pack="feather"
+              icon="icon-arrow-left">
               Geri
             </vs-button>
           </div>
@@ -1412,41 +785,23 @@
       <b-tab title="Üretim Bildirimi" title-link-class="disabled-tab">
         <div class="vx-row mt-2">
           <div class="vx-col w-full lg:w-1/12">
-            <vs-button
-              block
-              @click="backButton()"
-              color="dark"
-              class="w-full"
-              size="small"
-              icon-pack="feather"
-              icon="icon-arrow-left"
-            >
+            <vs-button block @click="backButton()" color="dark" class="w-full" size="small" icon-pack="feather"
+              icon="icon-arrow-left">
               Geri
             </vs-button>
           </div>
         </div>
         <div class="vx-row mt-2" v-if="uretimMakine">
           <div class="vx-col w-full">
-            <uretim-Bildirimi
-              @some-event="backButton"
-              :makine="uretimMakine"
-              :mps="uretimMps"
-            />
+            <uretim-Bildirimi @some-event="backButton" :makine="uretimMakine" :mps="uretimMps" />
           </div>
         </div>
       </b-tab>
       <b-tab title="Etiket Bölme" title-link-class="disabled-tab">
         <div class="vx-row mt-2">
           <div class="vx-col w-full lg:w-1/12">
-            <vs-button
-              block
-              @click="backButton()"
-              color="dark"
-              class="w-full"
-              size="small"
-              icon-pack="feather"
-              icon="icon-arrow-left"
-            >
+            <vs-button block @click="backButton()" color="dark" class="w-full" size="small" icon-pack="feather"
+              icon="icon-arrow-left">
               Geri
             </vs-button>
           </div>
@@ -1460,129 +815,76 @@
       <b-tab title="Etiket" title-link-class="disabled-tab">
         <div class="vx-row mt-2">
           <div class="vx-col w-full lg:w-1/12">
-            <vs-button
-              block
-              @click="backButton()"
-              color="dark"
-              class="w-full"
-              size="small"
-              icon-pack="feather"
-              icon="icon-arrow-left"
-            >
+            <vs-button block @click="backButton()" color="dark" class="w-full" size="small" icon-pack="feather"
+              icon="icon-arrow-left">
               Geri
             </vs-button>
           </div>
         </div>
         <div class="vx-row mt-2" v-if="kucukEtiketTezgah">
           <div class="vx-col w-full">
-            <kucuk-etiket
-              @some-event="backButton"
-              :makine="kucukEtiketTezgah"
-              :mps="kucukEtiketMps"
-              :veri="kucukEtiketVeri"
-            />
+            <kucuk-etiket @some-event="backButton" :makine="kucukEtiketTezgah" :mps="kucukEtiketMps"
+              :veri="kucukEtiketVeri" />
           </div>
         </div>
       </b-tab>
       <b-tab title="Etiket Gor" title-link-class="disabled-tab">
         <div class="vx-row mt-2">
           <div class="vx-col w-full lg:w-1/12">
-            <vs-button
-              block
-              @click="backButton()"
-              color="dark"
-              class="w-full"
-              size="small"
-              icon-pack="feather"
-              icon="icon-arrow-left"
-            >
+            <vs-button block @click="backButton()" color="dark" class="w-full" size="small" icon-pack="feather"
+              icon="icon-arrow-left">
               Geri
             </vs-button>
           </div>
         </div>
         <div class="vx-row mt-2" v-if="etiketGoruntuleTezgah">
           <div class="vx-col w-full">
-            <etiket-goruntule
-              @some-event="backButton"
-              :makine="etiketGoruntuleTezgah"
-            />
+            <etiket-goruntule @some-event="backButton" :makine="etiketGoruntuleTezgah" />
           </div>
         </div>
       </b-tab>
       <b-tab title="Ürün Bul" title-link-class="disabled-tab">
         <div class="vx-row mt-2">
           <div class="vx-col w-full lg:w-1/12">
-            <vs-button
-              block
-              @click="backButton()"
-              color="dark"
-              class="w-full"
-              size="small"
-              icon-pack="feather"
-              icon="icon-arrow-left"
-            >
+            <vs-button block @click="backButton()" color="dark" class="w-full" size="small" icon-pack="feather"
+              icon="icon-arrow-left">
               Geri
             </vs-button>
           </div>
         </div>
         <div class="vx-row mt-2">
           <div class="vx-col w-full" v-if="urunBulTransferTezgah">
-            <urun-bul
-              @some-event="backButton"
-              :makine="urunBulTransferTezgah"
-              :veri="urunBulTransferSatirlar"
-            />
+            <urun-bul @some-event="backButton" :makine="urunBulTransferTezgah" :veri="urunBulTransferSatirlar" />
           </div>
         </div>
       </b-tab>
       <b-tab title="İs Emri" title-link-class="disabled-tab">
         <div class="vx-row mt-2">
           <div class="vx-col w-full lg:w-1/12">
-            <vs-button
-              block
-              @click="backButton()"
-              color="dark"
-              class="w-full"
-              size="small"
-              icon-pack="feather"
-              icon="icon-arrow-left"
-            >
+            <vs-button block @click="backButton()" color="dark" class="w-full" size="small" icon-pack="feather"
+              icon="icon-arrow-left">
               Geri
             </vs-button>
           </div>
         </div>
         <div class="vx-row mt-2">
           <div class="vx-col w-full" v-if="isEmriDetayMakine">
-            <is-emri-detay
-              @some-event="backButton"
-              :makine="isEmriDetayMakine"
-              :veri="isEmriDetayMps"
-            />
+            <is-emri-detay @some-event="backButton" :makine="isEmriDetayMakine" :veri="isEmriDetayMps" />
           </div>
         </div>
       </b-tab>
       <b-tab title="Sis. Etk." title-link-class="disabled-tab">
         <div class="vx-row mt-2">
           <div class="vx-col w-full lg:w-1/12">
-            <vs-button
-              block
-              @click="backButton()"
-              color="dark"
-              class="w-full"
-              size="small"
-              icon-pack="feather"
-              icon="icon-arrow-left"
-            >
+            <vs-button block @click="backButton()" color="dark" class="w-full" size="small" icon-pack="feather"
+              icon="icon-arrow-left">
               Geri
             </vs-button>
           </div>
         </div>
         <div class="vx-row mt-2">
           <div class="vx-col w-full" v-if="etiketYazdirmaMakine">
-            <etiket-yazdirma
-              @some-event="backButton"
-              :makine="etiketYazdirmaMakine"
-            />
+            <etiket-yazdirma @some-event="backButton" :makine="etiketYazdirmaMakine" />
           </div>
         </div>
       </b-tab>
@@ -1590,52 +892,31 @@
       <b-tab title="Otonom" title-link-class="disabled-tab">
         <div class="vx-row mt-2">
           <div class="vx-col w-full lg:w-1/12">
-            <vs-button
-              block
-              @click="backButton()"
-              color="dark"
-              class="w-full"
-              size="small"
-              icon-pack="feather"
-              icon="icon-arrow-left"
-            >
+            <vs-button block @click="backButton()" color="dark" class="w-full" size="small" icon-pack="feather"
+              icon="icon-arrow-left">
               Geri
             </vs-button>
           </div>
         </div>
         <div class="vx-row mt-2">
           <div class="vx-col w-full" v-if="otobakimMakine">
-            <otonom-bakim
-              @some-event="backButton"
-              :makine="otobakimMakine"
-              :veri="otobakimMps"
-              :degerler="otobakimBilgi" 
-            />
+            <otonom-bakim @some-event="backButton" :makine="otobakimMakine" :veri="otobakimMps"
+              :degerler="otobakimBilgi" />
           </div>
         </div>
       </b-tab>
       <b-tab title="Tashih" title-link-class="disabled-tab">
         <div class="vx-row mt-2">
           <div class="vx-col w-full lg:w-1/12">
-            <vs-button
-              block
-              @click="backButton()"
-              color="dark"
-              class="w-full"
-              size="small"
-              icon-pack="feather"
-              icon="icon-arrow-left"
-            >
+            <vs-button block @click="backButton()" color="dark" class="w-full" size="small" icon-pack="feather"
+              icon="icon-arrow-left">
               Geri
             </vs-button>
           </div>
         </div>
         <div class="vx-row mt-2" v-if="tahsisMakine">
           <div class="vx-col w-full">
-            <tahsis-ekrani
-              @some-event="backButton"
-              :makine="tahsisMakine" 
-            />
+            <tahsis-ekrani @some-event="backButton" :makine="tahsisMakine" />
           </div>
         </div>
       </b-tab>
@@ -1646,10 +927,7 @@
           <div class="vx-row">
             <div class="vx-col w-full">
               <small for="">Barkod Okut</small>
-              <vx-input-group
-                class="mb-base"
-                prependClasses="border border-solid border-grey border-r-0"
-              >
+              <vx-input-group class="mb-base" prependClasses="border border-solid border-grey border-r-0">
                 <template slot="prepend">
                   <div class="prepend-text" @click="malzemeListele()">
                     <a class="flex items-center text-sm">
@@ -1657,257 +935,147 @@
                     </a>
                   </div>
                 </template>
-                <vs-input
-                  placeholder="Barkod"
-                  v-model="malzemeForm.barcode"
-                  icon-no-border
-                  class="w-full"
-                  @keyup.enter="malzemeListele()"
-                />
+                <vs-input placeholder="Barkod" v-model="malzemeForm.barcode" icon-no-border class="w-full"
+                  @keyup.enter="malzemeListele()" />
               </vx-input-group>
             </div>
           </div>
           <div class="vx-row">
             <div class="vx-col w-full">
               <small for="">Malzeme Kod</small>
-              <vs-input
-                v-model="malzemeForm.malzKod"
-                style="color: red"
-                disabled
-                class="w-full"
-              ></vs-input>
+              <vs-input v-model="malzemeForm.malzKod" style="color: red" disabled class="w-full"></vs-input>
             </div>
           </div>
           <div class="vx-row">
             <div class="vx-col w-full">
               <small for="">Malzeme Ad</small>
-              <vs-input
-                v-model="malzemeForm.malzAd"
-                disabled
-                style="color: red"
-                class="w-full"
-              ></vs-input>
+              <vs-input v-model="malzemeForm.malzAd" disabled style="color: red" class="w-full"></vs-input>
             </div>
           </div>
           <div class="vx-row">
             <div class="vx-col w-full">
               <small for="">Seri No</small>
-              <vs-input
-                v-model="malzemeForm.seriNo"
-                disabled
-                class="w-full"
-                style="color: red"
-              ></vs-input>
+              <vs-input v-model="malzemeForm.seriNo" disabled class="w-full" style="color: red"></vs-input>
             </div>
           </div>
           <div class="vx-row">
             <div class="vx-col w-full">
               <small for="">Lot No</small>
-              <vs-input
-                v-model="malzemeForm.lotNo"
-                disabled
-                class="w-full"
-                style="color: red"
-              ></vs-input>
+              <vs-input v-model="malzemeForm.lotNo" disabled class="w-full" style="color: red"></vs-input>
             </div>
           </div>
           <div class="vx-row">
             <div class="vx-col w-full">
               <small for="">Aşama Kod</small>
-              <vs-input
-                v-model="malzemeForm.asamaKod"
-                disabled
-                style="color: red"
-                class="w-full"
-              ></vs-input>
+              <vs-input v-model="malzemeForm.asamaKod" disabled style="color: red" class="w-full"></vs-input>
             </div>
           </div>
           <div class="vx-row">
             <div class="vx-col w-full">
               <small for="">Miktar</small>
-              <vs-input
-                v-model="malzemeForm.miktar"
-                disabled
-                type="number"
-                class="w-full"
-              ></vs-input>
+              <vs-input v-model="malzemeForm.miktar" disabled type="number" class="w-full"></vs-input>
             </div>
           </div>
         </div>
         <div class="vx-col w-full lg:w-1/12"></div>
         <div class="vx-col w-full lg:w-4/12">
-          <vs-button
-            style="height: 60px"
-            color="success"
-            class="w-full"
-            @click="malzemeTransferSend()"
-            >Malzeme Transfer Et
+          <vs-button style="height: 60px" color="success" class="w-full" @click="malzemeTransferSend()">Malzeme Transfer
+            Et
           </vs-button>
         </div>
       </div>
     </vs-popup>
-    <vs-popup
-      class="fullscreen"
-      title="Diğer Butonlar"
-      :active.sync="digerPopup"
-    >
+    <vs-popup class="fullscreen" title="Diğer Butonlar" :active.sync="digerPopup">
       <div class="vx-row mt-2 mb-6">
         <div class="vx-col w-full lg:w-2/12">
-          <vs-button
-            style="height: 60px"
-            color="danger"
-            class="w-full"
-            @click="malzemeTransfer()"
-            >Malzeme Transfer
+          <vs-button style="height: 60px" color="danger" class="w-full" @click="malzemeTransfer()">Malzeme Transfer
           </vs-button>
         </div>
         <div class="vx-col w-full lg:w-2/12">
-          <vs-button
-            style="height: 60px"
-            color="danger"
-            class="w-full"
-            @click="urunAgaciGetir()"
-            >Ürün Ağacı Gör
+          <vs-button style="height: 60px" color="danger" class="w-full" @click="urunAgaciGetir()">Ürün Ağacı Gör
           </vs-button>
         </div>
         <div class="vx-col w-full lg:w-2/12">
-          <vs-button
-            style="height: 60px"
-            color="danger"
-            class="w-full"
-            @click="plakaBolmeMethod()"
-            >Plaka Bölme
+          <vs-button style="height: 60px" color="danger" class="w-full" @click="plakaBolmeMethod()">Plaka Bölme
           </vs-button>
         </div>
         <div class="vx-col w-full lg:w-2/12">
-          <vs-button
-            style="height: 60px"
-            color="danger"
-            class="w-full"
-            @click="redBildirimMethod()"
-            >Red Bildirimi Dep. Depoya Transfer
+          <vs-button style="height: 60px" color="danger" class="w-full" @click="redBildirimMethod()">Red Bildirimi Dep.
+            Depoya Transfer
           </vs-button>
         </div>
         <div class="vx-col w-full lg:w-2/12">
-          <vs-button
-            style="height: 60px"
-            color="danger"
-            class="w-full"
-            @click="etiketBolmeMethod()"
-            >Etiket Bölme
+          <vs-button style="height: 60px" color="danger" class="w-full" @click="etiketBolmeMethod()">Etiket Bölme
           </vs-button>
         </div>
         <div class="vx-col w-full lg:w-2/12">
-          <vs-button
-            style="height: 60px"
-            color="danger"
-            class="w-full"
-            @click="kucukEtiketYazdir()"
-            >Küçük Etiket Yazdır
+          <vs-button style="height: 60px" color="danger" class="w-full" @click="kucukEtiketYazdir()">Küçük Etiket Yazdır
           </vs-button>
         </div>
       </div>
       <div class="vx-row mt-2 mb-6">
         <div class="vx-col w-full lg:w-2/12">
-          <vs-button
-            style="height: 60px"
-            color="dark"
-            class="w-full"
-            @click="kaliteRapor()"
-          >
+          <vs-button style="height: 60px" color="dark" class="w-full" @click="kaliteRapor()">
             Kalite Rapor
           </vs-button>
         </div>
         <div class="vx-col w-full lg:w-2/12">
-          <vs-button
-            style="height: 60px"
-            color="dark"
-            class="w-full"
-            @click="urunBulTransfer()"
-          >
+          <vs-button style="height: 60px" color="dark" class="w-full" @click="urunBulTransfer()">
             Ürün Bul Transfer Et
           </vs-button>
         </div>
         <div class="vx-col w-full lg:w-2/12">
-          <vs-button
-            style="height: 60px"
-            color="dark"
-            class="w-full"
-            @click="etiketYazdirmaSayfasi()"
-          >
+          <vs-button style="height: 60px" color="dark" class="w-full" @click="etiketYazdirmaSayfasi()">
             Sistem Etiket Yazdırma
           </vs-button>
         </div>
         <div class="vx-col w-full lg:w-2/12">
-          <vs-button
-            style="height: 60px"
-            color="dark"
-            class="w-full"
-            @click="tahsisMethod()"
-          >
+          <vs-button style="height: 60px" color="dark" class="w-full" @click="tahsisMethod()">
             Tashih
           </vs-button>
         </div>
         <div class="vx-col w-full lg:w-2/12">
-          <vs-button
-            style="height: 60px"
-            color="dark"
-            class="w-full"
-            @click="extruderYanFireBildirMethod()"
-          >
+          <vs-button style="height: 60px" color="dark" class="w-full" @click="extruderYanFireBildirMethod()">
             Extrüder Yan Fire Bildir
           </vs-button>
         </div>
+        <div class="vx-col w-full lg:w-2/12">
+          <vs-button style="height: 60px" color="dark" class="w-full" @click="fireGirisMethod()">
+            Kenar Fire Giriş
+          </vs-button>
+        </div>
+      </div>
+      <div class="vx-row mt-2 mb-6">
+        <div class="vx-col w-full lg:w-2/12">
+          <vs-button style="height: 60px" color="danger" class="w-full" @click="extruderHammaddeGirisiMethod()">Extrüder
+            Hammadde Giriş
+          </vs-button>
+        </div>
+
       </div>
     </vs-popup>
 
-    <vs-popup
-      class="holamundo"
-      title="Extrüder Yan Fire Bildir"
-      :active.sync="extruderYanFireBildirPopup"
-    >
+    <vs-popup class="holamundo" title="Extrüder Yan Fire Bildir" :active.sync="extruderYanFireBildirPopup">
       <div class="vx-row mt-2 mb-2">
         <div class="vx-col w-full lg:w-4/12">
-          <vs-input
-            class="w-full"
-            label="Tezgah"
-            v-model="extruderSendModel.TEZGAH"
-            disabled
-          />
+          <vs-input class="w-full" label="Tezgah" v-model="extruderSendModel.TEZGAH" disabled />
         </div>
         <div class="vx-col w-full lg:w-4/12">
-          <vs-input
-            class="w-full"
-            label="MPS No"
-            v-model="extruderSendModel.MPSNO"
-            disabled
-          />
+          <vs-input class="w-full" label="MPS No" v-model="extruderSendModel.MPSNO" disabled />
         </div>
         <div class="vx-col w-full lg:w-4/12">
-          <vs-input
-            class="w-full"
-            label="Kod"
-            v-model="extruderSendModel.KOD"
-            disabled
-          />
+          <vs-input class="w-full" label="Kod" v-model="extruderSendModel.KOD" disabled />
         </div>
       </div>
       <div class="vx-row mt-2 mb-2">
         <div class="vx-col w-full lg:w-12/12">
-          <vs-input
-            class="w-full"
-            type="number"
-            label="Yan Fire Miktar"
-            v-model.number="extruderSendModel.YANFIREMIKTAR"
-          />
+          <vs-input class="w-full" type="number" label="Yan Fire Miktar"
+            v-model.number="extruderSendModel.YANFIREMIKTAR" />
         </div>
       </div>
       <div class="vx-row mt-4 mb-2">
         <div class="vx-col w-full lg:w-12/12 text-right">
-          <vs-button
-            color="success"
-            @click="extruderYanFireKaydet()"
-          >
+          <vs-button color="success" @click="extruderYanFireKaydet()">
             Kaydet
           </vs-button>
         </div>
@@ -1920,16 +1088,8 @@
         <div class="vx-col w-full lg:w-6/12">
           <small>Operator</small>
 
-          <v-select
-            class="w-full"
-            label="KOD"
-            :filterable="false"
-            :options="kontrolEdenler"
-            v-model="operatorSecim"
-            :reduce="(item) => item.KOD"
-            :getOptionLabel="(kontrolEdenler) => kontrolEdenler.KOD"
-            @search="onSearch"
-          >
+          <v-select class="w-full" label="KOD" :filterable="false" :options="kontrolEdenler" v-model="operatorSecim"
+            :reduce="(item) => item.KOD" :getOptionLabel="(kontrolEdenler) => kontrolEdenler.KOD" @search="onSearch">
             <template slot="no-options">Ara..</template>
 
             <template slot="option" slot-scope="option">
@@ -1944,12 +1104,7 @@
           </v-select>
         </div>
         <div class="vx-col w-full lg:w-4/12 mt-4">
-          <vs-button
-            style="height: 40px"
-            color="dark"
-            class="w-full"
-            @click="operatorOnay()"
-          >
+          <vs-button style="height: 40px" color="dark" class="w-full" @click="operatorOnay()">
             Operator Seç
           </vs-button>
         </div>
@@ -1964,14 +1119,136 @@
       </div>
       <div class="vx-row mt-2 mb-6">
         <div class="vx-col w-full mt-4">
-          <vs-button
-            style="height: 40px"
-            color="dark"
-            class="w-full"
-            @click="() => (ikazPopup = false)"
-          >
+          <vs-button style="height: 40px" color="dark" class="w-full" @click="() => (ikazPopup = false)">
             Kapat
           </vs-button>
+        </div>
+      </div>
+    </vs-popup>
+
+    <vs-popup title="Kenar Fire Giriş" :active.sync="fireGirisPopup">
+      <div class="vx-row mt-2 mb-6">
+        <div class="vx-col w-full lg:w-4/12"> </div>
+        <div class="vx-col w-full lg:w-4/12">
+          <vs-input class="w-full" label="Plaka Kod" v-model="fireGirisModel.PLAKAKOD" disabled />
+        </div>
+      </div>
+      <div class="vx-row mt-2 mb-6">
+        <div class="vx-col w-full lg:w-4/12"> </div>
+        <div class="vx-col w-full lg:w-4/12">
+          <vs-input class="w-full" label="Plaka Ad" v-model="fireGirisModel.PLAKAAD" disabled />
+        </div>
+      </div>
+      <div class="vx-row mt-2 mb-6">
+        <div class="vx-col w-full lg:w-4/12"> </div>
+        <div class="vx-col w-full lg:w-4/12">
+          <vs-input class="w-full" label="Mps No" v-model="fireGirisModel.MPSNO" disabled />
+        </div>
+      </div>
+      <div class="vx-row mt-2 mb-6">
+        <div class="vx-col w-full lg:w-4/12"> </div>
+        <div class="vx-col w-full lg:w-4/12">
+          <vs-input class="w-full" type="number" label="Kenar Fire Miktar (mm)"
+            v-model="fireGirisModel.KENARFIREUZUNLUGU" />
+        </div>
+      </div>
+      <div class="vx-row mt-2 mb-6">
+        <div class="vx-col w-full lg:w-4/12"> </div>
+        <div class="vx-col w-full lg:w-4/12">
+          <vs-input class="w-full" type="number" label="Giyotin Olcusu (mm)" v-model="fireGirisModel.GIYOTINOLCUSU" />
+        </div>
+      </div>
+      <div class="vx-row mt-2 mb-6">
+        <div class="vx-col w-full lg:w-4/12"> </div>
+        <div class="vx-col w-full lg:w-4/12">
+          <vs-input class="w-full" type="number" label="Bıçak Sayısı" v-model="fireGirisModel.BICAKSAYISI" />
+        </div>
+      </div>
+      <div class="vx-row mt-5 mb-6">
+        <div class="vx-col w-full lg:w-6/12"> </div>
+        <div class="vx-col w-full lg:w-2/12">
+          <vs-button class="w-full" color="success" @click="fireGirisKaydet()">
+            Kaydet</vs-button>
+        </div>
+      </div>
+    </vs-popup>
+    <vs-popup title="Extrüder Hammadde Giriş" :active.sync="extruderHammaddeGirisiPopup"
+      style="z-index: 100 !important">
+      <div class="vx-row mt-2 mb-6">
+        <div class="vx-col w-full lg:w-4/12">
+          <vs-input class="w-full" label="Plaka Kod" v-model="extruderHammaddeGirisiModel.PLAKAKOD" disabled />
+        </div>
+        <div class="vx-col w-full lg:w-4/12">
+          <vs-input class="w-full" label="Plaka Ad" v-model="extruderHammaddeGirisiModel.PLAKAAD" disabled />
+        </div>
+        <div class="vx-col w-full lg:w-4/12">
+          <vs-input class="w-full" label="Mps No" v-model="extruderHammaddeGirisiModel.MPSNO" disabled />
+        </div>
+      </div>
+      <div class="vx-row mt-2 mb-6">
+        <div class="vx-col w-full lg:w-4/12">
+          <label>Hammadde Seç</label>
+          <v-select class="w-full" label="KOD" :filterable="false" :options="extruderHammaddeList"
+            v-model="extruderHammaddeSecim" :reduce="(item) => item"
+            :getOptionLabel="(extruderHammaddeList) => extruderHammaddeList.KOD" @search="extOnSearch">
+            <template slot="no-options">Ara..</template>
+
+            <template slot="option" slot-scope="option">
+              <div class="d-center">{{ option.KOD }} - {{ option.AD }}</div>
+            </template>
+
+            <template slot="selected-option" slot-scope="option">
+              <div class="selected d-center">
+                {{ option.KOD }} - {{ option.AD }}
+              </div>
+            </template>
+          </v-select>
+
+        </div>
+        <div class="vx-col w-full lg:w-4/12">
+          <vs-input class="w-full" type="number" label="Oran" v-model="extruderHammaddeOran" />
+        </div>
+        <div class="vx-col w-full lg:w-4/12 mt-4">
+          <vs-button class="w-full mt-4" color="success" @click="extruderHammaddeEkle()">
+            Ekle</vs-button>
+        </div>
+      </div>
+      <div class="vx-row mt-2 mb-6">
+        <div class="vx-col w-full ">
+          <DxDataGrid :data-source="extruderHammaddeSource" :show-borders="true" :remote-operations="false"
+            :column-min-width="50" :show-row-lines="true" :word-wrap-enabled="false" :row-alternation-enabled="false"
+            :allow-column-reordering="false" :allow-column-resizing="false" :column-auto-width="true"
+            column-resizing-mode="widget" height="30vh" z-index="1000 !important">
+            <DxEditing :allow-updating="false" :allow-adding="false" mode="cell" :allow-deleting="true"
+              :use-icons="true" />
+
+            <DxPaging :enabled="false" />
+
+            <DxExport :enabled="false" :allow-export-selected-data="false" />
+            <DxColumnFixing :enabled="true" />
+            <DxColumnChooser :enabled="false" />
+            <DxGroupPanel :visible="false" />
+            <DxHeaderFilter :visible="false" />
+            <DxFilterRow :visible="false" />
+            <DxFilterPanel :visible="false" />
+            <DxGrouping :auto-expand-all="false" />
+
+            <DxColumn data-field="KOD" caption="Kod" :allow-editing="false" :visible="true" />
+            <DxColumn data-field="AD" caption="Ad" :allow-editing="false" :visible="true" />
+
+            <DxColumn :width="220" data-field="ORAN" caption="Oran" data-type="number" :allow-editing="false"
+              :visible="true" />
+            <DxSummary>
+              <DxTotalItem column="ORAN" summary-type="sum" value-format="#,##0" display-format="Toplam: {0}" />
+            </DxSummary>
+          </DxDataGrid>
+        </div>
+      </div>
+      <div class="vx-row mt-2 mb-6">
+        <div class="vx-col w-full lg:w-10/12"> </div>
+        <div class="vx-col w-full lg:w-2/12">
+          <vs-button class="w-full" color="success" @click="extruderHammaddeKaydet()">
+            Kaydet</vs-button>
         </div>
       </div>
     </vs-popup>
@@ -2006,7 +1283,7 @@ import {
   DxRequiredRule,
   DxEmailRule,
   DxPatternRule,
-  DxAsyncRule,
+  DxAsyncRule, DxSummary, DxTotalItem
 } from "devextreme-vue/data-grid";
 import moment from "moment";
 import notify from "devextreme/ui/notify";
@@ -2084,6 +1361,8 @@ export default {
     DxButton,
     notify,
     moment,
+    DxSummary,
+    DxTotalItem,
   },
   data() {
     return {
@@ -2249,9 +1528,9 @@ export default {
       //
       otobakimMakine: null,
       otobakimMps: null,
-      otobakimBilgi: null, 
+      otobakimBilgi: null,
       //
-      tahsisMakine: null, 
+      tahsisMakine: null,
 
       // 
       extruderYanFireBildirPopup: false,
@@ -2260,7 +1539,35 @@ export default {
         MPSNO: "",
         KOD: "",
         YANFIREMIKTAR: 0,
-      }
+      },
+      ///
+      fireGirisPopup: false,
+      fireGirisModel: {
+        PLAKAKOD: "",
+        PLAKAAD: "",
+        MPSNO: "",
+        GIYOTINOLCUSU: 0,
+        BICAKSAYISI: 0,
+        KENARFIREUZUNLUGU: 0,
+      },
+
+      // Extrüder Hammadde Giriş
+      extruderHammaddeGirisiPopup: false,
+      extruderHammaddeGirisiModel: {
+        PLAKAKOD: "",
+        PLAKAAD: "",
+        MPSNO: "",
+      },
+
+      extruderHammaddeSecim: null,
+      extruderHammaddeList: [],
+      extruderHammaddeOran: 0,
+
+      extruderHammaddeSource: new DataSource({
+        store: new ArrayStore({
+          data: null,
+        }),
+      }),
     };
   },
   created() {
@@ -2268,6 +1575,462 @@ export default {
     this.user = JSON.parse(localStorage.getItem("UserData"));
   },
   methods: {
+    // Extrüder Yan Fire Bildir
+    async extruderHammaddeGirisiMethod() {
+      this.digerPopup = false;
+      if (this.requestModel.TEZGAHKOD == null || this.requestModel.TEZGAHKOD == undefined || this.requestModel.TEZGAHKOD == "") {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Tezgah Kodu Boş Olamaz..!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+      if (!this.requestModel.TEZGAHKOD.startsWith("EXT")) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Sadece Extrüder Tezgahlarında Kullanılabilir..!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+
+
+      var satirlar = this.dataSource.store()._array;
+      if (satirlar.length > 0) {
+        this.extruderHammaddeGirisiModel.PLAKAKOD = satirlar[0].KOD;
+        this.extruderHammaddeGirisiModel.PLAKAAD = satirlar[0].AD;
+        this.extruderHammaddeGirisiModel.MPSNO = satirlar[0].EVRAKNO;
+
+        this.extruderHammaddeSecim = null;
+
+        this.extruderHammaddeGirisiPopup = true;
+        this.extruderHammaddeSource = new DataSource({
+          store: new ArrayStore({
+            data: null,
+          }),
+        });
+        this.extruderHammaddeOran = 0;
+
+        this.$vs.loading();
+        this.kriterler1 = {
+          metin1: this.extruderHammaddeGirisiModel.MPSNO,
+          queryKey: "Uts2HmKodGetir",
+        };
+        this.$http
+          .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+          .then(async (response) => {
+            this.$vs.loading.close();
+            if (response.status == 200) {
+              var yeniList = JSON.parse(response.data.data.dataJson);
+              if (yeniList.length > 0) {
+                this.extruderHammaddeSource = new DataSource({
+                  store: new ArrayStore({
+                    data: yeniList,
+                  }),
+                });
+              }
+            }
+
+          })
+          .catch((error) => {
+            this.$vs.loading.close();
+            this.$vs.notify({
+              title: "Hata",
+              text: error.response.data,
+              color: "danger",
+              position: "top-center",
+            });
+          });
+
+      } else {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Mps Boş Olamaz..!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+    },
+    async extruderHammaddeEkle() {
+      if (this.extruderHammaddeOran == null || this.extruderHammaddeOran == undefined || this.extruderHammaddeOran == 0) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Oran Boş Olamaz..!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+      if (this.extruderHammaddeOran > 100) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Oran 100'den büyük olamaz..!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+      if (this.extruderHammaddeSecim == null || this.extruderHammaddeSecim == undefined || this.extruderHammaddeSecim == 0) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Hammadde Seçimi Boş Olamaz..!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+      this.extruderHammaddeSource.store().insert({
+        KOD: this.extruderHammaddeSecim.KOD,
+        AD: this.extruderHammaddeSecim.AD,
+        ORAN: this.extruderHammaddeOran,
+      });
+      this.extruderHammaddeSource.reload();
+      this.extruderHammaddeOran = 0;
+      this.extruderHammaddeSecim = null;
+    },
+    async extruderHammaddeKaydet() {
+      this.extruderHammaddeOran = 0;
+      this.extruderHammaddeSecim = null;
+      var satirlar = this.extruderHammaddeSource.store()._array;
+      var deger = 0;
+
+      for (var i = 0; i < satirlar.length; i++) {
+        deger += Number(satirlar[i].ORAN) || 0;
+      }
+      if (deger !== 100) {
+        this.$vs.notify({
+          color: "danger",
+          title: "Uyarı",
+          text: "Oranların Toplamı 100 olmalıdır..!",
+          position: "top-center",
+        });
+        return;
+      }
+
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: `Hammadde Değişikliği Kaydet`,
+        text:
+          "Hammadde Değişikliği Kaydetmek İstediğinize Emin Misiniz ?",
+        acceptText: "Evet",
+        cancelText: "Hayır",
+        accept: async () => {
+
+          // Kaydet işlemi ptesi..
+          this.$vs.loading();
+
+          // Makro name Uts2MpsHmDuzelt
+          var reqList = [];
+          for (var i = 0; i < satirlar.length; i++) {
+            reqList.push({
+              KOD: satirlar[i].KOD,
+              ORAN: satirlar[i].ORAN,
+            });
+          }
+          var jsonmodel = {
+            EVRAKNO: this.extruderHammaddeGirisiModel.MPSNO,
+            JSONMODEL: JSON.stringify({ HmList: reqList }),
+          }
+          var jsonconvert = JSON.stringify(jsonmodel);
+
+          var request = {
+            FunctionName: "d7kRun",
+            MacroName: "D7KSUP007",
+            JsonParams: jsonconvert,
+            MacroKey: "Uts2MpsHmDuzelt",
+          };
+          await this.$http
+            .post("Com/RunMacroWithAuth", request)
+            .then(async (response0) => {
+              this.$vs.loading.close();
+              var response = JSON.parse(response0.data.data);
+              if (response.result == true) {
+                this.$vs.notify({
+                  title: "Başarılı",
+                  text: "İşlem Başarılı",
+                  color: "success",
+                  position: "top-center",
+                });
+                this.extruderHammaddeGirisiPopup = false;
+              } else {
+                this.$vs.loading.close();
+                this.$vs.notify({
+                  title: "Hata",
+                  text:
+                    "İşlem Hatalı Lütfen Tekrar Deneyiniz !!" +
+                    response.message,
+                  color: "danger",
+                  position: "top-center",
+                  time: 6000,
+                });
+                return;
+              }
+            })
+            .catch((response) => {
+              this.$vs.loading.close();
+              this.$vs.notify({
+                title: "Hata",
+                text:
+                  "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
+                color: "danger",
+                position: "top-center",
+              });
+            });
+
+
+
+        }
+      });
+    },
+    extOnSearch(search, loading) {
+      if (search.length >= 4) {
+        loading(true);
+        this.extSearch(loading, search);
+      }
+    },
+    extSearch(loading, search) {
+      this.kriterler1 = {
+        metin1: search.toUpperCase(),
+        queryKey: "Uts2HmKodBul",
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((res) => {
+          this.extruderHammaddeList = JSON.parse(res.data.data.dataJson);
+          loading(false);
+        });
+    },
+    async extruderHammaddeKontrol() {
+      //UtsHmBildirimKontrol
+      return new Promise(async (resolve) => {
+        if (this.requestModel.TEZGAHKOD.startsWith("EXT")) {
+          var satirlar = this.dataSource.store()._array;
+          if (satirlar.length > 0) {
+            this.extruderHammaddeGirisiModel.MPSNO = satirlar[0].EVRAKNO;
+            this.$vs.loading();
+            this.kriterler1 = {
+              metin1: this.extruderHammaddeGirisiModel.MPSNO,
+              queryKey: "UtsHmBildirimKontrol",
+            };
+            this.$http
+              .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+              .then(async (response) => {
+                this.$vs.loading.close();
+                if (response.status == 200) {
+                  var satirlar = JSON.parse(response.data.data.dataJson);
+                  if (satirlar.length > 0) {
+                    var satir = satirlar[0];
+
+                    if (satir != null) {
+                      if (satir.SONUC == 1) {
+                        resolve(true);
+                      } else if (satir.SONUC == 0) {
+                        resolve(false);
+                      }
+                    }
+                  }
+                }
+
+              })
+              .catch((error) => {
+                this.$vs.loading.close();
+                this.$vs.notify({
+                  title: "Hata",
+                  text: error.response.data,
+                  color: "danger",
+                  position: "top-center",
+                });
+              });
+
+          } else {
+            this.$vs.notify({
+              title: "Uyarı",
+              text: "Mps Boş Olamaz..!",
+              color: "danger",
+              position: "top-center",
+            });
+            resolve(false);
+          }
+        } else {
+          resolve(true);
+        }
+      });
+
+    },
+
+    // Kenar Fire Giriş
+    async fireGirisMethod() {
+      this.digerPopup = false;
+      if (this.requestModel.TEZGAHKOD == null || this.requestModel.TEZGAHKOD == undefined || this.requestModel.TEZGAHKOD == "") {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Tezgah Kodu Boş Olamaz..!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+      if (!this.requestModel.TEZGAHKOD.startsWith("EXT")) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Sadece Extrüder Tezgahlarında Kullanılabilir..!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+
+      var satirlar = this.dataSource.store()._array;
+      if (satirlar.length > 0) {
+        this.fireGirisModel.PLAKAKOD = satirlar[0].KOD;
+        this.fireGirisModel.PLAKAAD = satirlar[0].AD;
+        this.fireGirisModel.MPSNO = satirlar[0].EVRAKNO;
+        this.fireGirisModel.GIYOTINOLCUSU = null;
+        this.fireGirisModel.BICAKSAYISI = null;
+        this.fireGirisModel.KENARFIREUZUNLUGU = null;
+        this.fireGirisPopup = true;
+      } else {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Mps Boş Olamaz..!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+    },
+    async fireGirisKaydet() {
+
+      if (this.fireGirisModel.GIYOTINOLCUSU == null || this.fireGirisModel.GIYOTINOLCUSU == undefined || this.fireGirisModel.GIYOTINOLCUSU == "") {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Giyotin Olcusu Boş Olamaz..!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+      if (this.fireGirisModel.BICAKSAYISI == null || this.fireGirisModel.BICAKSAYISI == undefined || this.fireGirisModel.BICAKSAYISI == "") {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Bıçak Sayısı Boş Olamaz..!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+      if (this.fireGirisModel.KENARFIREUZUNLUGU == null || this.fireGirisModel.KENARFIREUZUNLUGU == undefined || this.fireGirisModel.KENARFIREUZUNLUGU == "") {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Kenar Fire Uzunluğu Boş Olamaz..!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+
+
+      this.$vs.loading();
+      this.kriterler1 = {
+        metin1: this.fireGirisModel.MPSNO,
+        metin2: this.fireGirisModel.GIYOTINOLCUSU.toString(),
+        metin3: this.fireGirisModel.BICAKSAYISI.toString(),
+        metin4: this.fireGirisModel.KENARFIREUZUNLUGU.toString(),
+        queryKey: "Uts2KenarFireKaydet",
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(async (response) => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            this.$vs.notify({
+              title: "Bilgi",
+              text: "Kenar fire kaydedildi.",
+              color: "primary",
+              position: "top-center",
+            });
+            this.fireGirisPopup = false;
+          } else {
+            this.$vs.notify({
+              title: "Hata",
+              text: response.data.message,
+              color: "danger",
+              position: "top-center",
+            });
+          }
+          this.fireGirisPopup = false;
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
+          });
+        });
+    },
+    async fireGirisKontrol() {
+      return new Promise(async (resolve) => {
+        if (this.requestModel.TEZGAHKOD.startsWith("EXT")) {
+          var satirlar = this.dataSource.store()._array;
+          if (satirlar.length > 0) {
+            this.fireGirisModel.MPSNO = satirlar[0].EVRAKNO;
+            this.$vs.loading();
+            this.kriterler1 = {
+              metin1: this.fireGirisModel.MPSNO,
+              queryKey: "UtsKenarFireKontrol",
+            };
+            this.$http
+              .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+              .then(async (response) => {
+                this.$vs.loading.close();
+                if (response.status == 200) {
+                  var satirlar = JSON.parse(response.data.data.dataJson);
+                  if (satirlar.length > 0) {
+                    var satir = satirlar[0];
+                    console.log(satir);
+                    if (satir != null) {
+                      if (satir.SONUC == 1) {
+                        resolve(true);
+                      } else if (satir.SONUC == 0) {
+                        resolve(false);
+                      }
+                    }
+                  }
+                }
+
+              })
+              .catch((error) => {
+                this.$vs.loading.close();
+                this.$vs.notify({
+                  title: "Hata",
+                  text: error.response.data,
+                  color: "danger",
+                  position: "top-center",
+                });
+              });
+
+          } else {
+            this.$vs.notify({
+              title: "Uyarı",
+              text: "Mps Boş Olamaz..!",
+              color: "danger",
+              position: "top-center",
+            });
+            resolve(false);
+          }
+        } else {
+          resolve(true);
+        }
+      });
+    },
+    //
     async extruderYanFireBildirMethod() {
       const tezgahKod = (this.requestModel.TEZGAHKOD || "").toUpperCase();
 
@@ -2342,7 +2105,7 @@ export default {
         const response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
           this.kriterler1
-        ); 
+        );
         this.$vs.notify({
           title: "Bilgi",
           text: "Extrüder yan fire bildirimi gönderildi.",
@@ -2424,7 +2187,7 @@ export default {
         });
     },
     async tahsisMethod() {
-      this.tahsisMakine = this.requestModel; 
+      this.tahsisMakine = this.requestModel;
       this.activeTabIndex = 15;
       this.digerPopup = false;
     },
@@ -3189,6 +2952,32 @@ export default {
 
       var otoKontrol = await this.otoKontrolMethod();
 
+      var fireGirisVarmi = await this.fireGirisKontrol();
+      if (!fireGirisVarmi) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Kenar Fire Bilgisi Bulunamadı..!",
+          color: "warning",
+          position: "top-center",
+          time: 4000,
+        });
+        this.fireGirisMethod();
+        return;
+      }
+
+      var extruderHammaddeKontrol = await this.extruderHammaddeKontrol();
+      if (!extruderHammaddeKontrol) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Hammadde Bilgisi Bulunamadı..!",
+          color: "warning",
+          position: "top-center",
+          time: 4000,
+        });
+        this.extruderHammaddeGirisiMethod();
+        return;
+      }
+
       // Eğer otonom kontrol başarısız ise (otBakimKnt == 0), işlemi durdur
 
       if (!otoKontrol) {
@@ -3268,7 +3057,7 @@ export default {
                   this.activeTabIndex = 14;
                   this.otobakimMakine = this.requestModel;
                   this.otobakimMps = satir;
-                  this.otobakimBilgi = satir.degerler; 
+                  this.otobakimBilgi = satir.degerler;
                   resolve(false); // Bakım gerekli, false döndür
                 } else if (satir.otBakimKnt == 1) {
                   resolve(true); // Kontrol başarılı, true döndür
@@ -3883,9 +3672,9 @@ export default {
 
       this.otobakimMakine = null;
       this.otobakimMps = null;
-      this.otobakimBilgi = null; 
+      this.otobakimBilgi = null;
 
-      this.tahsisMakine = null;  
+      this.tahsisMakine = null;
 
       this.barcodeCode = this.requestModel.TEZGAHKOD;
       await this.listele();
@@ -4526,7 +4315,7 @@ export default {
     // Barkod Listeleme ve alt kısımdakiler sorgu istekleri
     async listele() {
       try {
-        if(this.barcodeCode==null || this.barcodeCode=="") {           
+        if (this.barcodeCode == null || this.barcodeCode == "") {
           return;
         }
         this.$vs.loading();
