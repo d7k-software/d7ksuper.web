@@ -2,23 +2,56 @@
   <div class="hello">
     <div class="vx-row w-full">
       <div class="vx-col w-full lg:w-8/12" style="float: right"></div>
-      <div class="vx-col w-full lg:w-3/12">
+
+      <div class="vx-col w-full lg:w-3/12 flex items-end">
+        <vx-tooltip text="Sayım Oluştur">
+          <vs-button
+            icon-pack="feather"
+            icon="icon-edit"
+            size="medium"
+            color="primary"
+            type="filled"
+            @click="sayimOlusturPopupAc()"
+            class="mr-2 mb-1"
+          ></vs-button>
+        </vx-tooltip>
+        <vx-tooltip :text="sayimStatus ? 'Sayımı Durdur' : 'Sayımı Başlat'">
+          <vs-button
+            icon-pack="feather"
+            :icon="sayimStatus ? 'icon-stop-circle' : 'icon-play-circle'"
+            size="medium"
+            :color="sayimStatus ? 'danger' : 'success'"
+            type="filled"
+            @click="sayimStatuDegistir()"
+            class="mr-2 mb-1"
+          >
+          </vs-button>
+        </vx-tooltip>
         <vs-select
           autocomplete
-          class="selectExample"
+          class="selectExample w-full"
           label="Sayım"
           v-model="selectedSayim"
           width="100%"
+          @input="sayimSecildi"
         >
           <vs-select-item
-            :key="index"
+            v-for="item in sayimlar"
+            :key="item.ID"
             :value="item.ID"
-            :text="item.ID.trim() + ' - ' + item.AD.trim()"
-            v-for="(item, index) in sayimlar"
+            :text="
+              item.ID.trim() +
+              ' - ' +
+              item.AD.trim() +
+              ' (' +
+              (item.Baslamis == 1 ? 'Başlamış 🟢' : 'Başlamamış 🔴') +
+              ')'
+            "
           />
         </vs-select>
       </div>
-      <div class="vx-col w-full lg:w-1/12" style="float: right; margin-top: 19px">
+
+      <div class="vx-col w-full lg:w-1/12 flex items-end">
         <vs-button class="w-full" @click="listele()">LİSTELE</vs-button>
       </div>
     </div>
@@ -53,28 +86,73 @@
           <DxFilterPanel :visible="true" />
           <DxGrouping :auto-expand-all="true" />
           <DxExport :enabled="true" :allow-export-selected-data="true" />
-          <DxEditing :allow-updating="false" :allow-adding="false" :allow-deleting="false" />
+          <DxEditing
+            :allow-updating="false"
+            :allow-adding="false"
+            :allow-deleting="false"
+          />
           <DxColumn data-field="SAYAN" caption="Sayan" :allow-editing="false" />
 
-          <DxColumn :width="130" data-field="EVRAKNO" caption="Evrak No" :allow-editing="false" />
+          <DxColumn
+            :width="130"
+            data-field="EVRAKNO"
+            caption="Evrak No"
+            :allow-editing="false"
+          />
           <DxColumn data-field="DEPO" caption="Depo" :allow-editing="false" />
-          <DxColumn data-field="KOD" caption="Stok Kod" :allow-editing="false" />
+          <DxColumn
+            data-field="KOD"
+            caption="Stok Kod"
+            :allow-editing="false"
+          />
           <DxColumn data-field="AD" caption="Stok Ad" :allow-editing="false" />
-          <DxColumn data-field="LOTNUMBER" caption="Lot No" :allow-editing="false" />
-          <DxColumn data-field="ESKI_LOTNUMBER" caption="Eski Lot" :allow-editing="false" />
+          <DxColumn
+            data-field="LOTNUMBER"
+            caption="Lot No"
+            :allow-editing="false"
+          />
+          <DxColumn
+            data-field="ESKI_LOTNUMBER"
+            caption="Eski Lot"
+            :allow-editing="false"
+          />
 
-          <DxColumn data-field="SERINO" caption="Seri No" :allow-editing="false" />
-          <DxColumn data-field="LOCATION1" caption="L1" :allow-editing="false" />
-          <DxColumn data-field="LOCATION2" caption="L2" :allow-editing="false" />
-          <DxColumn data-field="LOCATION3" caption="L3" :allow-editing="false" />
-          <DxColumn data-field="LOCATION4" caption="L4" :allow-editing="false" />
+          <DxColumn
+            data-field="SERINO"
+            caption="Seri No"
+            :allow-editing="false"
+          />
+          <DxColumn
+            data-field="LOCATION1"
+            caption="L1"
+            :allow-editing="false"
+          />
+          <DxColumn
+            data-field="LOCATION2"
+            caption="L2"
+            :allow-editing="false"
+          />
+          <DxColumn
+            data-field="LOCATION3"
+            caption="L3"
+            :allow-editing="false"
+          />
+          <DxColumn
+            data-field="LOCATION4"
+            caption="L4"
+            :allow-editing="false"
+          />
           <DxColumn
             data-field="STOK_MIKTAR"
             caption="Stok Miktar"
             format="#,##0.###"
             data-type="number"
           />
-          <DxColumn data-field="SF_UNIT" caption="Birim" :allow-editing="false" />
+          <DxColumn
+            data-field="SF_UNIT"
+            caption="Birim"
+            :allow-editing="false"
+          />
 
           <DxColumn
             :width="90"
@@ -122,7 +200,12 @@
         </DxDataGrid>
       </div>
     </div>
-    <vs-popup class="holamundo" title="Uyarı" height="auto" :active.sync="popupDelete">
+    <vs-popup
+      class="holamundo"
+      title="Uyarı"
+      height="auto"
+      :active.sync="popupDelete"
+    >
       <div class="text" style="margin: 5% !important">
         <p style="text-align: center !important">
           <b>Silme İşlemi Yapmak İstediğinize Emin Misiniz?</b>
@@ -131,13 +214,52 @@
 
       <div class="vx-row" style="margin: 5% !important">
         <div class="vx-col sm:w-1/2 w-full">
-          <vs-button color="success" type="border" class="w-full" @click="sayimSil()">Evet</vs-button>
+          <vs-button
+            color="success"
+            type="border"
+            class="w-full"
+            @click="sayimSil()"
+            >Evet</vs-button
+          >
         </div>
         <div class="vx-col sm:w-1/2 w-full">
-          <vs-button class="w-full" color="danger" type="border" @click="closePopup()">Hayır</vs-button>
+          <vs-button
+            class="w-full"
+            color="danger"
+            type="border"
+            @click="closePopup()"
+            >Hayır</vs-button
+          >
         </div>
       </div>
     </vs-popup>
+
+    <b-modal
+      v-model="sayimOlusturPopupVisible"
+      title="Sayım Oluştur"
+      centered
+      hide-footer
+      dialog-class="w-40"
+    >
+      <div>
+        <!-- Sayım Kod -->
+        <div class="mb-3">
+          <div class="field-label">Sayım Kod</div>
+          <b-form-input v-model="yeniSayimKod" disabled></b-form-input>
+        </div>
+
+        <!-- Sayım Ad -->
+        <div class="mb-3">
+          <div class="field-label">Sayım Ad</div>
+          <b-form-input v-model="yeniSayimAd"></b-form-input>
+        </div>
+
+        <!-- Kaydet -->
+        <b-button variant="success" class="w-100" @click="sayimOlustur()">
+          Kaydet
+        </b-button>
+      </div>
+    </b-modal>
   </div>
 </template>
 <script>
@@ -170,11 +292,11 @@ import {
   DxAsyncRule,
   DxTotalItem,
   DxSummary,
-  DxGroupItem
+  DxGroupItem,
 } from "devextreme-vue/data-grid";
 import moment from "moment";
 import notify from "devextreme/ui/notify";
-import { BTabs, BTab } from "bootstrap-vue";
+import { BTabs, BTab, BModal } from "bootstrap-vue";
 import DxButton from "devextreme-vue/button";
 import DxCheckBox from "devextreme-vue/check-box";
 import { DxItem } from "devextreme-vue/form";
@@ -185,12 +307,13 @@ import DxDateBox from "devextreme-vue/date-box";
 import { DxPopup } from "devextreme-vue/popup";
 import { DxScrollView } from "devextreme-vue/scroll-view";
 import * as lang from "vuejs-datepicker/src/locale";
-
+import { FALSE } from "sass";
 export default {
   components: {
     DxGroupItem,
     BTabs,
     BTab,
+    BModal,
     DxDataGrid,
     DxColumn,
     DxExport,
@@ -229,7 +352,7 @@ export default {
     DxDateBox,
     DxSummary,
     DxTotalItem,
-    DatePicker
+    DatePicker,
   },
   data() {
     return {
@@ -237,14 +360,14 @@ export default {
         of: window,
         at: "top",
         my: "top",
-        offset: { y: 10 }
+        offset: { y: 10 },
       },
       pageSizes: [50, 100, 200, 500],
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       }),
 
       languages: lang,
@@ -252,8 +375,12 @@ export default {
       sayimlar: [],
       selectedSayim: "",
       yetkiBilgisi: "yok",
+      yeniSayimKod: "",
+      yeniSayimAd: "",
       popupDelete: false,
-      selectedRow: []
+      selectedRow: [],
+      sayimOlusturPopupVisible: false,
+      sayimStatus: false,
     };
   },
   mounted() {
@@ -274,28 +401,28 @@ export default {
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       });
 
       this.kriterler1 = {
         metin1: this.selectedSayim,
-        queryKey: "Saym11DetaySonucRaporu"
+        queryKey: "Saym11DetaySonucRaporu",
       };
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then(response => {
+        .then((response) => {
           this.$vs.loading.close();
           if (response.status == 200) {
             this.$vs.notify({
               title: "Başarılı",
               text: "İşlem Başarılı.",
               color: "success",
-              position: "top-center"
+              position: "top-center",
             });
             var satirlar = JSON.parse(response.data.data.dataJson);
 
-            satirlar.forEach(or => {
+            satirlar.forEach((or) => {
               this.dataSource
                 .store()
                 .insert(or)
@@ -303,19 +430,19 @@ export default {
             });
           }
         })
-        .catch(error => {
+        .catch((error) => {
           this.$vs.loading.close();
           this.$vs.notify({
             title: "Hata",
             text: error.response.data.Message,
             color: "red",
-            position: "top-center"
+            position: "top-center",
           });
         });
     },
     async sayimlariGetir() {
       this.kriterler1 = {
-        queryKey: "Saym11SayimListesi"
+        queryKey: "Saym11SayimListesi",
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -329,11 +456,11 @@ export default {
       this.kriterler1 = {
         metin1: this.selectedRow.EVRAKNO,
         metin2: this.selectedRow.TRNUM,
-        queryKey: "Saym11DetaySonucRaporuSatirSil"
+        queryKey: "Saym11DetaySonucRaporuSatirSil",
       };
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then(async response => {
+        .then(async (response) => {
           this.$vs.loading.close();
           if (response.status == 200) {
             this.dataSource.store().remove(this.selectedRow.ID);
@@ -344,17 +471,17 @@ export default {
               title: "Başarılı",
               text: "Silme İşlemi Tamamlandı.",
               acceptText: "Kapat",
-              accept: null
+              accept: null,
             });
           }
         })
-        .catch(error => {
+        .catch((error) => {
           this.$vs.loading.close();
           this.$vs.notify({
             title: "Hata",
             text: error.response.data.Message,
             color: "red",
-            position: "top-center"
+            position: "top-center",
           });
         });
     },
@@ -364,21 +491,198 @@ export default {
 
       this.$http
         .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
-        .then(cevapYetkisi => {
+        .then((cevapYetkisi) => {
           var yetkiKontrol = cevapYetkisi.data.data;
-          var yetkili = yetkiKontrol.filter(x => x.key == "SayimSilmeYetkisi");
+          var yetkili = yetkiKontrol.filter(
+            (x) => x.key == "SayimSilmeYetkisi"
+          );
           var yetkililer = yetkili[0].value.split("|");
-          var say = yetkililer.filter(s => s == userData.email);
+          var say = yetkililer.filter((s) => s == userData.email);
           if (say.length > 0) {
             this.yetkiBilgisi = "var";
           }
         });
 
       return;
-    }
-  }
+    },
+    async sayimOlusturPopupAc() {
+      this.$vs.loading();
+      this.kriterler1 = {
+        queryKey: "SayimSonKodVer",
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((response) => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            this.sayimOlusturPopupVisible = true;
+            var newData = JSON.parse(response.data.data.dataJson);
+            if (newData.length > 0) {
+              this.yeniSayimKod = newData[0].KOD + 1;
+            }
+          }
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center",
+          });
+        });
+
+      this.$vs.loading.close();
+    },
+    async sayimOlustur() {
+      this.$vs.loading();
+
+      if (this.yeniSayimKod == null || this.yeniSayimKod == "") {
+        this.$vs.loading.close();
+
+        this.$vs.notify({
+          title: "Hata",
+          text: "Sayım Kod Boş Olamaz !!",
+          color: "danger",
+          position: "top-center",
+        });
+      }
+
+      if (this.yeniSayimAd == null || this.yeniSayimAd == "") {
+        this.$vs.loading.close();
+
+        this.$vs.notify({
+          title: "Hata",
+          text: "Sayım Adı Boş Olamaz !!",
+          color: "danger",
+          position: "top-center",
+        });
+      }
+
+      var jsonmodel = {
+        EVRAKNO: "!SAYIM1001",
+        SATIRLAR: [
+          {
+            KOD: this.yeniSayimKod,
+            AD: this.yeniSayimAd,
+            AD_L2: "0",
+          },
+        ],
+      };
+
+      var jsonconvert = JSON.stringify(jsonmodel);
+      console.log(jsonconvert);
+      var request = {
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
+        JsonParams: jsonconvert,
+        MacroKey: "SayimOlustur",
+      };
+
+      await this.$http
+        .post("Com/RunMacroWithAuth", request)
+        .then(async (response0) => {
+          this.$vs.loading.close();
+          var response = JSON.parse(response0.data.data);
+          console.log(response0);
+          if (response.result == true) {
+            this.$vs.notify({
+              title: "Başarılı",
+              text: "İşlem Başarılı",
+              color: "success",
+              position: "top-center",
+            });
+          } else {
+            this.$vs.loading.close();
+            this.$vs.notify({
+              title: "Hata",
+              text:
+                "İşlem Hatalı Lütfen Tekrar Deneyiniz !!" + response.message,
+              color: "danger",
+              position: "top-center",
+              time: 6000,
+            });
+            return;
+          }
+        })
+        .catch((response) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
+            color: "danger",
+            position: "top-center",
+          });
+        });
+      this.sayimOlusturPopupVisible = false;
+      this.yeniSayimKod = "";
+      this.yeniSayimAd = "";
+      this.sayimlariGetir();
+      this.$vs.loading.close();
+    },
+    sayimSecildi(val) {
+      console.log(val);
+      const secilenSayim = this.sayimlar.find((x) => x.ID === val);
+      console.log(secilenSayim);
+
+      if (!secilenSayim) return;
+
+      if (secilenSayim.Baslamis === 1) {
+        this.sayimStatus = true;
+      } else {
+        this.sayimStatus = false;
+      }
+    },
+    async sayimStatuDegistir() {
+      if (this.selectedSayim == null || this.selectedSayim == "") {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Sayım Seçilmemiş",
+          color: "red",
+          position: "top-center",
+        });
+
+        return;
+      }
+      this.$vs.loading();
+
+      console.log(this.selectedSayim);
+      this.kriterler1 = {
+        metin1: this.selectedSayim,
+        metin2: this.sayimStatus ? "0" : "1",
+        queryKey: "SayimDurumDegistir",
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((response) => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            this.$vs.notify({
+              title: "Başarılı",
+              text: "İşlem Başarılı.",
+              color: "success",
+              position: "top-center",
+            });
+            this.sayimStatus = false;
+            this.selectedSayim = "";
+          }
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center",
+          });
+        });
+
+      this.sayimlariGetir();
+      this.$vs.loading.close();
+    },
+  },
 };
-</script> 
+</script>
 <style type="text/css">
 .ColumnsAutomatic {
   background-color: #b9ceff;

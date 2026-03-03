@@ -10,8 +10,7 @@
   </div>
 </template>
 
-<script> 
-
+<script>
 export default {
   components: {
     // local adminden d7k ya taşınan sayfalar..
@@ -22,12 +21,12 @@ export default {
     "yetki-tanimlari": () =>
       import(/*webpackChunkName:"YetkiTanimlari"*/ "../localadmin/roller.vue"),
 
-      "cari-hesap-extresi": () =>
-        import(
-          /*webpackChunkName:"CariHesapExtresi"*/ "../cusomview/CariHesapExtresi.vue"
-        ),
+    "cari-hesap-extresi": () =>
+      import(
+        /*webpackChunkName:"CariHesapExtresi"*/ "../cusomview/CariHesapExtresi.vue"
+      ),
 
-    // D7K Sayfaları 
+    // D7K Sayfaları
     "web-satistan-iade-onay": () =>
       import(
         /*webpackChunkName:"WebSatistanIadeOnay"*/ "../cusomview/WebSatistanIadeOnay.vue"
@@ -98,7 +97,7 @@ export default {
     "uts-1": () => import(/*webpackChunkName:"Uts1"*/ "../cusomview/Uts1.vue"),
     "uts-2": () => import(/*webpackChunkName:"Uts2"*/ "../cusomview/Uts2.vue"),
     "uts-3": () => import(/*webpackChunkName:"Uts3"*/ "../cusomview/Uts3.vue"),
-    "uts-4": () => import(/*webpackChunkName:"Uts4"*/ "../cusomview/Uts4.vue"), 
+    "uts-4": () => import(/*webpackChunkName:"Uts4"*/ "../cusomview/Uts4.vue"),
 
     "adresleme-web": () =>
       import(
@@ -139,7 +138,7 @@ export default {
       import(
         /*webpackChunkName:"StokRaporuPivot"*/ "../cusomview/StokRaporuPivot.vue"
       ),
-          "stok-raporu-pivot-karsilastirma": () =>
+    "stok-raporu-pivot-karsilastirma": () =>
       import(
         /*webpackChunkName:"StokRaporuPivotKarsilastirma"*/ "../cusomview/StokRaporuPivotKarsilastirma.vue"
       ),
@@ -214,13 +213,13 @@ export default {
       import(
         /*webpackChunkName:"IcSatinalmaSiparisiListesi"*/ "../cusomview/IcSatinalmaSiparisiListesi.vue"
       ),
-    
+
     "siparis-maliyet-analizi": () =>
       import(
         /*webpackChunkName:"SiparisMaliyetAnalizi"*/ "../cusomview/SiparisMaliyetAnalizi.vue"
       ),
 
-          "siparis-ihtiyac-planlama": () =>
+    "siparis-ihtiyac-planlama": () =>
       import(
         /*webpackChunkName:"SiparisIhtiyacPlanlama"*/ "../cusomview/SiparisIhtiyacPlanlama.vue"
       ),
@@ -391,10 +390,10 @@ export default {
       import(
         /*webpackChunkName:"IcSatinAlmaTalebi"*/ "../cusomview/IcSatinAlmaTalebi.vue"
       ),
-      "ic-satinalma-talebi-logo": () =>
-        import(
-          /*webpackChunkName:"IcSatinalmaTalebiLogo"*/ "../cusomview/IcSatinalmaTalebiLogo.vue"
-        ),
+    "ic-satinalma-talebi-logo": () =>
+      import(
+        /*webpackChunkName:"IcSatinalmaTalebiLogo"*/ "../cusomview/IcSatinalmaTalebiLogo.vue"
+      ),
     "hammadde-maliyet-tanimi": () =>
       import(
         /*webpackChunkName:"HammaddeMaliyetTanimi"*/ "../cusomview/HammaddeMaliyetTanimi.vue"
@@ -750,6 +749,11 @@ export default {
         /*webpackChunkName:"SatisSiparisleri"*/
         "../cusomview/SatisSiparisleri.vue"
       ),
+    "logo-satis-siparisleri": () =>
+      import(
+        /*webpackChunkName:"LogoSatisSiparisleri"*/
+        "../cusomview/LogoSatisSiparisleri.vue"
+      ),
     "satis-teklifleri": () =>
       import(
         /*webpackChunkName:"SatisTeklifleri"*/
@@ -834,175 +838,323 @@ export default {
     "todo-added": () =>
       import(/*webpackChunkName:"TodoAdd"*/ "../cusomview/todoAdd"),
     "special-work-added": () =>
-      import(/*webpackChunkName:"SpecialCreate"*/ "../cusomview/specialWorkAdd"),
+      import(
+        /*webpackChunkName:"SpecialCreate"*/ "../cusomview/specialWorkAdd"
+      ),
     "special-worklist": () =>
-      import(/*webpackChunkName:"SpecialGetWorkFull"*/ "../cusomview/specialWorkList"),
+      import(
+        /*webpackChunkName:"SpecialGetWorkFull"*/ "../cusomview/specialWorkList"
+      ),
     "stok-hareketleriRaporu": () =>
-      import(/*webpackChunkName:"StokHareketleriRaporu"*/ "../cusomview/StokHareketleriRaporu"),
+      import(
+        /*webpackChunkName:"StokHareketleriRaporu"*/ "../cusomview/StokHareketleriRaporu"
+      ),
     "counting-add": () =>
       import(/*webpackChunkName:"CountingAdd"*/ "../cusomview/countingAdd"),
     "dinamic-apex-chart": () =>
       import(/*webpackChunkName:"DinamicApexChart"*/ "./dinamicApexPieChart"),
     "dinamic-apex-column-chart": () =>
-      import(/*webpackChunkName:"DinamicApexColumnChart"*/ "./dinamicApexColumnChart"),
+      import(
+        /*webpackChunkName:"DinamicApexColumnChart"*/ "./dinamicApexColumnChart"
+      ),
     "bench-identification": () =>
-      import(/*webpackChunkName:"BenchIdentification"*/ "../cusomview/benchIdentification"),
+      import(
+        /*webpackChunkName:"BenchIdentification"*/ "../cusomview/benchIdentification"
+      ),
     "check-point": () =>
       import(/*webpackChunkName:"GetCheckPoints"*/ "../cusomview/checkPoint"),
     "production-control": () =>
-      import(/*webpackChunkName:"GetQuestions"*/ "../cusomview/createQuestions"),
+      import(
+        /*webpackChunkName:"GetQuestions"*/ "../cusomview/createQuestions"
+      ),
     "unsuitability-list": () =>
-      import(/*webpackChunkName:"UnsuitabilityList"*/ "../cusomview/unsuitability"),
+      import(
+        /*webpackChunkName:"UnsuitabilityList"*/ "../cusomview/unsuitability"
+      ),
     "add-unsuitability": () =>
-      import(/*webpackChunkName:"CreateUnsuitability"*/ "../cusomview/addUnsuitability"),
+      import(
+        /*webpackChunkName:"CreateUnsuitability"*/ "../cusomview/addUnsuitability"
+      ),
     "add-iadeuygunsuzluk": () =>
-      import(/*webpackChunkName:"CreateIadeUygunsuzluk"*/ "../cusomview/iadeUygunsuzlukEkle.vue"),
+      import(
+        /*webpackChunkName:"CreateIadeUygunsuzluk"*/ "../cusomview/iadeUygunsuzlukEkle.vue"
+      ),
     "iadeUygunsuzluklari-List": () =>
-      import(/*webpackChunkName:"IadeUygunsuzluklariList"*/ "../cusomview/iadeUygunsuzlukList.vue"),
+      import(
+        /*webpackChunkName:"IadeUygunsuzluklariList"*/ "../cusomview/iadeUygunsuzlukList.vue"
+      ),
     "tex-cariKartTanimlari": () =>
-      import(/*webpackChunkName:"TexCariKartTanimlari"*/ "../cusomview/texCariKartTanimlari"),
+      import(
+        /*webpackChunkName:"TexCariKartTanimlari"*/ "../cusomview/texCariKartTanimlari"
+      ),
     "tex-stokKartTanimlariEkstrafor": () =>
-      import(/*webpackChunkName:"TexStokKartTanimlariEkstrafor"*/ "../cusomview/texStokKartTanimlari"),
+      import(
+        /*webpackChunkName:"TexStokKartTanimlariEkstrafor"*/ "../cusomview/texStokKartTanimlari"
+      ),
     "tex-stokKartTanimlariEkstraforUBOM": () =>
-      import(/*webpackChunkName:"TexStokKartTanimlariEkstraforUBOM"*/ "../cusomview/texUrunAgaciTanimlari"),
+      import(
+        /*webpackChunkName:"TexStokKartTanimlariEkstraforUBOM"*/ "../cusomview/texUrunAgaciTanimlari"
+      ),
     "tex-stokKartTanimlariEkstraforPBOM": () =>
-      import(/*webpackChunkName:"TexStokKartTanimlariEkstraforPBOM"*/ "../cusomview/texUrunAgaciTanimlari"),
+      import(
+        /*webpackChunkName:"TexStokKartTanimlariEkstraforPBOM"*/ "../cusomview/texUrunAgaciTanimlari"
+      ),
     "tex-stokKartTanimlariIplik": () =>
-      import(/*webpackChunkName:"TexStokKartTanimlariIplik"*/ "../cusomview/texStokKartlari"),
+      import(
+        /*webpackChunkName:"TexStokKartTanimlariIplik"*/ "../cusomview/texStokKartlari"
+      ),
     "tex-stokKartTanimlariCozgu": () =>
-      import(/*webpackChunkName:"TexStokKartTanimlariCozgu"*/ "../cusomview/texStokKartlari"),
+      import(
+        /*webpackChunkName:"TexStokKartTanimlariCozgu"*/ "../cusomview/texStokKartlari"
+      ),
     "tex-stokKartTanimlariBoyaKimyasal": () =>
-      import(/*webpackChunkName:"TexStokKartTanimlariBoyaKimyasal"*/ "../cusomview/texStokKartlari"),
+      import(
+        /*webpackChunkName:"TexStokKartTanimlariBoyaKimyasal"*/ "../cusomview/texStokKartlari"
+      ),
     "tex-stokKartTanimlariApretan": () =>
-      import(/*webpackChunkName:"TexStokKartTanimlariApretan"*/ "../cusomview/texStokKartlari"),
+      import(
+        /*webpackChunkName:"TexStokKartTanimlariApretan"*/ "../cusomview/texStokKartlari"
+      ),
     "tex-stokKartTanimlariYardimciMalzeme": () =>
-      import(/*webpackChunkName:"TexStokKartTanimlariYardimciMalzeme"*/ "../cusomview/texStokKartlari"),
+      import(
+        /*webpackChunkName:"TexStokKartTanimlariYardimciMalzeme"*/ "../cusomview/texStokKartlari"
+      ),
     "tex-stokKartTanimlariSacak": () =>
-      import(/*webpackChunkName:"TexStokKartTanimlariSacak"*/ "../cusomview/texStokKartlari"),
+      import(
+        /*webpackChunkName:"TexStokKartTanimlariSacak"*/ "../cusomview/texStokKartlari"
+      ),
     "tex-stokKartTanimlariKordon": () =>
-      import(/*webpackChunkName:"TexStokKartTanimlariKordon"*/ "../cusomview/texStokKartlari"),
+      import(
+        /*webpackChunkName:"TexStokKartTanimlariKordon"*/ "../cusomview/texStokKartlari"
+      ),
     "tex-stokKartlariUrunAgaciCozgu": () =>
-      import(/*webpackChunkName:"TexStokKartlariUrunAgaciCozgu"*/ "../cusomview/texStokKartlariUrunAgaclari"),
+      import(
+        /*webpackChunkName:"TexStokKartlariUrunAgaciCozgu"*/ "../cusomview/texStokKartlariUrunAgaclari"
+      ),
     "tex-stokKartlariUrunAgaciApretan": () =>
-      import(/*webpackChunkName:"TexStokKartlariUrunAgaciApretan"*/ "../cusomview/texStokKartlariUrunAgaclari"),
+      import(
+        /*webpackChunkName:"TexStokKartlariUrunAgaciApretan"*/ "../cusomview/texStokKartlariUrunAgaclari"
+      ),
     "tex-stokKartlariUrunAgaciEkstratorUretim": () =>
-      import(/*webpackChunkName:"TexStokKartlariUrunAgaciEkstratorUretim"*/ "../cusomview/texStokKartlariUrunAgaclari"),
+      import(
+        /*webpackChunkName:"TexStokKartlariUrunAgaciEkstratorUretim"*/ "../cusomview/texStokKartlariUrunAgaclari"
+      ),
     "tex-stokKartlariUrunAgaciEkstratorPaketleme": () =>
-      import(/*webpackChunkName:"TexStokKartlariUrunAgaciEkstratorPaketleme"*/ "../cusomview/texStokKartlariUrunAgaclari"),
+      import(
+        /*webpackChunkName:"TexStokKartlariUrunAgaciEkstratorPaketleme"*/ "../cusomview/texStokKartlariUrunAgaclari"
+      ),
     "tex-stokKartlariUrunAgaciSacakUretim": () =>
-      import(/*webpackChunkName:"TexStokKartlariUrunAgaciSacakUretim"*/ "../cusomview/texStokKartlariUrunAgaclari"),
+      import(
+        /*webpackChunkName:"TexStokKartlariUrunAgaciSacakUretim"*/ "../cusomview/texStokKartlariUrunAgaclari"
+      ),
     "tex-stokKartlariUrunAgaciSacakPaketleme": () =>
-      import(/*webpackChunkName:"TexStokKartlariUrunAgaciSacakPaketleme"*/ "../cusomview/texStokKartlariUrunAgaclari"),
+      import(
+        /*webpackChunkName:"TexStokKartlariUrunAgaciSacakPaketleme"*/ "../cusomview/texStokKartlariUrunAgaclari"
+      ),
     "tex-stokKartlariUrunAgaciKordonUretim": () =>
-      import(/*webpackChunkName:"TexStokKartlariUrunAgaciKordonUretim"*/ "../cusomview/texStokKartlariUrunAgaclari"),
+      import(
+        /*webpackChunkName:"TexStokKartlariUrunAgaciKordonUretim"*/ "../cusomview/texStokKartlariUrunAgaclari"
+      ),
     "tex-stokKartlariUrunAgaciKordonPaketleme": () =>
-      import(/*webpackChunkName:"TexStokKartlariUrunAgaciKordonPaketleme"*/ "../cusomview/texStokKartlariUrunAgaclari"),
+      import(
+        /*webpackChunkName:"TexStokKartlariUrunAgaciKordonPaketleme"*/ "../cusomview/texStokKartlariUrunAgaclari"
+      ),
     "tex-satisSiparisi": () =>
-      import(/*webpackChunkName:"TexSatisSiparisi"*/ "../cusomview/texSatisSiparisi.vue"),
+      import(
+        /*webpackChunkName:"TexSatisSiparisi"*/ "../cusomview/texSatisSiparisi.vue"
+      ),
     "tex-satisSiparisListesi": () =>
-      import(/*webpackChunkName:"TexSatisSiparisListesi"*/ "../cusomview/texSatisSiparisListesi.vue"),
+      import(
+        /*webpackChunkName:"TexSatisSiparisListesi"*/ "../cusomview/texSatisSiparisListesi.vue"
+      ),
     "satis-akibetRaporu01": () =>
-      import(/*webpackChunkName:"SatisAkibetRaporu01"*/ "../cusomview/satisAkibetRaporu01.vue"),
+      import(
+        /*webpackChunkName:"SatisAkibetRaporu01"*/ "../cusomview/satisAkibetRaporu01.vue"
+      ),
     "tex-satinAlmaSiparisi": () =>
-      import(/*webpackChunkName:"TexSatinAlmaSiparisi"*/ "../cusomview/texSatinalmaSiparisi.vue"),
+      import(
+        /*webpackChunkName:"TexSatinAlmaSiparisi"*/ "../cusomview/texSatinalmaSiparisi.vue"
+      ),
     "tex-satinAlmaSiparisListesi": () =>
-      import(/*webpackChunkName:"TexSatinAlmaSiparisListesi"*/ "../cusomview/texSatinalmaSiparisListesi.vue"),
+      import(
+        /*webpackChunkName:"TexSatinAlmaSiparisListesi"*/ "../cusomview/texSatinalmaSiparisListesi.vue"
+      ),
 
     "uretim-fisiGirisi": () =>
-      import(/*webpackChunkName:"UretimFisiGirisi"*/ "../cusomview/UretimFisiGirisi"),
+      import(
+        /*webpackChunkName:"UretimFisiGirisi"*/ "../cusomview/UretimFisiGirisi"
+      ),
     "texuretim-fisiGirisi": () =>
-      import(/*webpackChunkName:"TexUretimFisiGirisi"*/ "../cusomview/texUretimFisiGirisi"),
+      import(
+        /*webpackChunkName:"TexUretimFisiGirisi"*/ "../cusomview/texUretimFisiGirisi"
+      ),
     "uretim-fisiSiparisSecimEkrani": () =>
-      import(/*webpackChunkName:"UretimFisiSiparisSecimEkrani"*/ "../cusomview/UretimFisiSiparisSecimEkrani"),
+      import(
+        /*webpackChunkName:"UretimFisiSiparisSecimEkrani"*/ "../cusomview/UretimFisiSiparisSecimEkrani"
+      ),
     "uretim-fisiListele": () =>
-      import(/*webpackChunkName:"UretimFisiListele"*/ "../cusomview/UretimFisiListele"),
+      import(
+        /*webpackChunkName:"UretimFisiListele"*/ "../cusomview/UretimFisiListele"
+      ),
     "sevk-irsaliyesi": () =>
-      import(/*webpackChunkName:"SevkIrsaliyesi"*/ "../cusomview/SevkIrsaliyesi"),
+      import(
+        /*webpackChunkName:"SevkIrsaliyesi"*/ "../cusomview/SevkIrsaliyesi"
+      ),
     "sevk-irsaliyesiSiparisSecimEkrani": () =>
-      import(/*webpackChunkName:"SevkIrsaliyesiSiparisSecimEkrani"*/ "../cusomview/SevkIrsaliyesiSiparisSecimEkrani"),
+      import(
+        /*webpackChunkName:"SevkIrsaliyesiSiparisSecimEkrani"*/ "../cusomview/SevkIrsaliyesiSiparisSecimEkrani"
+      ),
     "sevk-irsaliyesiListele": () =>
-      import(/*webpackChunkName:"SevkIrsaliyesiListele"*/ "../cusomview/SevkIrsaliyesiListele"),
+      import(
+        /*webpackChunkName:"SevkIrsaliyesiListele"*/ "../cusomview/SevkIrsaliyesiListele"
+      ),
     "satinalma-irsaliyesi": () =>
-      import(/*webpackChunkName:"SatinalmaIrsaliyesi"*/ "../cusomview/SatinalmaIrsaliyesi"),
+      import(
+        /*webpackChunkName:"SatinalmaIrsaliyesi"*/ "../cusomview/SatinalmaIrsaliyesi"
+      ),
     "satinalma-irsaliyesiSiparisSecimEkrani": () =>
-      import(/*webpackChunkName:"SatinalmaIrsaliyesiSiparisSecimEkrani"*/ "../cusomview/SatinalmaIrsaliyesiSiparisSecimEkrani"),
+      import(
+        /*webpackChunkName:"SatinalmaIrsaliyesiSiparisSecimEkrani"*/ "../cusomview/SatinalmaIrsaliyesiSiparisSecimEkrani"
+      ),
     "satinalma-irsaliyesiEvrakAktarim": () =>
-      import(/*webpackChunkName:"SatinalmaIrsaliyesiEvrakAktarim"*/ "../cusomview/SatinalmaIrsaliyesiEvrakAktarim"),
+      import(
+        /*webpackChunkName:"SatinalmaIrsaliyesiEvrakAktarim"*/ "../cusomview/SatinalmaIrsaliyesiEvrakAktarim"
+      ),
     "satinalma-irsaliyesiListele": () =>
-      import(/*webpackChunkName:"SatinalmaIrsaliyesiListele"*/ "../cusomview/SatinalmaIrsaliyesiListele"),
+      import(
+        /*webpackChunkName:"SatinalmaIrsaliyesiListele"*/ "../cusomview/SatinalmaIrsaliyesiListele"
+      ),
     "stok-acilisFisi": () =>
-      import(/*webpackChunkName:"StokAcilisFisi"*/ "../cusomview/StokAcilisFisi"),
+      import(
+        /*webpackChunkName:"StokAcilisFisi"*/ "../cusomview/StokAcilisFisi"
+      ),
     "stok-durumRaporu": () =>
-      import(/*webpackChunkName:"StokDurumRaporu"*/ "../cusomview/StokDurumRaporu"),
+      import(
+        /*webpackChunkName:"StokDurumRaporu"*/ "../cusomview/StokDurumRaporu"
+      ),
     "stok-girisFisi": () =>
       import(/*webpackChunkName:"StokGirisFisi"*/ "../cusomview/StokGirisFisi"),
     "stok-cikisFisi": () =>
       import(/*webpackChunkName:"StokCikisFisi"*/ "../cusomview/StokCikisFisi"),
     "malzeme-talep-fisleri": () =>
-      import(/*webpackChunkName:"MalzemeTalepFisleri"*/ "../cusomview/malzemeTalepFisleri"),
+      import(
+        /*webpackChunkName:"MalzemeTalepFisleri"*/ "../cusomview/malzemeTalepFisleri"
+      ),
     "malzeme-talep-fisleri-detaylari": () =>
-      import(/*webpackChunkName:"MalzemeTalepFisleriDetaylari"*/ "../cusomview/malzemeTalepFisleriDetaylari.vue"),
+      import(
+        /*webpackChunkName:"MalzemeTalepFisleriDetaylari"*/ "../cusomview/malzemeTalepFisleriDetaylari.vue"
+      ),
     "satinalma-iadeIrsaliyesi": () =>
-      import(/*webpackChunkName:"SatinalmaIadeIrsaliyesi"*/ "../cusomview/SatinalmaIadeIrsaliyesi"),
+      import(
+        /*webpackChunkName:"SatinalmaIadeIrsaliyesi"*/ "../cusomview/SatinalmaIadeIrsaliyesi"
+      ),
     "satis-iadeIrsaliyesi": () =>
-      import(/*webpackChunkName:"SatisIadeIrsaliyesi"*/ "../cusomview/SatisIadeIrsaliyesi"),
+      import(
+        /*webpackChunkName:"SatisIadeIrsaliyesi"*/ "../cusomview/SatisIadeIrsaliyesi"
+      ),
     "sistem-OnGorulenGiderler": () =>
-      import(/*webpackChunkName:"OnGorulenGiderler"*/ "../cusomview/OnGorulenGiderler"),
+      import(
+        /*webpackChunkName:"OnGorulenGiderler"*/ "../cusomview/OnGorulenGiderler"
+      ),
     "onay-SatinalmaSiparisiOnay": () =>
-      import(/*webpackChunkName:"SatinalmaSiparisiOnay"*/ "../cusomview/SatinalmaSiparisiOnay"),
+      import(
+        /*webpackChunkName:"SatinalmaSiparisiOnay"*/ "../cusomview/SatinalmaSiparisiOnay"
+      ),
     "satis-FoSatisTeklif": () =>
       import(/*webpackChunkName:"FoSatisTeklif"*/ "../cusomview/FoSatisTeklif"),
 
     "satis-ProformaInvoice": () =>
-      import(/*webpackChunkName:"ProformaInvoice"*/ "../cusomview/ProformaInvoice"),
+      import(
+        /*webpackChunkName:"ProformaInvoice"*/ "../cusomview/ProformaInvoice"
+      ),
     "satis-ProformaInvoiceList": () =>
-      import(/*webpackChunkName:"ProformaInvoiceList"*/ "../cusomview/ProformaInvoiceList"),
+      import(
+        /*webpackChunkName:"ProformaInvoiceList"*/ "../cusomview/ProformaInvoiceList"
+      ),
     "satis-ProformaCreate": () =>
-      import(/*webpackChunkName:"ProformaCreate"*/ "../cusomview/ProformaCreate"),
+      import(
+        /*webpackChunkName:"ProformaCreate"*/ "../cusomview/ProformaCreate"
+      ),
     "satis-ProformaCreated": () =>
-      import(/*webpackChunkName:"ProformaCreated"*/ "../cusomview/ProformaCreated"),
+      import(
+        /*webpackChunkName:"ProformaCreated"*/ "../cusomview/ProformaCreated"
+      ),
     "sabit-GrupKoduTanimlari": () =>
-      import(/*webpackChunkName:"GrupKoduTanimlari"*/ "../cusomview/GrupKoduTanimlari"),
+      import(
+        /*webpackChunkName:"GrupKoduTanimlari"*/ "../cusomview/GrupKoduTanimlari"
+      ),
     "sabit-USSStokDevirRaporuParametreleri": () =>
-      import(/*webpackChunkName:"USSStokDevirRaporuParametreleri"*/ "../cusomview/USSStokDevirRaporuParametreleri"),
+      import(
+        /*webpackChunkName:"USSStokDevirRaporuParametreleri"*/ "../cusomview/USSStokDevirRaporuParametreleri"
+      ),
     "sabit-ProformaMailTanimlari": () =>
-      import(/*webpackChunkName:"ProformaMailTanimlari"*/ "../cusomview/ProformaMailTanimlari"),
+      import(
+        /*webpackChunkName:"ProformaMailTanimlari"*/ "../cusomview/ProformaMailTanimlari"
+      ),
     "sabit-OyuncakStokTablosuTanimlari": () =>
-      import(/*webpackChunkName:"OyuncakStokTablosuTanimlari"*/ "../cusomview/oyuncakStokTablosuTanimlari"),
+      import(
+        /*webpackChunkName:"OyuncakStokTablosuTanimlari"*/ "../cusomview/oyuncakStokTablosuTanimlari"
+      ),
     "ucantay-SisnetSistemStokDevirRaporu": () =>
-      import(/*webpackChunkName:"UcantaySisnetSistemStokDevirRaporu"*/ "../cusomview/UcantaySisnetSistemStokDevirRaporu"),
+      import(
+        /*webpackChunkName:"UcantaySisnetSistemStokDevirRaporu"*/ "../cusomview/UcantaySisnetSistemStokDevirRaporu"
+      ),
     "ucantay-SistemPazarlamaSatislari": () =>
-      import(/*webpackChunkName:"SistemPazarlamaSatislari"*/ "../cusomview/SistemPazarlamaSatislari"),
+      import(
+        /*webpackChunkName:"SistemPazarlamaSatislari"*/ "../cusomview/SistemPazarlamaSatislari"
+      ),
     "ucantay-SisnetBayiStoklari": () =>
-      import(/*webpackChunkName:"SisnetBayiStoklari"*/ "../cusomview/SisnetBayiStoklari"),
+      import(
+        /*webpackChunkName:"SisnetBayiStoklari"*/ "../cusomview/SisnetBayiStoklari"
+      ),
     "ucantay-SisnetSatislari": () =>
-      import(/*webpackChunkName:"SisnetSatislari"*/ "../cusomview/SisnetSatislari"),
+      import(
+        /*webpackChunkName:"SisnetSatislari"*/ "../cusomview/SisnetSatislari"
+      ),
 
     "rapor-sevkiyatRaporuTemel": () =>
-      import(/*webpackChunkName:"SevkiyatRaporuTemel"*/ "../cusomview/raporSevkiyatRaporuTemel"),
+      import(
+        /*webpackChunkName:"SevkiyatRaporuTemel"*/ "../cusomview/raporSevkiyatRaporuTemel"
+      ),
     "rapor-sevkiyatRaporuMusteri": () =>
-      import(/*webpackChunkName:"SevkiyatRaporuMusteri"*/ "../cusomview/raporSevkiyatRaporuMusteri"),
+      import(
+        /*webpackChunkName:"SevkiyatRaporuMusteri"*/ "../cusomview/raporSevkiyatRaporuMusteri"
+      ),
     "rapor-sevkiyatRaporuUrun": () =>
-      import(/*webpackChunkName:"SevkiyatRaporuUrun"*/ "../cusomview/raporSevkiyatRaporuUrun"),
+      import(
+        /*webpackChunkName:"SevkiyatRaporuUrun"*/ "../cusomview/raporSevkiyatRaporuUrun"
+      ),
     "rapor-sevkiyatRaporuTemsilci": () =>
-      import(/*webpackChunkName:"SevkiyatRaporuTemsilci"*/ "../cusomview/raporSevkiyatRaporuTemsilci"),
+      import(
+        /*webpackChunkName:"SevkiyatRaporuTemsilci"*/ "../cusomview/raporSevkiyatRaporuTemsilci"
+      ),
     magazaSatis: () =>
       import(/*webpackChunkName:"MagazaSatis"*/ "../cusomview/magazaSatis"),
     "magaza-GecmisSiparisler": () =>
-      import(/*webpackChunkName:"MagazaGecmisSiparisler"*/ "../cusomview/magazaGecmisSiparisler"),
+      import(
+        /*webpackChunkName:"MagazaGecmisSiparisler"*/ "../cusomview/magazaGecmisSiparisler"
+      ),
     "section-view": () =>
       import(/*webpackChunkName:"Section17View"*/ "../cusomview/section17View"),
     TexStokKartlariUrunAgaclari: () =>
-      import(/*webpackChunkName:"TexStokKartlariUrunAgaclari"*/ "../cusomview/texStokKartlariUrunAgaclari.vue"),
+      import(
+        /*webpackChunkName:"TexStokKartlariUrunAgaclari"*/ "../cusomview/texStokKartlariUrunAgaclari.vue"
+      ),
     FazlaTuketimKontrol: () =>
-      import(/*webpackChunkName:"FazlaTuketimKontrol"*/ "../cusomview/FazlaTuketimKontrol.vue"),
+      import(
+        /*webpackChunkName:"FazlaTuketimKontrol"*/ "../cusomview/FazlaTuketimKontrol.vue"
+      ),
     "alacak-yaslandirma-web": () =>
-      import(/*webpackChunkName:"AlacakYaslandirmaWeb"*/ "../cusomview/AlacakYaslandirmaWeb.vue"),
+      import(
+        /*webpackChunkName:"AlacakYaslandirmaWeb"*/ "../cusomview/AlacakYaslandirmaWeb.vue"
+      ),
     "stok-20-list": () =>
       import(/*webpackChunkName:"Stok20List"*/ "../cusomview/Stok20List.vue"),
     "stok-kullanilabilirlik-raporu": () =>
-      import(/*webpackChunkName:"StokKullanilabilirlikRaporu"*/ "../cusomview/StokKullanilabilirlikRaporu.vue"),
-  }, 
+      import(
+        /*webpackChunkName:"StokKullanilabilirlikRaporu"*/ "../cusomview/StokKullanilabilirlikRaporu.vue"
+      ),
+  },
   props: {
     type: {
       type: [String, Number, Boolean, Object, Array],
@@ -1045,7 +1197,7 @@ export default {
       // Helper function to add component with props (prevents duplicates)
       const addComponent = (name, props = {}) => {
         // Check if component already exists to prevent duplicates
-        const exists = components.some(c => c.name === name);
+        const exists = components.some((c) => c.name === name);
         if (!exists) {
           components.push({ name, props });
         }
@@ -1053,327 +1205,778 @@ export default {
 
       // Page-based components (can be multiple at once)
       if (type == 0 && page != null) {
-        if (page.includes('GetGraphics')) {
-          addComponent('grp-added');
+        if (page.includes("GetGraphics")) {
+          addComponent("grp-added");
         }
-        if (page.includes('GetTodo')) {
-          addComponent('todo-added');
+        if (page.includes("GetTodo")) {
+          addComponent("todo-added");
         }
-        if (page.includes('GetCountings')) {
-          addComponent('counting-add');
+        if (page.includes("GetCountings")) {
+          addComponent("counting-add");
         }
       }
 
       // Type-based components
       if (type == 4 || type == 12) {
-        addComponent('dinamic-table', { tasinacakveri: this.tasinacakveri, url: this.url, comp: this.comp });
+        addComponent("dinamic-table", {
+          tasinacakveri: this.tasinacakveri,
+          url: this.url,
+          comp: this.comp,
+        });
       }
       if (type == 6) {
-        addComponent('dinamic-master-table', { tasinacakveri: this.tasinacakveri, url: this.url, comp: this.comp });
+        addComponent("dinamic-master-table", {
+          tasinacakveri: this.tasinacakveri,
+          url: this.url,
+          comp: this.comp,
+        });
       }
       if (type == 5 || type == 13) {
-        addComponent('dinamic-pivot', { tasinacakveri: this.tasinacakveri, url: this.url, comp: this.comp });
+        addComponent("dinamic-pivot", {
+          tasinacakveri: this.tasinacakveri,
+          url: this.url,
+          comp: this.comp,
+        });
       }
       if (type == 7) {
-        addComponent('dinamic-stock', { url: this.url, comp: this.comp, tasinacakveri: this.tasinacakveri });
+        addComponent("dinamic-stock", {
+          url: this.url,
+          comp: this.comp,
+          tasinacakveri: this.tasinacakveri,
+        });
       }
       if (type == 10) {
-        addComponent('dinamic-apex-chart', { tasinacakveri: this.tasinacakveri, url: this.url });
+        addComponent("dinamic-apex-chart", {
+          tasinacakveri: this.tasinacakveri,
+          url: this.url,
+        });
       }
       if (type == 11) {
-        addComponent('dinamic-apex-column-chart', { tasinacakveri: this.tasinacakveri, url: this.url });
+        addComponent("dinamic-apex-column-chart", {
+          tasinacakveri: this.tasinacakveri,
+          url: this.url,
+        });
       }
       if (type == 17) {
-        addComponent('section-view', { url: this.url, comp: this.comp });
+        addComponent("section-view", { url: this.url, comp: this.comp });
       }
 
       // Comp.key based components (type == 0)
       if (type == 0 && comp.key) {
         // Special work components
-        if (comp.key == 'SpecialCreate') {
-          addComponent('special-work-added', { tasinacakveri: this.tasinacakveri, comp: this.comp });
+        if (comp.key == "SpecialCreate") {
+          addComponent("special-work-added", {
+            tasinacakveri: this.tasinacakveri,
+            comp: this.comp,
+          });
         }
-        if (comp.key == 'SpecialGetWorkFull') {
-          addComponent('special-worklist', { tasinacakveri: this.tasinacakveri, comp: this.comp });
+        if (comp.key == "SpecialGetWorkFull") {
+          addComponent("special-worklist", {
+            tasinacakveri: this.tasinacakveri,
+            comp: this.comp,
+          });
         }
 
         // Bench, CheckPoint, Questions
-        if (comp.key === 'GetBenches') {
-          addComponent('bench-identification');
+        if (comp.key === "GetBenches") {
+          addComponent("bench-identification");
         }
-        if (comp.key === 'GetCheckPoints') {
-          addComponent('check-point');
+        if (comp.key === "GetCheckPoints") {
+          addComponent("check-point");
         }
-        if (comp.key === 'GetQuestions') {
-          addComponent('production-control');
+        if (comp.key === "GetQuestions") {
+          addComponent("production-control");
         }
 
         // Unsuitability components
-        if (comp.key == 'UnsuitabilityList') {
-          addComponent('unsuitability-list', { url: this.url, comp: this.comp });
+        if (comp.key == "UnsuitabilityList") {
+          addComponent("unsuitability-list", {
+            url: this.url,
+            comp: this.comp,
+          });
         }
-        if (comp.key == 'Uygunsuzluklarim') {
-          addComponent('uygunsuzluklarim', { url: this.url, comp: this.comp });
+        if (comp.key == "Uygunsuzluklarim") {
+          addComponent("uygunsuzluklarim", { url: this.url, comp: this.comp });
         }
-        if (comp.key == 'NakitAkis') {
-          addComponent('nakit-Akis');
+        if (comp.key == "NakitAkis") {
+          addComponent("nakit-Akis");
         }
-        if (comp.key == 'CreateUnsuitability') {
-          addComponent('add-unsuitability');
+        if (comp.key == "CreateUnsuitability") {
+          addComponent("add-unsuitability");
         }
-        if (comp.key == 'CreateIadeUygunsuzluk') {
-          addComponent('add-iadeuygunsuzluk');
+        if (comp.key == "CreateIadeUygunsuzluk") {
+          addComponent("add-iadeuygunsuzluk");
         }
-        if (comp.key == 'IadeUygunsuzluklariList') {
-          addComponent('iadeUygunsuzluklari-List', { url: this.url, comp: this.comp });
+        if (comp.key == "IadeUygunsuzluklariList") {
+          addComponent("iadeUygunsuzluklari-List", {
+            url: this.url,
+            comp: this.comp,
+          });
         }
 
         // All other comp.key based components - using a mapping for cleaner code
         const componentMap = {
           // Tex components
-          'TexCariKartTanimlari': { name: 'tex-cariKartTanimlari', props: ['tasinacakveri', 'comp'] },
-          'TexStokKartTanimlariEkstrafor': { name: 'tex-stokKartTanimlariEkstrafor', props: ['tasinacakveri', 'comp'] },
-          'TexStokKartTanimlariEkstraforUBOM': { name: 'tex-stokKartTanimlariEkstraforUBOM', props: ['tasinacakveri', 'comp'] },
-          'TexStokKartTanimlariEkstraforPBOM': { name: 'tex-stokKartTanimlariEkstraforPBOM', props: ['tasinacakveri', 'comp'] },
-          'TexStokKartTanimlariIplik': { name: 'tex-stokKartTanimlariIplik', props: ['tasinacakveri', 'comp'] },
-          'TexStokKartTanimlariCozgu': { name: 'tex-stokKartTanimlariCozgu', props: ['tasinacakveri', 'comp'] },
-          'TexStokKartTanimlariBoyaKimyasal': { name: 'tex-stokKartTanimlariBoyaKimyasal', props: ['tasinacakveri', 'comp'] },
-          'TexStokKartTanimlariApretan': { name: 'tex-stokKartTanimlariApretan', props: ['tasinacakveri', 'comp'] },
-          'TexStokKartTanimlariYardimciMalzeme': { name: 'tex-stokKartTanimlariYardimciMalzeme', props: ['tasinacakveri', 'comp'] },
-          'TexStokKartTanimlariSacak': { name: 'tex-stokKartTanimlariSacak', props: ['tasinacakveri', 'comp'] },
-          'TexStokKartTanimlariKordon': { name: 'tex-stokKartTanimlariKordon', props: ['tasinacakveri', 'comp'] },
-          'TexSatisSiparisi': { name: 'tex-satisSiparisi', props: ['tasinacakveri', 'comp'] },
-          'TexSatisSiparisListesi': { name: 'tex-satisSiparisListesi', props: ['tasinacakveri', 'comp'] },
-          'SatisAkibetRaporu01': { name: 'satis-akibetRaporu01', props: ['tasinacakveri', 'comp'] },
-          'TexSatinAlmaSiparisi': { name: 'tex-satinAlmaSiparisi', props: ['tasinacakveri', 'comp'] },
-          'TexSatinAlmaSiparisListesi': { name: 'tex-satinAlmaSiparisListesi', props: ['tasinacakveri', 'comp'] },
-          'OperatorTanimlari': { name: 'operator-tanimlari', props: ['tasinacakveri', 'comp'] },
-          'DepoTanimlari': { name: 'depo-tanimlari', props: ['tasinacakveri', 'comp'] },
-          'UretimFisiGirisi': { name: 'uretim-fisiGirisi', props: ['tasinacakveri', 'comp'] },
-          'TexUretimFisiGirisi': { name: 'texuretim-fisiGirisi', props: ['tasinacakveri', 'comp'] },
-          'UretimFisiSiparisSecimEkrani': { name: 'uretim-fisiSiparisSecimEkrani', props: ['tasinacakveri', 'comp'] },
-          'UretimFisiListele': { name: 'uretim-fisiListele', props: ['tasinacakveri', 'comp'] },
-          'SevkIrsaliyesi': { name: 'sevk-irsaliyesi', props: ['tasinacakveri', 'comp'] },
-          'SevkIrsaliyesiSiparisSecimEkrani': { name: 'sevk-irsaliyesiSiparisSecimEkrani', props: ['tasinacakveri', 'comp'] },
-          'SevkIrsaliyesiListele': { name: 'sevk-irsaliyesiListele', props: ['tasinacakveri', 'comp'] },
-          'SatinalmaIrsaliyesi': { name: 'satinalma-irsaliyesi', props: ['tasinacakveri', 'comp'] },
-          'SatinalmaIrsaliyesiSiparisSecimEkrani': { name: 'satinalma-irsaliyesiSiparisSecimEkrani', props: ['tasinacakveri', 'comp'] },
-          'SatinalmaIrsaliyesiEvrakAktarim': { name: 'satinalma-irsaliyesiEvrakAktarim', props: ['tasinacakveri', 'comp'] },
-          'SatinalmaIrsaliyesiListele': { name: 'satinalma-irsaliyesiListele', props: ['tasinacakveri', 'comp'] },
-          'StokAcilisFisi': { name: 'stok-acilisFisi', props: ['tasinacakveri', 'comp'] },
-          'StokDurumRaporu': { name: 'stok-durumRaporu', props: ['tasinacakveri', 'comp'] },
-          'StokGirisFisi': { name: 'stok-girisFisi', props: ['tasinacakveri', 'comp'] },
-          'StokCikisFisi': { name: 'stok-cikisFisi', props: ['tasinacakveri', 'comp'] },
-          'SatinalmaIadeIrsaliyesi': { name: 'satinalma-iadeIrsaliyesi', props: ['tasinacakveri', 'comp'] },
-          'SatisIadeIrsaliyesi': { name: 'satis-iadeIrsaliyesi', props: ['tasinacakveri', 'comp'] },
-          'OnGorulenGiderler': { name: 'sistem-OnGorulenGiderler', props: ['tasinacakveri', 'comp'] },
-          'SatinalmaSiparisiOnay': { name: 'onay-SatinalmaSiparisiOnay', props: ['tasinacakveri', 'comp'] },
-          'FoSatisTeklif': { name: 'satis-FoSatisTeklif', props: ['tasinacakveri', 'comp'] },
-          'UretimSiparisFormu': { name: 'uretim-SiparisFormu', props: ['tasinacakveri', 'comp'] },
-          'UretimSiparisIsListesi': { name: 'uretim-SiparisIsListesi', props: ['tasinacakveri', 'comp'] },
-          'ProformaInvoice': { name: 'satis-ProformaInvoice', props: ['tasinacakveri', 'comp'] },
-          'ProformaInvoiceList': { name: 'satis-ProformaInvoiceList', props: ['tasinacakveri', 'comp'] },
-          'ProformaCreate': { name: 'satis-ProformaCreate', props: ['tasinacakveri', 'comp'] },
-          'ProformaCreated': { name: 'satis-ProformaCreated', props: ['tasinacakveri', 'comp'] },
-          'GrupKoduTanimlari': { name: 'sabit-GrupKoduTanimlari', props: ['tasinacakveri', 'comp'] },
-          'USSStokDevirRaporuParametreleri': { name: 'sabit-USSStokDevirRaporuParametreleri', props: ['tasinacakveri', 'comp'] },
-          'ProformaMailTanimlari': { name: 'sabit-ProformaMailTanimlari', props: ['tasinacakveri', 'comp'] },
-          'OyuncakStokTablosuTanimlari': { name: 'sabit-OyuncakStokTablosuTanimlari', props: ['tasinacakveri', 'comp'] },
-          'UcantaySisnetSistemStokDevirRaporu': { name: 'ucantay-SisnetSistemStokDevirRaporu', props: ['tasinacakveri', 'comp'] },
-          'SistemPazarlamaSatislari': { name: 'ucantay-SistemPazarlamaSatislari', props: ['tasinacakveri', 'comp'] },
-          'SisnetBayiStoklari': { name: 'ucantay-SisnetBayiStoklari', props: ['tasinacakveri', 'comp'] },
-          'SisnetSatislari': { name: 'ucantay-SisnetSatislari', props: ['tasinacakveri', 'comp'] },
-          'SisnetAracStoklari': { name: 'ucantay-SisnetAracStoklari', props: ['tasinacakveri', 'comp'] },
-          'AvansFormuLogo': { name: 'avans-formu-logo', props: ['comp'] },
-          'MagazaSatis': { name: 'magazaSatis', props: ['comp'] },
-          'MagazaGecmisSiparisler': { name: 'magaza-GecmisSiparisler', props: ['comp'] },
-          'MalzemeTalepOlustur': { name: 'malzeme-talep-olustur', props: ['comp'] },
-          'LokasyonOnerileri': { name: 'lokasyon-onerileri', props: ['comp'] },
-          'MalzemeTalepFisleri': { name: 'malzeme-talep-fisleri', props: ['comp'] },
-          'LokasyonGoruntuleme': { name: 'lokasyon-goruntule', props: ['comp'] },
-          'LokasyonGoruntulemeEkstra': { name: 'lokasyon-goruntule-ekstra', props: ['comp'] },
-          'OyuncakStokTablosuUcantay': { name: 'ithalat-stoklari', props: ['comp'] },
-          'KrediTakip': { name: 'kredi-takip', props: ['comp'] },
-          'EmailSablonTanimla': { name: 'email-sablon-tanimla', props: ['comp'] },
-          'TopluMailGonderimi': { name: 'toplu-mail-gonderimi', props: ['comp'] },
-          'TopluMailOturumlari': { name: 'toplu-mail-oturumlari', props: ['comp'] },
-          'OperasyonBildirimUretimEmirleri': { name: 'operasyon-bildirim-uretim-emirleri', props: ['comp'] },
-          'OperasyonBildirimEtiketCikar': { name: 'operasyon-bildirim-etiket-cikar', props: ['comp'] },
-          'OperasyonSureTakip': { name: 'operasyon-sure-takip', props: ['comp'] },
-          'UretimProgrami': { name: 'uretim-programi', props: ['comp'] },
-          'CalismaBildirimi10': { name: 'calisma-bildirimi', props: ['comp'] },
-          'SevkEmirleri': { name: 'sevk-emirleri', props: ['comp'] },
-          'SevkEmirleriRaporu': { name: 'sevk-emirleri-raporu', props: ['comp'] },
-          'OlusturulmusSevkEmirleri': { name: 'olusturulmus-sevk-emirleri', props: ['comp'] },
-          'SenkronFisKontrolu': { name: 'senkron-fis-kontrolu', props: ['comp'] },
-          'LogoStokKontrol01': { name: 'logo-stokkontrol01', props: ['comp'] },
-          'GelirGiderTakip': { name: 'gelir-gider-takip', props: ['comp'] },
-          'UretimKayitlari': { name: 'operasyon-kayitlari', props: ['comp'] },
-          'TurnOverHedefRaporu': { name: 'turn-over', props: ['comp'] },
-          'TurnOverHedefRaporuParametreleri': { name: 'turn-over-parameter', props: ['comp'] },
-          'ButceHedefTanimlari': { name: 'butce-hedef-tanimlari', props: ['comp'] },
-          'ButceHedefTanimlariHatBazli': { name: 'butce-hedef-tanimlari-hat-bazli', props: ['comp'] },
-          'ButceHedefTanimlariMusteriBazli': { name: 'butce-hedef-tanimlari-musteri-bazli', props: ['comp'] },
-          'KaliteOnayMalKabul': { name: 'kalite-onay-mal-kabul', props: ['comp'] },
-          'CalismaBildirimEtiket': { name: 'calisma-bildirim-etiket', props: ['comp'] },
-          'UretimFisiKayitlari': { name: 'uretim-fisi-kayitlari', props: ['comp'] },
-          'SarfMiktarRaporu': { name: 'sarf-miktar-raporu', props: ['comp'] },
-          'FireMiktarRaporu': { name: 'fire-miktar-raporu', props: ['comp'] },
-          'SayimDetayListesi': { name: 'sayim-detay-listesi', props: ['comp'] },
-          'SayimOzetListesi': { name: 'sayim-ozet-listesi', props: ['comp'] },
-          'SayimGenelListesi': { name: 'sayim-genel-listesi', props: ['comp'] },
-          'SayimMukayeseRaporu': { name: 'sayim-mukayese-raporu', props: ['comp'] },
-          '3BoyutluLokasyon': { name: 'boyutlu-lokasyon', props: ['comp'] },
-          'MalKabulDuzeltme': { name: 'mal-kabul-duzeltme', props: ['comp'] },
-          'LogoSatinAlmaSiparisi': { name: 'satin-alma-siparis-logo', props: ['comp'] },
-          'SatinAlmaTalepOnay': { name: 'satin-alma-talep-onay', props: ['comp'] },
-          'CalismaSayfasi': { name: 'calisma-sayfasi', props: ['comp'] },
-          'MasrafFormu': { name: 'masraf-formu', props: ['comp'] },
-          'SatisSiparisleri': { name: 'satis-siparisleri', props: ['comp'] },
-          'SatisTeklifleri': { name: 'satis-teklifleri', props: ['comp'] },
-          'UcantayStokHareketRaporu': { name: 'ucantay-stok-hareket-raporu', props: ['comp'] },
-          'DSSRaporuParametreleri': { name: 'dssraporu-parametreleri', props: ['comp'] },
-          'RenkveEbatTalepleri': { name: 'renk-ebat-talepleri', props: ['comp'] },
-          'SatinalmaSiparisi': { name: 'satin-alma-siparisi', props: ['comp'] },
-          'SatinalmaSiparisListesi': { name: 'satin-alma-siparisi-listesi', props: ['comp'] },
-          'StokHareketleriRaporu': { name: 'stok-hareketleriRaporu', props: ['tasinacakveri', 'comp'] },
-          'BekleyenGrafikler': { name: 'bekleyen-grafikler', props: ['comp'] },
-          'GrafikUretım': { name: 'grafik-uretim-bivas', props: ['comp'] },
-          'BicakTalepleri': { name: 'bicak-talepleri', props: ['comp'] },
-          'DepodanDepoyaTransferRaporu': { name: 'depodan-depoya-transfer', props: ['comp'] },
-          'SKTGecenUrunler': { name: 'skt-gecen-urunler', props: ['comp'] },
-          'USSRaporuBayivePlesiyerBazli': { name: 'uss-raporu-bayi', props: ['comp'] },
-          'izinSurecleri': { name: 'izin-surecleri', props: ['comp'] },
-          'SatisSiparisi': { name: 'satis-siparisi', props: ['comp'] },
-          'SatisSiparisListesi': { name: 'satis-siparisi-listesi', props: ['comp'] },
-          'FiyatListesi': { name: 'fiyat-listesi', props: ['comp'] },
-          'MPSIsEmri': { name: 'mps-is-emri', props: ['comp'] },
-          'FiyatListesiSatirlari': { name: 'fiyat-listesi-satirlari', props: ['comp'] },
-          'UrunAgaci': { name: 'urun-agaci', props: ['comp'] },
-          'UrunAgaciListesi': { name: 'urun-agaci-listesi', props: ['comp'] },
-          'ZiyaretciGirisCikisTakibi': { name: 'ziyaretci-giris-cikis-takibi', props: ['comp'] },
-          'UretimRevizyonTeklifi': { name: 'uretim-revizyon-teklifi', props: ['comp'] },
-          'UretimRevizyonListesi': { name: 'uretim-revizyon-listesi', props: ['comp'] },
-          'LogoStandartMaliyet': { name: 'logo-standart-maliyet', props: ['comp'] },
-          'OperasyonTanimlari': { name: 'operasyon-tanimlari', props: ['comp'] },
-          'TezgahTanimlari': { name: 'tezgah-tanimlari', props: ['comp'] },
-          'UretimFisiKesme': { name: 'uretim-fisi-kesme', props: ['comp'] },
-          'SayimEnvanterListesi': { name: 'sayim-envanter-listesi', props: ['comp'] },
-          'IcSatinAlmaTalebi': { name: 'ic-satin-alma-talebi', props: ['comp'] },
-          'HammaddeMaliyetTanimi': { name: 'hammadde-maliyet-tanimi', props: ['comp'] },
-          'PeriyodikSayimMukayese': { name: 'periyodik-sayim-mukayese', props: ['comp'] },
-          'SiparisSureTakip': { name: 'siparis-sure-takip', props: ['comp'] },
-          'FiyatOnayla': { name: 'fiyat-onay', props: ['comp'] },
-          'SiparisSureTakipRaporu': { name: 'siparis-sure-takip-raporu', props: ['comp'] },
-          'VukuatTutanakKayit': { name: 'vukuat-tutanak-kayit', props: ['comp'] },
-          'GerceklesenSevkRaporu': { name: 'gerceklesen-sevk-raporu', props: ['comp'] },
-          'OkutTuket': { name: 'okut-tuket', props: ['comp'] },
-          'OkutTuketIndirilenStoklar': { name: 'okut-tuket-indirilen-stoklar', props: ['comp'] },
-          'OperasyonFireBildirim': { name: 'operasyon-fire-bildirim', props: ['comp'] },
-          'BolmeEtiketlemeWeb': { name: 'bolme-etiketleme-web', props: ['comp'] },
-          'SiparisUretimBildirimi': { name: 'siparis-uretim-bildirimi', props: ['comp'] },
-          'DepodanDepoyaTransferWeb': { name: 'depodan-depoya-transfer-web', props: ['comp'] },
-          'MalzemeTalepleriAlaska': { name: 'malzeme-talepleri-alaska', props: ['comp'] },
-          'B2BDelistUrunListesi': { name: 'b2b-delist-urun-listesi', props: ['comp'] },
-          'IsListesi': { name: 'is-listesi', props: ['comp'] },
-          'Stok20': { name: 'stok-20', props: ['comp'] },
-          'ProjeTakip': { name: 'proje-takip', props: ['comp'] },
-          'IstiraklerStokDevirRaporu': { name: 'istirakler-stok-devir-raporu', props: ['comp'] },
-          'IstiraklerStokDevirRaporu2': { name: 'istirakler-stok-devir-raporu2', props: ['comp'] },
-          'IstiraklerStokDevirRaporuParametreleri': { name: 'istirakler-stok-devir-raporu-parametreleri', props: ['comp'] },
-          'IstiraklerIngiltereStokveSatislari': { name: 'istirakler-ingiltere-stok-satislar', props: ['comp'] },
-          'IstiraklerPolonyaStokveSatislari': { name: 'istirakler-polonya-stok-satislari', props: ['comp'] },
-          'IhtiyacPlanlama': { name: 'ihtiyac-planlama', props: ['comp'] },
-          'UretimeMasrafPaylariDagitimi': { name: 'uretime-masraf-paylari-dagitimi', props: ['comp'] },
-          'StokKartTanimlari': { name: 'stok-kart-tanimlari', props: ['comp'] },
-          'MalzemeTalebiOlustur2': { name: 'malzeme-talebi-olustur2', props: ['comp'] },
-          'KaliteKontrolPlaniTanimlari': { name: 'kalite-kontrol-plani-tanimlari', props: ['comp'] },
-          'GrupKoduTanimlariKlasik': { name: 'grup-kodu-tanimlari-klasik', props: ['comp'] },
-          'TopluStokKartiTanimlari': { name: 'toplu-stok-kart-tanimlari', props: ['comp'] },
-          'MusteriTemsilcisiYonetimi': { name: 'musteri-temsilcisi-yonetimi', props: ['comp'] },
-          'MpsUretimBildirimi': { name: 'mps-uretim-bildirimi', props: ['comp'] },
-          'MpsUretimBildirimi2': { name: 'mps-uretim-bildirimi2', props: ['comp'] },
-          'IthalatMaliyetHesaplama': { name: 'ithalat-maliyet-hesaplama', props: ['comp'] },
-          'GidaSatisSiparisi': { name: 'gida-satis-siparisi', props: ['comp'] },
-          'D7KisListesi': { name: 'd7k-is-listesi', props: ['comp'] },
-          'PlastikMaliyetHesaplama': { name: 'plastik-maliyet-hesaplama', props: ['comp'] },
-          'IcSatinalmaSiparisiListesi': { name: 'ic-satinalma-talebi-listesi', props: ['comp'] },
-          'SiparisMaliyetAnalizi': { name: 'siparis-maliyet-analizi', props: ['comp'] },
-          'SiparisIhtiyacPlanlama': { name: 'siparis-ihtiyac-planlama', props: ['comp'] },
-          'TemsilciDegerlendirmeYonetimi': { name: 'temsilci-degerlendirme-yonetimi', props: ['comp'] },
-          'MusteriSikayetVeOneriYonetimi': { name: 'musteri-sikayet-ve-oneri-yonetimi', props: ['comp'] },
-          'OngoruListeleOlustur': { name: 'ongoru-listele-olustur', props: ['comp'] },
-          'KombineSatisSiparisi': { name: 'kombine-satis-siparisi', props: ['comp'] },
-          'ScadaBildirim': { name: 'scada-bildirim', props: ['comp'] },
-          'D7KKullaniciTakipSistemi': { name: 'kullanici-takip-sistemi', props: ['comp'] },
-          'MusteriAnalizi': { name: 'musteri-analizi', props: ['comp'] },
-          'AktarimKontrol': { name: 'aktarim-kontrol', props: ['comp'] },
-          'ScadaRapor': { name: 'scada-rapor', props: ['comp'] },
-          'SatinalmaFaturaOnay': { name: 'satinalma-fatura-onay', props: ['comp'] },
-          'SatisIrsaliyeKaliteGirisi': { name: 'satis-irsaliye-kalite-giris', props: ['comp'] },
-          'SatinalmaKaliteGirisi': { name: 'satinalma-kalite-giris', props: ['comp'] },
-          'UretimEmriKaliteGirisi': { name: 'uretim-kalite-giris', props: ['comp'] },
-          'OnayTakipEkrani': { name: 'onay-takip-ekrani', props: ['comp'] },
-          'VardiyaKapasiteleri': { name: 'vardiya-kapasiteleri', props: ['comp'] },
-          'AylaraGoreYillikTanimlar': { name: 'aylara-gore-yillik-tanimlar', props: ['comp'] },
-          'SevkEmri2': { name: 'sevk-emri-2', props: ['comp'] },
-          'OlusturulmusSevkEmirleri2': { name: 'olusturulmus-sevk-emri-2', props: ['comp'] },
-          'PaletMiktarDuzenle': { name: 'palet-miktar-duzenle', props: ['comp'] },
-          'ScadaAktarim': { name: 'scada-aktarim', props: ['comp'] },
-          'SatislarinDIBBTuketimi': { name: 'satislarin-dibb-tuketimi', props: ['comp'] },
-          'Uts1': { name: 'uts-1', props: ['comp'] },
-          'Uts2': { name: 'uts-2', props: ['comp'] },
-          'AdreslemeWeb': { name: 'adresleme-web', props: ['comp'] },
-          'Uts3': { name: 'uts-3', props: ['comp'] },
-          'MontajUretimSistemi': { name: 'montaj-urt-sis', props: ['comp'] },
-          'FazlaTuketimKontrol': { name: 'fazla-tuketim-kontrol', props: ['comp'] },
-          'SatinalmaTeklif': { name: 'satinalma-teklif', props: ['comp'] },
-          'SatinalmaTeklifListesi': { name: 'satinalma-teklif-listesi', props: ['comp'] },
-          'PiyasaArastirmaOnayFormu': { name: 'piyasa-arastirma-onay', props: ['comp'] },
-          'StokRaporuPivot': { name: 'stok-raporu-pivot', props: ['comp'] },
-          'StokRaporuPivotKarsilastirma': { name: 'stok-raporu-pivot-karsilastirma', props: ['comp'] },
-          'VakumIsEmriOlusturma': { name: 'vakum-is-emri', props: ['comp'] },
-          'CariHesapFisi': { name: 'cari-hesap-fisi', props: ['comp'] },
-          'BolmeEtiketlemeUts': { name: 'bolme-etiketleme-uts', props: ['comp'] },
-          'ProjeTanimlari': { name: 'proje-tanimlari', props: ['comp'] },
-          'PaketlemeEtiketSistemi': { name: 'paketleme-etiket-sistemi', props: ['comp'] },
-          'TezgahPlanlama': { name: 'tezgah-planlama', props: ['comp'] },
-          'IsEmriOlusturma': { name: 'is-emri-olusturma', props: ['comp'] },
-          'SatistanIade': { name: 'satistan-iade', props: ['comp'] },
-          'SiparisBul': { name: 'siparis-bul', props: ['comp'] },
-          'KullaniciTanimlari': { name: 'kullanici-tanimlari', props: ['comp'] },
-          'YetkiTanimlari': { name: 'yetki-tanimlari', props: ['comp'] },
-          'StokDevirHizi': { name: 'stok-devir-hizi', props: ['comp'] },
-          'KapasiteRaporu': { name: 'kapasite-raporu', props: ['comp'] },
-          'WebSatisSiparisleri': { name: 'web-satis-siparisleri', props: ['comp'] },
-          'KaliteRaporlari': { name: 'kalite-raporlari', props: ['comp'] },
-          'CariSiparisRaporu': { name: 'cari-siparis-raporu', props: ['comp'] },
-          'SayimGirisWeb': { name: 'sayim-giris-web', props: ['comp'] },
-          'KullaniciSirketTanimlari': { name: 'kullanici-sirket-tanimlari', props: ['comp'] },
-          'WebSatisSiparisOnay': { name: 'web-satis-siparis-onay', props: ['comp'] },
-          'CariHesapExtresi': { name: 'cari-hesap-extresi', props: ['comp'] },
-          'WebSatistanIadeOnay': { name: 'web-satistan-iade-onay', props: ['comp'] },
-          'B2BKullanicilar': { name: 'b2b-kullanici-duzenle', props: ['comp'] },
-          'urunler': { name: 'b2b-urunler', props: ['comp'] },
-          'siparislerim': { name: 'b2b-siparislerim', props: ['comp'] },
-          'tekliftopla': { name: 'b2b-teklif-topla', props: ['comp'] },
-          'cariHesap': { name: 'b2b-cari-hesap', props: ['comp'] },
-          'AddSalesActivity': { name: 'crm-added', props: ['comp'] },
-          'AlacakYaslandirmaWeb': { name: 'alacak-yaslandirma-web', props: ['comp'] }, 
-          'Stok20List': { name: 'stok-20-list', props: ['comp'] },
-          'StokKullanilabilirlikRaporu': { name: 'stok-kullanilabilirlik-raporu', props: ['comp'] },
-          'UTS4': { name: 'uts-4', props: ['comp'] }, 
-          "IcSatinalmaTalebiLogo": { name: 'ic-satinalma-talebi-logo', props: ['comp'] },
+          TexCariKartTanimlari: {
+            name: "tex-cariKartTanimlari",
+            props: ["tasinacakveri", "comp"],
+          },
+          TexStokKartTanimlariEkstrafor: {
+            name: "tex-stokKartTanimlariEkstrafor",
+            props: ["tasinacakveri", "comp"],
+          },
+          TexStokKartTanimlariEkstraforUBOM: {
+            name: "tex-stokKartTanimlariEkstraforUBOM",
+            props: ["tasinacakveri", "comp"],
+          },
+          TexStokKartTanimlariEkstraforPBOM: {
+            name: "tex-stokKartTanimlariEkstraforPBOM",
+            props: ["tasinacakveri", "comp"],
+          },
+          TexStokKartTanimlariIplik: {
+            name: "tex-stokKartTanimlariIplik",
+            props: ["tasinacakveri", "comp"],
+          },
+          TexStokKartTanimlariCozgu: {
+            name: "tex-stokKartTanimlariCozgu",
+            props: ["tasinacakveri", "comp"],
+          },
+          TexStokKartTanimlariBoyaKimyasal: {
+            name: "tex-stokKartTanimlariBoyaKimyasal",
+            props: ["tasinacakveri", "comp"],
+          },
+          TexStokKartTanimlariApretan: {
+            name: "tex-stokKartTanimlariApretan",
+            props: ["tasinacakveri", "comp"],
+          },
+          TexStokKartTanimlariYardimciMalzeme: {
+            name: "tex-stokKartTanimlariYardimciMalzeme",
+            props: ["tasinacakveri", "comp"],
+          },
+          TexStokKartTanimlariSacak: {
+            name: "tex-stokKartTanimlariSacak",
+            props: ["tasinacakveri", "comp"],
+          },
+          TexStokKartTanimlariKordon: {
+            name: "tex-stokKartTanimlariKordon",
+            props: ["tasinacakveri", "comp"],
+          },
+          TexSatisSiparisi: {
+            name: "tex-satisSiparisi",
+            props: ["tasinacakveri", "comp"],
+          },
+          TexSatisSiparisListesi: {
+            name: "tex-satisSiparisListesi",
+            props: ["tasinacakveri", "comp"],
+          },
+          SatisAkibetRaporu01: {
+            name: "satis-akibetRaporu01",
+            props: ["tasinacakveri", "comp"],
+          },
+          TexSatinAlmaSiparisi: {
+            name: "tex-satinAlmaSiparisi",
+            props: ["tasinacakveri", "comp"],
+          },
+          TexSatinAlmaSiparisListesi: {
+            name: "tex-satinAlmaSiparisListesi",
+            props: ["tasinacakveri", "comp"],
+          },
+          OperatorTanimlari: {
+            name: "operator-tanimlari",
+            props: ["tasinacakveri", "comp"],
+          },
+          DepoTanimlari: {
+            name: "depo-tanimlari",
+            props: ["tasinacakveri", "comp"],
+          },
+          UretimFisiGirisi: {
+            name: "uretim-fisiGirisi",
+            props: ["tasinacakveri", "comp"],
+          },
+          TexUretimFisiGirisi: {
+            name: "texuretim-fisiGirisi",
+            props: ["tasinacakveri", "comp"],
+          },
+          UretimFisiSiparisSecimEkrani: {
+            name: "uretim-fisiSiparisSecimEkrani",
+            props: ["tasinacakveri", "comp"],
+          },
+          UretimFisiListele: {
+            name: "uretim-fisiListele",
+            props: ["tasinacakveri", "comp"],
+          },
+          SevkIrsaliyesi: {
+            name: "sevk-irsaliyesi",
+            props: ["tasinacakveri", "comp"],
+          },
+          SevkIrsaliyesiSiparisSecimEkrani: {
+            name: "sevk-irsaliyesiSiparisSecimEkrani",
+            props: ["tasinacakveri", "comp"],
+          },
+          SevkIrsaliyesiListele: {
+            name: "sevk-irsaliyesiListele",
+            props: ["tasinacakveri", "comp"],
+          },
+          SatinalmaIrsaliyesi: {
+            name: "satinalma-irsaliyesi",
+            props: ["tasinacakveri", "comp"],
+          },
+          SatinalmaIrsaliyesiSiparisSecimEkrani: {
+            name: "satinalma-irsaliyesiSiparisSecimEkrani",
+            props: ["tasinacakveri", "comp"],
+          },
+          SatinalmaIrsaliyesiEvrakAktarim: {
+            name: "satinalma-irsaliyesiEvrakAktarim",
+            props: ["tasinacakveri", "comp"],
+          },
+          SatinalmaIrsaliyesiListele: {
+            name: "satinalma-irsaliyesiListele",
+            props: ["tasinacakveri", "comp"],
+          },
+          StokAcilisFisi: {
+            name: "stok-acilisFisi",
+            props: ["tasinacakveri", "comp"],
+          },
+          StokDurumRaporu: {
+            name: "stok-durumRaporu",
+            props: ["tasinacakveri", "comp"],
+          },
+          StokGirisFisi: {
+            name: "stok-girisFisi",
+            props: ["tasinacakveri", "comp"],
+          },
+          StokCikisFisi: {
+            name: "stok-cikisFisi",
+            props: ["tasinacakveri", "comp"],
+          },
+          SatinalmaIadeIrsaliyesi: {
+            name: "satinalma-iadeIrsaliyesi",
+            props: ["tasinacakveri", "comp"],
+          },
+          SatisIadeIrsaliyesi: {
+            name: "satis-iadeIrsaliyesi",
+            props: ["tasinacakveri", "comp"],
+          },
+          OnGorulenGiderler: {
+            name: "sistem-OnGorulenGiderler",
+            props: ["tasinacakveri", "comp"],
+          },
+          SatinalmaSiparisiOnay: {
+            name: "onay-SatinalmaSiparisiOnay",
+            props: ["tasinacakveri", "comp"],
+          },
+          FoSatisTeklif: {
+            name: "satis-FoSatisTeklif",
+            props: ["tasinacakveri", "comp"],
+          },
+          UretimSiparisFormu: {
+            name: "uretim-SiparisFormu",
+            props: ["tasinacakveri", "comp"],
+          },
+          UretimSiparisIsListesi: {
+            name: "uretim-SiparisIsListesi",
+            props: ["tasinacakveri", "comp"],
+          },
+          ProformaInvoice: {
+            name: "satis-ProformaInvoice",
+            props: ["tasinacakveri", "comp"],
+          },
+          ProformaInvoiceList: {
+            name: "satis-ProformaInvoiceList",
+            props: ["tasinacakveri", "comp"],
+          },
+          ProformaCreate: {
+            name: "satis-ProformaCreate",
+            props: ["tasinacakveri", "comp"],
+          },
+          ProformaCreated: {
+            name: "satis-ProformaCreated",
+            props: ["tasinacakveri", "comp"],
+          },
+          GrupKoduTanimlari: {
+            name: "sabit-GrupKoduTanimlari",
+            props: ["tasinacakveri", "comp"],
+          },
+          USSStokDevirRaporuParametreleri: {
+            name: "sabit-USSStokDevirRaporuParametreleri",
+            props: ["tasinacakveri", "comp"],
+          },
+          ProformaMailTanimlari: {
+            name: "sabit-ProformaMailTanimlari",
+            props: ["tasinacakveri", "comp"],
+          },
+          OyuncakStokTablosuTanimlari: {
+            name: "sabit-OyuncakStokTablosuTanimlari",
+            props: ["tasinacakveri", "comp"],
+          },
+          UcantaySisnetSistemStokDevirRaporu: {
+            name: "ucantay-SisnetSistemStokDevirRaporu",
+            props: ["tasinacakveri", "comp"],
+          },
+          SistemPazarlamaSatislari: {
+            name: "ucantay-SistemPazarlamaSatislari",
+            props: ["tasinacakveri", "comp"],
+          },
+
+          SisnetBayiStoklari: {
+            name: "ucantay-SisnetBayiStoklari",
+            props: ["tasinacakveri", "comp"],
+          },
+          SisnetSatislari: {
+            name: "ucantay-SisnetSatislari",
+            props: ["tasinacakveri", "comp"],
+          },
+          SisnetAracStoklari: {
+            name: "ucantay-SisnetAracStoklari",
+            props: ["tasinacakveri", "comp"],
+          },
+          AvansFormuLogo: { name: "avans-formu-logo", props: ["comp"] },
+          MagazaSatis: { name: "magazaSatis", props: ["comp"] },
+          MagazaGecmisSiparisler: {
+            name: "magaza-GecmisSiparisler",
+            props: ["comp"],
+          },
+          MalzemeTalepOlustur: {
+            name: "malzeme-talep-olustur",
+            props: ["comp"],
+          },
+          LokasyonOnerileri: { name: "lokasyon-onerileri", props: ["comp"] },
+          MalzemeTalepFisleri: {
+            name: "malzeme-talep-fisleri",
+            props: ["comp"],
+          },
+          LokasyonGoruntuleme: { name: "lokasyon-goruntule", props: ["comp"] },
+          LokasyonGoruntulemeEkstra: {
+            name: "lokasyon-goruntule-ekstra",
+            props: ["comp"],
+          },
+          OyuncakStokTablosuUcantay: {
+            name: "ithalat-stoklari",
+            props: ["comp"],
+          },
+          KrediTakip: { name: "kredi-takip", props: ["comp"] },
+          EmailSablonTanimla: { name: "email-sablon-tanimla", props: ["comp"] },
+          TopluMailGonderimi: { name: "toplu-mail-gonderimi", props: ["comp"] },
+          TopluMailOturumlari: {
+            name: "toplu-mail-oturumlari",
+            props: ["comp"],
+          },
+          OperasyonBildirimUretimEmirleri: {
+            name: "operasyon-bildirim-uretim-emirleri",
+            props: ["comp"],
+          },
+          OperasyonBildirimEtiketCikar: {
+            name: "operasyon-bildirim-etiket-cikar",
+            props: ["comp"],
+          },
+          OperasyonSureTakip: { name: "operasyon-sure-takip", props: ["comp"] },
+          UretimProgrami: { name: "uretim-programi", props: ["comp"] },
+          CalismaBildirimi10: { name: "calisma-bildirimi", props: ["comp"] },
+          SevkEmirleri: { name: "sevk-emirleri", props: ["comp"] },
+          SevkEmirleriRaporu: { name: "sevk-emirleri-raporu", props: ["comp"] },
+          OlusturulmusSevkEmirleri: {
+            name: "olusturulmus-sevk-emirleri",
+            props: ["comp"],
+          },
+          SenkronFisKontrolu: { name: "senkron-fis-kontrolu", props: ["comp"] },
+          LogoStokKontrol01: { name: "logo-stokkontrol01", props: ["comp"] },
+          GelirGiderTakip: { name: "gelir-gider-takip", props: ["comp"] },
+          UretimKayitlari: { name: "operasyon-kayitlari", props: ["comp"] },
+          TurnOverHedefRaporu: { name: "turn-over", props: ["comp"] },
+          TurnOverHedefRaporuParametreleri: {
+            name: "turn-over-parameter",
+            props: ["comp"],
+          },
+          ButceHedefTanimlari: {
+            name: "butce-hedef-tanimlari",
+            props: ["comp"],
+          },
+          ButceHedefTanimlariHatBazli: {
+            name: "butce-hedef-tanimlari-hat-bazli",
+            props: ["comp"],
+          },
+          ButceHedefTanimlariMusteriBazli: {
+            name: "butce-hedef-tanimlari-musteri-bazli",
+            props: ["comp"],
+          },
+          KaliteOnayMalKabul: {
+            name: "kalite-onay-mal-kabul",
+            props: ["comp"],
+          },
+          CalismaBildirimEtiket: {
+            name: "calisma-bildirim-etiket",
+            props: ["comp"],
+          },
+          UretimFisiKayitlari: {
+            name: "uretim-fisi-kayitlari",
+            props: ["comp"],
+          },
+          SarfMiktarRaporu: { name: "sarf-miktar-raporu", props: ["comp"] },
+          FireMiktarRaporu: { name: "fire-miktar-raporu", props: ["comp"] },
+          SayimDetayListesi: { name: "sayim-detay-listesi", props: ["comp"] },
+          SayimOzetListesi: { name: "sayim-ozet-listesi", props: ["comp"] },
+          SayimGenelListesi: { name: "sayim-genel-listesi", props: ["comp"] },
+          SayimMukayeseRaporu: {
+            name: "sayim-mukayese-raporu",
+            props: ["comp"],
+          },
+          "3BoyutluLokasyon": { name: "boyutlu-lokasyon", props: ["comp"] },
+          MalKabulDuzeltme: { name: "mal-kabul-duzeltme", props: ["comp"] },
+          LogoSatinAlmaSiparisi: {
+            name: "satin-alma-siparis-logo",
+            props: ["comp"],
+          },
+          LogoSatisSiparisleri: {
+            name: "logo-satis-siparisleri",
+            props: ["comp"],
+          },
+          SatinAlmaTalepOnay: {
+            name: "satin-alma-talep-onay",
+            props: ["comp"],
+          },
+          CalismaSayfasi: { name: "calisma-sayfasi", props: ["comp"] },
+          MasrafFormu: { name: "masraf-formu", props: ["comp"] },
+          SatisSiparisleri: { name: "satis-siparisleri", props: ["comp"] },
+          SatisTeklifleri: { name: "satis-teklifleri", props: ["comp"] },
+          UcantayStokHareketRaporu: {
+            name: "ucantay-stok-hareket-raporu",
+            props: ["comp"],
+          },
+          DSSRaporuParametreleri: {
+            name: "dssraporu-parametreleri",
+            props: ["comp"],
+          },
+          RenkveEbatTalepleri: { name: "renk-ebat-talepleri", props: ["comp"] },
+          SatinalmaSiparisi: { name: "satin-alma-siparisi", props: ["comp"] },
+          SatinalmaSiparisListesi: {
+            name: "satin-alma-siparisi-listesi",
+            props: ["comp"],
+          },
+          StokHareketleriRaporu: {
+            name: "stok-hareketleriRaporu",
+            props: ["tasinacakveri", "comp"],
+          },
+          BekleyenGrafikler: { name: "bekleyen-grafikler", props: ["comp"] },
+          GrafikUretım: { name: "grafik-uretim-bivas", props: ["comp"] },
+          BicakTalepleri: { name: "bicak-talepleri", props: ["comp"] },
+          DepodanDepoyaTransferRaporu: {
+            name: "depodan-depoya-transfer",
+            props: ["comp"],
+          },
+          SKTGecenUrunler: { name: "skt-gecen-urunler", props: ["comp"] },
+          USSRaporuBayivePlesiyerBazli: {
+            name: "uss-raporu-bayi",
+            props: ["comp"],
+          },
+          izinSurecleri: { name: "izin-surecleri", props: ["comp"] },
+          SatisSiparisi: { name: "satis-siparisi", props: ["comp"] },
+          SatisSiparisListesi: {
+            name: "satis-siparisi-listesi",
+            props: ["comp"],
+          },
+          FiyatListesi: { name: "fiyat-listesi", props: ["comp"] },
+          MPSIsEmri: { name: "mps-is-emri", props: ["comp"] },
+          FiyatListesiSatirlari: {
+            name: "fiyat-listesi-satirlari",
+            props: ["comp"],
+          },
+          UrunAgaci: { name: "urun-agaci", props: ["comp"] },
+          UrunAgaciListesi: { name: "urun-agaci-listesi", props: ["comp"] },
+          ZiyaretciGirisCikisTakibi: {
+            name: "ziyaretci-giris-cikis-takibi",
+            props: ["comp"],
+          },
+          UretimRevizyonTeklifi: {
+            name: "uretim-revizyon-teklifi",
+            props: ["comp"],
+          },
+          UretimRevizyonListesi: {
+            name: "uretim-revizyon-listesi",
+            props: ["comp"],
+          },
+          LogoStandartMaliyet: {
+            name: "logo-standart-maliyet",
+            props: ["comp"],
+          },
+          OperasyonTanimlari: { name: "operasyon-tanimlari", props: ["comp"] },
+          TezgahTanimlari: { name: "tezgah-tanimlari", props: ["comp"] },
+          UretimFisiKesme: { name: "uretim-fisi-kesme", props: ["comp"] },
+          SayimEnvanterListesi: {
+            name: "sayim-envanter-listesi",
+            props: ["comp"],
+          },
+          IcSatinAlmaTalebi: { name: "ic-satin-alma-talebi", props: ["comp"] },
+          HammaddeMaliyetTanimi: {
+            name: "hammadde-maliyet-tanimi",
+            props: ["comp"],
+          },
+          PeriyodikSayimMukayese: {
+            name: "periyodik-sayim-mukayese",
+            props: ["comp"],
+          },
+          SiparisSureTakip: { name: "siparis-sure-takip", props: ["comp"] },
+          FiyatOnayla: { name: "fiyat-onay", props: ["comp"] },
+          SiparisSureTakipRaporu: {
+            name: "siparis-sure-takip-raporu",
+            props: ["comp"],
+          },
+          VukuatTutanakKayit: { name: "vukuat-tutanak-kayit", props: ["comp"] },
+          GerceklesenSevkRaporu: {
+            name: "gerceklesen-sevk-raporu",
+            props: ["comp"],
+          },
+          OkutTuket: { name: "okut-tuket", props: ["comp"] },
+          OkutTuketIndirilenStoklar: {
+            name: "okut-tuket-indirilen-stoklar",
+            props: ["comp"],
+          },
+          OperasyonFireBildirim: {
+            name: "operasyon-fire-bildirim",
+            props: ["comp"],
+          },
+          BolmeEtiketlemeWeb: { name: "bolme-etiketleme-web", props: ["comp"] },
+          SiparisUretimBildirimi: {
+            name: "siparis-uretim-bildirimi",
+            props: ["comp"],
+          },
+          DepodanDepoyaTransferWeb: {
+            name: "depodan-depoya-transfer-web",
+            props: ["comp"],
+          },
+          MalzemeTalepleriAlaska: {
+            name: "malzeme-talepleri-alaska",
+            props: ["comp"],
+          },
+          B2BDelistUrunListesi: {
+            name: "b2b-delist-urun-listesi",
+            props: ["comp"],
+          },
+          IsListesi: { name: "is-listesi", props: ["comp"] },
+          Stok20: { name: "stok-20", props: ["comp"] },
+          ProjeTakip: { name: "proje-takip", props: ["comp"] },
+          IstiraklerStokDevirRaporu: {
+            name: "istirakler-stok-devir-raporu",
+            props: ["comp"],
+          },
+          IstiraklerStokDevirRaporu2: {
+            name: "istirakler-stok-devir-raporu2",
+            props: ["comp"],
+          },
+          IstiraklerStokDevirRaporuParametreleri: {
+            name: "istirakler-stok-devir-raporu-parametreleri",
+            props: ["comp"],
+          },
+          IstiraklerIngiltereStokveSatislari: {
+            name: "istirakler-ingiltere-stok-satislar",
+            props: ["comp"],
+          },
+          IstiraklerPolonyaStokveSatislari: {
+            name: "istirakler-polonya-stok-satislari",
+            props: ["comp"],
+          },
+          IhtiyacPlanlama: { name: "ihtiyac-planlama", props: ["comp"] },
+          UretimeMasrafPaylariDagitimi: {
+            name: "uretime-masraf-paylari-dagitimi",
+            props: ["comp"],
+          },
+          StokKartTanimlari: { name: "stok-kart-tanimlari", props: ["comp"] },
+          MalzemeTalebiOlustur2: {
+            name: "malzeme-talebi-olustur2",
+            props: ["comp"],
+          },
+          KaliteKontrolPlaniTanimlari: {
+            name: "kalite-kontrol-plani-tanimlari",
+            props: ["comp"],
+          },
+          GrupKoduTanimlariKlasik: {
+            name: "grup-kodu-tanimlari-klasik",
+            props: ["comp"],
+          },
+          TopluStokKartiTanimlari: {
+            name: "toplu-stok-kart-tanimlari",
+            props: ["comp"],
+          },
+          MusteriTemsilcisiYonetimi: {
+            name: "musteri-temsilcisi-yonetimi",
+            props: ["comp"],
+          },
+          MpsUretimBildirimi: { name: "mps-uretim-bildirimi", props: ["comp"] },
+          MpsUretimBildirimi2: {
+            name: "mps-uretim-bildirimi2",
+            props: ["comp"],
+          },
+          IthalatMaliyetHesaplama: {
+            name: "ithalat-maliyet-hesaplama",
+            props: ["comp"],
+          },
+          GidaSatisSiparisi: { name: "gida-satis-siparisi", props: ["comp"] },
+          D7KisListesi: { name: "d7k-is-listesi", props: ["comp"] },
+          PlastikMaliyetHesaplama: {
+            name: "plastik-maliyet-hesaplama",
+            props: ["comp"],
+          },
+          IcSatinalmaSiparisiListesi: {
+            name: "ic-satinalma-talebi-listesi",
+            props: ["comp"],
+          },
+          SiparisMaliyetAnalizi: {
+            name: "siparis-maliyet-analizi",
+            props: ["comp"],
+          },
+          SiparisIhtiyacPlanlama: {
+            name: "siparis-ihtiyac-planlama",
+            props: ["comp"],
+          },
+          TemsilciDegerlendirmeYonetimi: {
+            name: "temsilci-degerlendirme-yonetimi",
+            props: ["comp"],
+          },
+          MusteriSikayetVeOneriYonetimi: {
+            name: "musteri-sikayet-ve-oneri-yonetimi",
+            props: ["comp"],
+          },
+          OngoruListeleOlustur: {
+            name: "ongoru-listele-olustur",
+            props: ["comp"],
+          },
+          KombineSatisSiparisi: {
+            name: "kombine-satis-siparisi",
+            props: ["comp"],
+          },
+          ScadaBildirim: { name: "scada-bildirim", props: ["comp"] },
+          D7KKullaniciTakipSistemi: {
+            name: "kullanici-takip-sistemi",
+            props: ["comp"],
+          },
+          MusteriAnalizi: { name: "musteri-analizi", props: ["comp"] },
+          AktarimKontrol: { name: "aktarim-kontrol", props: ["comp"] },
+          ScadaRapor: { name: "scada-rapor", props: ["comp"] },
+          SatinalmaFaturaOnay: {
+            name: "satinalma-fatura-onay",
+            props: ["comp"],
+          },
+          SatisIrsaliyeKaliteGirisi: {
+            name: "satis-irsaliye-kalite-giris",
+            props: ["comp"],
+          },
+          SatinalmaKaliteGirisi: {
+            name: "satinalma-kalite-giris",
+            props: ["comp"],
+          },
+          UretimEmriKaliteGirisi: {
+            name: "uretim-kalite-giris",
+            props: ["comp"],
+          },
+          OnayTakipEkrani: { name: "onay-takip-ekrani", props: ["comp"] },
+          VardiyaKapasiteleri: {
+            name: "vardiya-kapasiteleri",
+            props: ["comp"],
+          },
+          AylaraGoreYillikTanimlar: {
+            name: "aylara-gore-yillik-tanimlar",
+            props: ["comp"],
+          },
+          SevkEmri2: { name: "sevk-emri-2", props: ["comp"] },
+          OlusturulmusSevkEmirleri2: {
+            name: "olusturulmus-sevk-emri-2",
+            props: ["comp"],
+          },
+          PaletMiktarDuzenle: { name: "palet-miktar-duzenle", props: ["comp"] },
+          ScadaAktarim: { name: "scada-aktarim", props: ["comp"] },
+          SatislarinDIBBTuketimi: {
+            name: "satislarin-dibb-tuketimi",
+            props: ["comp"],
+          },
+          Uts1: { name: "uts-1", props: ["comp"] },
+          Uts2: { name: "uts-2", props: ["comp"] },
+          AdreslemeWeb: { name: "adresleme-web", props: ["comp"] },
+          Uts3: { name: "uts-3", props: ["comp"] },
+          MontajUretimSistemi: { name: "montaj-urt-sis", props: ["comp"] },
+          FazlaTuketimKontrol: {
+            name: "fazla-tuketim-kontrol",
+            props: ["comp"],
+          },
+          SatinalmaTeklif: { name: "satinalma-teklif", props: ["comp"] },
+          SatinalmaTeklifListesi: {
+            name: "satinalma-teklif-listesi",
+            props: ["comp"],
+          },
+          PiyasaArastirmaOnayFormu: {
+            name: "piyasa-arastirma-onay",
+            props: ["comp"],
+          },
+          StokRaporuPivot: { name: "stok-raporu-pivot", props: ["comp"] },
+          StokRaporuPivotKarsilastirma: {
+            name: "stok-raporu-pivot-karsilastirma",
+            props: ["comp"],
+          },
+          VakumIsEmriOlusturma: { name: "vakum-is-emri", props: ["comp"] },
+          CariHesapFisi: { name: "cari-hesap-fisi", props: ["comp"] },
+          BolmeEtiketlemeUts: { name: "bolme-etiketleme-uts", props: ["comp"] },
+          ProjeTanimlari: { name: "proje-tanimlari", props: ["comp"] },
+          PaketlemeEtiketSistemi: {
+            name: "paketleme-etiket-sistemi",
+            props: ["comp"],
+          },
+          TezgahPlanlama: { name: "tezgah-planlama", props: ["comp"] },
+          IsEmriOlusturma: { name: "is-emri-olusturma", props: ["comp"] },
+          SatistanIade: { name: "satistan-iade", props: ["comp"] },
+          SiparisBul: { name: "siparis-bul", props: ["comp"] },
+          KullaniciTanimlari: { name: "kullanici-tanimlari", props: ["comp"] },
+          YetkiTanimlari: { name: "yetki-tanimlari", props: ["comp"] },
+          StokDevirHizi: { name: "stok-devir-hizi", props: ["comp"] },
+          KapasiteRaporu: { name: "kapasite-raporu", props: ["comp"] },
+          WebSatisSiparisleri: {
+            name: "web-satis-siparisleri",
+            props: ["comp"],
+          },
+          KaliteRaporlari: { name: "kalite-raporlari", props: ["comp"] },
+          CariSiparisRaporu: { name: "cari-siparis-raporu", props: ["comp"] },
+          SayimGirisWeb: { name: "sayim-giris-web", props: ["comp"] },
+          KullaniciSirketTanimlari: {
+            name: "kullanici-sirket-tanimlari",
+            props: ["comp"],
+          },
+          WebSatisSiparisOnay: {
+            name: "web-satis-siparis-onay",
+            props: ["comp"],
+          },
+          CariHesapExtresi: { name: "cari-hesap-extresi", props: ["comp"] },
+          WebSatistanIadeOnay: {
+            name: "web-satistan-iade-onay",
+            props: ["comp"],
+          },
+          B2BKullanicilar: { name: "b2b-kullanici-duzenle", props: ["comp"] },
+          urunler: { name: "b2b-urunler", props: ["comp"] },
+          siparislerim: { name: "b2b-siparislerim", props: ["comp"] },
+          tekliftopla: { name: "b2b-teklif-topla", props: ["comp"] },
+          cariHesap: { name: "b2b-cari-hesap", props: ["comp"] },
+          AddSalesActivity: { name: "crm-added", props: ["comp"] },
+          AlacakYaslandirmaWeb: {
+            name: "alacak-yaslandirma-web",
+            props: ["comp"],
+          },
+          Stok20List: { name: "stok-20-list", props: ["comp"] },
+          StokKullanilabilirlikRaporu: {
+            name: "stok-kullanilabilirlik-raporu",
+            props: ["comp"],
+          },
+          UTS4: { name: "uts-4", props: ["comp"] },
+          IcSatinalmaTalebiLogo: {
+            name: "ic-satinalma-talebi-logo",
+            props: ["comp"],
+          },
         };
 
         // Check component map
         const mapped = componentMap[comp.key];
         if (mapped) {
           const propsObj = {};
-          mapped.props.forEach(prop => {
-            if (prop === 'tasinacakveri') propsObj.tasinacakveri = this.tasinacakveri;
-            if (prop === 'url') propsObj.url = this.url;
-            if (prop === 'comp') propsObj.comp = this.comp;
+          mapped.props.forEach((prop) => {
+            if (prop === "tasinacakveri")
+              propsObj.tasinacakveri = this.tasinacakveri;
+            if (prop === "url") propsObj.url = this.url;
+            if (prop === "comp") propsObj.comp = this.comp;
           });
           addComponent(mapped.name, propsObj);
         }
@@ -1381,47 +1984,71 @@ export default {
 
       // Type 41 components
       if (type == 41 && comp.key) {
-        if (comp.key == 'TexStokKartiUrunAgaciTanimlariCozgu') {
-          addComponent('tex-stokKartlariUrunAgaciCozgu', { tasinacakveri: this.tasinacakveri, comp: this.comp });
+        if (comp.key == "TexStokKartiUrunAgaciTanimlariCozgu") {
+          addComponent("tex-stokKartlariUrunAgaciCozgu", {
+            tasinacakveri: this.tasinacakveri,
+            comp: this.comp,
+          });
         }
-        if (comp.key == 'TexStokKartiUrunAgaciTanimlariApretan') {
-          addComponent('tex-stokKartlariUrunAgaciApretan', { tasinacakveri: this.tasinacakveri, comp: this.comp });
+        if (comp.key == "TexStokKartiUrunAgaciTanimlariApretan") {
+          addComponent("tex-stokKartlariUrunAgaciApretan", {
+            tasinacakveri: this.tasinacakveri,
+            comp: this.comp,
+          });
         }
-        if (comp.key == 'TexStokKartiUrunAgaciTanimlariEkstratorUretim') {
-          addComponent('tex-stokKartlariUrunAgaciEkstratorUretim', { tasinacakveri: this.tasinacakveri, comp: this.comp });
+        if (comp.key == "TexStokKartiUrunAgaciTanimlariEkstratorUretim") {
+          addComponent("tex-stokKartlariUrunAgaciEkstratorUretim", {
+            tasinacakveri: this.tasinacakveri,
+            comp: this.comp,
+          });
         }
-        if (comp.key == 'TexStokKartiUrunAgaciTanimlariEkstratorPaketleme') {
-          addComponent('tex-stokKartlariUrunAgaciEkstratorPaketleme', { tasinacakveri: this.tasinacakveri, comp: this.comp });
+        if (comp.key == "TexStokKartiUrunAgaciTanimlariEkstratorPaketleme") {
+          addComponent("tex-stokKartlariUrunAgaciEkstratorPaketleme", {
+            tasinacakveri: this.tasinacakveri,
+            comp: this.comp,
+          });
         }
-        if (comp.key == 'TexStokKartiUrunAgaciTanimlariSacakUretim') {
-          addComponent('tex-stokKartlariUrunAgaciSacakUretim', { tasinacakveri: this.tasinacakveri, comp: this.comp });
+        if (comp.key == "TexStokKartiUrunAgaciTanimlariSacakUretim") {
+          addComponent("tex-stokKartlariUrunAgaciSacakUretim", {
+            tasinacakveri: this.tasinacakveri,
+            comp: this.comp,
+          });
         }
-        if (comp.key == 'TexStokKartiUrunAgaciTanimlariSacakPaketleme') {
-          addComponent('tex-stokKartlariUrunAgaciSacakPaketleme', { tasinacakveri: this.tasinacakveri, comp: this.comp });
+        if (comp.key == "TexStokKartiUrunAgaciTanimlariSacakPaketleme") {
+          addComponent("tex-stokKartlariUrunAgaciSacakPaketleme", {
+            tasinacakveri: this.tasinacakveri,
+            comp: this.comp,
+          });
         }
-        if (comp.key == 'TexStokKartiUrunAgaciTanimlariKordonUretim') {
-          addComponent('tex-stokKartlariUrunAgaciKordonUretim', { tasinacakveri: this.tasinacakveri, comp: this.comp });
+        if (comp.key == "TexStokKartiUrunAgaciTanimlariKordonUretim") {
+          addComponent("tex-stokKartlariUrunAgaciKordonUretim", {
+            tasinacakveri: this.tasinacakveri,
+            comp: this.comp,
+          });
         }
-        if (comp.key == 'TexStokKartiUrunAgaciTanimlariKordonPaketleme') {
-          addComponent('tex-stokKartlariUrunAgaciKordonPaketleme', { tasinacakveri: this.tasinacakveri, comp: this.comp });
+        if (comp.key == "TexStokKartiUrunAgaciTanimlariKordonPaketleme") {
+          addComponent("tex-stokKartlariUrunAgaciKordonPaketleme", {
+            tasinacakveri: this.tasinacakveri,
+            comp: this.comp,
+          });
         }
-        if (comp.key == 'MalzemeTalepFisleriDetaylari') {
-          addComponent('malzeme-talep-fisleri-detaylari', { comp: this.comp });
+        if (comp.key == "MalzemeTalepFisleriDetaylari") {
+          addComponent("malzeme-talep-fisleri-detaylari", { comp: this.comp });
         }
       }
 
       // Type 1801-1804 (Sina Tekstil)
-      if (type == 1801 && comp.key == 'SevkiyatRaporuTemel') {
-        addComponent('rapor-sevkiyatRaporuTemel', { comp: this.comp });
+      if (type == 1801 && comp.key == "SevkiyatRaporuTemel") {
+        addComponent("rapor-sevkiyatRaporuTemel", { comp: this.comp });
       }
-      if (type == 1802 && comp.key == 'SevkiyatRaporuMusteri') {
-        addComponent('rapor-sevkiyatRaporuMusteri', { comp: this.comp });
+      if (type == 1802 && comp.key == "SevkiyatRaporuMusteri") {
+        addComponent("rapor-sevkiyatRaporuMusteri", { comp: this.comp });
       }
-      if (type == 1803 && comp.key == 'SevkiyatRaporuUrun') {
-        addComponent('rapor-sevkiyatRaporuUrun', { comp: this.comp });
+      if (type == 1803 && comp.key == "SevkiyatRaporuUrun") {
+        addComponent("rapor-sevkiyatRaporuUrun", { comp: this.comp });
       }
-      if (type == 1804 && comp.key == 'SevkiyatRaporuTemsilci') {
-        addComponent('rapor-sevkiyatRaporuTemsilci', { comp: this.comp });
+      if (type == 1804 && comp.key == "SevkiyatRaporuTemsilci") {
+        addComponent("rapor-sevkiyatRaporuTemsilci", { comp: this.comp });
       }
 
       return components;
@@ -1448,12 +2075,11 @@ export default {
 </script>
 
 <style>
-  .con-vs-popup.fullscreen .vs-popup {
-    width: 100%;
-    height: auto;
-  }
-  .con-vs-popup .vs-popup{
-    min-width: 85% !important;    
-  }
-
-  </style>
+.con-vs-popup.fullscreen .vs-popup {
+  width: 100%;
+  height: auto;
+}
+.con-vs-popup .vs-popup {
+  min-width: 85% !important;
+}
+</style>
