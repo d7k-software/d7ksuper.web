@@ -1,16 +1,12 @@
 <template>
   <div>
     <!-- Dynamic component rendering - supports multiple components at once -->
-    <component
-      v-for="(componentConfig, index) in activeComponents"
-      :key="`${componentConfig.name}-${index}`"
-      :is="componentConfig.name"
-      v-bind="componentConfig.props"
-    />
+    <component v-for="(componentConfig, index) in activeComponents" :key="`${componentConfig.name}-${index}`"
+      :is="componentConfig.name" v-bind="componentConfig.props" />
   </div>
 </template>
 
-<script> 
+<script>
 
 export default {
   components: {
@@ -22,10 +18,10 @@ export default {
     "yetki-tanimlari": () =>
       import(/*webpackChunkName:"YetkiTanimlari"*/ "../localadmin/roller.vue"),
 
-      "cari-hesap-extresi": () =>
-        import(
+    "cari-hesap-extresi": () =>
+      import(
           /*webpackChunkName:"CariHesapExtresi"*/ "../cusomview/CariHesapExtresi.vue"
-        ),
+      ),
 
     // D7K Sayfaları 
     "web-satistan-iade-onay": () =>
@@ -98,7 +94,7 @@ export default {
     "uts-1": () => import(/*webpackChunkName:"Uts1"*/ "../cusomview/Uts1.vue"),
     "uts-2": () => import(/*webpackChunkName:"Uts2"*/ "../cusomview/Uts2.vue"),
     "uts-3": () => import(/*webpackChunkName:"Uts3"*/ "../cusomview/Uts3.vue"),
-    "uts-4": () => import(/*webpackChunkName:"Uts4"*/ "../cusomview/Uts4.vue"), 
+    "uts-4": () => import(/*webpackChunkName:"Uts4"*/ "../cusomview/Uts4.vue"),
 
     "adresleme-web": () =>
       import(
@@ -139,7 +135,7 @@ export default {
       import(
         /*webpackChunkName:"StokRaporuPivot"*/ "../cusomview/StokRaporuPivot.vue"
       ),
-          "stok-raporu-pivot-karsilastirma": () =>
+    "stok-raporu-pivot-karsilastirma": () =>
       import(
         /*webpackChunkName:"StokRaporuPivotKarsilastirma"*/ "../cusomview/StokRaporuPivotKarsilastirma.vue"
       ),
@@ -214,13 +210,13 @@ export default {
       import(
         /*webpackChunkName:"IcSatinalmaSiparisiListesi"*/ "../cusomview/IcSatinalmaSiparisiListesi.vue"
       ),
-    
+
     "siparis-maliyet-analizi": () =>
       import(
         /*webpackChunkName:"SiparisMaliyetAnalizi"*/ "../cusomview/SiparisMaliyetAnalizi.vue"
       ),
 
-          "siparis-ihtiyac-planlama": () =>
+    "siparis-ihtiyac-planlama": () =>
       import(
         /*webpackChunkName:"SiparisIhtiyacPlanlama"*/ "../cusomview/SiparisIhtiyacPlanlama.vue"
       ),
@@ -351,8 +347,10 @@ export default {
       ),
     "okut-tuket": () =>
       import(/*webpackChunkName:"OkutTuket"*/ "../cusomview/OkutTuket.vue"),
-    "okut-tuket": () =>
-      import(/*webpackChunkName:"OkutTuket"*/ "../cusomview/OkutTuket.vue"),
+
+    "okut-tuket-2": () =>
+      import(/*webpackChunkName:"OkutTuket2"*/ "../cusomview/OkutTuket2.vue"),
+
     "okut-tuket-indirilen-stoklar": () =>
       import(
         /*webpackChunkName:"OkutTuketIndirilenStoklar"*/ "../cusomview/OkutTuketIndirilenStoklar.vue"
@@ -391,10 +389,10 @@ export default {
       import(
         /*webpackChunkName:"IcSatinAlmaTalebi"*/ "../cusomview/IcSatinAlmaTalebi.vue"
       ),
-      "ic-satinalma-talebi-logo": () =>
-        import(
+    "ic-satinalma-talebi-logo": () =>
+      import(
           /*webpackChunkName:"IcSatinalmaTalebiLogo"*/ "../cusomview/IcSatinalmaTalebiLogo.vue"
-        ),
+      ),
     "hammadde-maliyet-tanimi": () =>
       import(
         /*webpackChunkName:"HammaddeMaliyetTanimi"*/ "../cusomview/HammaddeMaliyetTanimi.vue"
@@ -1002,7 +1000,7 @@ export default {
       import(/*webpackChunkName:"Stok20List"*/ "../cusomview/Stok20List.vue"),
     "stok-kullanilabilirlik-raporu": () =>
       import(/*webpackChunkName:"StokKullanilabilirlikRaporu"*/ "../cusomview/StokKullanilabilirlikRaporu.vue"),
-  }, 
+  },
   props: {
     type: {
       type: [String, Number, Boolean, Object, Array],
@@ -1268,6 +1266,7 @@ export default {
           'VukuatTutanakKayit': { name: 'vukuat-tutanak-kayit', props: ['comp'] },
           'GerceklesenSevkRaporu': { name: 'gerceklesen-sevk-raporu', props: ['comp'] },
           'OkutTuket': { name: 'okut-tuket', props: ['comp'] },
+          'OkutTuket2': { name: 'okut-tuket-2', props: ['comp'] },
           'OkutTuketIndirilenStoklar': { name: 'okut-tuket-indirilen-stoklar', props: ['comp'] },
           'OperasyonFireBildirim': { name: 'operasyon-fire-bildirim', props: ['comp'] },
           'BolmeEtiketlemeWeb': { name: 'bolme-etiketleme-web', props: ['comp'] },
@@ -1359,10 +1358,10 @@ export default {
           'tekliftopla': { name: 'b2b-teklif-topla', props: ['comp'] },
           'cariHesap': { name: 'b2b-cari-hesap', props: ['comp'] },
           'AddSalesActivity': { name: 'crm-added', props: ['comp'] },
-          'AlacakYaslandirmaWeb': { name: 'alacak-yaslandirma-web', props: ['comp'] }, 
+          'AlacakYaslandirmaWeb': { name: 'alacak-yaslandirma-web', props: ['comp'] },
           'Stok20List': { name: 'stok-20-list', props: ['comp'] },
           'StokKullanilabilirlikRaporu': { name: 'stok-kullanilabilirlik-raporu', props: ['comp'] },
-          'UTS4': { name: 'uts-4', props: ['comp'] }, 
+          'UTS4': { name: 'uts-4', props: ['comp'] },
           "IcSatinalmaTalebiLogo": { name: 'ic-satinalma-talebi-logo', props: ['comp'] },
         };
 
@@ -1448,12 +1447,12 @@ export default {
 </script>
 
 <style>
-  .con-vs-popup.fullscreen .vs-popup {
-    width: 100%;
-    height: auto;
-  }
-  .con-vs-popup .vs-popup{
-    min-width: 85% !important;    
-  }
+.con-vs-popup.fullscreen .vs-popup {
+  width: 100%;
+  height: auto;
+}
 
-  </style>
+.con-vs-popup .vs-popup {
+  min-width: 85% !important;
+}
+</style>
