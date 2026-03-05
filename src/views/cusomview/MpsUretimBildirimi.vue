@@ -211,7 +211,10 @@
                   </vs-button>
                 </vx-tooltip>
               </div>
-              <div class="vx-col w-full sm:w-3/12" v-if="fasonbutonyetkisi == true">
+              <div
+                class="vx-col w-full sm:w-3/12"
+                v-if="fasonbutonyetkisi == true"
+              >
                 <vx-tooltip text="Fason Yazdır" position="top">
                   <vs-button
                     color="warning"
@@ -602,7 +605,7 @@ export default {
   },
   data() {
     return {
-      barkodyetkiBilgisi: "yok", 
+      barkodyetkiBilgisi: "yok",
       fasonbutonyetkisi: false,
       manuelEtiketYazdir: false,
       dataSource: new DataSource({
@@ -776,8 +779,8 @@ export default {
       var evrakNo = this.MMPS10E.EVRAKNO;
       etiketServisi.evrakSec(
         "",
-        "MMPS10GetStok20E",
-        "MpsGetStok20T",
+        "MMPS10GetStok20F",
+        "MpsGetStok20TF",
         "",
         "GetStok20TFason",
         "pasif",
@@ -1160,7 +1163,6 @@ export default {
 
       var evrakNo = this.MMPS10E.EVRAKNO;
       yaziciServisi.evrakSec(evrakNo, this.comp.key, this.$http);
-       
     },
     async imalatdepolariGetir() {
       this.kriterler1 = {
@@ -1233,7 +1235,7 @@ export default {
         notify("Toplam Miktar Kontrol Ediniz..", "error", 2000);
         return;
       }
-    
+
       var jsonmodel = {
         EVRAKNO: this.MMPS10E.EVRAKNO,
         AD: this.selectedRow.AD,
@@ -1248,7 +1250,7 @@ export default {
         TRNUM: this.selectedRow.TRNUM,
         SF_VRI_VR_R3: this.selectedRow.SF_VRI_VR_R3,
       };
-     
+
       var jsonconvert = JSON.stringify(jsonmodel);
 
       var request = {
@@ -1264,44 +1266,42 @@ export default {
           .post("Com/RunMacroWithAuth", request)
           .then(async (response0) => {
             this.$vs.loading.close();
-              var response = JSON.parse(response0.data.data);
+            var response = JSON.parse(response0.data.data);
             if (response.result == true) {
-             
-                this.$vs.notify({
-                  color: "success",
-                  title: "Başarılı",
-                  text: "İşlem Başarılı",
-                });
-                this.selectedRow.URTMIKTAR =
-                  Number(this.selectedRow.URTMIKTAR) + Number(this.toplamMik);
-                // Fazla üretim bildirimi oldugu için eksiye inmesin kontrolü
-                if (Number(this.selectedRow.URETIMBAKIYE) > 0) {
-                  this.selectedRow.URETIMBAKIYE =
-                    Number(this.selectedRow.URETIMBAKIYE) -
-                    Number(this.toplamMik);
-                }
-
-                this.popupAdd = false;
-              } else {
-                this.$vs.loading.close();
-                this.$vs.dialog({
-                  color: "danger",
-                  title: "Hata..",
-                  text: response.message,
-                  acceptText: "Tamam",
-                });
+              this.$vs.notify({
+                color: "success",
+                title: "Başarılı",
+                text: "İşlem Başarılı",
+              });
+              this.selectedRow.URTMIKTAR =
+                Number(this.selectedRow.URTMIKTAR) + Number(this.toplamMik);
+              // Fazla üretim bildirimi oldugu için eksiye inmesin kontrolü
+              if (Number(this.selectedRow.URETIMBAKIYE) > 0) {
+                this.selectedRow.URETIMBAKIYE =
+                  Number(this.selectedRow.URETIMBAKIYE) -
+                  Number(this.toplamMik);
               }
-            })
-            .catch((response) => {
+
+              this.popupAdd = false;
+            } else {
               this.$vs.loading.close();
               this.$vs.dialog({
-                title: "Hata",
-                text: response.message,
                 color: "danger",
+                title: "Hata..",
+                text: response.message,
                 acceptText: "Tamam",
               });
+            }
+          })
+          .catch((response) => {
+            this.$vs.loading.close();
+            this.$vs.dialog({
+              title: "Hata",
+              text: response.message,
+              color: "danger",
+              acceptText: "Tamam",
             });
-          
+          });
       } catch {
         this.$vs.loading.close();
         this.$vs.dialog({
@@ -1395,8 +1395,8 @@ export default {
         });
 
       return;
-    }, 
-    // manuel Etiket Alanı 
+    },
+    // manuel Etiket Alanı
     async manuelEtiketSelect(row) {
       this.manuelEtiketRow = row;
       var user = JSON.parse(localStorage.getItem("UserData"));
