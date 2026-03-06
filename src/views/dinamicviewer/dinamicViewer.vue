@@ -350,8 +350,10 @@ export default {
       ),
     "okut-tuket": () =>
       import(/*webpackChunkName:"OkutTuket"*/ "../cusomview/OkutTuket.vue"),
-    "okut-tuket": () =>
-      import(/*webpackChunkName:"OkutTuket"*/ "../cusomview/OkutTuket.vue"),
+
+    "okut-tuket-2": () =>
+      import(/*webpackChunkName:"OkutTuket2"*/ "../cusomview/OkutTuket2.vue"),
+
     "okut-tuket-indirilen-stoklar": () =>
       import(
         /*webpackChunkName:"OkutTuketIndirilenStoklar"*/ "../cusomview/OkutTuketIndirilenStoklar.vue"
