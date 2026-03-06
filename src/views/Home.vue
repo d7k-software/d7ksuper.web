@@ -19,7 +19,7 @@
             <div class="menu-search-box">
               <vs-input
                 v-model="menuSearchText"
-                class="menu-search-input"
+                class="w-full"
                 icon-pack="feather"
                 icon="icon-search"
                 placeholder="Menüde Ara..."
@@ -36,17 +36,17 @@
           </div>
           <div class="vx-col lg:w-1/3"></div>
         </div>
-        <div class="vx-row">
+        <div class="vx-row" style="max-height: 67vh; overflow-y: auto">
           <div class="vx-col w-full">
             <div v-if="filteredNavMenuItems.length === 0">
               Aramaya uygun menü bulunamadı
             </div>
 
-            <div class="vx-row">
+            <div class="menu-groups-masonry">
               <div
                 v-for="(group, groupIndex) in filteredNavMenuItems"
                 :key="groupIndex"
-                class="vx-col w-full lg:w-1/3"
+                class="menu-group-masonry-item"
               >
                 <vs-card class="w-full menu-group-card">
                   <div class="menu-group-title">
@@ -200,12 +200,7 @@ export default {
 <style scoped>
 .menu-search-box {
   width: 100%;
-  max-width: 700px;
   position: relative;
-}
-
-.menu-search-input {
-  width: 100%;
 }
 
 .menu-search-clear {
@@ -241,19 +236,48 @@ export default {
   color: black;
 }
 
+.menu-group-card {
+  height: auto !important;
+}
+
+.menu-groups-masonry {
+  width: 100%;
+  column-count: 3;
+  column-gap: 16px;
+}
+
+@media (max-width: 1199px) {
+  .menu-groups-masonry {
+    column-count: 2;
+  }
+}
+
+@media (max-width: 767px) {
+  .menu-groups-masonry {
+    column-count: 1;
+  }
+}
+
+.menu-group-masonry-item {
+  break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+  margin-bottom: 16px;
+}
+
 /* MENU GRID */
 
 .menu-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(170px, 170px));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 16px;
 }
 
 /* MENU CARD */
 
 .menu-card {
-  width: 160px;
-  height: 90px;
+  width: 100%;
+  min-height: 90px;
+  height: auto;
   background: #f4f7ff;
   border-radius: 8px;
   border: 1px solid #e2e8ff;
