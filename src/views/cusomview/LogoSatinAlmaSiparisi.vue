@@ -1515,12 +1515,11 @@ export default {
           var satirlar = JSON.parse(response.data.data.dataJson);
           for (var i = 0; i < satirlar.length; i++) {
             var masrafMerkez = null;
-            /*            if (satirlar[i].MASRAF_REF > 0) {
-                        masrafMerkez = this.masrafMerkezleri.filter(
-                          item => item.MASRAF_REF === satirlar[i].MASRAF_REF
-                        )[0];
-                      }
-           */
+            if (satirlar[i].MASRAF_KOD > 0) {
+              masrafMerkez = this.masrafMerkezleri.filter(
+                (item) => item.MASRAF_REF === satirlar[i].MASRAF_KOD
+              )[0];
+            }
             var newProduct = {
               KOD: satirlar[i].STOKKOD,
               AD: satirlar[i].STOKAD,

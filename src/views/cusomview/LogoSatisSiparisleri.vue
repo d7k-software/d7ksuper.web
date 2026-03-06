@@ -330,7 +330,7 @@
     <div class="vx-row">
       <div class="vx-col w-full">
         <DxDataGrid
-          :data-source="satinAlmaSource"
+          :data-source="siparisSatirList"
           :remote-operations="false"
           :allow-column-resizing="true"
           :allow-column-reordering="true"
@@ -427,12 +427,6 @@
             caption="Açıklama"
             :allow-editing="true"
             cssClass="ColumnsAutomatic"
-          />
-          <DxColumn
-            data-field="TALEPNO"
-            caption="Talep No"
-            :allow-editing="false"
-            :width="100"
           />
 
           <DxColumn
@@ -606,7 +600,9 @@
               class="w-full"
               style="color: red !important"
               type="number"
-              v-model="secilenDoviz.KUR"
+              :value="
+                secilenDoviz && secilenDoviz.KUR != null ? secilenDoviz.KUR : 1
+              "
               disabled
             />
           </div>
@@ -706,6 +702,119 @@
       </div>
       <div class="vx-col w-full lg:w-1/12"></div>
     </div>
+    <vs-popup
+      class="holamundo"
+      title="Siparisler Görüntüle"
+      :active.sync="siparisPopupVisible"
+    >
+      <div class="vx-row" style="height: 450px; margin-top: 15px">
+        <div class="vx-col w-full">
+          <DxDataGrid
+            :data-source="siparisList"
+            :remote-operations="false"
+            :allow-column-resizing="true"
+            :allow-column-reordering="true"
+            column-resizing-mode="widget"
+            :column-min-width="100"
+            :row-alternation-enabled="false"
+            :show-borders="true"
+            :show-row-lines="true"
+            :show-column-headers="true"
+            :word-wrap-enabled="true"
+            height="420px"
+          >
+            <DxEditing
+              :allow-updating="false"
+              :allow-adding="false"
+              :allow-deleting="false"
+              :allow-editing="false"
+              mode="cell"
+            ></DxEditing>
+            <DxFilterRow :visible="true" />
+            <DxFilterPanel :visible="true" />
+            <DxFilterBuilderPopup :position="filterBuilderPopupPosition" />
+            <DxHeaderFilter :visible="true" />
+
+            <DxColumnFixing :enabled="true" />
+
+            <DxColumn
+              :width="80"
+              data-field="TARIH"
+              format="dd/MM/yyyy"
+              alignment="right"
+              data-type="date"
+              caption="Tarih"
+              :visible="true"
+            />
+            <DxColumn
+              :width="160"
+              data-field="CARIKOD"
+              caption="Cari Kod"
+              :allow-editing="false"
+            />
+            <DxColumn
+              data-field="CARIAD"
+              caption="Cari Ad"
+              :allow-editing="false"
+            />
+            <DxColumn
+              data-field="DEPO_AD"
+              caption="Depo"
+              :allow-editing="false"
+            />
+
+            <DxColumn
+              :width="160"
+              data-field="TLTUTAR"
+              caption="Tutar"
+              format="#,##0.00"
+              :allow-editing="false"
+            />
+            <DxColumn
+              :width="80"
+              data-field="PARABIRIMI"
+              caption="Para Birimi"
+              :allow-editing="false"
+            />
+            <DxColumn
+              caption="İşlemler"
+              :width="60"
+              cell-template="activity"
+              fixedPosition="right"
+              :fixed="true"
+            >
+            </DxColumn>
+
+            <template #activity="{ data }">
+              <div class="flex items-center justify-center w-full h-full">
+                <vx-tooltip text="Detay Görüntüle">
+                  <vs-button
+                    radius
+                    size="small"
+                    color="warning"
+                    @click="siparisDetayGoruntule(data.data)"
+                    type="filled"
+                    icon-pack="feather"
+                    icon="icon-edit"
+                  />
+                </vx-tooltip>
+              </div>
+            </template>
+
+            <DxColumnFixing :enabled="true" />
+
+            <DxGroupPanel :visible="false" />
+            <DxSearchPanel :visible="false" :highlight-case-sensitive="true" />
+            <DxGrouping :auto-expand-all="false" />
+            <DxPager
+              :allowed-page-sizes="pageSizes"
+              :show-page-size-selector="true"
+            />
+            <DxPaging :page-size="20" />
+          </DxDataGrid>
+        </div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -801,15 +910,15 @@ export default {
         offset: { y: 10 },
       },
 
-      satinAlmaSource: new DataSource({
+      siparisSatirList: new DataSource({
         store: new ArrayStore({
-          data: null,
+          data: [],
           key: "ID",
         }),
       }),
-      talepSource: new DataSource({
+      siparisList: new DataSource({
         store: new ArrayStore({
-          data: null,
+          data: [],
           key: "ID",
         }),
       }),
@@ -879,6 +988,7 @@ export default {
       //Array Modelleribitti
 
       // Popup Aralıgı
+      siparisPopupVisible: false,
       satirRadio: "1", // 4 Fiyatlandırma dövizi - 3 Euro - 2 İşlem Dövizi - 1 Raporlama Dövizi - 0 Yerel Para Birimi
       secilisatirTuru: 0, // satır türü seçime göre değişecek
     };
@@ -901,6 +1011,144 @@ export default {
     this.secilenSaat = moment(new Date()).format("HH:mm:ss");
   },
   methods: {
+    async siparisSec() {
+      this.siparisPopupVisible = true;
+      this.siparisList = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      });
+      this.kriterler1 = {
+        queryKey: "SatisSiparisleriEvraklarGetir",
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((response) => {
+          var satirlar = JSON.parse(response.data.data.dataJson);
+
+          satirlar.forEach((or) => {
+            this.siparisList
+              .store()
+              .insert(or)
+              .then(() => this.siparisList.reload());
+          });
+        });
+    },
+    async siparisDetayGoruntule(data) {
+      console.log(data);
+      this.secilenMusteri.KOD = data.CARIKOD;
+      this.secilenMusteri.AD = data.CARIAD;
+
+      this.secilenOdeme == null;
+      for (var i = 0; i < this.odemeler.length; i++) {
+        if (data.ODEMEKOD == this.odemeler[i].LOGICALREF) {
+          this.secilenOdeme = this.odemeler[i];
+        }
+      }
+
+      this.secilenSatisElemani == null;
+      for (var a = 0; a < this.satisElemanlari.length; a++) {
+        if (data.SATISELEMANKOD == this.satisElemanlari[a].LOGICALREF) {
+          this.secilenSatisElemani = this.satisElemanlari[a];
+        }
+      }
+      this.secilenTicariGrup = { KOD: "", AD: "", LOGICALREF: 0 };
+      for (var a = 0; a < this.ticariGruplar.length; a++) {
+        if (data.TICARIISLEMGRUPKOD == this.ticariGruplar[a].KOD) {
+          this.secilenTicariGrup = this.ticariGruplar[a];
+        }
+      }
+
+      this.secilenDepo = null;
+      for (var a = 0; a < this.depolar.length; a++) {
+        if (data.DEPO_KOD == this.depolar[a].KOD) {
+          this.secilenDepo = this.depolar[a];
+        }
+      }
+      this.secilenDoviz = null;
+      for (var a = 0; a < this.islemDovizleri.length; a++) {
+        if (data.DOVIZKOD == this.islemDovizleri[a].KOD) {
+          this.secilenDoviz = this.islemDovizleri[a];
+        }
+      }
+
+      this.secilenTarih = moment(data.TARIH).format("YYYY-MM-DD");
+      this.secilenSaat = data.SAAT;
+      this.secilenYuklemeTarihi = moment(data.YUKLEMETARIHI).format(
+        "YYYY-MM-DD"
+      );
+
+      this.secilenBolum.AD = data.BOLUM_AD;
+      this.secilenBolum.NR = data.BOLUM_KOD;
+
+      this.secilenFabrika.AD = data.FABRIKA_AD;
+      this.secilenFabrika.NR = data.FABRIKA_KOD;
+
+      this.secilenIsyeri.AD = data.ISYERI_AD;
+      this.secilenIsyeri.NR = data.ISYERI_KOD;
+
+      this.secilenBelgeNo = data.ACIKLAMA;
+      this.secilenEvrakNo = data.EVRAKNO;
+
+      this.siparisSatirList = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      });
+      this.kriterler1 = {
+        metin1: data.LOGICALREF.toString(),
+        queryKey: "SatisSiparisleriSatirlarGetir",
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(async (response) => {
+          var satirlar = JSON.parse(response.data.data.dataJson);
+          for (var i = 0; i < satirlar.length; i++) {
+            var masrafMerkez = null;
+            if (satirlar[i].MASRAF_KOD > 0) {
+              masrafMerkez = this.masrafMerkezleri.filter(
+                (item) => item.MASRAF_REF === satirlar[i].MASRAF_KOD
+              )[0];
+            }
+
+            var newProduct = {
+              KOD: satirlar[i].STOKKOD,
+              AD: satirlar[i].STOKAD,
+              BIRIM: satirlar[i].BIRIMKOD,
+            };
+            console.log(newProduct);
+            this.ortakSearch.push(newProduct);
+
+            var newRow = {
+              MASRAFMERKEZI: masrafMerkez,
+              TUR: satirlar[i].TUR,
+              ACIKLAMA: satirlar[i].ACIKLAMA,
+              MIKTAR: satirlar[i].MIKTAR,
+              BIRIMFIYAT: satirlar[i].BIRIMFIYAT,
+              TOPLAMTUTAR: satirlar[i].MIKTAR * satirlar[i].BIRIMFIYAT,
+              PARABIRIMI: this.paraBirimleri.filter(
+                (item) => item.KOD === parseInt(satirlar[i].PARABIRIMKOD)
+              )[0],
+              PRODUCT: newProduct,
+              KDV: satirlar[i].KDV_DURUM,
+              KDVTUTAR: satirlar[i].KDVTUTAR,
+              KDVORANI: satirlar[i].KDV,
+              LOGICALREF: satirlar[i].LOGICALREF,
+            };
+            this.siparisSatirList
+              .store()
+              .insert(newRow)
+              .then(() => this.siparisSatirList.reload());
+          }
+
+          await this.hesapla();
+        });
+      this.siparisPopupVisible = false;
+
+      // Satırları getircem
+    },
     async satirSil(satir) {
       this.$vs.dialog({
         type: "confirm",
@@ -911,8 +1159,8 @@ export default {
         cancelText: "Vazgeç",
         accept: async () => {
           //this.$vs.loading();
-          this.satinAlmaSource.store().remove(satir.ID);
-          this.satinAlmaSource.reload();
+          this.siparisSatirList.store().remove(satir.ID);
+          this.siparisSatirList.reload();
           // this.$vs.loading.close();
         },
       });
@@ -931,7 +1179,7 @@ export default {
       }
     },
     async hesapla() {
-      var satirlar = this.satinAlmaSource.store()._array;
+      var satirlar = this.siparisSatirList.store()._array;
       var toplamKDV = 0;
       var toplamTutar = 0;
       var toplamNet = 0;
@@ -951,24 +1199,24 @@ export default {
 
         toplamTutar = Number(toplamNet) + Number(toplamKDV);
       }
+      var kur = 1;
+      if (this.secilenDoviz && this.secilenDoviz.KUR != null) {
+        kur = Number(this.secilenDoviz.KUR);
+      }
+      if (!kur || isNaN(kur)) kur = 1;
 
       this.secilenToplamTutar = toplamTutar;
-      this.secilenToplamTutardoviz = (
-        Number(toplamTutar) / Number(this.secilenDoviz.KUR)
-      ).toFixed(3);
-
       this.secilenToplamNet = toplamNet;
-      this.secilenToplamNetdoviz = (
-        Number(toplamNet) / Number(this.secilenDoviz.KUR)
-      ).toFixed(3);
-
       this.secilenToplamKdv = toplamKDV;
-      this.secilenToplamKdvdoviz = (
-        Number(toplamKDV) / Number(this.secilenDoviz.KUR)
-      ).toFixed(3);
+
+      this.secilenToplamTutardoviz = (Number(toplamTutar) / kur).toFixed(3);
+
+      this.secilenToplamNetdoviz = (Number(toplamNet) / kur).toFixed(3);
+
+      this.secilenToplamKdvdoviz = (Number(toplamKDV) / kur).toFixed(3);
     },
     async aramaYap(e) {
-      var satirlar = this.satinAlmaSource.store()._array;
+      var satirlar = this.siparisSatirList.store()._array;
       this.ortakSearch = [];
       for (var a = 0; a < satirlar.length; a++) {
         if (satirlar[a].PRODUCT != null && satirlar[a].PRODUCT != undefined) {
@@ -1036,10 +1284,10 @@ export default {
         }
       }
       this.secilisatirTuru = 0; // ilk satır tip malzeme olarak eklendi
-      this.satinAlmaSource
+      this.siparisSatirList
         .store()
         .insert(newRow)
-        .then(() => this.satinAlmaSource.reload());
+        .then(() => this.siparisSatirList.reload());
     },
     async kaydet() {
       if (this.secilenTarih == null || this.secilenTarih == "") {
@@ -1174,7 +1422,7 @@ export default {
       }
 
       var sendModel = {
-        ROWS: this.satinAlmaSource.store()._array, // Satın alma satırları
+        ROWS: this.siparisSatirList.store()._array, // Satın alma satırları
 
         EVR_DURUM: "ONAYBEKLIYOR",
 
@@ -1277,9 +1525,19 @@ export default {
           });
         });
     },
-    async Sil() {},
+    async Sil() {
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: `Evrak Sil`,
+        text: "Seçili Evrak silmek istediğinizden emin misiniz.?",
+        acceptText: "Evet",
+        cancelText: "Vazgeç",
+        accept: async () => {},
+      });
+    },
     async temizle() {
-      this.satinAlmaSource = new DataSource({
+      this.siparisSatirList = new DataSource({
         store: new ArrayStore({
           data: null,
           key: "ID",
@@ -1308,8 +1566,7 @@ export default {
       this.secilenToplamNetdoviz = 0;
       this.secilenToplamKdvdoviz = 0;
     },
-
-    musterionSearch(search, loading) {
+    async musterionSearch(search, loading) {
       if (search.length >= 4) {
         loading(true);
         search = search.toUpperCase();
@@ -1326,7 +1583,6 @@ export default {
           });
       }
     },
-
     async cariSecimCikis() {
       if (this.secilenMusteri != null) {
         if (this.secilenMusteri.ODEMEREF > 0) {
@@ -1479,7 +1735,6 @@ export default {
           this.ozelKodlar = satirlar;
         });
     },
-
     statusDisplay(rowData) {
       switch (rowData.STATUS) {
         case 0:
