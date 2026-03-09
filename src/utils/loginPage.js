@@ -59,5 +59,15 @@ const domainList = [
         /*webpackChunkName:"plastenLogin"*/ "@/views/pages/plastenLogin.vue"
       ),
   },
+  {
+    name: "DijiErp",
+    path: "panel.dijierp.com",
+    localPath: "/dijiLogin",
+    loginPage: "/pages/dijiLogin",
+    component: () =>
+      import(
+        /*webpackChunkName:"dijiLogin"*/ "@/views/pages/dijiLogin.vue"
+      ),
+  },
 ];
 export default domainList;

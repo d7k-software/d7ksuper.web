@@ -1,5 +1,5 @@
 <template>
-  <div> 
+  <div>
     <vs-dropdown vs-custom-content vs-trigger-click class="cursor-pointer">
       <feather-icon
         icon="GlobeIcon"
@@ -64,7 +64,8 @@ export default {
     };
   },
   created() {
-    let locale = localStorage.getItem("appLanguage") || localStorage.getItem("locale");
+    let locale =
+      localStorage.getItem("appLanguage") || localStorage.getItem("locale");
     if (locale) {
       this.$i18n.locale = locale;
       locale = this.locales.find((l) => l.locale === locale);
@@ -120,9 +121,9 @@ export default {
           "platformSettingsStore/fetchPlatformSettings"
         );
         const mainPage =
-          this.$store.getters[
-            "platformSettingsStore/getPlatformSettingByKey"
-          ]("ANASAYFA");
+          this.$store.getters["platformSettingsStore/getPlatformSettingByKey"](
+            "D7K"
+          );
 
         menu = menu.filter((item) => {
           item.pages = item.pages.filter((pages) => {
@@ -151,7 +152,7 @@ export default {
         });
 
         localStorage.setItem("UserMenu", JSON.stringify(menu));
-        localStorage.setItem("D7kExtractMenus",JSON.stringify(extractMenus));
+        localStorage.setItem("D7kExtractMenus", JSON.stringify(extractMenus));
       } catch (e) {
         // sessiz geç
       } finally {

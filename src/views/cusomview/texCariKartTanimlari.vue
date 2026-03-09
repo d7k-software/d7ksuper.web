@@ -128,7 +128,7 @@
                         </a>
                       </div>
                     </template>
-                    <vs-select :options="ulkeler" :value="id" autocomplete class="selectExample" label
+                    <vs-select :options="ulkeler" autocomplete class="selectExample" label
                       v-model="requestKartAdd.ulke" width="100%">
                       <vs-select-item :key="index" :value="item.KOD" :text="item.AD" v-for="(item, index) in ulkeler" />
                     </vs-select>

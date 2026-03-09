@@ -50,7 +50,7 @@
             <small class="mt-1 whitespace-no-wrap">
               {{
                 selectedFirm.firmSelected == ntf.id + " - " + ntf.caption
-                  ? $t('layout.company.active')
+                  ? $t("layout.company.active")
                   : ""
               }}
             </small>
@@ -62,7 +62,7 @@
         class="checkout-footer fixed bottom-0 rounded-b-lg text-primary w-full p-2 font-semibold text-center border border-b-0 border-l-0 border-r-0 border-solid d-theme-border-grey-light cursor-pointer"
       >
         <vs-button @click="firmalariGetir()" size="small">
-          {{ $t('layout.company.refreshCompanies') }}
+          {{ $t("layout.company.refreshCompanies") }}
         </vs-button>
       </div>
     </vs-dropdown-menu>
@@ -227,9 +227,7 @@ export default {
             (this.$i18n && this.$i18n.locale) ||
             "tr";
           var menuResponse = await this.$http.get(
-            `v1/User/NewGetMyMenus?platformId=${
-              this.$store.getters["checkPlatformStore/getPlatformId"]
-            }&roleId=${uData.roleId}&language=${languageParam}`
+            `v1/User/NewGetMyMenus?platformId=${this.$store.getters["checkPlatformStore/getPlatformId"]}&roleId=${uData.roleId}&language=${languageParam}`
           );
           var menu = menuResponse.data.data;
           var extractMenus = [];
@@ -239,7 +237,7 @@ export default {
           var mainPage =
             this.$store.getters[
               "platformSettingsStore/getPlatformSettingByKey"
-            ]("ANASAYFA");
+            ]("D7K");
           menu = menu.filter((item) => {
             item.pages = item.pages.filter((pages) => {
               pages.components = pages.components.filter((components) => {

@@ -364,7 +364,7 @@ export default {
     await this.$store.dispatch("platformSettingsStore/fetchPlatformSettings");
     var menu_home = {
       url: "/",
-      name:  this.$i18n.t('homeTitleName'),
+      name: "D7K",
       slug: "home",
       icon: "HomeIcon",
       key: this.$store.getters["platformSettingsStore/getMainPage"] || null,

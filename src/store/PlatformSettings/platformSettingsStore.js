@@ -19,7 +19,7 @@ export default {
     },
     setMainPage(state, payload) {
       state.mainPage = payload.find((settings) => {
-        return settings.elementKey == "ANASAYFA";
+        return settings.elementKey == "D7K";
       });
       state.isLoad = false;
     },

@@ -7,12 +7,6 @@
   ></div>
 
   <div v-else>
-    <div v-if="getMainPage == null">
-      <component :is="mainComponent"></component>
-    </div>
-
-    <div v-else>
-      <div v-if="getMainPage === 'ANASAYFA'">
         <div class="vx-row">
           <div class="vx-col lg:w-1/3"></div>
           <div class="vx-col lg:w-1/3 mb-4">
@@ -82,12 +76,9 @@
             </div>
           </div>
         </div>
-      </div>
-
-      <div v-else>
+      <div v-if="mainComponent">
         <component :is="mainComponent"></component>
       </div>
-    </div>
   </div>
 </template>
 

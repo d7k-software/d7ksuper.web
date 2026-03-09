@@ -53,6 +53,10 @@ const allPlatforms = [
     name: "Plasten",
     domain: "panel.plasten.com",
   },
+  {
+    name: "DijiErp",
+    domain: "panel.dijierp.com",
+  },
 ];
 function getSelectedPlatform() {
   if (isLocalhost) {

@@ -61,6 +61,7 @@ const uts4Messages = {
         back: "Geri",
       },
       tables: {
+        noData: "Veri yok",
         main: {
           docNo: "Evrak No",
           code: "Kod",
@@ -283,6 +284,7 @@ const uts4Messages = {
         back: "Back",
       },
       tables: {
+        noData: "No data",
         main: {
           docNo: "Document No",
           code: "Code",
@@ -505,6 +507,7 @@ const uts4Messages = {
         back: "Înapoi",
       },
       tables: {
+        noData: "Nu există date",
         main: {
           docNo: "Nr. document",
           code: "Cod",

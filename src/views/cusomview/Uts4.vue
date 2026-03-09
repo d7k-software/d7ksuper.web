@@ -121,6 +121,7 @@
                   <div class="vx-col w-full">
                     <DxDataGrid
                       :data-source="dataSource"
+                      :no-data-text="$t('uts4.tables.noData')"
                       :show-borders="true"
                       :remote-operations="false"
                       :column-min-width="50"
@@ -282,6 +283,7 @@
                   <div class="vx-col w-full lg:w-6/12">
                     <DxDataGrid
                       :data-source="vardiyaSource"
+                      :no-data-text="$t('uts4.tables.noData')"
                       :show-borders="true"
                       :remote-operations="false"
                       :column-min-width="50"
@@ -409,6 +411,7 @@
                   <div class="vx-col w-full">
                     <DxDataGrid
                       :data-source="detaySource"
+                      :no-data-text="$t('uts4.tables.noData')"
                       :show-borders="true"
                       :remote-operations="false"
                       :column-min-width="50"
@@ -990,6 +993,7 @@
                       <div class="vx-col">
                         <DxDataGrid
                           :data-source="jobSource"
+                          :no-data-text="$t('uts4.tables.noData')"
                           :show-borders="true"
                           :remote-operations="false"
                           :column-min-width="50"
@@ -1177,6 +1181,7 @@
                       <div class="vx-col">
                         <DxDataGrid
                           :data-source="allJobSource"
+                          :no-data-text="$t('uts4.tables.noData')"
                           :show-borders="true"
                           :remote-operations="false"
                           :column-min-width="50"

@@ -17,7 +17,9 @@
 
             <div class="vx-col sm:w-full md:w-full lg:w-1/2 d-theme-dark-bg">
               <div class="p-8 login-tabs-container">
-                <div class="vx-card__title mb-4 flex justify-between items-center">
+                <div
+                  class="vx-card__title mb-4 flex justify-between items-center"
+                >
                   <h4 class="mb-4">D7KSUPER</h4>
                   <vs-select
                     class="w-1/3"
@@ -55,9 +57,9 @@
                     @keydown="handleKeyDown"
                   />
                   <div class="flex flex-wrap justify-between my-5">
-                    <router-link to="/pages/forgotpassword"
-                      >{{ $t('login.forgotPassword') }}</router-link
-                    >
+                    <router-link to="/pages/forgotpassword">{{
+                      $t("login.forgotPassword")
+                    }}</router-link>
                   </div>
                   <div
                     class="flex flex-wrap justify-between mb-3"
@@ -80,7 +82,7 @@
                   <div class="flex flex-wrap justify-between mb-3">
                     <!-- <vs-button type="border">Register</vs-button> -->
                     <vs-button @click="LoginUser()">
-                      {{ $t('login.loginButton') }}
+                      {{ $t("login.loginButton") }}
                     </vs-button>
                   </div>
 
@@ -133,7 +135,7 @@
           <div class="vx-row" style="margin-top: 10px">
             <div class="vx-col w-full">
               <span class="flex justify-center">
-                {{ $t('login.smsVerifyDescription') }}
+                {{ $t("login.smsVerifyDescription") }}
               </span>
             </div>
           </div>
@@ -167,13 +169,13 @@
             <div class="vx-col w-full sm:w-3/12"></div>
             <div class="vx-col w-full sm:w-3/12">
               <vs-button class="w-full" color="danger" @click="cancelSms()">
-                {{ $t('login.smsCancel') }}
+                {{ $t("login.smsCancel") }}
               </vs-button>
             </div>
 
             <div class="vx-col w-full sm:w-3/12">
               <vs-button class="w-full" color="success" @click="okSms()">
-                {{ $t('login.smsOk') }}
+                {{ $t("login.smsOk") }}
               </vs-button>
             </div>
             <div class="vx-col w-full sm:w-3/12"></div>
@@ -186,7 +188,7 @@
                 @click="TryCode()"
                 class="flex justify-center"
               >
-                {{ $t('login.smsResend') }}
+                {{ $t("login.smsResend") }}
               </vs-button>
             </div>
           </div>
@@ -359,11 +361,7 @@ export default {
           if (data.data.data.isActive === false) {
             this.$vs.loading.close();
             this.popupActiveSms = false;
-            notify(
-              this.$t("login.smsAccountSuspended"),
-              "error",
-              3000
-            );
+            notify(this.$t("login.smsAccountSuspended"), "error", 3000);
           } else {
             if (data.data.succeeded == true) {
               notify(this.$t("login.smsCodeCorrect"), "success", 3000);
@@ -408,11 +406,7 @@ export default {
                 this.token = data.data.data.jwToken;
               }
             } else {
-              notify(
-                this.$t("login.smsCodeWrong"),
-                "error",
-                3000
-              );
+              notify(this.$t("login.smsCodeWrong"), "error", 3000);
             }
           }
         })
@@ -549,9 +543,7 @@ export default {
             "tr";
 
           var menuResponse = await this.$http.get(
-            `v1/User/NewGetMyMenus?platformId=${
-              this.$store.getters["checkPlatformStore/getPlatformId"]
-            }&roleId=${uData.roleId}&language=${languageParam}`
+            `v1/User/NewGetMyMenus?platformId=${this.$store.getters["checkPlatformStore/getPlatformId"]}&roleId=${uData.roleId}&language=${languageParam}`
           );
 
           var menu = menuResponse.data.data;
