@@ -808,7 +808,11 @@
                     format="#,##0.###"
                     data-type="number"
                   />
-                  <DxColumn data-field="BIRIM" caption="Birim" :width="120" />
+                  <DxColumn
+                    data-field="STOKMIKTARBIRIM"
+                    caption="Birim"
+                    :width="120"
+                  />
                   <DxColumn
                     data-field="STOK_MIKTAR"
                     caption="Stok Miktar"
@@ -1739,10 +1743,10 @@
             v-model="secilidurus"
           >
             <vs-select-item
+              v-for="(adimlar, index) in durusAdimlar"
+              :key="index"
               :value="adimlar"
               :text="adimlar.DURSEBEPAD"
-              v-for="adimlar in durusAdimlar"
-              :key="adimlar"
             />
           </vs-select>
         </div>
@@ -1878,10 +1882,10 @@
             v-model="seciliAravermeSebep"
           >
             <vs-select-item
+              v-for="(araNeden, index) in aravermeNedenleri"
+              :key="index"
               :value="araNeden"
               :text="araNeden.AD"
-              v-for="araNeden in aravermeNedenleri"
-              :key="araNeden"
             />
           </vs-select>
         </div>
@@ -2918,7 +2922,7 @@
       <div class="vx-row">
         <div class="vx-col w-full lg:w-4/12"></div>
         <div class="vx-col w-full lg:w-4/12">
-          <table v-for="operasyon in operasyonlar">
+          <table v-for="operasyon in operasyonlar" :key="operasyon.KOD">
             <tr>
               <th class="header" style="border: none !important">
                 <vs-button
@@ -3174,6 +3178,7 @@
           ref="serinoqrGenerator"
         ></qr-code>
         <barcode
+          v-if="barcode.partiNo"
           style="display: none"
           ref="barcodeGeneratorparti"
           :value="barcode.partiNo"
@@ -3181,6 +3186,7 @@
           :options="{ format: 'CODE128' }"
         />
         <barcode
+          v-if="barcode.eankod"
           style="display: none"
           ref="barcodeGeneratoreankod"
           :value="barcode.eankod"
@@ -3188,6 +3194,7 @@
           :options="{ format: 'CODE128' }"
         />
         <barcode
+          v-if="barcode.uretimTarih"
           style="display: none"
           ref="barcodeGeneratoruretim"
           :value="barcode.uretimTarih"
@@ -3195,6 +3202,7 @@
           :options="{ format: 'CODE128' }"
         />
         <barcode
+          v-if="barcode.sktTarih"
           style="display: none"
           ref="barcodeGeneratorskt"
           :value="barcode.sktTarih"
@@ -3202,6 +3210,7 @@
           :options="{ format: 'CODE128' }"
         />
         <barcode
+          v-if="barcode.toplabarkod"
           style="display: none"
           ref="barcodeGeneratortoplam"
           :value="barcode.toplabarkod"
@@ -3209,6 +3218,7 @@
           :options="{ format: 'CODE128' }"
         />
         <barcode
+          v-if="barcode.altserinoQr"
           style="display: none"
           ref="altserinoqrGenerator"
           :value="barcode.altserinoQr"

@@ -31,6 +31,7 @@
           >
             <DxDataGrid
               :data-source="roles"
+              height="67vh"
               width="100%"
               :word-wrap-enabled="false"
               key-expr="id"

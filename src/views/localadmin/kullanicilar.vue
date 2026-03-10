@@ -20,6 +20,7 @@
         :allow-column-resizing="true"
         :column-auto-width="true"
         @exporting="onExporting"
+        height="67vh"
       >
         <DxEditing
           :allow-updating="true"
