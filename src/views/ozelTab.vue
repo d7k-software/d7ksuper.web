@@ -128,6 +128,12 @@
                   :compKey="tab.icon"
                   :active.sync="stokKartiDuzenlePopup"
                 />
+                <ihtiyac-planlama
+                  class="holamundo"
+                  title="İhtiyaç Analizi"
+                  :compKey="tab.icon"
+                  :active.sync="ihtiyacAnaliziPopup"
+                />
                 <!-- TODO -->
               </slot>
             </slot>
@@ -230,6 +236,7 @@ import SatisHareketleriDetay from "../views/ui-elements/SatisHareketleriDetay.vu
 import DepoMevcutlariDetayli from "../views/ui-elements/DepoMevcutlariDetayli.vue";
 import StokHareketleriDetayli from "../views/ui-elements/StokHareketleriDetayli.vue";
 import StokKartiDuzenlePopup from "../views/ui-elements/StokKartiDuzenlePopup.vue";
+import IhtiyacPlanlama from "../views/ui-elements/IhtiyacPlanlama.vue";
 import OncekiEvrakPopup from "../views/oncekiEvrakGoruntule.vue";
 import services from "../adminServices";
 import notify from "devextreme/ui/notify";
@@ -258,6 +265,7 @@ export default {
     StokHareketleriDetayli,
     GrupKodlariDuzenle,
     StokKartiDuzenlePopup,
+    IhtiyacPlanlama,
   },
   props: {
     tab: {
@@ -287,6 +295,7 @@ export default {
     stokKartiDuzenlePopup: false,
     alisHareketleriPopup: false,
     satisHareketleriPopup: false,
+    ihtiyacAnaliziPopup: false,
     userSettingJson: "",
     userSettingText: "",
     detayPopup: false,
@@ -333,6 +342,9 @@ export default {
     });
     emitter.on("EvrakDocumentNo", function (evrakNo) {
       self.documentEvrak = evrakNo;
+    });
+    emitter.on("IhtiyacAnaliziAc", function (data) {
+      self.ihtiyacAnaliziPopup = data;
     });
 
     var uData = JSON.parse(localStorage.getItem("UserData"));

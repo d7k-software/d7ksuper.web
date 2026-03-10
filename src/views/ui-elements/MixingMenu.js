@@ -41,6 +41,11 @@ export default {
             text: "Stok Kart Tanımı",
             onItemClick: () => this.stokKartinaGit(e.row.data),
           },
+          {
+            beginGroup: true,
+            text: "İhtiyaç Analizi",
+            onItemClick: () => this.ihtiyacAnalizi(e.row.data),
+          },
         ];
       }
       if (e.row.rowType === "data" && e.column.dataField === "R_KAYNAKKODU") {
@@ -284,6 +289,11 @@ export default {
           },
         ];
       }
+    },
+    ihtiyacAnalizi(rowData) {
+      // DİNLEYİCİ BULUNDUĞUMUZ SAYFA SATIRDAKI DATA
+      emitter.emit("IhtiyacAnaliziSatirDoldur", this.comp.key, rowData);
+      emitter.emit("IhtiyacAnaliziAc", true);
     },
     ilgiliBelgeyiGoster(rowData) {
       if (rowData.COMPKEY == undefined) {

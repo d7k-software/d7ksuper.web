@@ -7,78 +7,78 @@
   ></div>
 
   <div v-else>
-        <div class="vx-row">
-          <div class="vx-col lg:w-1/3"></div>
-          <div class="vx-col lg:w-1/3 mb-4">
-            <div class="menu-search-box">
-              <vs-input
-                v-model="menuSearchText"
-                class="w-full"
-                icon-pack="feather"
-                icon="icon-search"
-                placeholder="Menüde Ara..."
-              />
-              <button
-                v-if="menuSearchText"
-                class="menu-search-clear"
-                type="button"
-                @click="clearSearch"
-              >
-                ×
-              </button>
-            </div>
-          </div>
-          <div class="vx-col lg:w-1/3"></div>
+    <div class="vx-row">
+      <div class="vx-col lg:w-1/3"></div>
+      <div class="vx-col lg:w-1/3 mb-4">
+        <div class="menu-search-box">
+          <vs-input
+            v-model="menuSearchText"
+            class="w-full"
+            icon-pack="feather"
+            icon="icon-search"
+            placeholder="Menüde Ara..."
+          />
+          <button
+            v-if="menuSearchText"
+            class="menu-search-clear"
+            type="button"
+            @click="clearSearch"
+          >
+            ×
+          </button>
         </div>
-        <div class="vx-row" style="max-height: 67vh; overflow-y: auto">
-          <div class="vx-col w-full">
-            <div v-if="filteredNavMenuItems.length === 0">
-              Aramaya uygun menü bulunamadı
-            </div>
-
-            <div class="menu-groups-masonry">
-              <div
-                v-for="(group, groupIndex) in filteredNavMenuItems"
-                :key="groupIndex"
-                class="menu-group-masonry-item"
-              >
-                <vs-card class="w-full menu-group-card">
-                  <div class="menu-group-title">
-                    <feather-icon
-                      :icon="group.icon || 'GridIcon'"
-                      svgClasses="w-5 h-5"
-                      class="menu-group-icon"
-                    />
-                    <span>{{ group.header }}</span>
-                  </div>
-
-                  <div class="menu-grid">
-                    <div
-                      v-for="(item, itemIndex) in group.items"
-                      :key="itemIndex"
-                      class="menu-card"
-                      @click="goPage(item.url)"
-                    >
-                      <div class="menu-icon">
-                        <feather-icon
-                          :icon="item.icon || 'GridIcon'"
-                          svgClasses="w-6 h-6"
-                        />
-                      </div>
-
-                      <div class="menu-title">
-                        {{ item.name }}
-                      </div>
-                    </div>
-                  </div>
-                </vs-card>
-              </div>
-            </div>
-          </div>
-        </div>
-      <div v-if="mainComponent">
-        <component :is="mainComponent"></component>
       </div>
+      <div class="vx-col lg:w-1/3"></div>
+    </div>
+    <div class="vx-row" style="max-height: 67vh; overflow-y: auto">
+      <div class="vx-col w-full">
+        <div v-if="filteredNavMenuItems.length === 0">
+          Aramaya uygun menü bulunamadı
+        </div>
+
+        <div class="menu-groups-masonry">
+          <div
+            v-for="(group, groupIndex) in filteredNavMenuItems"
+            :key="groupIndex"
+            class="menu-group-masonry-item"
+          >
+            <vs-card class="w-full menu-group-card">
+              <div class="menu-group-title">
+                <feather-icon
+                  :icon="group.icon || 'GridIcon'"
+                  svgClasses="w-5 h-5"
+                  class="menu-group-icon"
+                />
+                <span>{{ group.header }}</span>
+              </div>
+
+              <div class="menu-grid">
+                <div
+                  v-for="(item, itemIndex) in group.items"
+                  :key="itemIndex"
+                  class="menu-card"
+                  @click="goPage(item.url)"
+                >
+                  <div class="menu-icon">
+                    <feather-icon
+                      :icon="item.icon || 'GridIcon'"
+                      svgClasses="w-6 h-6"
+                    />
+                  </div>
+
+                  <div class="menu-title">
+                    {{ item.name }}
+                  </div>
+                </div>
+              </div>
+            </vs-card>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div v-if="mainComponent">
+      <component :is="mainComponent"></component>
+    </div>
   </div>
 </template>
 
