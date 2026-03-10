@@ -1,5 +1,5 @@
 <template>
-<div>
+<div v-if="requestGraphic">
     <div class="vx-row mb-6">
         <div class="vx-col sm:w-1/3 w-full">
             <span>MÜŞTERİ </span>
@@ -192,7 +192,7 @@ export default {
     },
     props: {
         requestGraphic: {
-            type: Array,
+            type: Object,
             default: () => ({
                 id: 0,
                 secondaryId: 0,
@@ -238,7 +238,7 @@ export default {
     },
     watch: {
         selected: function (val, old) {
-            if (val != null) {
+            if (val != null && this.requestGraphic) {
                 this.openCustomer = false;
                 this.requestGraphic.customerName = val.AD;
             }
@@ -324,7 +324,9 @@ export default {
     },
     created() {
         this.users = JSON.parse(localStorage.getItem("UserData"));
-        this.requestGraphic.modifiedUser = this.users.erpUserName;
+        if (this.requestGraphic) {
+            this.requestGraphic.modifiedUser = this.users.erpUserName;
+        }
         this.getCustomers();
     },
 };

@@ -477,7 +477,11 @@ export default {
     },
   },
   created() {
-    this.$store.commit("platformSettingsStore/setTabs", this.tabs);
+    // Commit a cloned copy so Vuex state is not mutated directly by wizard tab changes
+    this.$store.commit(
+      "platformSettingsStore/setTabs",
+      this.tabs.slice()
+    );
   },
   mounted() {
     this.initializeTabs();

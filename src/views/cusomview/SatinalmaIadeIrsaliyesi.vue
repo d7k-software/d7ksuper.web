@@ -760,14 +760,17 @@ export default {
         this.kriterler1 = {
           queryKey: "STOK60AMBCODEGetir"
         };
-        var response = await this.$http.post(
+        const response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
           this.kriterler1
         );
         this.AMBCODEler = JSON.parse(response.data.data.dataJson);
       }
-      if (x !== null) {
-        this.STOK60E.AMBCODE = this.AMBCODEler.filter(s => s.KOD == x)[0].KOD;
+      if (x != null && this.AMBCODEler && this.AMBCODEler.length) {
+        const match = this.AMBCODEler.find(s => s.KOD == x);
+        if (match && match.KOD) {
+          this.STOK60E.AMBCODE = match.KOD;
+        }
       }
     },
 

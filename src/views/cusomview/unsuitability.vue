@@ -232,6 +232,8 @@ import {
   DxPager,
   DxSorting,
   DxPaging,
+  DxSummary,
+  DxTotalItem,
 } from "devextreme-vue/data-grid";
 import { exportDataGrid } from "devextreme/excel_exporter";
 import ExcelJS from "exceljs";
@@ -272,6 +274,8 @@ export default {
     DxColumnChooser,
     DxPager,
     DxPaging,
+    DxSummary,
+    DxTotalItem,
     Datepicker: VueDatepickerUi,
     notify,
   },
@@ -289,7 +293,6 @@ export default {
         redAciklama: "",
       },
       popupOnay: false,
-      url: "",
       user: null,
       selectedDate: [
         new Date(new Date().getTime() - 120 * 24 * 60 * 60 * 1000),

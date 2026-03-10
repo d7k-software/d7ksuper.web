@@ -698,7 +698,8 @@ import {
   DxPaging,
   DxTotalItem,
   DxSummary,
-  DxGroupItem
+  DxGroupItem,
+  DxSortByGroupSummaryInfo
 } from "devextreme-vue/data-grid";
 import { exportDataGrid } from "devextreme/excel_exporter";
 import ExcelJS from "exceljs";
@@ -753,6 +754,7 @@ export default {
     DxTotalItem,
     DxSummary,
     DxGroupItem,
+    DxSortByGroupSummaryInfo,
     flatPickr
   },
   data() {
@@ -762,14 +764,15 @@ export default {
       showWorkStatus: false,
       lastPagination: 30,
       languages: lang,
-      comp: null,
+      // use prop 'comp', don't redeclare in data
       columns: null,
       selectedCustomer: [],
       dataSource: null,
       dataSub: null,
+      openCustomer: false,
       openCustomerSelect: false,
       isMaster: false,
-      selected: "",
+      selected: null,
       selectedMusteri: null,
       taskEndPopup: false,
       selectedEndTask: [],

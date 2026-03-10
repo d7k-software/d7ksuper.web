@@ -1486,8 +1486,8 @@ export default {
       this.STOK40E.PRICEUNIT = this.secilenMusteri.PRICEUNIT;
       var tarih =
         this.STOK40E.TARIH == ""
-          ? moment(new Date()).format("YYYY/MM/DD")
-          : this.STOK40E.TARIH;
+          ? moment().format("YYYY/MM/DD")
+          : moment(this.STOK40E.TARIH, "YYYY/MM/DD", true).format("YYYY/MM/DD");
 
       this.kuruBul(tarih, this.STOK40E.PRICEUNIT);
     },
@@ -1512,8 +1512,8 @@ export default {
     async parabirimDegis() {
       var tarih =
         this.STOK40E.TARIH == ""
-          ? moment(new Date()).format("YYYY/MM/DD")
-          : this.STOK40E.TARIH;
+          ? moment().format("YYYY/MM/DD")
+          : moment(this.STOK40E.TARIH, "YYYY/MM/DD", true).format("YYYY/MM/DD");
       var kriterler1 = {
         metin1: tarih,
         metin2: this.STOK40E.PRICEUNIT,
@@ -1988,7 +1988,11 @@ export default {
               this.STOK40E.SIPIALAN = evrak[0].SIPIALAN;
 
               this.STOK40E.TARIH = evrak[0].TARIH;
-              this.STOK40E.TARIHG = moment(evrak[0].TARIH).format("DD/MM/YYYY");
+              this.STOK40E.TARIHG = moment(
+                evrak[0].TARIH,
+                "YYYY/MM/DD",
+                true
+              ).format("DD/MM/YYYY");
               this.STOK40E.PRICEUNIT = evrak[0].PRICEUNIT;
               this.STOK40E.KUR = evrak[0].KUR;
               this.STOK40E.SIPLEILGILINOTLAR_1 = evrak[0].SIPLEILGILINOTLAR_1;
@@ -2062,7 +2066,7 @@ export default {
     },
 
     formatDate(newDate) {
-      return moment(newDate).format("YYYY/MM/DD");
+      return moment(newDate, "YYYY/MM/DD", true).format("YYYY/MM/DD");
     },
 
     async getYuklemeSekilleri() {

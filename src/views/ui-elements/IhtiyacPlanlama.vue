@@ -227,7 +227,7 @@ export default {
       haftaKolonBasliklari: {},
     };
   },
-  name: "Ihtiyac Planlama",
+  name: "ihtiyac-planlama",
   props: {
     color: {
       default: "primary",

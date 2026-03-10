@@ -306,6 +306,7 @@ export default {
       firmaTipiDisable: true,
       firmaKoduDisable: false,
       users: null,
+      selectedItemKeys: [],
       requestKartAdd: {
         firmaKodu: "",
         firmaAdi: "",
@@ -336,6 +337,19 @@ export default {
   },
 
   methods: {
+    onEditorPreparing(e) {
+      // Bu gridde özel bir editor konfigürasyonu yok; yine de
+      // event handler tanımlı olduğu için boş bırakılıyor.
+    },
+
+    selectionChanged(e) {
+      this.selectedItemKeys = e.selectedRowKeys;
+    },
+
+    onContextMenuPreparing(e) {
+      // Özel context menü ihtiyacı yoksa varsayılan davranış yeterli.
+    },
+
     onCellPrepared(e) {
       // Sadece veri satırları ve DURUM sütunu
       if (e.rowType !== "data" || e.column.dataField !== "DURUM") return;

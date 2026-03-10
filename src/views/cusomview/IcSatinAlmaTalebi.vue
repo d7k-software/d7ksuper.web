@@ -927,7 +927,12 @@ export default {
     },
     async saveLayout(state) {
       const json = JSON.stringify(state);
-      var user = JSON.parse(localStorage.getItem("UserData"));
+      const user = JSON.parse(localStorage.getItem("UserData"));
+
+      // Kullanıcı bilgisi yoksa veya componentKey tanımsızsa kaydetme denemesi yapmayalım.
+      if (!user || !user.id || !this.comp || !this.comp.key) {
+        return;
+      }
 
       const request = {
         userId: user.id,
@@ -935,7 +940,13 @@ export default {
         settingText: json,
       };
 
-      await this.$http.post("v1/UserSetting/AddSettingByComponent", request);
+      try {
+        await this.$http.post("v1/UserSetting/AddSettingByComponent", request);
+      } catch (e) {
+        // Layout kaydedilemese de uygulamanın çalışmasını engellemeyelim.
+        // İsterseniz burada notify ile kullanıcıya bilgi verebilirsiniz.
+        // this.$vs.notify({ title: "Uyarı", text: "Grid ayarları kaydedilemedi.", color: "warning" });
+      }
     },
     async loadLayout() {
       const response = await this.$http.get(
@@ -951,12 +962,16 @@ export default {
       this.kriterler1 = {
         queryKey: "ProjeTanimlariGetirAktifler" /* Proje sorgu getir sorgusu */,
       };
-      this.$http
-        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then((res) => {
-          this.projeler = JSON.parse(res.data.data.dataJson);
-          loading(false);
-        });
+      try {
+        this.$vs.loading();
+        const res = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
+        );
+        this.projeler = JSON.parse(res.data.data.dataJson);
+      } finally {
+        this.$vs.loading.close();
+      }
     },
     //Tarih önceki günleri engelleme
     onEditorPreparing(e) {

@@ -1419,7 +1419,18 @@ export default {
     window.history.replaceState({ path: url }, "", url);
   },
   mounted() {
-    window.chrome.webview.addEventListener("message", this.iframeEvent, false);
+    if (
+      typeof window !== "undefined" &&
+      window.chrome &&
+      window.chrome.webview &&
+      typeof window.chrome.webview.addEventListener === "function"
+    ) {
+      window.chrome.webview.addEventListener(
+        "message",
+        this.iframeEvent,
+        false
+      );
+    }
   },
   methods: {
     changeDateUrt() {
