@@ -251,7 +251,8 @@ export default {
         { dataField: "FKDAT[_text]", caption: "FKDAT" }
       ],
 
-      dataSource: null
+      dataSource: null,
+      dataSource2: null
     };
   },
 

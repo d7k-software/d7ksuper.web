@@ -92,26 +92,43 @@
             </b-form-group>
           </div>
           <div class="table-container">
-            <b-table
-              :busy="isBusy"
-              class="fixed-height-table"
-              :striped="false"
-              :bordered="true"
-              :items="filteredKaliteParameters"
-              :fields="kaliteColumns"
-              responsive
-              :sticky-header="stickyHeader"
-              :select-mode="selectMode"
-              selectable
-              @row-selected="onRowSelected"
-              outlined
-              ><template #table-busy>
-                <div class="text-center text-danger my-2">
-                  <b-spinner class="align-middle"></b-spinner>
-                  <strong>Loading...</strong>
-                </div>
-              </template>
-            </b-table>
+            <table class="fixed-height-table custom-table">
+              <thead>
+                <tr>
+                  <th
+                    v-for="column in kaliteColumns"
+                    :key="column.key"
+                    :class="{ 'is-sortable': column.sortable }"
+                  >
+                    {{ column.label }}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-if="isBusy">
+                  <td :colspan="kaliteColumns.length" class="text-center text-danger">
+                    Loading...
+                  </td>
+                </tr>
+                <tr
+                  v-for="item in filteredKaliteParameters"
+                  :key="item.LINEREF || item.KOD"
+                  :class="{
+                    'table-row-selected':
+                      selectedQuality && selectedQuality.LINEREF === item.LINEREF
+                  }"
+                  @click="onRowClick(item)"
+                >
+                  <td>{{ item.KOD }}</td>
+                  <td>{{ item.AD }}</td>
+                </tr>
+                <tr v-if="!isBusy && filteredKaliteParameters.length === 0">
+                  <td :colspan="kaliteColumns.length" class="empty-table-message">
+                    Kayıt bulunamadı.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </b-card>
       </div>
@@ -565,6 +582,9 @@ export default {
   },
 
   methods: {
+    onRowClick(item) {
+      this.onRowSelected([item]);
+    },
     getFilter(deger) {
       const item = this.QtypeRequestList.find(
         (element) => element.LOGICALREF === deger
@@ -1024,6 +1044,33 @@ export default {
 .fixed-height-table {
   min-height: 100%;
   margin: 0;
+}
+
+.custom-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.custom-table thead tr {
+  background-color: #f8f9fa;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.custom-table th,
+.custom-table td {
+  padding: 0.5rem;
+  border-bottom: 1px solid #dee2e6;
+}
+
+.custom-table tbody tr:hover {
+  background-color: #f1f3f5;
+  cursor: pointer;
+}
+
+.table-row-selected {
+  background-color: rgba(0, 123, 255, 0.15) !important;
 }
 
 .empty-table-message {

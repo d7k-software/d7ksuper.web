@@ -652,7 +652,8 @@ export default {
   data() {
     return {
       lastPagination: 30,
-      url: "",
+      // keep a mutable copy of the incoming url prop
+      currentUrl: this.url,
       columns: null,
       dataSource: null,
       dataSub: null,
@@ -682,9 +683,9 @@ export default {
   },
   methods: {
     async pagination(page) {
-      var newUrl = this.url.replace(this.lastPagination, page);
+      var newUrl = this.currentUrl.replace(this.lastPagination, page);
       this.lastPagination = page;
-      this.url = newUrl;
+      this.currentUrl = newUrl;
       this.initData();
     },
     addedCrm(status) {
@@ -942,7 +943,7 @@ export default {
     async initData() {
       this.openPandingPurchasesPopup = false;
       this.$vs.loading();
-      var response = await this.$http.get(this.url);
+      var response = await this.$http.get(this.currentUrl);
       this.columns = eval(response.data.data.userSetting);
       this.dataSource = JSON.parse(response.data.data.dataJson);
       if (this.dataSource.length > 0 && this.dataSource[0].REFTEXT01 != null) {

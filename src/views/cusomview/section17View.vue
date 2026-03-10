@@ -511,7 +511,6 @@ export default {
   data() {
     return {
       popupDeleteBench: false,
-      url: "",
       columns: [
         { dataField: "id", caption: "Referans" },
         { dataField: "orderDate", caption: "Sipariş Tarihi" },

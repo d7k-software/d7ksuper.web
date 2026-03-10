@@ -6,7 +6,12 @@
         <div class="data-card" v-if="stokDevirData && stokDevirData.length > 0">
           <div class="data-item">
             <span class="data-label">Toplam Stok Maliyeti</span>
-            <span class="data-value">{{ Math.round(getTotalEnvanterTutari()).toLocaleString() }} ₺</span>
+            <span class="data-value"
+              >{{
+                Math.round(getTotalEnvanterTutari()).toLocaleString()
+              }}
+              ₺</span
+            >
           </div>
           <div class="data-item">
             <span class="data-label">Toplam Kayıt</span>
@@ -15,29 +20,33 @@
         </div>
       </div>
       <div class="button-section">
-        <vs-button 
-          color="primary" 
-          type="filled" 
+        <vs-button
+          color="primary"
+          type="filled"
           @click="getStokDevirHiziData"
           icon="icon-refresh-cw"
           icon-pack="feather"
         >
-      Stok Devir Hızı Verilerini Getir
+          Stok Devir Hızı Verilerini Getir
         </vs-button>
       </div>
     </div>
-    
+
     <!-- Card-based Navigation -->
     <div class="navigation-container">
-      
       <!-- Ana Grafik Kartı -->
       <div v-if="currentView === 'chart'" class="main-card">
         <div class="card-header">
           <h4>Stok Devir Hızı Analizi</h4>
-          <p class="card-description">Tür bazında stok devir hızı dağılımını görüntüleyin</p>
+          <p class="card-description">
+            Tür bazında stok devir hızı dağılımını görüntüleyin
+          </p>
         </div>
-        
-        <div v-if="stokDevirData && stokDevirData.length > 0" class="chart-container">
+
+        <div
+          v-if="stokDevirData && stokDevirData.length > 0"
+          class="chart-container"
+        >
           <div v-for="tur in turList" :key="tur" class="chart-row">
             <div class="chart-label">
               <span class="tur-name">{{ getTurName(tur) }}</span>
@@ -45,14 +54,35 @@
               <span class="tur-total">{{ getTurTotal(tur) }} ₺</span>
             </div>
             <div class="chart-bar">
-              <div class="bar-segment yesil" :style="{ width: getYesilYuzde(tur) + '%' }" @click="openDetailCard(tur, 'YESIL')" :class="{ 'processing': isProcessing }">
-                <span class="segment-label">{{ getYesilYuzde(tur).toFixed(2) }}%</span>
+              <div
+                class="bar-segment yesil"
+                :style="{ width: getYesilYuzde(tur) + '%' }"
+                @click="openDetailCard(tur, 'YESIL')"
+                :class="{ processing: isProcessing }"
+              >
+                <span class="segment-label"
+                  >{{ getYesilYuzde(tur).toFixed(2) }}%</span
+                >
               </div>
-              <div class="bar-segment sari" :style="{ width: getSariYuzde(tur) + '%' }" @click="openDetailCard(tur, 'SARI')" :class="{ 'processing': isProcessing }">
-                <span class="segment-label">{{ getSariYuzde(tur).toFixed(2) }}%</span>
+              <div
+                class="bar-segment sari"
+                :style="{ width: getSariYuzde(tur) + '%' }"
+                @click="openDetailCard(tur, 'SARI')"
+                :class="{ processing: isProcessing }"
+              >
+                <span class="segment-label"
+                  >{{ getSariYuzde(tur).toFixed(2) }}%</span
+                >
               </div>
-              <div class="bar-segment kirmizi" :style="{ width: getKirmiziYuzde(tur) + '%' }" @click="openDetailCard(tur, 'KIRMIZI')" :class="{ 'processing': isProcessing }">
-                <span class="segment-label">{{ getKirmiziYuzde(tur).toFixed(2) }}%</span>
+              <div
+                class="bar-segment kirmizi"
+                :style="{ width: getKirmiziYuzde(tur) + '%' }"
+                @click="openDetailCard(tur, 'KIRMIZI')"
+                :class="{ processing: isProcessing }"
+              >
+                <span class="segment-label"
+                  >{{ getKirmiziYuzde(tur).toFixed(2) }}%</span
+                >
               </div>
             </div>
           </div>
@@ -63,9 +93,9 @@
       <div v-if="currentView === 'detail'" class="detail-card">
         <div class="card-header">
           <div class="header-content">
-            <vs-button 
-              color="primary" 
-              type="border" 
+            <vs-button
+              color="primary"
+              type="border"
               @click="goBackToChart"
               icon="icon-arrow-left"
               icon-pack="feather"
@@ -75,11 +105,13 @@
             </vs-button>
             <div class="header-info">
               <h4>{{ detailTabLabel }}</h4>
-              <p class="card-description">Seçilen kategorinin detaylı analizi</p>
+              <p class="card-description">
+                Seçilen kategorinin detaylı analizi
+              </p>
             </div>
           </div>
         </div>
-        
+
         <div class="detail-content">
           <div class="detail-summary">
             <div class="summary-item">
@@ -88,7 +120,10 @@
             </div>
             <div class="summary-item">
               <span class="label">Durum:</span>
-              <span class="value status-badge" :class="selectedDetail.grafik.toLowerCase()">
+              <span
+                class="value status-badge"
+                :class="selectedDetail.grafik.toLowerCase()"
+              >
                 {{ getGrafikName(selectedDetail.grafik) }}
               </span>
             </div>
@@ -101,29 +136,35 @@
               <span class="value">{{ getDetailCount() }} adet</span>
             </div>
           </div>
-          
+
           <!-- Grup Listesi -->
           <div class="group-list" v-if="groupedData.length > 0">
             <h6 class="group-list-title">Gruplar</h6>
             <div class="group-items">
-              <div v-for="group in groupedData" :key="group.GRUP" class="group-item">
+              <div
+                v-for="group in groupedData"
+                :key="group.GRUP"
+                class="group-item"
+              >
                 <div class="group-info">
                   <div class="group-name">{{ group.GRUP }}</div>
                   <div class="group-details">
-                    <span class="group-amount">{{ Math.round(group.TUTAR).toLocaleString() }} ₺</span>
+                    <span class="group-amount"
+                      >{{ Math.round(group.TUTAR).toLocaleString() }} ₺</span
+                    >
                     <span class="group-percentage">%{{ group.YUZDE }}</span>
                   </div>
                 </div>
-                <vs-button 
-                  color="primary" 
-                  type="border" 
+                <vs-button
+                  color="primary"
+                  type="border"
                   size="small"
                   @click="openGroupDetails(group)"
                   icon="icon-eye"
                   icon-pack="feather"
                   :disabled="isProcessing"
                 >
-                  {{ isProcessing ? 'Yükleniyor...' : 'Grup Görüntüle' }}
+                  {{ isProcessing ? "Yükleniyor..." : "Grup Görüntüle" }}
                 </vs-button>
               </div>
             </div>
@@ -136,9 +177,9 @@
         <div class="card-header">
           <div class="header-content">
             <div class="header-actions">
-              <vs-button 
-                color="warning" 
-                type="border" 
+              <vs-button
+                color="warning"
+                type="border"
                 @click="goBackToDetail"
                 icon="icon-arrow-left"
                 icon-pack="feather"
@@ -146,9 +187,9 @@
               >
                 Grup Listesi
               </vs-button>
-              <vs-button 
-                color="primary" 
-                type="border" 
+              <vs-button
+                color="primary"
+                type="border"
                 @click="goBackToChart"
                 icon="icon-home"
                 icon-pack="feather"
@@ -163,7 +204,7 @@
             </div>
           </div>
         </div>
-        
+
         <div class="group-detail-content">
           <div class="group-detail-table">
             <!-- Filtreleme Alanı -->
@@ -171,36 +212,71 @@
               <div class="filter-row">
                 <div class="filter-item">
                   <label>Kod:</label>
-                  <input v-model="filters.code" type="text" placeholder="Kod ara..." class="filter-input">
+                  <input
+                    v-model="filters.code"
+                    type="text"
+                    placeholder="Kod ara..."
+                    class="filter-input"
+                  />
                 </div>
                 <div class="filter-item">
                   <label>Ad:</label>
-                  <input v-model="filters.name" type="text" placeholder="Ad ara..." class="filter-input">
+                  <input
+                    v-model="filters.name"
+                    type="text"
+                    placeholder="Ad ara..."
+                    class="filter-input"
+                  />
                 </div>
                 <div class="filter-item">
                   <label>Birim Fiyat Min:</label>
-                  <input v-model="filters.minPrice" type="number" placeholder="Min fiyat" class="filter-input">
+                  <input
+                    v-model="filters.minPrice"
+                    type="number"
+                    placeholder="Min fiyat"
+                    class="filter-input"
+                  />
                 </div>
                 <div class="filter-item">
                   <label>Birim Fiyat Max:</label>
-                  <input v-model="filters.maxPrice" type="number" placeholder="Max fiyat" class="filter-input">
+                  <input
+                    v-model="filters.maxPrice"
+                    type="number"
+                    placeholder="Max fiyat"
+                    class="filter-input"
+                  />
                 </div>
                 <div class="filter-item">
                   <label>Envanter Min:</label>
-                  <input v-model="filters.minInventory" type="number" placeholder="Min envanter" class="filter-input">
+                  <input
+                    v-model="filters.minInventory"
+                    type="number"
+                    placeholder="Min envanter"
+                    class="filter-input"
+                  />
                 </div>
                 <div class="filter-item">
                   <label>Envanter Max:</label>
-                  <input v-model="filters.maxInventory" type="number" placeholder="Max envanter" class="filter-input">
+                  <input
+                    v-model="filters.maxInventory"
+                    type="number"
+                    placeholder="Max envanter"
+                    class="filter-input"
+                  />
                 </div>
                 <div class="filter-item">
-                  <vs-button color="primary" type="border" @click="clearFilters" size="small">
+                  <vs-button
+                    color="primary"
+                    type="border"
+                    @click="clearFilters"
+                    size="small"
+                  >
                     Temizle
                   </vs-button>
                 </div>
               </div>
             </div>
-            
+
             <table class="table">
               <thead>
                 <tr>
@@ -226,7 +302,14 @@
                 <tr v-if="filteredGroupData.length === 0">
                   <td colspan="16" class="empty-message">
                     <div class="empty-state">
-                      <i class="icon-inbox" style="font-size: 48px; color: #ccc; margin-bottom: 16px;"></i>
+                      <i
+                        class="icon-inbox"
+                        style="
+                          font-size: 48px;
+                          color: #ccc;
+                          margin-bottom: 16px;
+                        "
+                      ></i>
                       <h6>Veri Bulunamadı</h6>
                       <p>Seçilen kriterlere uygun veri bulunamadı.</p>
                     </div>
@@ -255,7 +338,6 @@
           </div>
         </div>
       </div>
-
     </div>
   </div>
 </template>
@@ -268,131 +350,158 @@ export default {
       stokDevirData: [],
       chartTitle: "Hareketsiz Stoklar Raporu",
       turList: ["HM", "MM", "TK", "TM", "YM"],
-      currentView: 'chart', // 'chart', 'detail', 'groupDetail'
-      selectedDetail: { tur: '', grafik: '' },
+      currentView: "chart", // 'chart', 'detail', 'groupDetail'
+      selectedDetail: { tur: "", grafik: "" },
       filteredData: [],
       groupedData: [],
       groupFilteredData: [],
       selectedGroup: null,
       filters: {
-        code: '',
-        name: '',
-        minPrice: '',
-        maxPrice: '',
-        minInventory: '',
-        maxInventory: ''
+        code: "",
+        name: "",
+        minPrice: "",
+        maxPrice: "",
+        minInventory: "",
+        maxInventory: "",
       },
-      isProcessing: false
+      isProcessing: false,
     };
   },
   computed: {
     detailTabLabel() {
       if (this.selectedDetail.tur && this.selectedDetail.grafik) {
-        return `${this.getTurName(this.selectedDetail.tur)} - ${this.getGrafikName(this.selectedDetail.grafik)} Detay`;
+        return `${this.getTurName(
+          this.selectedDetail.tur
+        )} - ${this.getGrafikName(this.selectedDetail.grafik)} Detay`;
       }
-      return 'Detay';
+      return "Detay";
     },
     groupDetailTabLabel() {
       if (this.selectedGroup) {
-        return `${this.selectedGroup.GRUP} - ${this.getTurName(this.selectedDetail.tur)} - ${this.getGrafikName(this.selectedDetail.grafik)}`;
+        return `${this.selectedGroup.GRUP} - ${this.getTurName(
+          this.selectedDetail.tur
+        )} - ${this.getGrafikName(this.selectedDetail.grafik)}`;
       }
-      return 'Grup Detay';
+      return "Grup Detay";
     },
     dataTabLabel() {
       if (this.selectedDetail.tur && this.selectedDetail.grafik) {
-        return `${this.getTurName(this.selectedDetail.tur)} - ${this.getGrafikName(this.selectedDetail.grafik)} Verileri`;
+        return `${this.getTurName(
+          this.selectedDetail.tur
+        )} - ${this.getGrafikName(this.selectedDetail.grafik)} Verileri`;
       }
-      return 'Veriler';
+      return "Veriler";
     },
     // Filtrelenmiş grup verileri
     filteredGroupData() {
-      if (!this.groupFilteredData || this.groupFilteredData.length === 0) return [];
-      
-      return this.groupFilteredData.filter(item => {
+      if (!this.groupFilteredData || this.groupFilteredData.length === 0)
+        return [];
+
+      return this.groupFilteredData.filter((item) => {
         // Kod filtresi
-        if (this.filters.code && !item.CODE.toLowerCase().includes(this.filters.code.toLowerCase())) {
+        if (
+          this.filters.code &&
+          !item.CODE.toLowerCase().includes(this.filters.code.toLowerCase())
+        ) {
           return false;
         }
-        
+
         // Ad filtresi
-        if (this.filters.name && !item.NAME.toLowerCase().includes(this.filters.name.toLowerCase())) {
+        if (
+          this.filters.name &&
+          !item.NAME.toLowerCase().includes(this.filters.name.toLowerCase())
+        ) {
           return false;
         }
-        
+
         // Birim fiyat filtresi
-        if (this.filters.minPrice && item.BIRIM_FIYAT < parseFloat(this.filters.minPrice)) {
+        if (
+          this.filters.minPrice &&
+          item.BIRIM_FIYAT < parseFloat(this.filters.minPrice)
+        ) {
           return false;
         }
-        if (this.filters.maxPrice && item.BIRIM_FIYAT > parseFloat(this.filters.maxPrice)) {
+        if (
+          this.filters.maxPrice &&
+          item.BIRIM_FIYAT > parseFloat(this.filters.maxPrice)
+        ) {
           return false;
         }
-        
+
         // Envanter tutarı filtresi
-        if (this.filters.minInventory && item.ENVANTER_TUTAR < parseFloat(this.filters.minInventory)) {
+        if (
+          this.filters.minInventory &&
+          item.ENVANTER_TUTAR < parseFloat(this.filters.minInventory)
+        ) {
           return false;
         }
-        if (this.filters.maxInventory && item.ENVANTER_TUTAR > parseFloat(this.filters.maxInventory)) {
+        if (
+          this.filters.maxInventory &&
+          item.ENVANTER_TUTAR > parseFloat(this.filters.maxInventory)
+        ) {
           return false;
         }
-        
+
         return true;
       });
-    }
+    },
   },
   methods: {
     async getStokDevirHiziData() {
       this.$vs.loading();
-      
+
       // Tüm verileri sıfırla
       this.resetAllData();
-      
+
       this.kriterler1 = {
-          queryKey: "StokDevirHiziDataGetir"
-        };
+        queryKey: "StokDevirHiziDataGetir",
+      };
 
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then(response => {
+        .then((response) => {
           if (response.status == 200) {
             var satirlar = JSON.parse(response.data.data.dataJson);
-            console.log(satirlar);
-            
+
             this.stokDevirData = satirlar;
             this.chartTitle = "Hareketsiz Stoklar Raporu";
-            
+
             this.$vs.loading.close();
           }
         })
-        .catch(error => {
+        .catch((error) => {
           this.$vs.loading.close();
           this.$vs.notify({
             title: "Hata",
             text: error.response.data.Message,
             color: "red",
-            position: "top-center"
+            position: "top-center",
           });
         });
     },
 
     // Mobil kodundaki CreateChartDatas mantığını implement ediyorum
     getTotalEnvanterTutari() {
-      return this.stokDevirData.reduce((total, item) => total + (item.ENVANTER_TUTAR || 0), 0);
+      return this.stokDevirData.reduce(
+        (total, item) => total + (item.ENVANTER_TUTAR || 0),
+        0
+      );
     },
 
     getTurTotal(tur) {
       const total = this.stokDevirData
-        .filter(x => x.TUR === tur)
+        .filter((x) => x.TUR === tur)
         .reduce((sum, item) => sum + (item.ENVANTER_TUTAR || 0), 0);
       return Math.round(total).toLocaleString();
     },
 
     getTurName(tur) {
       const names = {
-        "HM": "Hammadde",
-        "MM": "Mamül", 
-        "TK": "Teknik Malzeme",
-        "TM": "Ticari Mal",
-        "YM": "Yarı Mamul"
+        HM: "Hammadde",
+        MM: "Mamül",
+        TK: "Teknik Malzeme",
+        TM: "Ticari Mal",
+        YM: "Yarı Mamul",
       };
       return names[tur] || tur;
     },
@@ -400,57 +509,63 @@ export default {
     // Mobil kodundaki CreateChartDatas mantığı
     getYesilYuzde(tur) {
       const totalEnvanterTutari = this.stokDevirData
-        .filter(x => x.TUR === tur)
-        .reduce((sum, item) => sum + (item.ENVANTER_TUTAR || 0), 0);
-      
-      const grafikEnvanterTutari = this.stokDevirData
-        .filter(x => x.TUR === tur && x.GRAFIK === "YESIL")
+        .filter((x) => x.TUR === tur)
         .reduce((sum, item) => sum + (item.ENVANTER_TUTAR || 0), 0);
 
-      return totalEnvanterTutari > 0 ? (grafikEnvanterTutari / totalEnvanterTutari) * 100 : 0;
+      const grafikEnvanterTutari = this.stokDevirData
+        .filter((x) => x.TUR === tur && x.GRAFIK === "YESIL")
+        .reduce((sum, item) => sum + (item.ENVANTER_TUTAR || 0), 0);
+
+      return totalEnvanterTutari > 0
+        ? (grafikEnvanterTutari / totalEnvanterTutari) * 100
+        : 0;
     },
 
     getSariYuzde(tur) {
       const totalEnvanterTutari = this.stokDevirData
-        .filter(x => x.TUR === tur)
-        .reduce((sum, item) => sum + (item.ENVANTER_TUTAR || 0), 0);
-      
-      const grafikEnvanterTutari = this.stokDevirData
-        .filter(x => x.TUR === tur && x.GRAFIK === "SARI")
+        .filter((x) => x.TUR === tur)
         .reduce((sum, item) => sum + (item.ENVANTER_TUTAR || 0), 0);
 
-      return totalEnvanterTutari > 0 ? (grafikEnvanterTutari / totalEnvanterTutari) * 100 : 0;
+      const grafikEnvanterTutari = this.stokDevirData
+        .filter((x) => x.TUR === tur && x.GRAFIK === "SARI")
+        .reduce((sum, item) => sum + (item.ENVANTER_TUTAR || 0), 0);
+
+      return totalEnvanterTutari > 0
+        ? (grafikEnvanterTutari / totalEnvanterTutari) * 100
+        : 0;
     },
 
     getKirmiziYuzde(tur) {
       const totalEnvanterTutari = this.stokDevirData
-        .filter(x => x.TUR === tur)
-        .reduce((sum, item) => sum + (item.ENVANTER_TUTAR || 0), 0);
-      
-      const grafikEnvanterTutari = this.stokDevirData
-        .filter(x => x.TUR === tur && x.GRAFIK === "KIRMIZI")
+        .filter((x) => x.TUR === tur)
         .reduce((sum, item) => sum + (item.ENVANTER_TUTAR || 0), 0);
 
-      return totalEnvanterTutari > 0 ? (grafikEnvanterTutari / totalEnvanterTutari) * 100 : 0;
+      const grafikEnvanterTutari = this.stokDevirData
+        .filter((x) => x.TUR === tur && x.GRAFIK === "KIRMIZI")
+        .reduce((sum, item) => sum + (item.ENVANTER_TUTAR || 0), 0);
+
+      return totalEnvanterTutari > 0
+        ? (grafikEnvanterTutari / totalEnvanterTutari) * 100
+        : 0;
     },
 
     // Detay kartını açma
     async openDetailCard(tur, grafik) {
       if (this.isProcessing) return;
-      
+
       this.isProcessing = true;
-      
+
       try {
         this.selectedDetail = { tur, grafik };
-        
+
         // Grup verilerini hazırla (mobil kodundaki gibi)
-        const filteredData = this.stokDevirData.filter(x => 
-          x.TUR === tur && x.GRAFIK === grafik
+        const filteredData = this.stokDevirData.filter(
+          (x) => x.TUR === tur && x.GRAFIK === grafik
         );
-        
+
         this.groupedData = filteredData
           .reduce((groups, item) => {
-            const existingGroup = groups.find(g => g.GRUP === item.GRUP);
+            const existingGroup = groups.find((g) => g.GRUP === item.GRUP);
             if (existingGroup) {
               existingGroup.TUTAR += item.ENVANTER_TUTAR || 0;
               existingGroup.COUNT += 1;
@@ -458,21 +573,31 @@ export default {
               groups.push({
                 GRUP: item.GRUP,
                 TUTAR: item.ENVANTER_TUTAR || 0,
-                COUNT: 1
+                COUNT: 1,
               });
             }
             return groups;
           }, [])
-          .map(group => ({
+          .map((group) => ({
             ...group,
-            TOPLAM_TUTAR: filteredData.reduce((sum, item) => sum + (item.ENVANTER_TUTAR || 0), 0),
-            YUZDE: Math.round((group.TUTAR / filteredData.reduce((sum, item) => sum + (item.ENVANTER_TUTAR || 0), 0)) * 100)
+            TOPLAM_TUTAR: filteredData.reduce(
+              (sum, item) => sum + (item.ENVANTER_TUTAR || 0),
+              0
+            ),
+            YUZDE: Math.round(
+              (group.TUTAR /
+                filteredData.reduce(
+                  (sum, item) => sum + (item.ENVANTER_TUTAR || 0),
+                  0
+                )) *
+                100
+            ),
           }))
           .sort((a, b) => b.TUTAR - a.TUTAR);
-        
+
         // NextTick ile DOM güncellemesini bekle
         await this.$nextTick();
-        this.currentView = 'detail'; // Detay kartına geç
+        this.currentView = "detail"; // Detay kartına geç
       } finally {
         this.isProcessing = false;
       }
@@ -481,54 +606,64 @@ export default {
     // Grafik adını getirme
     getGrafikName(grafik) {
       const names = {
-        "YESIL": "Yeşil",
-        "SARI": "Sarı", 
-        "KIRMIZI": "Kırmızı"
+        YESIL: "Yeşil",
+        SARI: "Sarı",
+        KIRMIZI: "Kırmızı",
       };
       return names[grafik] || grafik;
     },
 
     // Detay toplam tutarı
     getDetailTotal() {
-      const filteredData = this.stokDevirData.filter(x => 
-        x.TUR === this.selectedDetail.tur && x.GRAFIK === this.selectedDetail.grafik
+      const filteredData = this.stokDevirData.filter(
+        (x) =>
+          x.TUR === this.selectedDetail.tur &&
+          x.GRAFIK === this.selectedDetail.grafik
       );
-      const total = filteredData.reduce((sum, item) => sum + (item.ENVANTER_TUTAR || 0), 0);
+      const total = filteredData.reduce(
+        (sum, item) => sum + (item.ENVANTER_TUTAR || 0),
+        0
+      );
       return Math.round(total).toLocaleString();
     },
 
     // Detay kayıt sayısı
     getDetailCount() {
-      return this.stokDevirData.filter(x => 
-        x.TUR === this.selectedDetail.tur && x.GRAFIK === this.selectedDetail.grafik
+      return this.stokDevirData.filter(
+        (x) =>
+          x.TUR === this.selectedDetail.tur &&
+          x.GRAFIK === this.selectedDetail.grafik
       ).length;
     },
 
     // Grup detayını açma
     async openGroupDetails(group) {
       if (this.isProcessing) return;
-      
+
       this.isProcessing = true;
-      
+
       try {
         this.selectedGroup = group;
-        
+
         // Seçilen grup için filtreleme (mobil kodundaki gibi)
-        this.groupFilteredData = this.stokDevirData.filter(x => 
-          x.GRUP === group.GRUP && 
-          x.TUR === this.selectedDetail.tur && 
-          x.GRAFIK === this.selectedDetail.grafik
-        ).sort((a, b) => (b.ENVANTER_TUTAR || 0) - (a.ENVANTER_TUTAR || 0));
-        
+        this.groupFilteredData = this.stokDevirData
+          .filter(
+            (x) =>
+              x.GRUP === group.GRUP &&
+              x.TUR === this.selectedDetail.tur &&
+              x.GRAFIK === this.selectedDetail.grafik
+          )
+          .sort((a, b) => (b.ENVANTER_TUTAR || 0) - (a.ENVANTER_TUTAR || 0));
+
         // NextTick ile DOM güncellemesini bekle
         await this.$nextTick();
-        this.currentView = 'groupDetail'; // Grup detay kartına geç
-        
+        this.currentView = "groupDetail"; // Grup detay kartına geç
+
         this.$vs.notify({
           title: "Grup Detayları Yüklendi",
           text: `${group.GRUP} grubunda ${this.groupFilteredData.length} adet kayıt bulundu.`,
           color: "success",
-          position: "top-center"
+          position: "top-center",
         });
       } finally {
         this.isProcessing = false;
@@ -537,42 +672,41 @@ export default {
 
     // Navigasyon metodları
     goBackToChart() {
-      this.currentView = 'chart';
+      this.currentView = "chart";
       this.resetAllData();
     },
 
     goBackToDetail() {
-      this.currentView = 'detail';
+      this.currentView = "detail";
       this.selectedGroup = null;
       this.groupFilteredData = [];
     },
 
-
     // Tarih formatlama
     formatDate(dateString) {
-      if (!dateString) return '-';
+      if (!dateString) return "-";
       const date = new Date(dateString);
-      return date.toLocaleDateString('tr-TR');
+      return date.toLocaleDateString("tr-TR");
     },
 
     // Para birimi formatlama (3 haneli küsürat)
     formatCurrency(value) {
-      if (!value || value === 0) return '0,000';
-      return parseFloat(value).toLocaleString('tr-TR', {
+      if (!value || value === 0) return "0,000";
+      return parseFloat(value).toLocaleString("tr-TR", {
         minimumFractionDigits: 3,
-        maximumFractionDigits: 3
+        maximumFractionDigits: 3,
       });
     },
 
     // Filtreleri temizle
     clearFilters() {
       this.filters = {
-        code: '',
-        name: '',
-        minPrice: '',
-        maxPrice: '',
-        minInventory: '',
-        maxInventory: ''
+        code: "",
+        name: "",
+        minPrice: "",
+        maxPrice: "",
+        minInventory: "",
+        maxInventory: "",
       };
     },
 
@@ -585,17 +719,15 @@ export default {
       this.selectedGroup = null;
       this.isProcessing = false;
       this.clearFilters();
-      
+
       // Ana grafik görünümüne döndür
-      this.currentView = 'chart';
+      this.currentView = "chart";
     },
-
-
   },
   mounted() {
     // Sayfa yüklendiğinde otomatik olarak veri çek
     this.getStokDevirHiziData();
-  }
+  },
 };
 </script>
 
@@ -606,7 +738,9 @@ export default {
 }
 
 /* Card Styles */
-.main-card, .detail-card, .group-detail-card {
+.main-card,
+.detail-card,
+.group-detail-card {
   background: white;
   border-radius: 12px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
@@ -614,7 +748,9 @@ export default {
   transition: all 0.3s ease;
 }
 
-.main-card:hover, .detail-card:hover, .group-detail-card:hover {
+.main-card:hover,
+.detail-card:hover,
+.group-detail-card:hover {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
   transform: translateY(-2px);
 }
@@ -725,12 +861,12 @@ export default {
     gap: 15px;
     align-items: stretch;
   }
-  
+
   .data-card {
     flex-direction: column;
     gap: 15px;
   }
-  
+
   .button-section {
     align-self: stretch;
   }
@@ -777,7 +913,7 @@ export default {
   border-radius: 4px;
   overflow: hidden;
   cursor: pointer;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 .bar-segment {
@@ -814,7 +950,7 @@ export default {
   font-size: 10px;
   font-weight: bold;
   color: white;
-  text-shadow: 1px 1px 1px rgba(0,0,0,0.5);
+  text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.5);
   white-space: nowrap;
 }
 
@@ -994,22 +1130,70 @@ export default {
 }
 
 /* Sütun genişlikleri - Grafik sütunu kaldırıldı */
-.group-detail-table .table th:nth-child(1), .group-detail-table .table td:nth-child(1) { width: 80px; }
-.group-detail-table .table th:nth-child(2), .group-detail-table .table td:nth-child(2) { width: 120px; }
-.group-detail-table .table th:nth-child(3), .group-detail-table .table td:nth-child(3) { width: 60px; }
-.group-detail-table .table th:nth-child(4), .group-detail-table .table td:nth-child(4) { width: 100px; }
-.group-detail-table .table th:nth-child(5), .group-detail-table .table td:nth-child(5) { width: 100px; }
-.group-detail-table .table th:nth-child(6), .group-detail-table .table td:nth-child(6) { width: 80px; }
-.group-detail-table .table th:nth-child(7), .group-detail-table .table td:nth-child(7) { width: 90px; }
-.group-detail-table .table th:nth-child(8), .group-detail-table .table td:nth-child(8) { width: 100px; }
-.group-detail-table .table th:nth-child(9), .group-detail-table .table td:nth-child(9) { width: 90px; }
-.group-detail-table .table th:nth-child(10), .group-detail-table .table td:nth-child(10) { width: 90px; }
-.group-detail-table .table th:nth-child(11), .group-detail-table .table td:nth-child(11) { width: 90px; }
-.group-detail-table .table th:nth-child(12), .group-detail-table .table td:nth-child(12) { width: 90px; }
-.group-detail-table .table th:nth-child(13), .group-detail-table .table td:nth-child(13) { width: 80px; }
-.group-detail-table .table th:nth-child(14), .group-detail-table .table td:nth-child(14) { width: 80px; }
-.group-detail-table .table th:nth-child(15), .group-detail-table .table td:nth-child(15) { width: 70px; }
-.group-detail-table .table th:nth-child(16), .group-detail-table .table td:nth-child(16) { width: 80px; }
+.group-detail-table .table th:nth-child(1),
+.group-detail-table .table td:nth-child(1) {
+  width: 80px;
+}
+.group-detail-table .table th:nth-child(2),
+.group-detail-table .table td:nth-child(2) {
+  width: 120px;
+}
+.group-detail-table .table th:nth-child(3),
+.group-detail-table .table td:nth-child(3) {
+  width: 60px;
+}
+.group-detail-table .table th:nth-child(4),
+.group-detail-table .table td:nth-child(4) {
+  width: 100px;
+}
+.group-detail-table .table th:nth-child(5),
+.group-detail-table .table td:nth-child(5) {
+  width: 100px;
+}
+.group-detail-table .table th:nth-child(6),
+.group-detail-table .table td:nth-child(6) {
+  width: 80px;
+}
+.group-detail-table .table th:nth-child(7),
+.group-detail-table .table td:nth-child(7) {
+  width: 90px;
+}
+.group-detail-table .table th:nth-child(8),
+.group-detail-table .table td:nth-child(8) {
+  width: 100px;
+}
+.group-detail-table .table th:nth-child(9),
+.group-detail-table .table td:nth-child(9) {
+  width: 90px;
+}
+.group-detail-table .table th:nth-child(10),
+.group-detail-table .table td:nth-child(10) {
+  width: 90px;
+}
+.group-detail-table .table th:nth-child(11),
+.group-detail-table .table td:nth-child(11) {
+  width: 90px;
+}
+.group-detail-table .table th:nth-child(12),
+.group-detail-table .table td:nth-child(12) {
+  width: 90px;
+}
+.group-detail-table .table th:nth-child(13),
+.group-detail-table .table td:nth-child(13) {
+  width: 80px;
+}
+.group-detail-table .table th:nth-child(14),
+.group-detail-table .table td:nth-child(14) {
+  width: 80px;
+}
+.group-detail-table .table th:nth-child(15),
+.group-detail-table .table td:nth-child(15) {
+  width: 70px;
+}
+.group-detail-table .table th:nth-child(16),
+.group-detail-table .table td:nth-child(16) {
+  width: 80px;
+}
 
 /* Filtreleme Alanı */
 .table-filters {
@@ -1021,7 +1205,7 @@ export default {
   position: sticky;
   top: 0;
   z-index: 15;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 .filter-row {
@@ -1091,15 +1275,15 @@ export default {
     flex-direction: column;
     gap: 10px;
   }
-  
+
   .filter-item {
     min-width: 100%;
   }
-  
+
   .group-detail-table {
     max-height: 400px;
   }
-  
+
   .group-detail-table .table th,
   .group-detail-table .table td {
     font-size: 10px;
@@ -1114,37 +1298,39 @@ export default {
     gap: 15px;
     align-items: flex-start;
   }
-  
+
   .header-actions {
     width: 100%;
     justify-content: flex-start;
     margin-right: 0;
   }
-  
+
   .header-info {
     text-align: left;
   }
-  
+
   .chart-row {
     flex-direction: column;
     align-items: flex-start;
     gap: 10px;
   }
-  
+
   .chart-label {
     min-width: auto;
     width: 100%;
   }
-  
+
   .chart-bar {
     width: 100%;
   }
-  
+
   .card-header {
     padding: 16px 20px;
   }
-  
-  .chart-container, .detail-content, .group-detail-content {
+
+  .chart-container,
+  .detail-content,
+  .group-detail-content {
     padding: 16px;
   }
 }

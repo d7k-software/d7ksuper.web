@@ -422,9 +422,11 @@ import { DxPopup } from "devextreme-vue/popup";
 import { DxScrollView } from "devextreme-vue/scroll-view";
 import * as lang from "vuejs-datepicker/src/locale";
 import _etiket from "../../components/etiket";
+import VueBarcode from "@chenfengyuan/vue-barcode";
 
 export default {
   components: {
+    barcode: VueBarcode,
     BTabs,
     BTab,
     DxDataGrid,
