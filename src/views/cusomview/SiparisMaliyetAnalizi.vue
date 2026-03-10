@@ -126,17 +126,15 @@
               data-field="BIRIM_MALIYET"
               caption="Birim Maliyet"
               alignment="right"
-                            data-type="number"
+              data-type="number"
               :format="{ type: 'fixedPoint', precision: 6 }"
-              :calculate-cell-value="calcToplamMaliyet"
             />
             <dx-column
               data-field="TOPLAM_IHTIYAC"
               caption="Toplam İhtiyaç"
               alignment="right"
-                            data-type="number"
+              data-type="number"
               :format="{ type: 'fixedPoint', precision: 6 }"
-              :calculate-cell-value="calcToplamMaliyet"
             />
             <dx-column
               data-field="TOPLAM_MALIYET"
@@ -144,7 +142,6 @@
               alignment="right"
               data-type="number"
               :format="{ type: 'fixedPoint', precision: 6 }"
-              :calculate-cell-value="calcToplamMaliyet"
             />
 
             <dx-summary>
@@ -204,26 +201,41 @@ export default {
       dipToplam: 0, // buraya eklendi
     };
   },
-    methods: {
-    
+  methods: {
     onGridContentReady(e) {
-      // Özet değeri grid tarafından hesaplandığı anda burada hazır
-      const toplam = e.component.getTotalSummaryValue("toplamMaliyet");
-      if (typeof toplam === "number" && !isNaN(toplam)) {
-        this.dipToplam = toplam;
-      } else {
-        // Fallback: eldeki data’dan topla (string geliyorsa parse et)
-        const toNum = (v) => {
-          if (typeof v === "number") return v;
-          if (!v) return 0;
-          const n = parseFloat(String(v).replace(/\./g, "").replace(",", "."));
-          return isNaN(n) ? 0 : n;
-        };
-        this.dipToplam = (this.dataSource || []).reduce(
-          (acc, r) => acc + toNum(r.TOPLAM_MALIYET),
-          0
-        );
+      // Grid ilk kez boş data ile render edildiğinde summary henüz hazır olmayabilir
+      try {
+        const dataSource = e.component && e.component.getDataSource
+          ? e.component.getDataSource()
+          : null;
+
+        if (!dataSource || !dataSource.isLoaded || !dataSource.isLoaded()) {
+          return;
+        }
+
+        const toplam = e.component.getTotalSummaryValue("toplamMaliyet");
+
+        if (typeof toplam === "number" && !isNaN(toplam)) {
+          this.dipToplam = toplam;
+          return;
+        }
+      } catch (err) {
+        // DevExtreme iç hatası oluşursa fallback'e geç
+        // console.error("onGridContentReady error:", err);
       }
+
+      // Fallback: eldeki data’dan topla (string geliyorsa parse et)
+      const toNum = (v) => {
+        if (typeof v === "number") return v;
+        if (!v) return 0;
+        const n = parseFloat(String(v).replace(/\./g, "").replace(",", "."));
+        return isNaN(n) ? 0 : n;
+      };
+
+      this.dipToplam = (this.dataSource || []).reduce(
+        (acc, r) => acc + toNum(r.TOPLAM_MALIYET),
+        0
+      );
     },
     _validateInputs() {
       const no = String(this.siparisNo || "").trim();

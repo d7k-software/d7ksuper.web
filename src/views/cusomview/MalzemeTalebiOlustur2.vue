@@ -838,7 +838,6 @@ export default {
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then((res) => {
           this.projeler = JSON.parse(res.data.data.dataJson);
-          loading(false);
         });
     },
     async initTable() {

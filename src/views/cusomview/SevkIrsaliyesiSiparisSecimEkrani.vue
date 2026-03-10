@@ -111,6 +111,7 @@ import {
   DxColumnChooser,
   DxPager,
   DxPaging,
+  DxScrolling,
 } from "devextreme-vue/data-grid";
 import notify from "devextreme/ui/notify";
 import { DxPopup } from "devextreme-vue/popup";
@@ -154,11 +155,12 @@ export default {
     DxColumnChooser,
     DxPager,
     DxPaging,
+    DxScrolling,
   },
   data() {
     return {
       checkBoxesMode: "always",
-      url: "",
+      allMode: "page",
       columns: null,
       dataSource: new DataSource({
         store: new ArrayStore({

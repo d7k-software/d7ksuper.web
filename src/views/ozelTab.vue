@@ -247,6 +247,7 @@ import "vue-json-pretty/lib/styles.css";
 import AceEditor from "vue2-ace-editor";
 import "brace/theme/xcode";
 import "brace/theme/monokai";
+import "brace/mode/html";
 import EvrakDocument from "./cusomview/pageComponent/EvrakDocument.vue";
 // Bu satırı ekleyin
 var emitter = require("tiny-emitter/instance");

@@ -537,6 +537,7 @@ export default {
         ACIKLAMA: "",
       },
       AMBCODEler: null,
+      DEPOLAR: [], // Nitelik için placeholder, şimdilik kullanılmıyor
       zorunluNitelikKodu: null,
       NITELIKLER: null,
       TBLT: [
@@ -935,14 +936,23 @@ export default {
         this.kriterler1 = {
           queryKey: "STOK24AMBCODEGetir",
         };
-        var response = await this.$http.post(
+        const response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
           this.kriterler1
         );
         this.AMBCODEler = JSON.parse(response.data.data.dataJson);
       }
-      if (x !== null) {
-        this.TBLE.AMBCODE = this.AMBCODEler.filter((s) => s.KOD == x)[0].KOD;
+
+      // Parametre yoksa / boşsa sadece listeyi yükle, seçim yapma
+      if (!x) {
+        return;
+      }
+
+      if (Array.isArray(this.AMBCODEler) && this.AMBCODEler.length > 0) {
+        const found = this.AMBCODEler.find((s) => s.KOD == x);
+        if (found) {
+          this.TBLE.AMBCODE = found.KOD;
+        }
       }
     },
 

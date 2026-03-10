@@ -496,8 +496,11 @@ export default {
         );
         this.AMBCODEler = JSON.parse(response.data.data.dataJson);
       }
-      if (x !== null) {
-        this.STOK29E.AMBCODE = this.AMBCODEler.filter(s => s.KOD == x)[0].KOD;
+      if (x) {
+        const match = this.AMBCODEler.find(s => s.KOD == x);
+        if (match) {
+          this.STOK29E.AMBCODE = match.KOD;
+        }
       }
     },
 
