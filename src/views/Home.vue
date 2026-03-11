@@ -46,13 +46,11 @@
               <div class="menu-group-title">
                 <feather-icon
                   :icon="group.icon || 'GridIcon'"
-                  svgClasses="w-5 h-5"
+                  svgClasses="w-6 h-6"
                   class="menu-group-icon"
                   :style="{ color: group.colorOne }"
                 />
-                <span :style="{ color: group.colorOne }">{{
-                  group.header
-                }}</span>
+                <span :style="{ color: '#102135' }">{{ group.header }}</span>
               </div>
 
               <div class="menu-grid">
@@ -67,12 +65,12 @@
                     <feather-icon
                       :style="{ color: group.colorOne }"
                       :icon="item.icon || 'GridIcon'"
-                      svgClasses="w-6 h-6"
+                      svgClasses="w-7 h-7"
                     />
                   </div>
 
                   <div class="menu-title">
-                    <span :style="{ color: group.colorOne }">{{
+                    <span :style="{ color: '#102135', fontSize: '13px' }">{{
                       item.name
                     }}</span>
                   </div>
@@ -268,19 +266,17 @@ export default {
 
 .menu-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 2fr));
+  gap: 12px;
 }
 
 /* MENU CARD */
 
 .menu-card {
-  width: 100%;
   min-height: 90px;
   height: auto;
-  background: #f4f7ff;
+  background: #fff;
   border-radius: 8px;
-  border: 1px solid #e2e8ff;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -288,19 +284,16 @@ export default {
   cursor: pointer;
   transition: all 0.2s ease;
   padding: 12px;
-  box-sizing: border-box;
 }
 
 .menu-card:hover {
-  background: #e8edff;
-  border-color: #c9d4ff;
+  background: #fff;
   transform: translateY(-2px);
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
 }
 
 .menu-icon {
   margin-bottom: 4px;
-  color: #5b6cff;
 }
 
 .menu-title {
@@ -308,7 +301,6 @@ export default {
   font-weight: 600;
   text-align: center;
   line-height: 1.2;
-  color: #3b3f5c;
   padding: 0 4px;
   word-break: break-word;
 }
