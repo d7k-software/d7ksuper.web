@@ -12,8 +12,7 @@
           icon="icon-plus"
           @click="popupAdd = true"
           >Yeni Modül Ekle
-          </vs-button
-        >
+        </vs-button>
         <vx-card class="mt-base">
           <DxDataGrid
             :data-source="tempModules"
@@ -38,8 +37,28 @@
             <DxPaging :page-size="100" />
             <DxColumn data-field="caption" caption="Modül Adı" :width="350" />
             <DxColumn data-field="moduleKey" caption="Modül Anahtarı" />
-            <DxColumn data-field="captionEn" caption="Modül Adı (EN)" :width="250" />
-            <DxColumn data-field="captionRo" caption="Modül Adı (RO)" :width="250" /> 
+            <DxColumn
+              data-field="ColorOne"
+              caption="Renk 1"
+              :width="120"
+              cell-template="colorOneCell"
+            />
+            <DxColumn
+              data-field="ColorTwo"
+              caption="Renk 2"
+              :width="120"
+              cell-template="colorTwoCell"
+            />
+            <DxColumn
+              data-field="captionEn"
+              caption="Modül Adı (EN)"
+              :width="250"
+            />
+            <DxColumn
+              data-field="captionRo"
+              caption="Modül Adı (RO)"
+              :width="250"
+            />
             <DxColumn
               caption="İşlem"
               cell-template="settingTemplate"
@@ -47,6 +66,34 @@
               fixed="right"
               fixed-position="right"
             />
+            <template #colorOneCell="{ data }">
+              <div
+                v-if="data.data.colorOne"
+                :style="{
+                  backgroundColor: data.data.colorOne,
+                  width: '24px',
+                  height: '24px',
+                  borderRadius: '4px',
+                  border: '1px solid #ccc',
+                  margin: '0 auto',
+                }"
+              ></div>
+              <span v-else>-</span>
+            </template>
+            <template #colorTwoCell="{ data }">
+              <div
+                v-if="data.data.colorTwo"
+                :style="{
+                  backgroundColor: data.data.colorTwo,
+                  width: '24px',
+                  height: '24px',
+                  borderRadius: '4px',
+                  border: '1px solid #ccc',
+                  margin: '0 auto',
+                }"
+              ></div>
+              <span v-else>-</span>
+            </template>
             <template #settingTemplate="{ data }">
               <div class="flex flex-wrap">
                 <vx-tooltip text="Düzenle">
@@ -83,7 +130,7 @@
                   ></vs-button>
                 </vx-tooltip>
               </div>
-            </template> 
+            </template>
           </DxDataGrid>
         </vx-card>
       </div>
@@ -109,6 +156,50 @@
         label="Başlık (RO)"
         v-model="selectedModul.captionRo"
       />
+      <vx-input-group class="mb-base">
+        <vs-input
+          style="width: 100%"
+          label="Renk 1"
+          placeholder="#Renk veya isim"
+          v-model="selectedModul.ColorOne"
+        />
+        <template slot="append">
+          <input
+            type="color"
+            class="mt-5"
+            v-model="selectedModul.ColorOne"
+            style="
+              width: 40px;
+              height: 32px;
+              border: none;
+              padding: 0;
+              cursor: pointer;
+            "
+          />
+        </template>
+      </vx-input-group>
+      <vx-input-group class="mb-base">
+        <vs-input
+          style="width: 100%"
+          label="Renk 2"
+          placeholder="#Renk veya isim"
+          v-model="selectedModul.ColorTwo"
+        />
+        <template slot="append">
+          <input
+            type="color"
+            v-model="selectedModul.ColorTwo"
+            class="mt-5"
+            style="
+              width: 40px;
+              height: 32px;
+              border: none;
+              padding: 0;
+              cursor: pointer;
+            "
+          />
+        </template>
+      </vx-input-group>
 
       <vs-select
         class="selectExample w-full"
@@ -128,10 +219,9 @@
         color="success"
         type="border"
         @click="updateModule()"
-        >
-        Güncelle
-        </vs-button
       >
+        Güncelle
+      </vs-button>
     </vs-popup>
     <vs-popup class="holamundo" title="Yeni Modül Ekle" :active.sync="popupAdd">
       <vs-input
@@ -224,6 +314,55 @@
         </template>
       </vx-input-group>
 
+      <vx-input-group class="mb-base">
+        <vs-input
+          label="Renk 1"
+          placeholder="#Renk veya isim"
+          v-model="requestModule.ColorOne"
+          name="colorOne"
+          icon-no-border
+          class="w-full"
+        />
+        <template slot="append">
+          <input
+            type="color"
+            class="mt-5"
+            v-model="requestModule.ColorOne"
+            style="
+              width: 40px;
+              height: 32px;
+              border: none;
+              padding: 0;
+              cursor: pointer;
+            "
+          />
+        </template>
+      </vx-input-group>
+      <vx-input-group class="mb-base">
+        <vs-input
+          label="Renk 2"
+          placeholder="#Renk veya isim"
+          v-model="requestModule.ColorTwo"
+          name="colorTwo"
+          icon-no-border
+          class="w-full"
+        />
+        <template slot="append">
+          <input
+            type="color"
+            v-model="requestModule.ColorTwo"
+            class="mt-5"
+            style="
+              width: 40px;
+              height: 32px;
+              border: none;
+              padding: 0;
+              cursor: pointer;
+            "
+          />
+        </template>
+      </vx-input-group>
+
       <vs-button
         style="width: 100%; margin-top: 10px"
         color="success"
@@ -278,6 +417,8 @@ export default {
         moduleKey: "",
         icon: "",
         iconMobile: "",
+        ColorOne: "",
+        ColorTwo: "",
       },
       popupActivo: false,
       popupAdd: false,
@@ -308,6 +449,8 @@ export default {
       this.requestModule.moduleKey = "";
       this.requestModule.icon = "";
       this.requestModule.iconMobile = "";
+      this.requestModule.ColorOne = "";
+      this.requestModule.ColorTwo = "";
       this.popupAdd = false;
     },
     async getData() {

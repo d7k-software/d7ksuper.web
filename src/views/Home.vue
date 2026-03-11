@@ -48,8 +48,11 @@
                   :icon="group.icon || 'GridIcon'"
                   svgClasses="w-5 h-5"
                   class="menu-group-icon"
+                  :style="{ color: group.colorOne }"
                 />
-                <span>{{ group.header }}</span>
+                <span :style="{ color: group.colorOne }">{{
+                  group.header
+                }}</span>
               </div>
 
               <div class="menu-grid">
@@ -58,16 +61,20 @@
                   :key="itemIndex"
                   class="menu-card"
                   @click="goPage(item.url)"
+                  :style="{ backgroundColor: group.colorTwo }"
                 >
                   <div class="menu-icon">
                     <feather-icon
+                      :style="{ color: group.colorOne }"
                       :icon="item.icon || 'GridIcon'"
                       svgClasses="w-6 h-6"
                     />
                   </div>
 
                   <div class="menu-title">
-                    {{ item.name }}
+                    <span :style="{ color: group.colorOne }">{{
+                      item.name
+                    }}</span>
                   </div>
                 </div>
               </div>
@@ -129,6 +136,8 @@ export default {
         var menu_added = {
           header: x.caption,
           icon: x.icon,
+          colorOne: x.colorOne,
+          colorTwo: x.colorTwo,
           items: [],
         };
 
