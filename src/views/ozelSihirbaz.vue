@@ -1,7 +1,6 @@
 <template>
   <div
     class="vue-form-wizard con-vs-tabs vs-tabs vs-tabs-primary vs-tabs-position-top"
-    
     :class="[stepSize, { vertical: isVertical }]"
     @keyup.right="focusNextTab"
     @keyup.left="focusPrevTab"
@@ -29,7 +28,6 @@
             @keyup.enter.native="navigateToTab(index)"
             :transition="transition"
             :index="index"
-            
           >
           </ozel-tab>
         </slot>
@@ -37,7 +35,14 @@
       <!-- <span :style="satirStili" class="line-vs-tabs" /> -->
     </div>
     <div class="wizard-tab-content con-slot-tabs">
-      <div class="con-tab vs-tabs--content" style="padding-top: 0px !important; padding-right: 0 !important; padding-bottom: 0 !important; padding-left: 0 !important;"
+      <div
+        class="con-tab vs-tabs--content"
+        style="
+          padding-top: 0px !important;
+          padding-right: 0 !important;
+          padding-bottom: 0 !important;
+          padding-left: 0 !important;
+        "
       >
         <slot v-bind="slotProps"> </slot>
       </div>
@@ -478,10 +483,8 @@ export default {
   },
   created() {
     // Commit a cloned copy so Vuex state is not mutated directly by wizard tab changes
-    this.$store.commit(
-      "platformSettingsStore/setTabs",
-      this.tabs.slice()
-    );
+    //this.$store.commit("platformSettingsStore/setTabs", this.tabs.slice());
+    this.$store.commit("platformSettingsStore/setTabs", this.tabs);
   },
   mounted() {
     this.initializeTabs();
