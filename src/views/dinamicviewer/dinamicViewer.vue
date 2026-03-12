@@ -1156,6 +1156,8 @@ export default {
       import(
         /*webpackChunkName:"StokKullanilabilirlikRaporu"*/ "../cusomview/StokKullanilabilirlikRaporu.vue"
       ),
+    "satis-raporu": () =>
+      import(/*webpackChunkName:"SatisRaporu"*/ "../cusomview/SatisRaporu.vue"),
   },
   props: {
     type: {
@@ -1968,6 +1970,7 @@ export default {
             name: "ic-satinalma-talebi-logo",
             props: ["comp"],
           },
+          SatisRaporu: { name: "satis-raporu", props: ["comp"] },
         };
 
         // Check component map
