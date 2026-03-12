@@ -675,7 +675,7 @@ export default {
         }),
       }),
       pageSizes: [10, 20, 40, 50],
-      miktar: 0,
+      miktar: 1,
       vakumKodlar: [],
       vakumSearch: "",
       selectedVakum: null,
@@ -1125,7 +1125,7 @@ export default {
         .then(() => this.dataSource.reload());
 
       this.selectedVakum = null;
-      this.miktar = 0;
+      this.miktar = 1;
     },
     async deleteRow(data) {
       this.dataSource.store().remove(data);
@@ -1136,7 +1136,7 @@ export default {
       this.selectedPlaka = null;
       this.selectedTezgah = null;
       this.aciklama = "";
-      this.miktar = 0;
+      this.miktar = 1;
       this.vakumBaski = 0;
       this.plakaM2 = 0;
       this.dataSource = new DataSource({

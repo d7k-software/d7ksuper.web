@@ -1,23 +1,42 @@
 <template>
   <div>
     <!-- Kriterler Paneli -->
-    <div style="border: 1px solid #e0e0e0; border-radius: 4px; background-color: #f5f5f5; padding: 15px; margin-bottom: 20px;">
-      <div style="background-color: #e0e0e0; padding: 8px 15px; margin: -15px -15px 15px -15px; border-radius: 4px 4px 0 0;">
-        <h4 style="margin: 0; font-size: 14px; font-weight: 500;">Kapasite İhtiyaç Raporu</h4>
+    <div
+      style="
+        border: 1px solid #e0e0e0;
+        border-radius: 4px;
+        background-color: #f5f5f5;
+        padding: 15px;
+        margin-bottom: 20px;
+      "
+    >
+      <div
+        style="
+          background-color: #e0e0e0;
+          padding: 8px 15px;
+          margin: -15px -15px 15px -15px;
+          border-radius: 4px 4px 0 0;
+        "
+      >
+        <h4 style="margin: 0; font-size: 14px; font-weight: 500">
+          Kapasite İhtiyaç Raporu
+        </h4>
       </div>
 
       <!-- İlk Satır: Sip. Tarih, Dönem, Listele Butonu -->
       <div class="vx-row">
         <div class="vx-col sm:w-3/12 w-full">
-          <label style="display: block; margin-bottom: 5px; font-size: 13px;">Sip. Tarih</label>
-          <div style="display: flex; align-items: center; gap: 10px;">
+          <label style="display: block; margin-bottom: 5px; font-size: 13px"
+            >Sip. Tarih</label
+          >
+          <div style="display: flex; align-items: center; gap: 10px">
             <datepicker
               style="flex: 1; margin-bottom: 0"
               v-model="siparisTarihiBaslangic"
               :format="format"
               monday-first
             ></datepicker>
-            <span style="font-weight: bold;">-</span>
+            <span style="font-weight: bold">-</span>
             <datepicker
               style="flex: 1; margin-bottom: 0"
               v-model="siparisTarihiBitis"
@@ -27,35 +46,41 @@
           </div>
         </div>
         <div class="vx-col sm:w-2/12 w-full">
-          <label style="display: block; margin-bottom: 5px; font-size: 13px; color: red;">Dönem *</label>
-          <div style="display: flex; gap: 15px; margin-top: 5px;">
-            <vs-radio
-              v-model="donem"
-              vs-value="H"
-              vs-name="donem-radio"
-            >
+          <label
+            style="
+              display: block;
+              margin-bottom: 5px;
+              font-size: 13px;
+              color: red;
+            "
+            >Dönem *</label
+          >
+          <div style="display: flex; gap: 15px; margin-top: 5px">
+            <vs-radio v-model="donem" vs-value="H" vs-name="donem-radio">
               Haftalık
             </vs-radio>
-            <vs-radio
-              v-model="donem"
-              vs-value="A"
-              vs-name="donem-radio"
-            >
+            <vs-radio v-model="donem" vs-value="A" vs-name="donem-radio">
               Aylık
             </vs-radio>
           </div>
         </div>
-        <div class="vx-col sm:w-3/12 w-full" style="display: flex; align-items: left; justify-content: left;">
+        <div
+          class="vx-col sm:w-3/12 w-full"
+          style="display: flex; align-items: left; justify-content: left"
+        >
           <vs-checkbox v-model="mamulStoklariniDikkateAl">
             Mamül Stoklarını dikkate al
           </vs-checkbox>
         </div>
-        <div class="vx-col sm:w-4/12 w-full" style="display: flex; align-items: flex-end; justify-content: flex-end;">
-          <vs-button
-            color="primary"
-            @click="listele"
-            style="margin-bottom: 0;"
-          >
+        <div
+          class="vx-col sm:w-4/12 w-full"
+          style="
+            display: flex;
+            align-items: flex-end;
+            justify-content: flex-end;
+          "
+        >
+          <vs-button color="primary" @click="listele" style="margin-bottom: 0">
             Listele
           </vs-button>
         </div>
@@ -64,7 +89,15 @@
       <!-- İkinci Satır: Tezgah Grubu -->
       <div class="vx-row mt-3">
         <div class="vx-col sm:w-2/12 w-full">
-          <label style="display: block; margin-bottom: 5px; font-size: 13px; color: red;">Tezgah Grubu *</label>
+          <label
+            style="
+              display: block;
+              margin-bottom: 5px;
+              font-size: 13px;
+              color: red;
+            "
+            >Tezgah Grubu *</label
+          >
           <vs-select
             autocomplete
             class="selectExample w-full"
@@ -75,13 +108,15 @@
             <vs-select-item
               :key="index"
               :value="item.KOD"
-              :text="(item.KOD)"
+              :text="item.KOD"
               v-for="(item, index) in tezgahGruplari"
             />
           </vs-select>
         </div>
         <div class="vx-col sm:w-4/12 w-full">
-          <label style="display: block; margin-bottom: 5px; font-size: 13px;">Müşteri</label>
+          <label style="display: block; margin-bottom: 5px; font-size: 13px"
+            >Müşteri</label
+          >
           <vs-select
             autocomplete
             class="selectExample w-full"
@@ -91,13 +126,15 @@
             <vs-select-item
               :key="index"
               :value="item.KOD"
-              :text="(item.KOD)+ ' - ' +(item.AD)"
+              :text="item.KOD + ' - ' + item.AD"
               v-for="(item, index) in musteriler"
             />
           </vs-select>
         </div>
         <div class="vx-col sm:w-2/12 w-full">
-          <label style="display: block; margin-bottom: 5px; font-size: 13px;">Tezgah Sayısı</label>
+          <label style="display: block; margin-bottom: 5px; font-size: 13px"
+            >Tezgah Sayısı</label
+          >
           <vs-input
             type="number"
             class="w-full"
@@ -105,7 +142,9 @@
           />
         </div>
         <div class="vx-col sm:w-2/12 w-full">
-          <label style="display: block; margin-bottom: 5px; font-size: 13px;">Günlük Kapasite (Saat)</label>
+          <label style="display: block; margin-bottom: 5px; font-size: 13px"
+            >Günlük Kapasite (Saat)</label
+          >
           <vs-input
             type="number"
             class="w-full"
@@ -113,14 +152,12 @@
           />
         </div>
         <div class="vx-col sm:w-2/12 w-full">
-          <label style="display: block; margin-bottom: 5px; font-size: 13px;">OEE (%)</label>
-          <vs-input
-            type="number"
-            class="w-full"
-            v-model.number="oee"
-          />
+          <label style="display: block; margin-bottom: 5px; font-size: 13px"
+            >OEE (%)</label
+          >
+          <vs-input type="number" class="w-full" v-model.number="oee" />
         </div>
-      </div> 
+      </div>
     </div>
 
     <!-- Özet ve Detay Tablar -->
@@ -144,6 +181,7 @@
                 :remote-operations="false"
                 column-resizing-mode="widget"
                 :column-min-width="50"
+                @cell-prepared="onCellPrepared"
               >
                 <DxPaging :page-size="20" />
                 <DxPager
@@ -162,71 +200,108 @@
               </DxDataGrid>
             </div>
             <div class="vx-row mt-4">
-        <div class="vx-col w-full">
-        </div>
-    </div>
-    <!-- Kapasite Grafikleri (PNG/PDF çıktısına birlikte dahil edilecek) -->
-    <div class="vx-row mt-4">
-      <div class="vx-col w-full">
-        <div class="mb-4" style="text-align: right;">
-          <vs-button size="small" @click="downloadChartImage">
-            Grafiği PNG Olarak İndir
-          </vs-button>
-          <vs-button
-            size="small"
-            color="success"
-            class="ml-2"
-            @click="downloadChartPdf"
-          >
-            Grafiği PDF Olarak İndir
-          </vs-button>
-        </div>
-
-        <!-- Her iki grafiği de kapsayan container (çıkta için) -->
-        <div ref="kapasiteChartContainer">
-          <!-- Kapasite İhtiyaç Planı -->
-          <div
-            style="background: #ffffff; padding: 15px; border: 1px solid #e0e0e0; border-radius: 4px;"
-          >
-            <h3 style="text-align: center; margin: 0; font-size: 18px; font-weight: 600;">
-              Kapasite İhtiyaç Planı
-            </h3>
-            <div
-              style="text-align: center; margin-top: 5px; margin-bottom: 10px; font-size: 13px; color: #555;"
-            >
-              {{ seciliTezgahText }}
+              <div class="vx-col w-full"></div>
             </div>
-            <vue-apex-charts
-              type="bar"
-              height="600"
-              :options="chart.chartOptions"
-              :series="chart.series"
-            />
-          </div>
+            <!-- Kapasite Grafikleri (PNG/PDF çıktısına birlikte dahil edilecek) -->
+            <div class="vx-row mt-4">
+              <div class="vx-col w-full">
+                <div class="mb-4" style="text-align: right">
+                  <vs-button size="small" @click="downloadChartImage">
+                    Grafiği PNG Olarak İndir
+                  </vs-button>
+                  <vs-button
+                    size="small"
+                    color="success"
+                    class="ml-2"
+                    @click="downloadChartPdf"
+                  >
+                    Grafiği PDF Olarak İndir
+                  </vs-button>
+                </div>
 
-          <!-- Yüzdesel Karşılaştırma Grafiği -->
-          <div
-            style="background: #ffffff; padding: 15px; border: 1px solid #e0e0e0; border-radius: 4px; margin-top: 20px;"
-          >
-            <h3 style="text-align: center; margin: 0; font-size: 16px; font-weight: 600;">
-              Kapasite Kullanım Oranı (Net Kapasite = %100)
-            </h3>
-            <div
-              style="text-align: center; margin-top: 5px; margin-bottom: 10px; font-size: 13px; color: #555;"
-            >
-              Her dönem için Kapasite İhtiyacı / Net Kapasite oranı gösterilmektedir.
-              %100 üzeri alanlar kapasitenin yetersiz olduğu dönemlerdir.
+                <!-- Her iki grafiği de kapsayan container (çıkta için) -->
+                <div ref="kapasiteChartContainer">
+                  <!-- Kapasite İhtiyaç Planı -->
+                  <div
+                    style="
+                      background: #ffffff;
+                      padding: 15px;
+                      border: 1px solid #e0e0e0;
+                      border-radius: 4px;
+                    "
+                  >
+                    <h3
+                      style="
+                        text-align: center;
+                        margin: 0;
+                        font-size: 18px;
+                        font-weight: 600;
+                      "
+                    >
+                      Kapasite İhtiyaç Planı
+                    </h3>
+                    <div
+                      style="
+                        text-align: center;
+                        margin-top: 5px;
+                        margin-bottom: 10px;
+                        font-size: 13px;
+                        color: #555;
+                      "
+                    >
+                      {{ seciliTezgahText }}
+                    </div>
+                    <vue-apex-charts
+                      type="bar"
+                      height="600"
+                      :options="chart.chartOptions"
+                      :series="chart.series"
+                    />
+                  </div>
+
+                  <!-- Yüzdesel Karşılaştırma Grafiği -->
+                  <div
+                    style="
+                      background: #ffffff;
+                      padding: 15px;
+                      border: 1px solid #e0e0e0;
+                      border-radius: 4px;
+                      margin-top: 20px;
+                    "
+                  >
+                    <h3
+                      style="
+                        text-align: center;
+                        margin: 0;
+                        font-size: 16px;
+                        font-weight: 600;
+                      "
+                    >
+                      Kapasite Kullanım Oranı (Net Kapasite = %100)
+                    </h3>
+                    <div
+                      style="
+                        text-align: center;
+                        margin-top: 5px;
+                        margin-bottom: 10px;
+                        font-size: 13px;
+                        color: #555;
+                      "
+                    >
+                      Her dönem için Kapasite İhtiyacı / Net Kapasite oranı
+                      gösterilmektedir. %100 üzeri alanlar kapasitenin yetersiz
+                      olduğu dönemlerdir.
+                    </div>
+                    <vue-apex-charts
+                      type="bar"
+                      height="350"
+                      :options="chartPercent.chartOptions"
+                      :series="chartPercent.series"
+                    />
+                  </div>
+                </div>
+              </div>
             </div>
-            <vue-apex-charts
-              type="bar"
-              height="350"
-              :options="chartPercent.chartOptions"
-              :series="chartPercent.series"
-            />
-          </div>
-        </div>
-      </div>
-    </div>
           </vs-tab>
           <!-- Detay Tab -->
           <vs-tab label="Detay">
@@ -267,8 +342,37 @@
         </vs-tabs>
       </div>
     </div>
-  
-   
+
+    <!-- Sipariş Detay Popup -->
+    <DxPopup
+      :visible="siparisDetayVisible"
+      :show-title="true"
+      :title="siparisDetayTitle || 'Sipariş Detayı'"
+      width="80%"
+      height="auto"
+      :drag-enabled="true"
+      :hide-on-outside-click="false"
+      @hiding="siparisDetayVisible = false"
+    >
+      <div style="padding: 10px">
+        <DxDataGrid
+          :data-source="siparisDetayRows"
+          :columns="siparisDetayColumns"
+          :show-borders="true"
+          :row-alternation-enabled="true"
+          :allow-column-resizing="true"
+          :word-wrap-enabled="true"
+          height="55vh"
+          column-resizing-mode="widget"
+        >
+          <DxFilterRow :visible="true" />
+          <DxHeaderFilter :visible="true" />
+          <DxFilterPanel :visible="true" />
+          <DxPager :show-page-size-selector="true" :show-info="true" />
+          <DxExport :enabled="true" :allow-export-selected-data="false" />
+        </DxDataGrid>
+      </div>
+    </DxPopup>
   </div>
 </template>
 
@@ -293,6 +397,7 @@ import {
   DxGrouping,
   DxExport,
 } from "devextreme-vue/data-grid";
+import DxPopup from "devextreme-vue/popup";
 import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
 import moment from "moment";
@@ -313,6 +418,7 @@ export default {
     DxFilterPanel,
     DxGrouping,
     DxExport,
+    DxPopup,
     VueApexCharts,
   },
   data() {
@@ -343,6 +449,16 @@ export default {
       }),
       detailColumns: [],
       pageSizes: [20, 50, 100, 200, 500],
+      siparisDetayVisible: false,
+      siparisDetayTitle: "",
+      siparisDetayRows: [],
+      siparisDetayColumns: [
+        { dataField: "SIPNO", caption: "Sipariş No" },
+        { dataField: "KOD", caption: "Kod" },
+        { dataField: "AD", caption: "Açıklama" },
+        { dataField: "TESTAR", caption: "Tarih" },
+        { dataField: "BAKIYE", caption: "Bakiye" },
+      ],
       chart: {
         series: [],
         chartOptions: {
@@ -421,10 +537,16 @@ export default {
             // Her barın ortasında toplam yüzde değeri gözüksün (yeşil + kırmızı)
             formatter(val, { dataPointIndex, w }) {
               const green =
-                (w && w.globals && w.globals.series[0] && w.globals.series[0][dataPointIndex]) ||
+                (w &&
+                  w.globals &&
+                  w.globals.series[0] &&
+                  w.globals.series[0][dataPointIndex]) ||
                 0;
               const red =
-                (w && w.globals && w.globals.series[1] && w.globals.series[1][dataPointIndex]) ||
+                (w &&
+                  w.globals &&
+                  w.globals.series[1] &&
+                  w.globals.series[1][dataPointIndex]) ||
                 0;
               const total = Math.round(green + red);
               if (!total) return "";
@@ -452,10 +574,16 @@ export default {
               formatter(val, { seriesIndex, dataPointIndex, w }) {
                 // Toplam oran = yeşil (0. seri) + kırmızı (1. seri)
                 const green =
-                  (w && w.globals && w.globals.series[0] && w.globals.series[0][dataPointIndex]) ||
+                  (w &&
+                    w.globals &&
+                    w.globals.series[0] &&
+                    w.globals.series[0][dataPointIndex]) ||
                   0;
                 const red =
-                  (w && w.globals && w.globals.series[1] && w.globals.series[1][dataPointIndex]) ||
+                  (w &&
+                    w.globals &&
+                    w.globals.series[1] &&
+                    w.globals.series[1][dataPointIndex]) ||
                   0;
                 const total = Math.round(green + red);
                 if (!total) return "";
@@ -487,6 +615,82 @@ export default {
     },
   },
   methods: {
+    onCellPrepared(e) {
+      if (
+        e.rowType === "header" &&
+        e.column &&
+        !e.column.command &&
+        e.column.dataField !== "Aciklama"
+      ) {
+        const cell = e.cellElement;
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = "Detay";
+        button.style.marginLeft = "4px";
+        button.style.padding = "2px 6px";
+        button.style.fontSize = "11px";
+
+        button.addEventListener("click", () => {
+          const caption = (e.column.caption || "").toString();
+          const isBakiye = caption.toLowerCase().includes("bakiye");
+
+          const metin1 = this.donem; // H veya A
+          const metin2 = isBakiye ? "B" : "";
+
+          let metin3 = "";
+          if (isBakiye) {
+            // Bakiye sütunu: kriterdeki sipariş başlangıç tarihi
+            metin3 = this.siparisTarihiBaslangic
+              ? moment(this.siparisTarihiBaslangic).format("DD/MM/YYYY")
+              : "";
+          } else {
+            // Diğer sütunlarda: sütunun tarih başlığı
+            metin3 = caption;
+          }
+
+          this.KapasiteRaporuSipListele(metin1, metin2, metin3);
+        });
+
+        cell.appendChild(button);
+      }
+    },
+    async KapasiteRaporuSipListele(metin1, metin2, metin3) {
+      const kriterler = {
+        metin1: metin1 || "",
+        metin2: metin2 || "",
+        metin3: metin3,
+        queryKey: "KapasiteRaporuSipListele",
+      };
+
+      this.$vs.loading();
+
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", kriterler)
+        .then((response) => {
+          if (response.status == 200) {
+            const satirlar = JSON.parse(response.data.data.dataJson);
+            console.log("KapasiteRaporuSipListele sonucu:", satirlar);
+
+            this.siparisDetayRows = satirlar || [];
+            this.siparisDetayTitle = metin3
+              ? `Sipariş Detayı - ${metin3}`
+              : "Sipariş Detayı";
+            this.siparisDetayVisible = true;
+
+            this.$vs.loading.close();
+          }
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center",
+          });
+        });
+    },
     async getTezgahGruplari() {
       this.$vs.loading();
       const kriterler = {
@@ -499,7 +703,9 @@ export default {
             this.tezgahGruplari = JSON.parse(response.data.data.dataJson);
 
             // Varsayılan olarak CNC seç
-            const cnc = this.tezgahGruplari.find((x) => x.KOD && x.KOD.trim() === "CNC");
+            const cnc = this.tezgahGruplari.find(
+              (x) => x.KOD && x.KOD.trim() === "CNC"
+            );
             if (cnc) {
               this.selectedTezgahGrup = cnc.KOD;
             }
@@ -565,7 +771,7 @@ export default {
       }
 
       this.$vs.loading();
-      
+
       var json = {
         TEZGAHGRUP: this.selectedTezgahGrup,
         TARIH1: this.siparisTarihiBaslangic
@@ -576,12 +782,14 @@ export default {
           : "",
         DONEM: this.donem,
         MUSTERI: this.selectedMusteri || "",
-        GUNLUK_KAPASITE: this.gunlukKapasite ? parseInt(this.gunlukKapasite) : 0,
+        GUNLUK_KAPASITE: this.gunlukKapasite
+          ? parseInt(this.gunlukKapasite)
+          : 0,
         TEZGAHSAYISI: this.tezgahSayisi ? parseInt(this.tezgahSayisi) : 0,
         OEE: this.oee ? parseInt(this.oee) : 0,
         STOK: this.mamulStoklariniDikkateAl ? 1 : 0,
       };
-      
+
       var jsonconvert = JSON.stringify(json);
       var request = {
         FunctionName: "d7kRun",
@@ -594,19 +802,17 @@ export default {
         .post("Com/RunMacroWithAuth", request)
         .then((response0) => {
           if (response0.status === 200 && response0.data) {
-          
             let parsedData = null;
             try {
               // Backend'den gelen veriyi parse et
-              const raw = response0.data.data; 
-              
+              const raw = response0.data.data;
+
               // Eğer string ise parse et, değilse direkt kullan
-              if (typeof raw === 'string') {
+              if (typeof raw === "string") {
                 parsedData = JSON.parse(raw);
               } else {
                 parsedData = raw;
               }
-               
             } catch (e) {
               console.error("KapasiteRaporu parse hatası:", e);
               this.$vs.loading.close();
@@ -620,8 +826,14 @@ export default {
             }
 
             // Ozet ve Detay verilerini ayır
-            const ozetData = parsedData && parsedData.data && parsedData.data.Ozet ? parsedData.data.Ozet : [];
-            const detayData = parsedData && parsedData.data && parsedData.data.Detay ? parsedData.data.Detay : [];
+            const ozetData =
+              parsedData && parsedData.data && parsedData.data.Ozet
+                ? parsedData.data.Ozet
+                : [];
+            const detayData =
+              parsedData && parsedData.data && parsedData.data.Detay
+                ? parsedData.data.Detay
+                : [];
 
             // ÖZET TABLOSU İŞLEMLERİ
             if (!ozetData || ozetData.length === 0) {
@@ -634,8 +846,7 @@ export default {
             } else {
               // 0. index: başlık satırı, diğerleri veri satırları
               const headerRow = ozetData[0];
-              const dataRows = ozetData.slice(1); 
-
+              const dataRows = ozetData.slice(1);
 
               // Kolon anahtarlarını sıraya sok (Aciklama, D1..D52)
               const allKeys = Object.keys(headerRow);
@@ -775,7 +986,7 @@ export default {
             } else {
               // Detay kolonlarını oluştur
               this.detailColumns = [
-              {
+                {
                   dataField: "Kod",
                   caption: "Kod",
                   allowSorting: true,
@@ -788,7 +999,7 @@ export default {
                   caption: "Ad",
                   allowSorting: true,
                   allowFiltering: true,
-                  allowHeaderFiltering: true, 
+                  allowHeaderFiltering: true,
                 },
                 {
                   dataField: "Miktar",
@@ -836,7 +1047,10 @@ export default {
             this.$vs.loading.close();
             this.$vs.notify({
               title: "Hata",
-              text: response0.data && response0.data.message ? response0.data.message : "İşlem sırasında bir hata oluştu.",
+              text:
+                response0.data && response0.data.message
+                  ? response0.data.message
+                  : "İşlem sırasında bir hata oluştu.",
               color: "red",
               position: "top-center",
             });
@@ -846,14 +1060,16 @@ export default {
           this.$vs.loading.close();
           this.$vs.notify({
             title: "Hata",
-            text: error.response ? error.response.data.message : "Bir hata oluştu",
+            text: error.response
+              ? error.response.data.message
+              : "Bir hata oluştu",
             color: "red",
             position: "top-center",
           });
         });
     },
-      async downloadChartImage() {
-        this.$vs.loading();
+    async downloadChartImage() {
+      this.$vs.loading();
       const el = this.$refs.kapasiteChartContainer;
       if (!el) return;
       try {
@@ -877,8 +1093,8 @@ export default {
         });
       }
     },
-      async downloadChartPdf() {
-        this.$vs.loading();
+    async downloadChartPdf() {
+      this.$vs.loading();
       const el = this.$refs.kapasiteChartContainer;
       if (!el) return;
       try {
@@ -894,7 +1110,7 @@ export default {
         const imgHeight = (canvas.height * imgWidth) / canvas.width;
         const posY = (pageHeight - imgHeight) / 2;
         pdf.addImage(imgData, "PNG", 0, posY, imgWidth, imgHeight);
-          pdf.save("kapasite_ihtiyac_plani.pdf");
+        pdf.save("kapasite_ihtiyac_plani.pdf");
         this.$vs.loading.close();
       } catch (e) {
         console.error("Grafik PDF indirilirken hata:", e);
