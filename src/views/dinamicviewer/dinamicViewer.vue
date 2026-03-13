@@ -1132,6 +1132,8 @@ export default {
       ),
     magazaSatis: () =>
       import(/*webpackChunkName:"MagazaSatis"*/ "../cusomview/magazaSatis"),
+    magazaSatis2: () =>
+      import(/*webpackChunkName:"MagazaSatis2"*/ "../cusomview/magazaSatis2"),
     "magaza-GecmisSiparisler": () =>
       import(
         /*webpackChunkName:"MagazaGecmisSiparisler"*/ "../cusomview/magazaGecmisSiparisler"
@@ -1536,6 +1538,7 @@ export default {
           },
           AvansFormuLogo: { name: "avans-formu-logo", props: ["comp"] },
           MagazaSatis: { name: "magazaSatis", props: ["comp"] },
+          MagazaSatis2: { name: "magazaSatis2", props: ["comp"] },
           MagazaGecmisSiparisler: {
             name: "magaza-GecmisSiparisler",
             props: ["comp"],
