@@ -1362,7 +1362,7 @@
             <vs-button
               color="danger"
               class="w-full"
-              style="height: %100px; float: right !important; margin-top: 20px"
+              style="height: 100px; float: right !important; margin-top: 20px"
               @click="stoklarinTumu()"
               >Tüm Stok
             </vs-button>
@@ -1371,7 +1371,7 @@
             <vs-button
               color="success"
               class="w-full"
-              style="height: %100px; float: right !important; margin-top: 20px"
+              style="height: 100px; float: right !important; margin-top: 20px"
               @click="uretimBildirPost()"
               >Bildir</vs-button
             >
@@ -1494,7 +1494,7 @@
             <vs-button
               color="success"
               class="w-full"
-              style="height: %100px; float: right !important; margin-top: 20px"
+              style="height: 100px; float: right !important; margin-top: 20px"
               @click="fireBildirPost()"
               >Bildir</vs-button
             >
@@ -1742,7 +1742,7 @@
               :value="adimlar"
               :text="adimlar.DURSEBEPAD"
               v-for="adimlar in durusAdimlar"
-              :key="adimlar"
+              :key="adimlar.DURSEBEPAD"
             />
           </vs-select>
         </div>
@@ -1881,7 +1881,7 @@
               :value="araNeden"
               :text="araNeden.AD"
               v-for="araNeden in aravermeNedenleri"
-              :key="araNeden"
+              :key="araNeden.KOD || araNeden.AD"
             />
           </vs-select>
         </div>
@@ -2804,7 +2804,7 @@
       <div class="vx-row">
         <div class="vx-col w-full lg:w-4/12"></div>
         <div class="vx-col w-full lg:w-4/12">
-          <table v-for="operasyon in operasyonlar">
+          <table v-for="operasyon in operasyonlar" :key="operasyon.KOD">
             <tr>
               <th class="header" style="border: none !important">
                 <vs-button
@@ -3065,6 +3065,7 @@
           :value="barcode.partiNo"
           tag="img"
           :options="{ format: 'CODE128' }"
+          v-if="isValidBarcode(barcode.partiNo)"
         />
         <barcode
           style="display: none"
@@ -3072,6 +3073,7 @@
           :value="barcode.eankod"
           tag="img"
           :options="{ format: 'CODE128' }"
+          v-if="isValidBarcode(barcode.eankod)"
         />
         <barcode
           style="display: none"
@@ -3079,6 +3081,7 @@
           :value="barcode.uretimTarih"
           tag="img"
           :options="{ format: 'CODE128' }"
+          v-if="isValidBarcode(barcode.uretimTarih)"
         />
         <barcode
           style="display: none"
@@ -3086,6 +3089,7 @@
           :value="barcode.sktTarih"
           tag="img"
           :options="{ format: 'CODE128' }"
+          v-if="isValidBarcode(barcode.sktTarih)"
         />
         <barcode
           style="display: none"
@@ -3093,6 +3097,7 @@
           :value="barcode.toplabarkod"
           tag="img"
           :options="{ format: 'CODE128' }"
+          v-if="isValidBarcode(barcode.toplabarkod)"
         />
         <barcode
           style="display: none"
@@ -3100,6 +3105,7 @@
           :value="barcode.altserinoQr"
           tag="img"
           :options="{ format: 'CODE128' }"
+          v-if="isValidBarcode(barcode.altserinoQr)"
         />
       </div>
     </div>
@@ -3458,6 +3464,10 @@ export default {
   },
 
   methods: {
+    isValidBarcode(value) {
+      return typeof value === "string" && value.trim() !== "";
+    },
+
     async topluIndirEtiketCikar() {
       var satirlar = this.topluStokDataSource.store()._array;
       if (satirlar.length == 0) {

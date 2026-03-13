@@ -1733,6 +1733,7 @@ export default {
             props: ["comp"],
           },
           OkutTuket: { name: "okut-tuket", props: ["comp"] },
+          OkutTuket2: { name: "okut-tuket-2", props: ["comp"] },
           OkutTuketIndirilenStoklar: {
             name: "okut-tuket-indirilen-stoklar",
             props: ["comp"],

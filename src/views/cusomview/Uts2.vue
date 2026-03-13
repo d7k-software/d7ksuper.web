@@ -2459,7 +2459,6 @@
           <vs-input
             class="w-full"
             label="Miktar"
-            disabled
             v-model="isEmriMalzemeRevizyonDegistirModel.YENI_MIKTAR"
           />
         </div>
@@ -3000,6 +2999,7 @@ export default {
             reqList.push({
               YENIKOD: satirlar[i].KOD,
               KOD: satirlar[i].ESKIKOD,
+              MIKTAR: satirlar[i].MIKTAR,
             });
           }
           var jsonmodel = {
