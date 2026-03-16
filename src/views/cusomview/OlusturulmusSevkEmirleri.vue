@@ -161,7 +161,11 @@
                   </vx-tooltip>
                 </vs-button>
               </div>
-              <div class="vx-col sm:w-1/2 w-full" style="margin-left: -5px">
+              <div
+                class="vx-col sm:w-1/2 w-full"
+                style="margin-left: -5px"
+                v-if="yazdirGorunmeYetkisi"
+              >
                 <vs-button
                   style="
                     padding: 0.15rem 2rem !important;
@@ -234,6 +238,7 @@
       <div class="vx-row" style="margin: 1% !important">
         <div class="vx-col w-full lg:w-2/12">
           <vs-button
+            v-if="yazdirGorunmeYetkisi"
             color="warning"
             class="w-full"
             style="margin-top: 17px"
@@ -727,6 +732,7 @@ export default {
   data() {
     return {
       cevapVer: "none",
+      yazdirGorunmeYetkisi: false,
       filterBuilderPopupPosition: {
         of: window,
         at: "top",
@@ -775,6 +781,7 @@ export default {
 
   mounted() {
     this.irsaliyeOlusturYetkisi();
+    this.yazdirGormeYetkisi();
     var userData = JSON.parse(localStorage.getItem("UserData"));
     this.olusturanEmail = userData.email;
   },
@@ -1481,6 +1488,23 @@ export default {
           });
         });
 
+      return;
+    },
+    async yazdirGormeYetkisi() {
+      var userData = JSON.parse(localStorage.getItem("UserData"));
+      var customerIdCode = userData.companies[0].customerId;
+      this.$http
+        .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
+        .then((cevapYetkisi) => {
+          var yetkiKontrol = cevapYetkisi.data.data;
+          yetkiKontrol.forEach((or) => {
+            if (or.key == "yazdirGorunmeYetkisi") {
+              if (or.value == "Evet") {
+                this.yazdirGorunmeYetkisi = true;
+              }
+            }
+          });
+        });
       return;
     },
     async deleteQuestion() {

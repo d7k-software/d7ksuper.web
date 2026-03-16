@@ -16,7 +16,7 @@
       <div class="vx-col w-full">
         <DxDataGrid
           :data-source="dataSource"
-          height="650px"
+          height="65vh"
           :word-wrap-enabled="true"
           :show-borders="true"
           :show-row-lines="true"
@@ -262,7 +262,7 @@
               mode="cell"
             />
             <DxColumn
-              :width="120"
+              :width="100"
               data-field="EVRAKNO"
               caption="Sipariş No"
               :allow-editing="false"
@@ -401,7 +401,7 @@
               :allow-editing="false"
             ></DxColumn>
 
-            <DxColumn
+            <!-- <DxColumn
               :width="120"
               data-field="SIPARIS_STOK_MIKTAR"
               caption="Sipariş Stok Mik"
@@ -409,7 +409,7 @@
               format="#,##0.###"
               data-type="number"
               :allow-editing="false"
-            ></DxColumn>
+            ></DxColumn>  -->
             <DxColumn
               data-field="ACIKKAPALI"
               caption="Açık Kapalı"
