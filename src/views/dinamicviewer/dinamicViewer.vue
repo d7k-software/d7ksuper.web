@@ -1160,6 +1160,10 @@ export default {
       ),
     "satis-raporu": () =>
       import(/*webpackChunkName:"SatisRaporu"*/ "../cusomview/SatisRaporu.vue"),
+    "yeni-uygunsuzluk": () =>
+      import(
+        /*webpackChunkName:"YeniUygunsuzluk"*/ "../cusomview/YeniUygunsuzluk.vue"
+      ),
   },
   props: {
     type: {
@@ -1927,6 +1931,7 @@ export default {
             props: ["comp"],
           },
           TezgahPlanlama: { name: "tezgah-planlama", props: ["comp"] },
+
           IsEmriOlusturma: { name: "is-emri-olusturma", props: ["comp"] },
           SatistanIade: { name: "satistan-iade", props: ["comp"] },
           SiparisBul: { name: "siparis-bul", props: ["comp"] },
@@ -1975,6 +1980,10 @@ export default {
             props: ["comp"],
           },
           SatisRaporu: { name: "satis-raporu", props: ["comp"] },
+          YeniUygunsuzluk: {
+            name: "yeni-uygunsuzluk",
+            props: ["comp"],
+          },
         };
 
         // Check component map
