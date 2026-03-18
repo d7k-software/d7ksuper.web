@@ -416,7 +416,7 @@
                       <img
                         :src="img.preview"
                         alt="resim"
-                        @click="buyukResimAc(img)"
+                        @click="buyukResimAc(img.preview)"
                         style="
                           width: 170px;
                           height: 125px;
@@ -464,7 +464,7 @@
             <div class="vx-row justify-end">
               <vs-button color="primary" @click="kaydet">Kaydet</vs-button>
               <vs-button
-                color="warning"
+                color="danger"
                 type="border"
                 class="ml-2"
                 @click="temizle"
@@ -576,7 +576,7 @@
             :allow-editing="false"
           />
 
-          <DxColumn caption="İşlemler" :width="140" cell-template="activity" />
+          <DxColumn caption="İşlemler" :width="100" cell-template="activity" />
 
           <template #activity="{ data }">
             <div class="vx-row">
@@ -622,7 +622,446 @@
       </vx-card>
     </div>
 
-    <vs-popup title="Resim Önizleme" :active.sync="imagePreviewPopup">
+    <!-- DETAY POPUP -->
+    <vs-popup title="Uygunsuzluk Detayı" :active.sync="detayPopup">
+      <div
+        v-if="detayData"
+        style="min-width: 1100px; max-width: 95vw; min-height: 700px"
+      >
+        <div class="vx-row" style="display: flex; align-items: stretch">
+          <!-- SOL TARAF -->
+          <div class="vx-col w-full lg:w-6/12" style="display: flex">
+            <div
+              style="
+                width: 100%;
+                border: 1px solid #e5e7eb;
+                border-radius: 12px;
+                padding: 16px;
+                background: #ffffff;
+                min-height: 620px;
+                display: flex;
+                flex-direction: column;
+                gap: 16px;
+              "
+            >
+              <!-- ÜST: EVRAK BİLGİLERİ -->
+              <div
+                style="
+                  border: 1px solid #eef2f7;
+                  border-radius: 12px;
+                  padding: 16px;
+                  background: #fafafa;
+                "
+              >
+                <div
+                  style="
+                    font-size: 16px;
+                    font-weight: 700;
+                    margin-bottom: 14px;
+                    color: #1e293b;
+                  "
+                >
+                  Evrak Bilgileri
+                </div>
+
+                <div class="vx-row">
+                  <div class="vx-col w-full lg:w-6/12 mb-3">
+                    <div style="font-size: 12px; color: #64748b">Evrak No</div>
+                    <div style="font-weight: 600">
+                      {{ detayData.EVRAKNO || "-" }}
+                    </div>
+                  </div>
+
+                  <div class="vx-col w-full lg:w-6/12 mb-3">
+                    <div style="font-size: 12px; color: #64748b">Durum</div>
+                    <div style="font-weight: 600">
+                      {{ detayData.DURUM_ACIKLAMA || "-" }}
+                    </div>
+                  </div>
+
+                  <div class="vx-col w-full lg:w-6/12 mb-3">
+                    <div style="font-size: 12px; color: #64748b">Tarih</div>
+                    <div style="font-weight: 600">
+                      {{ detayData.TARIH || "-" }}
+                    </div>
+                  </div>
+
+                  <div class="vx-col w-full lg:w-6/12 mb-3">
+                    <div style="font-size: 12px; color: #64748b">Saat</div>
+                    <div style="font-weight: 600">
+                      {{ detayData.SAAT || "-" }}
+                    </div>
+                  </div>
+
+                  <div class="vx-col w-full lg:w-6/12 mb-3">
+                    <div style="font-size: 12px; color: #64748b">Nitelik</div>
+                    <div style="font-weight: 600">
+                      {{ detayData.NITELIK_AD || "-" }}
+                    </div>
+                  </div>
+
+                  <div class="vx-col w-full lg:w-6/12 mb-3">
+                    <div style="font-size: 12px; color: #64748b">Kategori</div>
+                    <div style="font-weight: 600">
+                      {{ detayData.KATEGORI1_AD || "-" }}
+                    </div>
+                  </div>
+
+                  <div class="vx-col w-full lg:w-6/12 mb-3">
+                    <div style="font-size: 12px; color: #64748b">
+                      Alt Kategori
+                    </div>
+                    <div style="font-weight: 600">
+                      {{ detayData.KATEGORI2_AD || "-" }}
+                    </div>
+                  </div>
+
+                  <div class="vx-col w-full lg:w-6/12 mb-3">
+                    <div style="font-size: 12px; color: #64748b">Firma</div>
+                    <div style="font-weight: 600">
+                      {{ detayData.CH_AD || detayData.CH_KODU || "-" }}
+                    </div>
+                  </div>
+
+                  <div class="vx-col w-full lg:w-6/12 mb-3">
+                    <div style="font-size: 12px; color: #64748b">Bölüm</div>
+                    <div style="font-weight: 600">
+                      {{ detayData.BOLUM_AD || detayData.BOLUM || "-" }}
+                    </div>
+                  </div>
+
+                  <div class="vx-col w-full lg:w-6/12 mb-3">
+                    <div style="font-size: 12px; color: #64748b">
+                      Sipariş No
+                    </div>
+                    <div style="font-weight: 600">
+                      {{ detayData.SIPARISNO || "-" }}
+                    </div>
+                  </div>
+
+                  <div class="vx-col w-full lg:w-6/12 mb-3">
+                    <div style="font-size: 12px; color: #64748b">
+                      Sipariş Tarihi
+                    </div>
+                    <div style="font-weight: 600">
+                      {{ detayData.SIPARISTARIH || "-" }}
+                    </div>
+                  </div>
+
+                  <div class="vx-col w-full lg:w-6/12 mb-3">
+                    <div style="font-size: 12px; color: #64748b">Ürün</div>
+                    <div style="font-weight: 600">
+                      {{ detayData.AD || detayData.KOD || "-" }}
+                    </div>
+                  </div>
+
+                  <div class="vx-col w-full lg:w-6/12 mb-3">
+                    <div style="font-size: 12px; color: #64748b">Operatör</div>
+                    <div style="font-weight: 600">
+                      {{ detayData.OPERATOR_AD || detayData.OPERATOR || "-" }}
+                    </div>
+                  </div>
+
+                  <div class="vx-col w-full lg:w-6/12 mb-3">
+                    <div style="font-size: 12px; color: #64748b">
+                      Hatanın Yeri
+                    </div>
+                    <div style="font-weight: 600">
+                      {{ detayData.HATAYERI_AD || detayData.HATAYERI || "-" }}
+                    </div>
+                  </div>
+
+                  <div class="vx-col w-full lg:w-6/12 mb-3">
+                    <div style="font-size: 12px; color: #64748b">
+                      Toplam Miktar
+                    </div>
+                    <div style="font-weight: 600">
+                      {{ detayData.MIKTAR1 != null ? detayData.MIKTAR1 : "-" }}
+                    </div>
+                  </div>
+
+                  <div class="vx-col w-full lg:w-6/12 mb-3">
+                    <div style="font-size: 12px; color: #64748b">
+                      Uygunsuz Miktar
+                    </div>
+                    <div style="font-weight: 600">
+                      {{ detayData.MIKTAR2 != null ? detayData.MIKTAR2 : "-" }}
+                    </div>
+                  </div>
+
+                  <div class="vx-col w-full mb-3">
+                    <div style="font-size: 12px; color: #64748b">
+                      Hata Tanımı
+                    </div>
+                    <div style="font-weight: 600">
+                      {{ detayData.HATATANIM || "-" }}
+                    </div>
+                  </div>
+
+                  <div class="vx-col w-full mb-1">
+                    <div style="font-size: 12px; color: #64748b">Cevap</div>
+                    <div style="font-weight: 600">
+                      {{ detayData.CEVAP || "-" }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ALT: RESİMLER -->
+              <div
+                style="
+                  border: 1px solid #eef2f7;
+                  border-radius: 12px;
+                  padding: 16px;
+                  background: #fafafa;
+                  flex: 1;
+                "
+              >
+                <div
+                  style="
+                    font-size: 16px;
+                    font-weight: 700;
+                    margin-bottom: 14px;
+                    color: #1e293b;
+                  "
+                >
+                  Resimler
+                </div>
+
+                <div
+                  v-if="detayResimler.length > 0"
+                  style="display: flex; flex-wrap: wrap; gap: 12px"
+                >
+                  <div
+                    v-for="(img, index) in detayResimler"
+                    :key="index"
+                    style="width: 160px; cursor: pointer"
+                  >
+                    <img
+                      :src="img"
+                      alt="uygunsuzluk-resim"
+                      @click="buyukResimAc(img)"
+                      style="
+                        width: 160px;
+                        height: 120px;
+                        object-fit: cover;
+                        border-radius: 12px;
+                        border: 1px solid #dcdfe6;
+                        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+                      "
+                    />
+                  </div>
+                </div>
+
+                <div
+                  v-else
+                  style="color: #64748b; font-size: 14px; padding: 12px 0"
+                >
+                  Kayıtlı resim bulunamadı.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SAĞ TARAF -->
+          <div class="vx-col w-full lg:w-6/12" style="display: flex">
+            <div
+              style="
+                width: 100%;
+                border: 1px solid #e5e7eb;
+                border-radius: 12px;
+                padding: 16px;
+                background: #ffffff;
+                min-height: 620px;
+                display: flex;
+                flex-direction: column;
+                gap: 16px;
+              "
+            >
+              <!-- ÜST: DETAY / CEVAP LİSTESİ -->
+              <div
+                style="
+                  border: 1px solid #eef2f7;
+                  border-radius: 12px;
+                  padding: 16px;
+                  background: #fafafa;
+                  flex: 1;
+                  min-height: 380px;
+                  overflow-y: auto;
+                "
+              >
+                <div
+                  style="
+                    font-size: 16px;
+                    font-weight: 700;
+                    margin-bottom: 14px;
+                    color: #1e293b;
+                  "
+                >
+                  Detaylar
+                </div>
+
+                <div v-if="detaySatirList.length > 0">
+                  <div
+                    v-for="(item, index) in detaySatirList"
+                    :key="index"
+                    style="
+                      border: 1px solid #e2e8f0;
+                      border-radius: 12px;
+                      background: #ffffff;
+                      padding: 14px;
+                      margin-bottom: 12px;
+                    "
+                  >
+                    <div class="vx-row">
+                      <div class="vx-col w-full lg:w-6/12 mb-2">
+                        <div style="font-size: 12px; color: #64748b">
+                          Cevap Veren
+                        </div>
+                        <div style="font-weight: 600">
+                          {{ item.CEVAPVEREN || "-" }}
+                        </div>
+                      </div>
+
+                      <div class="vx-col w-full lg:w-6/12 mb-2">
+                        <div style="font-size: 12px; color: #64748b">Tarih</div>
+                        <div style="font-weight: 600">
+                          {{ item.TARIH || "-" }} {{ item.SAAT || "" }}
+                        </div>
+                      </div>
+
+                      <div class="vx-col w-full lg:w-6/12 mb-2">
+                        <div style="font-size: 12px; color: #64748b">Durum</div>
+                        <div style="font-weight: 600">
+                          {{ durumTextGetir(item.DURUM) }}
+                        </div>
+                      </div>
+
+                      <div class="vx-col w-full lg:w-6/12 mb-2">
+                        <div style="font-size: 12px; color: #64748b">
+                          Red Açıklaması
+                        </div>
+                        <div style="font-weight: 600">
+                          {{ item.ACIKLAMA || "-" }}
+                        </div>
+                      </div>
+
+                      <div class="vx-col w-full">
+                        <div style="font-size: 12px; color: #64748b">Cevap</div>
+                        <div style="font-weight: 600">
+                          {{ item.CEVAP || "-" }}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div
+                  v-else
+                  style="color: #64748b; font-size: 14px; padding: 12px 0"
+                >
+                  Detay kaydı bulunamadı.
+                </div>
+              </div>
+
+              <!-- ALT: AKSİYON ALANI -->
+              <div
+                style="
+                  border: 1px solid #eef2f7;
+                  border-radius: 12px;
+                  padding: 16px;
+                  background: #fafafa;
+                "
+              >
+                <div
+                  style="
+                    font-size: 16px;
+                    font-weight: 700;
+                    margin-bottom: 14px;
+                    color: #1e293b;
+                  "
+                >
+                  İşlem Alanı
+                </div>
+
+                <!-- CEVAPLA -->
+                <div v-if="CevaplaVisible">
+                  <div
+                    style="font-size: 12px; color: #64748b; margin-bottom: 6px"
+                  >
+                    Cevabınız
+                  </div>
+
+                  <vs-textarea
+                    v-model="cevapMetni"
+                    class="w-full"
+                    height="120px"
+                    placeholder="Cevabınızı yazınız"
+                  />
+
+                  <div
+                    style="
+                      display: flex;
+                      justify-content: flex-end;
+                      margin-top: 12px;
+                    "
+                  >
+                    <vs-button color="primary" @click="CevapKaydet">
+                      Kaydet
+                    </vs-button>
+                  </div>
+                </div>
+
+                <!-- KABUL / RED -->
+                <div v-else-if="KabulEtReddetVisible">
+                  <div
+                    style="font-size: 12px; color: #64748b; margin-bottom: 6px"
+                  >
+                    Red Açıklaması
+                  </div>
+
+                  <vs-textarea
+                    v-model="redAciklama"
+                    class="w-full"
+                    height="120px"
+                    placeholder="Reddetmek için açıklama giriniz"
+                  />
+
+                  <div
+                    style="
+                      display: flex;
+                      justify-content: flex-end;
+                      gap: 10px;
+                      margin-top: 12px;
+                    "
+                  >
+                    <vs-button color="success" @click="KabulEt">
+                      Kabul Et
+                    </vs-button>
+
+                    <vs-button color="danger" @click="Reddet">
+                      Reddet
+                    </vs-button>
+                  </div>
+                </div>
+
+                <!-- HİÇBİR YETKİ YOKSA -->
+                <div v-else style="color: #64748b">
+                  Bu kayıt için işlem yetkiniz bulunmuyor.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </vs-popup>
+
+    <!-- RESİM ÖNİZLEME -->
+    <vs-popup
+      title="Resim Önizleme"
+      :active.sync="imagePreviewPopup"
+      style="z-index: 99999 !important"
+    >
       <div style="text-align: center">
         <img
           v-if="previewImage"
@@ -674,6 +1113,7 @@ import moment from "moment";
 import vSelect from "vue-select";
 import DxSelectBox from "devextreme-vue/select-box";
 import notify from "devextreme/ui/notify";
+import { ConsoleLogger } from "@microsoft/signalr/dist/esm/Utils";
 
 export default {
   props: ["comp"],
@@ -726,7 +1166,15 @@ export default {
       showValidation: false,
       imagePreviewPopup: false,
       previewImage: null,
+      detayPopup: false,
+      detayData: null,
       userEmail: "",
+
+      cevapMetni: "",
+      userFullName: "",
+      redAciklama: "",
+      CevaplaVisible: false,
+      KabulEtReddetVisible: false,
       form: {
         NITELIK: null,
         KATEGORI: null,
@@ -741,7 +1189,11 @@ export default {
         HATATANIMI: "",
         TOPLAMMIKTAR: null,
         UYGUNSUZMIKTAR: null,
+        SIPARISTARIHI: moment().format("YYYY-MM-DD"),
       },
+      detayResimler: [],
+      detaySatirList: [],
+      dinamoComponentSettings: [],
       NitelikList: [],
       KategoriList: [],
       AltKategoriList: [],
@@ -768,8 +1220,9 @@ export default {
     this.HataYeriGetir();
     this.OperatorGetir();
     var user = JSON.parse(localStorage.getItem("UserData"));
-
     this.userEmail = user.email;
+    this.userFullName = user.fullName || user.FullName || "";
+    this.ModulAyarlariGetir();
   },
   methods: {
     async firmaAra(search, loading) {
@@ -792,6 +1245,7 @@ export default {
 
         this.FirmaList = JSON.parse(response.data.data.dataJson || "[]");
       } catch (error) {
+        console.log(error);
       } finally {
         loading(false);
       }
@@ -817,6 +1271,7 @@ export default {
 
         this.UrunList = JSON.parse(response.data.data.dataJson || "[]");
       } catch (error) {
+        console.log(error);
       } finally {
         loading(false);
       }
@@ -857,7 +1312,6 @@ export default {
       }
       this.$vs.loading();
 
-      // önce görseller upload edilir
       const imageNames = await this.uploadImagesAndGetNames();
 
       if (imageNames === null) {
@@ -894,7 +1348,6 @@ export default {
         JsonParams: jsonconvert,
         MacroKey: "UygunsuzlukOlustur",
       };
-
       await this.$http
         .post("Com/RunMacroWithAuth", request)
         .then((response0) => {
@@ -906,7 +1359,19 @@ export default {
               color: "success",
               position: "top-center",
             });
+            this.MailGonder({
+              EvrakNo: response.data || "",
+              Platform: "Diji",
+              Email: (this.form.BOLUM.ExtraStringValue || "").trim(),
+              Description:
+                "Tarafınıza uygunsuzluk açılmıştır. Lütfen en kısa süre içerisinde cevaplayınız. Aşağıdaki butona tıklayarak açılan form üzerinden uygunsuzluğu görüntüleyebilirsiniz.",
+              Subject: "Tarafınıza Uygunsuzluk Açıldı",
+              TargetModule: "Uygunsuzluk",
+              ExpireDay: 3,
+            });
+
             this.temizle();
+            this.UygunsuzlukListele();
             this.$vs.loading.close();
           } else {
             this.$vs.loading.close();
@@ -931,6 +1396,7 @@ export default {
           });
         });
     },
+
     async uploadSingleImage(file) {
       try {
         if (!file) return "";
@@ -959,6 +1425,7 @@ export default {
             headers: { "Content-Type": "multipart/form-data" },
           }
         );
+
         let resData = response.data;
 
         if (typeof resData === "string") {
@@ -983,6 +1450,7 @@ export default {
         return "";
       }
     },
+
     async uploadImagesAndGetNames() {
       try {
         if (!this.selectedImageFiles || this.selectedImageFiles.length === 0) {
@@ -1015,6 +1483,7 @@ export default {
         return null;
       }
     },
+
     async UygunsuzlukListele() {
       this.UygunsuzlukList = new DataSource({
         store: new ArrayStore({
@@ -1027,6 +1496,7 @@ export default {
         metin1: this.userEmail,
         queryKey: "UygunsuzlukListele",
       };
+
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", kriterler)
         .then((response) => {
@@ -1045,10 +1515,10 @@ export default {
         NITELIK: null,
         KATEGORI: null,
         ALTKATEGORI: null,
-        FIRMAADI: null,
+        FIRMA: null,
         BOLUM: null,
         SIPARISNO: "",
-        SIPARISTARIHI: null,
+        SIPARISTARIHI: moment().format("YYYY-MM-DD"),
         URUN: null,
         OPERATOR: null,
         HATANINYERI: null,
@@ -1056,6 +1526,11 @@ export default {
         TOPLAMMIKTAR: null,
         UYGUNSUZMIKTAR: null,
       };
+      this.detaySatirList = [];
+      this.cevapMetni = "";
+      this.redAciklama = "";
+      this.CevaplaVisible = false;
+      this.KabulEtReddetVisible = false;
       this.AltKategoriList = [];
       this.FirmaList = [];
       this.UrunList = [];
@@ -1064,6 +1539,9 @@ export default {
       this.selectedImageFiles = [];
       this.imagePreviewPopup = false;
       this.previewImage = null;
+      this.detayPopup = false;
+      this.detayData = null;
+      this.detayResimler = [];
     },
 
     resimSecildi(event) {
@@ -1102,95 +1580,73 @@ export default {
     },
 
     buyukResimAc(img) {
-      this.previewImage = img.preview;
+      console.log(img);
+      this.previewImage = img;
       this.imagePreviewPopup = true;
     },
 
-    async NitelikGetir() {
-      const kriterler = {
-        metin1: "GECOUST",
-        metin2: "!NITELIK",
-        queryKey: "DinamikGrupDataGetir",
-      };
+    async DetayGoruntule(data) {
+      this.detayData = data;
+      this.cevapMetni = "";
+      this.redAciklama = "";
+      this.detaySatirList = [];
+      this.CevaplaVisible = false;
+      this.KabulEtReddetVisible = false;
 
-      const response = await this.$http.post(
-        "v1/Dynamic/GetQueryReplaceData",
-        kriterler
-      );
-      this.NitelikList = JSON.parse(response.data.data.dataJson || "[]");
-    },
+      const imageBaseUrl =
+        data.IMAGEBASEURL && data.IMAGEBASEURL.trim() !== ""
+          ? data.IMAGEBASEURL
+          : "/UygunsuzlukGorsel/";
 
-    async KategoriGetir() {
-      const kriterler = {
-        metin1: "GECOUST",
-        metin2: "!KATEGORI1",
-        queryKey: "DinamikGrupDataGetir",
-      };
-
-      const response = await this.$http.post(
-        "v1/Dynamic/GetQueryReplaceData",
-        kriterler
-      );
-      this.KategoriList = JSON.parse(response.data.data.dataJson || "[]");
-    },
-
-    async AltKategoriGetir() {
-      if (!this.form.KATEGORI || !this.form.KATEGORI.KOD) {
-        this.AltKategoriList = [];
-        return;
+      if (data.IMAGES && data.IMAGES.trim() !== "") {
+        this.detayResimler = data.IMAGES.split(";")
+          .map((x) => x.trim())
+          .filter((x) => x !== "")
+          .map((name) => {
+            let baseUrl = imageBaseUrl;
+            if (!baseUrl.endsWith("/")) {
+              baseUrl += "/";
+            }
+            return `${baseUrl}${name}.jpg`;
+          });
+      } else {
+        this.detayResimler = [];
       }
-      const kriterler = {
-        metin1: "GECOUST",
-        metin2: "!KATEGORI2",
-        metin3: this.form.KATEGORI.KOD || "",
-        queryKey: "UyumsuzlukAltKategoriler",
-      };
 
-      const response = await this.$http.post(
-        "v1/Dynamic/GetQueryReplaceData",
-        kriterler
+      try {
+        const response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          {
+            metin1: data.EVRAKNO || "",
+            queryKey: "UygunsuzlukSatirListele",
+          }
+        );
+
+        this.detaySatirList = JSON.parse(response.data.data.dataJson || "[]");
+      } catch (error) {
+        console.log(error);
+        this.detaySatirList = [];
+      }
+
+      const userMail = (this.userEmail || "").trim().toLowerCase();
+      this.CevaplaVisible =
+        (data.CEVAP_VERECEKLER || "")
+          .toLowerCase()
+          .split(";")
+          .map((x) => x.trim())
+          .filter((x) => x !== "")
+          .some((x) => x === userMail) && data.DURUM == "10";
+
+      const compSetting = this.dinamoComponentSettings.find(
+        (s) => s.KOD == "!UYGUNSUZLUK01"
       );
-      this.AltKategoriList = JSON.parse(response.data.data.dataJson || "[]");
-    },
 
-    async BolumGetir() {
-      const kriterler = {
-        metin1: "GECOUST",
-        metin2: "!BOLUM",
-        queryKey: "DinamikGrupDataGetir",
-      };
+      this.KabulEtReddetVisible =
+        (compSetting.DataList || []).some(
+          (x) => (x.AD || "").trim().toLowerCase() === userMail
+        ) && data.DURUM == "20";
 
-      const response = await this.$http.post(
-        "v1/Dynamic/GetQueryReplaceData",
-        kriterler
-      );
-      this.BolumList = JSON.parse(response.data.data.dataJson || "[]");
-    },
-
-    async HataYeriGetir() {
-      const kriterler = {
-        metin1: "GECOUST",
-        metin2: "!HATAYERI",
-        queryKey: "DinamikGrupDataGetir",
-      };
-
-      const response = await this.$http.post(
-        "v1/Dynamic/GetQueryReplaceData",
-        kriterler
-      );
-      this.HataYeriList = JSON.parse(response.data.data.dataJson || "[]");
-    },
-
-    async OperatorGetir() {
-      const kriterler = {
-        queryKey: "UygunsuzlukOperatorler",
-      };
-
-      const response = await this.$http.post(
-        "v1/Dynamic/GetQueryReplaceData",
-        kriterler
-      );
-      this.OperatorList = JSON.parse(response.data.data.dataJson || "[]");
+      this.detayPopup = true;
     },
 
     async EvrakSil(data) {
@@ -1254,8 +1710,412 @@ export default {
       });
       await this.UygunsuzlukListele();
     },
-    DetayGoruntule(data) {
-      console.log(data);
+
+    async CevapKaydet() {
+      if (!this.detayData || !this.detayData.EVRAKNO) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Kayıt bilgisi bulunamadı.",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+
+      if (!this.cevapMetni || !this.cevapMetni.trim()) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Lütfen cevap giriniz.",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+
+      try {
+        this.$vs.loading();
+
+        const sendModel = {
+          EVRAKNO: this.detayData.EVRAKNO || "",
+          SAAT: moment().format("HH.mm"),
+          TARIH: moment().format("DD/MM/YYYY"),
+          DURUM: "20",
+          ACIKLAMA: "",
+          CEVAP: this.cevapMetni,
+          CEVAPVEREN: this.userFullName || "",
+        };
+
+        const request = {
+          FunctionName: "d7kRun",
+          MacroName: "D7KSUP007",
+          JsonParams: JSON.stringify(sendModel),
+          MacroKey: "UygunsuzlukCevapla",
+        };
+
+        const response0 = await this.$http.post(
+          "Com/RunMacroWithAuth",
+          request
+        );
+        const response = JSON.parse(response0.data.data);
+
+        if (response.result == true) {
+          this.$vs.notify({
+            title: "Başarılı",
+            text: "Cevap kaydedildi.",
+            color: "success",
+            position: "top-center",
+          });
+
+          await this.UygunsuzlukListele();
+          this.detayPopup = false;
+        } else {
+          this.$vs.notify({
+            title: "Hata",
+            text: "İşlem başarısız. " + response.message,
+            color: "danger",
+            position: "top-center",
+          });
+        }
+      } catch (error) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "İşlem sırasında hata oluştu.",
+          color: "danger",
+          position: "top-center",
+        });
+      } finally {
+        this.$vs.loading.close();
+      }
+    },
+
+    async KabulEt() {
+      if (!this.detayData || !this.detayData.EVRAKNO) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Kayıt bilgisi bulunamadı.",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+
+      try {
+        this.$vs.loading();
+
+        const sendModel = {
+          EVRAKNO: this.detayData.EVRAKNO || "",
+          SAAT: moment().format("HH.mm"),
+          TARIH: moment().format("DD/MM/YYYY"),
+          DURUM: "40",
+          ACIKLAMA: "",
+        };
+
+        const request = {
+          FunctionName: "d7kRun",
+          MacroName: "D7KSUP007",
+          JsonParams: JSON.stringify(sendModel),
+          MacroKey: "UygunsuzlukDegerlendirme",
+        };
+
+        const response0 = await this.$http.post(
+          "Com/RunMacroWithAuth",
+          request
+        );
+        const response = JSON.parse(response0.data.data);
+
+        if (response.result == true) {
+          this.$vs.notify({
+            title: "Başarılı",
+            text: "Kayıt kabul edildi.",
+            color: "success",
+            position: "top-center",
+          });
+          await this.MailGonder({
+            EvrakNo: response.data || "",
+            Platform: "Diji",
+            Email: this.detayData.BOLUM_EMAIL || "",
+            Description: `${
+              this.detayData.EVRAKNO || ""
+            } Nolu Uygunsuzluk Tamamlandı. Aşağıdaki butona tıklayarak ilgili form üzerinden detayları inceleyebilirsiniz.`,
+            Subject: `${
+              this.detayData.EVRAKNO || ""
+            } Nolu Uygunsuzluk Tamamlandı`,
+            TargetModule: "Uygunsuzluk",
+            ExpireDay: 3,
+          });
+
+          await this.UygunsuzlukListele();
+          this.detayPopup = false;
+        } else {
+          this.$vs.notify({
+            title: "Hata",
+            text: "İşlem başarısız. " + response.message,
+            color: "danger",
+            position: "top-center",
+          });
+        }
+      } catch (error) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "İşlem sırasında hata oluştu.",
+          color: "danger",
+          position: "top-center",
+        });
+      } finally {
+        this.$vs.loading.close();
+      }
+    },
+
+    async Reddet() {
+      if (!this.detayData || !this.detayData.EVRAKNO) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Kayıt bilgisi bulunamadı.",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+
+      if (!this.redAciklama || !this.redAciklama.trim()) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Lütfen red açıklaması giriniz.",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+
+      try {
+        this.$vs.loading();
+
+        const sendModel = {
+          EVRAKNO: this.detayData.EVRAKNO || "",
+          SAAT: moment().format("HH.mm"),
+          TARIH: moment().format("DD/MM/YYYY"),
+          DURUM: "30",
+          ACIKLAMA: this.redAciklama,
+        };
+
+        const request = {
+          FunctionName: "d7kRun",
+          MacroName: "D7KSUP007",
+          JsonParams: JSON.stringify(sendModel),
+          MacroKey: "UygunsuzlukDegerlendirme",
+        };
+
+        const response0 = await this.$http.post(
+          "Com/RunMacroWithAuth",
+          request
+        );
+        const response = JSON.parse(response0.data.data);
+
+        if (response.result == true) {
+          this.$vs.notify({
+            title: "Başarılı",
+            text: "Kayıt reddedildi.",
+            color: "success",
+            position: "top-center",
+          });
+          await this.MailGonder({
+            EvrakNo: response.data || "",
+            Platform: "Diji",
+            Email: this.detayData.BOLUM_EMAIL || "",
+            Description: `${
+              this.detayData.EVRAKNO || ""
+            } Nolu Uygunsuzluk Cevabı Reddedildi. Aşağıdaki butona tıklayarak ilgili form üzerinden detayları inceleyebilirsiniz.`,
+            Subject: `${
+              this.detayData.EVRAKNO || ""
+            } Nolu Uygunsuzluk Cevabı Reddedildi`,
+            TargetModule: "Uygunsuzluk",
+            ExpireDay: 3,
+          });
+
+          await this.UygunsuzlukListele();
+          this.detayPopup = false;
+        } else {
+          this.$vs.notify({
+            title: "Hata",
+            text: "İşlem başarısız. " + response.message,
+            color: "danger",
+            position: "top-center",
+          });
+        }
+      } catch (error) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "İşlem sırasında hata oluştu.",
+          color: "danger",
+          position: "top-center",
+        });
+      } finally {
+        this.$vs.loading.close();
+      }
+    },
+
+    async NitelikGetir() {
+      const kriterler = {
+        metin1: "GECOUST",
+        metin2: "!NITELIK",
+        queryKey: "DinamikGrupDataGetir",
+      };
+
+      const response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        kriterler
+      );
+      this.NitelikList = JSON.parse(response.data.data.dataJson || "[]");
+    },
+
+    async KategoriGetir() {
+      const kriterler = {
+        metin1: "GECOUST",
+        metin2: "!KATEGORI1",
+        queryKey: "DinamikGrupDataGetir",
+      };
+
+      const response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        kriterler
+      );
+      this.KategoriList = JSON.parse(response.data.data.dataJson || "[]");
+    },
+
+    async AltKategoriGetir() {
+      if (!this.form.KATEGORI || !this.form.KATEGORI.KOD) {
+        this.AltKategoriList = [];
+        return;
+      }
+
+      const kriterler = {
+        metin1: "GECOUST",
+        metin2: "!KATEGORI2",
+        metin3: this.form.KATEGORI.KOD || "",
+        queryKey: "UyumsuzlukAltKategoriler",
+      };
+
+      const response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        kriterler
+      );
+      this.AltKategoriList = JSON.parse(response.data.data.dataJson || "[]");
+    },
+
+    async BolumGetir() {
+      const kriterler = {
+        metin1: "GECOUST",
+        metin2: "!BOLUM",
+        queryKey: "DinamikGrupDataGetir",
+      };
+
+      const response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        kriterler
+      );
+      this.BolumList = JSON.parse(response.data.data.dataJson || "[]");
+
+      console.log(this.BolumList);
+    },
+
+    async HataYeriGetir() {
+      const kriterler = {
+        metin1: "GECOUST",
+        metin2: "!HATAYERI",
+        queryKey: "DinamikGrupDataGetir",
+      };
+
+      const response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        kriterler
+      );
+      this.HataYeriList = JSON.parse(response.data.data.dataJson || "[]");
+    },
+
+    async OperatorGetir() {
+      const kriterler = {
+        queryKey: "UygunsuzlukOperatorler",
+      };
+
+      const response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        kriterler
+      );
+      this.OperatorList = JSON.parse(response.data.data.dataJson || "[]");
+    },
+
+    durumTextGetir(durum) {
+      switch ((durum || "").toString()) {
+        case "10":
+          return "Cevap Bekleniyor";
+        case "20":
+          return "Cevap Verildi";
+        case "30":
+          return "Cevap Tekrar İstenildi";
+        case "40":
+          return "Cevap Kabul Edildi";
+        default:
+          return durum || "-";
+      }
+    },
+
+    async ModulAyarlariGetir() {
+      try {
+        const response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          {
+            queryKey: "D7kModulAyarlariGetir",
+          }
+        );
+
+        const dinamoSettings = JSON.parse(response.data.data.dataJson || "[]");
+
+        if (dinamoSettings.length > 0) {
+          for (const item of dinamoSettings) {
+            try {
+              const responseUsers = await this.$http.post(
+                "v1/Dynamic/GetQueryReplaceData",
+                {
+                  metin1: item.KOD || "",
+                  queryKey: "D7K_Comp_Parametre_Kullanicilar",
+                }
+              );
+
+              item.DataList = JSON.parse(
+                responseUsers.data.data.dataJson || "[]"
+              );
+            } catch (error) {
+              item.DataList = [];
+            }
+          }
+        }
+
+        this.dinamoComponentSettings = dinamoSettings;
+        console.log(dinamoSettings);
+      } catch (error) {
+        this.dinamoComponentSettings = [];
+      }
+    },
+
+    async MailGonder(model) {
+      try {
+        const response = await this.$http.post("DynamicLink/Create", model, {
+          headers: {
+            Plat: "Mobile",
+          },
+        });
+
+        if (!response.data) {
+          this.$vs.notify({
+            title: "Başarılı",
+            text: "Mail gönderildi",
+            color: "success",
+            position: "top-center",
+          });
+        }
+      } catch (error) {
+        console.log("Mail hata:", error);
+      }
     },
   },
 };
