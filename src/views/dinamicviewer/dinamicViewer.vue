@@ -283,6 +283,10 @@ export default {
       import(
         /*webpackChunkName:"IhtiyacPlanlama"*/ "../cusomview/IhtiyacPlanlama.vue"
       ),
+    "cari-bazli-ihtiyac-planlama": () =>
+      import(
+        /*webpackChunkName:"CariBazliIhtiyacPlanlama"*/ "../cusomview/CariBazliIhtiyacPlanlama.vue"
+      ),
 
     "istirakler-ingiltere-stok-satislar": () =>
       import(
@@ -1787,6 +1791,11 @@ export default {
             props: ["comp"],
           },
           IhtiyacPlanlama: { name: "ihtiyac-planlama", props: ["comp"] },
+          CariBazliIhtiyacPlanlama: {
+            name: "cari-bazli-ihtiyac-planlama",
+            props: ["comp"],
+          },
+
           UretimeMasrafPaylariDagitimi: {
             name: "uretime-masraf-paylari-dagitimi",
             props: ["comp"],

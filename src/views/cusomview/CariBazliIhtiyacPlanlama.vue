@@ -1,0 +1,874 @@
+<template>
+  <div class="vx-row">
+    <div class="vx-col w-full">
+      <div class="vx-row">
+        <div class="vx-col w-full lg:w-5/12 ml-auto">
+          <div class="vx-row items-end justify-end">
+            <!-- TOPLAM İHTİYAÇ -->
+            <div
+              class="vx-col w-1/2 sm:w-6/12 md:w-6/12 lg:w-6/12"
+              style="text-align: center"
+            >
+              <label class="font-semibold block text-primary"> </label>
+              <span class="text-lg font-bold text-success"> </span>
+            </div>
+
+            <!-- LİSTELE & İÇ SATIN ALMA -->
+            <div class="vx-col w-1/2 sm:w-6/12 md:w-6/12 lg:w-6/12 mt-6">
+              <div class="flex">
+                <vs-button
+                  color="primary"
+                  icon-pack="feather"
+                  icon="icon-plus"
+                  type="filled"
+                  class="mr-2 w-full"
+                  @click="listele"
+                >
+                  Listele
+                </vs-button>
+                <vs-button
+                  color="warning"
+                  icon-pack="feather"
+                  icon="icon-shopping-cart"
+                  type="filled"
+                  class="w-full"
+                  :disabled="!selectedItems.length"
+                  @click="openIcSatinalma"
+                >
+                  İç Satın Alma
+                </vs-button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="vx-row">
+        <div class="vx-col w-full">
+          <!-- GRID -->
+          <dx-data-grid
+            ref="gridRef"
+            class="mt-6"
+            :data-source="dataSource"
+            :key-expr="'KOD'"
+            :show-borders="true"
+            :column-auto-width="true"
+            :row-alternation-enabled="true"
+            :hover-state-enabled="true"
+            :allow-column-reordering="true"
+            :allow-column-resizing="true"
+            :column-resizing-mode="'widget'"
+            :word-wrap-enabled="true"
+            :remote-operations="false"
+            :loading-timeout="0"
+            :repaint-changes-only="true"
+            @context-menu-preparing="onContextMenuPreparing"
+            @selection-changed="onSelectionChanged"
+          >
+            <DxSelection mode="multiple" show-check-boxes-mode="always" />
+            <dx-load-panel :enabled="loading" />
+            <dx-filter-row :visible="true" />
+            <dx-search-panel
+              :visible="true"
+              :width="250"
+              placeholder="Ara..."
+            />
+            <dx-paging :page-size="25" />
+            <dx-pager
+              :show-page-size-selector="true"
+              :allowed-page-sizes="[10, 25, 50, 100]"
+              :show-info="true"
+            />
+
+            <!-- Kolonlar -->
+            <dx-column data-field="KOD" caption="Alt Kod" />
+            <dx-column data-field="AD" caption="Alt Ad" />
+
+            <dx-column
+              data-field="TOPLAM_IHTIYAC"
+              caption="Toplam İhtiyaç"
+              alignment="right"
+              data-type="number"
+              :format="{ type: 'fixedPoint', precision: 6 }"
+            />
+            <dx-column
+              data-field="SERBEST_STOK_MIKTARI"
+              caption="Serbest Stok"
+              alignment="right"
+              data-type="number"
+              :format="{ type: 'fixedPoint', precision: 0 }"
+            />
+            <dx-column
+              data-field="REZERVE_STOK_MIKTARI"
+              caption="Rezerve Stok"
+              alignment="right"
+              data-type="number"
+              :format="{ type: 'fixedPoint', precision: 0 }"
+            />
+            <dx-column
+              data-field="IS_EMRI_MIKTARI"
+              caption="İş Emri Miktarı"
+              alignment="right"
+              data-type="number"
+              :format="{ type: 'fixedPoint', precision: 0 }"
+            />
+            <dx-column
+              data-field="SATINALMA_TALEBI_MIKTARI"
+              caption="Satınalma Talebi"
+              alignment="right"
+              data-type="number"
+              :format="{ type: 'fixedPoint', precision: 0 }"
+            />
+            <dx-column
+              data-field="SATINALMA_SIPARISI_MIKTARI"
+              caption="Satınalma Siparişi"
+              alignment="right"
+              data-type="number"
+              :format="{ type: 'fixedPoint', precision: 0 }"
+            />
+            <dx-column
+              data-field="SF_SF_UNIT"
+              caption="Birim"
+              alignment="right"
+            />
+
+            <dx-summary>
+              <dx-total-item
+                name="toplamIhtiyac"
+                column="TOPLAM_IHTIYAC"
+                summary-type="sum"
+                display-format="Toplam: {0}"
+              />
+            </dx-summary>
+
+            <dx-export :enabled="true" file-name="SiparisIhtiyacPlanlama" />
+          </dx-data-grid>
+        </div>
+      </div>
+
+      <!-- Grup Kodları Popup -->
+      <grup-popup
+        class="holamundo"
+        :title="aktifPopupBaslik"
+        :tabloAdi="aktifPopupTablo"
+        :kosul="aktifPopupEvrakNo"
+        :veriler="aktifPopupVeriler"
+        :active.sync="aktifPopupAc"
+        @veridegisimiemit="veridegisimi"
+      />
+
+      <!-- İÇ SATIN ALMA TALEP POPUP (normal vs-popup, içi DevExtreme grid) -->
+      <vs-popup
+        class="holamundo"
+        title="İç Satın Alma Talep Oluştur"
+        :active.sync="popupIcTalep"
+        fullscreen
+        style="z-index: 1000 !important"
+      >
+        <div class="vx-row">
+          <div class="vx-col w-full lg:w-4/12">
+            <div class="w-full">
+              <span
+                style="font-size: 12px; margin-left: 3px"
+                class="text-danger"
+                >Talep Eden Bölüm</span
+              >
+            </div>
+            <vx-input-group
+              prependClasses="border border-solid border-grey border-r-0"
+            >
+              <template slot="prepend">
+                <div class="prepend-text">
+                  <a
+                    href="#"
+                    @click.prevent="
+                      popupAc(
+                        'Talep Edilen Bölümler',
+                        'GECOUST',
+                        'DEPT',
+                        talepEdenBolum
+                      )
+                    "
+                    class="flex items-center text-sm"
+                  >
+                    <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
+                  </a>
+                </div>
+              </template>
+              <vs-select
+                :options="talepEdenBolum"
+                autocomplete
+                class="selectExample"
+                label
+                v-model="STOK47E.CODEDBOLUM"
+                width="100%"
+              >
+                <vs-select-item
+                  :key="index"
+                  :value="item.KOD"
+                  :text="item.AD"
+                  v-for="(item, index) in talepEdenBolum"
+                />
+              </vs-select>
+            </vx-input-group>
+          </div>
+
+          <div class="vx-col w-full lg:w-4/12">
+            <div class="vx-col w-full">
+              <label style="color: red; fontsize: 12px"
+                >Talep Eden Personel</label
+              >
+            </div>
+            <v-select
+              :filterable="false"
+              :options="personeller"
+              v-model="secilenPersonel"
+              :getOptionLabel="(p) => p.AD"
+              @search="personelonSearch"
+            >
+              <template slot="no-options">Personel ara..</template>
+              <template slot="option" slot-scope="option">
+                <div class="d-center m-0">
+                  {{ option["KOD"] + " - " + option["AD"] }}
+                </div>
+              </template>
+              <template slot="selected-option" slot-scope="option">
+                <div class="selected d-center m-0">
+                  {{ option["KOD"] + " - " + option["AD"] }}
+                </div>
+              </template>
+            </v-select>
+          </div>
+          <div class="vx-col w-full lg:w-4/12">
+            <vs-input
+              type="date"
+              label="Talep Edilen Tarih"
+              class="w-full"
+              v-model="talepForm.talepTarihi"
+            />
+          </div>
+        </div>
+
+        <div class="vx-row mt-2">
+          <div class="vx-col w-full lg:w-4/12">
+            <div class="w-full">
+              <span style="font-size: 12px; margin-left: 3px">Grup Kodu 1</span>
+            </div>
+            <vx-input-group
+              prependClasses="border border-solid border-grey border-r-0"
+            >
+              <template slot="prepend">
+                <div class="prepend-text">
+                  <a
+                    href="#"
+                    @click.prevent="
+                      popupAc('GRUP KODLARI 1', 'GECOUST', 'S47GK1', talepCinsi)
+                    "
+                    class="flex items-center text-sm"
+                  >
+                    <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
+                  </a>
+                </div>
+              </template>
+              <vs-select
+                :options="talepCinsi"
+                autocomplete
+                class="selectExample"
+                label
+                v-model="grupKodlar.GK_1"
+                width="100%"
+              >
+                <vs-select-item
+                  :key="index"
+                  :value="item.KOD"
+                  :text="item.AD"
+                  v-for="(item, index) in talepCinsi"
+                />
+              </vs-select>
+            </vx-input-group>
+          </div>
+          <div class="vx-col sm:w-4/12 w-full">
+            <div class="w-full">
+              <span style="font-size: 12px; margin-left: 3px">Grup Kodu 2</span>
+            </div>
+            <div class="w-full">
+              <vx-input-group
+                prependClasses="border border-solid border-grey border-r-0"
+              >
+                <template slot="prepend">
+                  <div class="prepend-text">
+                    <a
+                      href="#"
+                      @click.prevent="
+                        popupAc(
+                          'GRUP KODLARI 2',
+                          'GECOUST',
+                          'S47GK2',
+                          satinAlmaSorumlu
+                        )
+                      "
+                      class="flex items-center text-sm"
+                    >
+                      <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
+                    </a>
+                  </div>
+                </template>
+                <vs-select
+                  :options="satinAlmaSorumlu"
+                  autocomplete
+                  class="selectExample"
+                  v-model="grupKodlar.GK_2"
+                  width="100%"
+                >
+                  <vs-select-item
+                    :key="index"
+                    :value="item.KOD"
+                    :text="item.KOD"
+                    v-for="(item, index) in satinAlmaSorumlu"
+                  />
+                </vs-select>
+              </vx-input-group>
+            </div>
+          </div>
+
+          <div class="vx-col sm:w-4/12 w-full">
+            <div class="w-full">
+              <span style="font-size: 12px; margin-left: 3px">Grup Kodu 3</span>
+            </div>
+            <div class="w-full">
+              <vx-input-group
+                prependClasses="border border-solid border-grey border-r-0"
+              >
+                <template slot="prepend">
+                  <div class="prepend-text">
+                    <a
+                      href="#"
+                      @click.prevent="
+                        popupAc(
+                          'GRUP KODLARI 3',
+                          'GECOUST',
+                          'S47GK3',
+                          satinAlmaTalebi
+                        )
+                      "
+                      class="flex items-center text-sm"
+                    >
+                      <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
+                    </a>
+                  </div>
+                </template>
+                <vs-select
+                  :options="satinAlmaTalebi"
+                  autocomplete
+                  class="selectExample"
+                  v-model="grupKodlar.GK_3"
+                  width="100%"
+                >
+                  <vs-select-item
+                    :key="index"
+                    :value="item.KOD"
+                    :text="item.KOD"
+                    v-for="(item, index) in satinAlmaTalebi"
+                  />
+                </vs-select>
+              </vx-input-group>
+            </div>
+          </div>
+        </div>
+
+        <div class="vx-row mt-2">
+          <div class="vx-col w-full lg:w-6/12">
+            <span style="font-size: 12px; margin-left: 3px">Not </span>
+            <vs-input class="w-full" v-model="STOK47E.SIPLEILGILINOTLAR_1" />
+          </div>
+          <div class="vx-col sm:w-6/12 w-full">
+            <div class="w-full">
+              <span style="font-size: 12px; margin-left: 3px">Not 2</span>
+              <vs-input
+                v-model="STOK47E.SIPLEILGILINOTLAR_2"
+                class="w-full"
+                autocomplete="off"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Satırlar: IcSatinAlmaTalebi detay yapısına uygun DevExtreme grid -->
+        <div class="vx-row mt-4">
+          <div class="vx-col w-full">
+            <dx-data-grid
+              :data-source="icTalepSatirlari"
+              :show-borders="true"
+              :remote-operations="false"
+              column-resizing-mode="widget"
+              :column-min-width="50"
+              :row-alternation-enabled="false"
+              :allow-column-reordering="true"
+              :allow-column-resizing="true"
+              :word-wrap-enabled="true"
+              :show-row-lines="true"
+              height="55vh"
+              style="z-index: 10000 !important"
+            >
+              <dx-editing
+                :allow-updating="true"
+                :allow-adding="false"
+                :allow-deleting="false"
+                mode="cell"
+              />
+              <dx-column :width="70" caption="A/K" data-field="ACIKKAPALI" />
+              <dx-column
+                :width="180"
+                data-field="KOD"
+                caption="Stok Kodu"
+                :allow-editing="false"
+              />
+              <dx-column
+                :width="260"
+                data-field="KOD_STOK00_AD"
+                caption="Stok Adı"
+                :allow-editing="false"
+              />
+              <dx-column :width="280" data-field="NOTE0" caption="Açıklama" />
+              <dx-column
+                :width="260"
+                data-field="NONSTOK_AD"
+                caption="Stoksuz Ürün Adı"
+              />
+              <dx-column
+                :width="120"
+                data-field="SF_MIKTAR"
+                caption="Miktar"
+                alignment="right"
+                format="#,##0.###"
+                data-type="number"
+              />
+              <dx-column :width="80" data-field="SF_SF_UNIT" caption="Birim" />
+              <dx-column
+                :width="140"
+                data-field="RTALEPEDILENTESTARIH"
+                caption="Teslim Tarihi"
+                data-type="date"
+                format="dd/MM/yyyy"
+              />
+              <dx-column
+                :width="120"
+                data-field="SATISSIPNO"
+                caption="Satış Sipariş No"
+              />
+              <dx-column data-field="PROJENO" caption="Proje" :width="200">
+                <dx-lookup
+                  :data-source="projeler"
+                  value-expr="EVRAKNO"
+                  display-expr="ACIKLAMA"
+                />
+              </dx-column>
+            </dx-data-grid>
+          </div>
+        </div>
+
+        <div class="vx-row mt-4">
+          <div class="vx-col w-full lg:w-3/12 ml-auto">
+            <vs-button
+              color="success"
+              type="filled"
+              class="w-full"
+              @click="icTalepOnayla"
+            >
+              Talep Oluştur
+            </vs-button>
+          </div>
+        </div>
+      </vs-popup>
+    </div>
+  </div>
+</template>
+
+<script>
+import contextMenu from "../ui-elements/MixingMenu";
+import {
+  DxDataGrid,
+  DxColumn,
+  DxFilterRow,
+  DxSearchPanel,
+  DxPaging,
+  DxPager,
+  DxSummary,
+  DxTotalItem,
+  DxExport,
+  DxLoadPanel,
+  DxSelection,
+  DxEditing,
+  DxLookup,
+} from "devextreme-vue/data-grid";
+import GrupPopup from "../grupPopup.vue";
+import vSelect from "vue-select";
+import moment from "moment";
+
+export default {
+  mixins: [contextMenu],
+  components: {
+    DxDataGrid,
+    DxColumn,
+    DxFilterRow,
+    DxSearchPanel,
+    DxPaging,
+    DxPager,
+    DxSummary,
+    DxTotalItem,
+    DxExport,
+    DxLoadPanel,
+    DxSelection,
+    DxEditing,
+    DxLookup,
+    vSelect,
+    GrupPopup,
+  },
+  data() {
+    return {
+      dataSource: null,
+      loading: false,
+      rows: [], // Grid datası
+      dipToplam: 0, // Toplam ihtiyaç
+      selectedItems: [],
+      popupIcTalep: false,
+      cariler: [],
+      STOK47E: {
+        EVRAKNO: "",
+        SIPLEILGILINOTLAR_1: "",
+        SIPLEILGILINOTLAR_2: "",
+        CODEDBOLUM: "",
+      },
+      grupKodlar: {
+        GK_1: "",
+        GK_2: "",
+        GK_3: "",
+      },
+      talepEdenBolum: [],
+      talepCinsi: [],
+      satinAlmaSorumlu: [],
+      satinAlmaTalebi: [],
+      aktifPopupBaslik: "",
+      aktifPopupTablo: "",
+      aktifPopupEvrakNo: "",
+      aktifPopupVeriler: [],
+      aktifPopupAc: false,
+      personeller: [],
+      secilenPersonel: null,
+      talepForm: {
+        talepTarihi: moment().format("YYYY-MM-DD"),
+        acikkapali: "A",
+      },
+      icTalepSatirlari: [],
+      kriterler1: {},
+      projeler: [],
+    };
+  },
+  methods: {
+    icTalepOnayla() {
+      this.$vs.dialog({
+        type: "confirm",
+        color: "primary",
+        title: "Onay",
+        text: "Talep oluşturmak istediğinize emin misiniz?",
+        acceptText: "Evet",
+        cancelText: "Vazgeç",
+        accept: this.icTalepKaydet,
+      });
+    },
+    onSelectionChanged(e) {
+      this.selectedItems = e.selectedRowsData || [];
+    },
+    openIcSatinalma() {
+      if (!this.selectedItems.length) return;
+
+      // Seçili satırları IcSatinAlmaTalebi'ndeki STOK47T yapısına maple
+      this.icTalepSatirlari = this.selectedItems.map((x, index) => {
+        const serbestStok = Number(x.SERBEST_STOK_MIKTARI) || 0;
+        const toplamIhtiyac = Number(x.TOPLAM_IHTIYAC) || 0;
+        // Eğer serbest stok toplam ihtiyacı karşılıyorsa 0, yetmiyorsa eksik miktarı yaz
+        const hesaplananMiktar =
+          serbestStok >= toplamIhtiyac ? 0 : toplamIhtiyac - serbestStok;
+
+        return {
+          EVRAKNO: "",
+          KOD: x.KOD,
+          KOD_STOK00_AD: x.AD,
+          SF_MIKTAR: hesaplananMiktar,
+          ACIKKAPALI: this.talepForm.acikkapali,
+          SATISSIPNO: "",
+          RTALEPEDILENTESTARIH: this.talepForm.talepTarihi,
+          SF_SF_UNIT: x.SF_SF_UNIT,
+          NOTE0: "",
+          NONSTOK_AD: "",
+          PROJENO: null,
+          ID: index + 1,
+        };
+      });
+
+      this.popupIcTalep = true;
+      // Bölüm, talep cinsi ve projeler listeleri yoksa yükle
+      this.getTalepEdenBolum();
+      this.getTalepCinsi();
+      this.getProjeler();
+    },
+    personelonSearch(search, loading) {
+      if (!search || search.length < 4) return;
+      loading(true);
+      const upper = search.toUpperCase();
+      this.personelsearch(loading, upper, this);
+    },
+    personelsearch(loading, search, vm) {
+      vm.kriterler1 = {
+        metin1: search,
+        queryKey: "Pers00kodAdSource",
+      };
+      vm.$http
+        .post("v1/Dynamic/GetQueryReplaceData", vm.kriterler1)
+        .then((res) => {
+          vm.personeller = JSON.parse(res.data.data.dataJson);
+          loading(false);
+        });
+    },
+    async getTalepEdenBolum() {
+      if (this.talepEdenBolum && this.talepEdenBolum.length) return;
+      this.kriterler1 = {
+        metin1: "GECOUST",
+        metin2: "DEPT",
+        queryKey: "DinamikGrupDataGetir",
+      };
+      const response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      this.talepEdenBolum = JSON.parse(response.data.data.dataJson);
+    },
+    async getTalepCinsi() {
+      if (this.talepCinsi && this.talepCinsi.length) return;
+      this.kriterler1 = {
+        metin1: "GECOUST",
+        metin2: "S47GK1",
+        queryKey: "DinamikGrupDataGetir",
+      };
+      const response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      this.talepCinsi = JSON.parse(response.data.data.dataJson);
+    },
+    popupAc(popupBaslik, popupTablo, popupEvrakNo, popupVeriler) {
+      this.aktifPopupBaslik = popupBaslik;
+      this.aktifPopupTablo = popupTablo;
+      this.aktifPopupEvrakNo = popupEvrakNo;
+      this.aktifPopupVeriler = JSON.parse(JSON.stringify(popupVeriler));
+      this.aktifPopupAc = true;
+    },
+    veridegisimi(tablonunAdi, kosulu, verileri, basariDurumu) {
+      if (basariDurumu === true) {
+        if (kosulu === "DEPT") {
+          this.talepEdenBolum = verileri;
+        } else if (kosulu === "S47GK1") {
+          this.talepCinsi = verileri;
+        } else if (kosulu === "S47GK2") {
+          this.satinAlmaSorumlu = verileri;
+        } else if (kosulu === "S47GK3") {
+          this.satinAlmaTalebi = verileri;
+        }
+      }
+    },
+    async getProjeler() {
+      if (this.projeler && this.projeler.length) return;
+      this.kriterler1 = {
+        queryKey: "ProjeTanimlariGetirAktifler",
+      };
+      const response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      this.projeler = JSON.parse(response.data.data.dataJson);
+    },
+    formatDate(newDate) {
+      return moment(newDate).format("YYYY/MM/DD");
+    },
+    async icTalepKaydet() {
+      if (!this.STOK47E.CODEDBOLUM) {
+        this.$vs.notify({
+          color: "danger",
+          title: "Uyarı",
+          text: "Lütfen Talep Edilen Bölümü Seçiniz!",
+          position: "top-center",
+        });
+        return;
+      }
+      if (!this.secilenPersonel) {
+        this.$vs.notify({
+          color: "danger",
+          title: "Uyarı",
+          text: "Lütfen Talep Edilen Personeli Seçiniz!",
+          position: "top-center",
+        });
+        return;
+      }
+      if (!this.talepForm.talepTarihi) {
+        this.$vs.notify({
+          color: "danger",
+          title: "Uyarı",
+          text: "Lütfen talep tarihini seçiniz!",
+          position: "top-center",
+        });
+        return;
+      }
+
+      for (let i = 0; i < this.icTalepSatirlari.length; i++) {
+        const satir = this.icTalepSatirlari[i];
+        if (!satir.SF_MIKTAR || satir.SF_MIKTAR <= 0) {
+          this.$vs.notify({
+            color: "danger",
+            title: "Uyarı",
+            text: "Miktarı sıfır olamaz!",
+            position: "top-center",
+          });
+          return;
+        }
+      }
+
+      const req = this.icTalepSatirlari.map((or) => ({
+        ACIKKAPALI: this.talepForm.acikkapali,
+        ID: 0,
+        KOD: or.KOD,
+        KOD_STOK00_AD: or.KOD_STOK00_AD,
+        SF_MIKTAR: or.SF_MIKTAR,
+        RTALEPEDILENTESTARIH: this.formatDate(this.talepForm.talepTarihi),
+        SATISSIPNO: or.SATISSIPNO,
+        SF_SF_UNIT: or.SF_SF_UNIT || "",
+        NOTE0: or.NOTE0 || "",
+        NONSTOK_AD: or.NONSTOK_AD || "",
+      }));
+
+      const jsonmodel = {
+        EVRAKNO: this.STOK47E.EVRAKNO,
+        CODEDKISI: this.secilenPersonel.KOD,
+        SIPLEILGILINOTLAR_1: this.STOK47E.SIPLEILGILINOTLAR_1,
+        SIPLEILGILINOTLAR_2: this.STOK47E.SIPLEILGILINOTLAR_2,
+        CODEDBOLUM: this.STOK47E.CODEDBOLUM,
+        GK_1: this.grupKodlar.GK_1,
+        GK_2: this.grupKodlar.GK_2,
+        GK_3: this.grupKodlar.GK_3,
+        data: req,
+      };
+
+      const jsonconvert = JSON.stringify(jsonmodel);
+
+      this.$vs.loading();
+      const request = {
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
+        JsonParams: jsonconvert,
+        MacroKey: "SatinalmaTalebiOlustur",
+      };
+
+      try {
+        const response = await this.$http.post("Com/RunMacroWithAuth", request);
+        this.$vs.loading.close();
+        if (response.status === 200 && response.data.succeeded) {
+          this.$vs.notify({
+            color: "success",
+            title: "Başarılı",
+            text: "Kayıt Başarılı..!",
+            position: "top-center",
+          });
+          // Popup seçimlerini ve seçimleri temizle
+          this.popupIcTalep = false;
+          this.icTalepSatirlari = [];
+          this.selectedItems = [];
+          this.STOK47E = {
+            EVRAKNO: "",
+            SIPLEILGILINOTLAR_1: "",
+            SIPLEILGILINOTLAR_2: "",
+            CODEDBOLUM: "",
+          };
+          this.grupKodlar = {
+            GK_1: "",
+            GK_2: "",
+            GK_3: "",
+          };
+          this.secilenPersonel = null;
+          this.talepForm.talepTarihi = moment().format("YYYY-MM-DD");
+          // Ana listeyi yeniden getir
+          this.listele();
+        } else {
+          this.$vs.dialog({
+            color: "danger",
+            title: "Makro Hatası",
+            text: response.data.message,
+            acceptText: "Kapat",
+            accept: null,
+          });
+        }
+      } catch (error) {
+        this.$vs.loading.close();
+        this.$vs.notify({
+          color: "danger",
+          title: "Hata",
+          text:
+            (error.response &&
+              error.response.data &&
+              error.response.data.Message) ||
+            "Bir hata oluştu.",
+        });
+      }
+    },
+    async listele() {
+      this.loading = true;
+      this.$vs.loading();
+      await this.KullanilacakCariler();
+
+      this.dataSource = null;
+      try {
+        const carilerIn = this.cariler
+          .map((a) => `('${a.trim().padEnd(10, " ")}')`)
+          .join(",");
+        this.kriterler1 = {
+          metin1: carilerIn,
+          queryKey: "CariBazliIhtiyacPlanlama",
+        };
+        const response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
+        );
+        this.dataSource = JSON.parse(response.data.data.dataJson);
+      } catch (error) {
+        this.$vs.notify({
+          color: "danger",
+          title: "Hata",
+          text:
+            (error.response &&
+              error.response.data &&
+              error.response.data.Message) ||
+            "Listeleme sırasında bir hata oluştu.",
+          position: "top-center",
+        });
+      } finally {
+        this.loading = false;
+        this.$vs.loading.close();
+      }
+    },
+    async KullanilacakCariler() {
+      var userData = JSON.parse(localStorage.getItem("UserData"));
+      var customerIdCode = userData.companies[0].customerId;
+      this.$http
+        .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
+        .then((res) => {
+          var compSettingList = res.data.data;
+          compSettingList.forEach((or) => {
+            if (or.key == "IhtiyacPlanlamaKullanilacakCariler") {
+              this.cariler = (or.value || "").split("|").filter((x) => x);
+            }
+          });
+        });
+
+      return;
+    },
+  },
+};
+</script>
