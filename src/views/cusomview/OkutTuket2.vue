@@ -380,12 +380,8 @@
                   </div>
                 </div>
                 <div class="vx-row" style="margin-top: 10px">
-                  <div class="vx-col sm:w-2/12" style="margin-top: 7px">
-                    <span>KAZAN Sayısı</span>
-                  </div>
-                  <div class="vx-col sm:w-2/12">
-                    <vs-input class="w-full" disabled v-model="kazanSayisi" />
-                  </div>
+                  <div class="vx-col sm:w-2/12" style="margin-top: 7px"></div>
+                  <div class="vx-col sm:w-2/12"></div>
                   <div class="vx-col sm:w-2/12">
                     <!-- <vs-button
                         color="danger"
@@ -1248,14 +1244,6 @@
           </div>
 
           <div class="vx-col sm:w-1/12 w-full">
-            <span>Fire Miktarı</span>
-            <vs-input
-              class="w-full"
-              disabled
-              :value="uretimBildir.fireMik + ' ' + seciliSatir.BIRIM"
-            />
-          </div>
-          <div class="vx-col sm:w-1/12 w-full">
             <span>Iskarta Miktarı</span>
             <vs-input
               class="w-full"
@@ -1273,14 +1261,7 @@
               "
             />
           </div>
-          <div class="vx-col sm:w-1/12 w-full">
-            <span>Kazan Mik.</span>
-            <vs-input class="w-full" disabled v-model="kazanMiktar" />
-          </div>
-          <div class="vx-col sm:w-1/12 w-full">
-            <span>Kazan Yeterli Mik.</span>
-            <vs-input class="w-full" disabled v-model="kazanHammadde" />
-          </div>
+
           <div class="vx-col sm:w-2/12 w-full"></div>
           <div class="vx-col sm:w-1/12 w-full">
             <span>Yanürün Mik ({{ yanUrun.birim }})</span>
@@ -1333,10 +1314,10 @@
             ></datepicker>
           </div>
           <div class="vx-col sm:w-3/12 w-full">
+            <span>Lot Formatı</span>
             <vs-select
               autocomplete
               class="selectExample"
-              label="Lot Formatı"
               @change="lotFormatCikis()"
               v-model="uretimBildir.lotFormat"
               width="100%"
@@ -1362,7 +1343,7 @@
             <vs-button
               color="danger"
               class="w-full"
-              style="height: 100px; float: right !important; margin-top: 20px"
+              style="float: right !important; margin-top: 20px"
               @click="stoklarinTumu()"
               >Tüm Stok
             </vs-button>
@@ -1371,7 +1352,7 @@
             <vs-button
               color="success"
               class="w-full"
-              style="height: 100px; float: right !important; margin-top: 20px"
+              style="float: right !important; margin-top: 20px"
               @click="uretimBildirPost()"
               >Bildir</vs-button
             >
@@ -1976,21 +1957,7 @@
           />
         </div>
       </div>
-      <div class="vx-row" style="margin: 5% !important">
-        <div class="vx-col sm:w-1/2 w-full">
-          <span>Kazan Miktarı</span>
-          <vs-input class="w-full" type="number" v-model="kazanMiktar" />
-        </div>
-        <div class="vx-col sm:w-1/2 w-full">
-          <span>Kazan Üretim Yeterli Stok Miktarı</span>
-          <vs-input
-            class="w-full"
-            type="number"
-            disabled
-            v-model="kazanHammadde"
-          />
-        </div>
-      </div>
+
       <div class="vx-row" style="margin: 5% !important">
         <div class="vx-col w-full">
           <label>Iskarta Ürün Seç</label>
@@ -2100,44 +2067,6 @@
               <tbody style="border: 1px solid #f8f8f8">
                 <vs-tr style="border: 1px solid #f8f8f8">
                   <vs-td style="border: 1px solid #f8f8f8">
-                    <h5>UCANTAY STANDART PALET ETİKETİ</h5>
-                  </vs-td>
-
-                  <vs-td style="border: 1px solid #f8f8f8">
-                    <vs-button
-                      color="success"
-                      width="120px"
-                      @click="
-                        () => {
-                          selectedEtiket = 'UcantayStandartPaletEtiketi';
-                          yazdirStandart(selectedEtiketRow);
-                        }
-                      "
-                      >Yazdır</vs-button
-                    >
-                  </vs-td>
-                </vs-tr>
-                <vs-tr style="border: 1px solid #f8f8f8">
-                  <vs-td style="border: 1px solid #f8f8f8">
-                    <h5>HEDEF PALET ETİKETİ</h5>
-                  </vs-td>
-
-                  <vs-td style="border: 1px solid #f8f8f8">
-                    <vs-button
-                      color="success"
-                      width="120px"
-                      @click="
-                        () => {
-                          selectedEtiket = 'HedefStandarPaletEtiketi';
-                          yazdirStandartHedef(selectedEtiketRow);
-                        }
-                      "
-                      >Yazdır</vs-button
-                    >
-                  </vs-td>
-                </vs-tr>
-                <vs-tr style="border: 1px solid #f8f8f8">
-                  <vs-td style="border: 1px solid #f8f8f8">
                     <h5>LOGOSUZ STANDART PALET ETİKETİ</h5>
                   </vs-td>
 
@@ -2147,7 +2076,7 @@
                       width="120px"
                       @click="
                         () => {
-                          selectedEtiket = 'LogosuzUcantayStandartPaletEtiketi';
+                          selectedEtiket = 'LogosuzStandartPaletEtiketi';
                           yazdirStandart(selectedEtiketRow);
                         }
                       "
@@ -5666,13 +5595,14 @@ export default {
     },
     //ilk detay gitme refleksi
     async detayGit(data) {
-      //console.log(data);
       this.yazdirtab = false;
-      this.seciliSatir = [];
+      this.seciliSatir = null;
       this.seciliSatir = data.data;
-      //  console.log(this.seciliSatir);
+
       this.koliPaletBarcode = data.data.KOLI_BARKODU;
       this.PaletMusteriKod = data.data.MUSTERIURUNKODU;
+
+      console.log("rafomur", this.seciliSatir.RAF_OMRU);
 
       await this.operasyonDetayGiris();
       await this.operasyonDetayDoldur();
@@ -6632,20 +6562,6 @@ export default {
       }
     },
     async uretimBildirHesapla() {
-      if (this.kazanMiktar > this.kazanHammadde) {
-        notify("Yeterli Kazan Miktarından Büyük Olamaz !", "error", 1200);
-        return;
-      }
-      if (
-        this.detayGor.yukluHammadde != this.uretimBildir.uretimYeterliStokMik
-      ) {
-        notify(
-          "Üretim Miktarı Yüklü Hammadde Miktardan Farklı..!",
-          "error",
-          2000
-        );
-      }
-
       if (Number(this.uretimBildir.iskartaMik) > 0) {
         if (
           this.uretimBildir.iskartaKod == "" ||
@@ -6739,6 +6655,7 @@ export default {
       }
 
       // RAF_OMRU değerini al LOGO da ay cinsinden yazılıyor 0.25 ay veya 3 ay gibi
+      console.log("rafomur", this.seciliSatir.RAF_OMRU);
       this.uretimBildir.rafomur = this.seciliSatir.RAF_OMRU;
       this.uretimBildir.sktDate = new Date(this.uretimBildir.urtDate);
 
@@ -6969,6 +6886,7 @@ export default {
       this.detayGor.plBitisTarih = this.seciliSatir.PL_BTS_TRH;
       this.detayGor.plSure = this.seciliSatir.PLAN_SURE;
 
+      this.uretimBildir.rafomur = this.seciliSatir.RAF_OMRU;
       // Her yeni iş emrine geçildiğinde urtDate sıfırlansın hep o günü alsın Selçuk beyler ile toplantıda karar verdik... 29.05.2026
       this.uretimBildir.urtDate = new Date();
       this.tabIndex = 1;
@@ -8502,7 +8420,6 @@ export default {
     },
     // Bu kısmda etiket satırı için gerekli mapleme işlemini yapıyorum satır datasını ona göre oluşturyorum
     async paletYazdir(data) {
-      console.log(data);
       var satir = data.data;
       this.selectedEtiketRow = satir;
       this.selectedEtiketRow.UE_NO = this.seciliSatir.UE_NO;

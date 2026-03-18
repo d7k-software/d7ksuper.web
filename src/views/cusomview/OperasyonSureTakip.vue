@@ -177,7 +177,6 @@
                   icon-pack="feather"
                   class="w-full"
                   @click="tumSureleriHesapla()"
-                  :disabled="aktarimyetkiBilgisi == 'yok'"
                   >Logoya Aktarım Özeti</vs-button
                 >
               </div>
@@ -1264,7 +1263,7 @@ export default {
   created() {
     this.getJobs();
     this.duruslariGetir();
-    this.logoAktarimYetkisi();
+    // this.logoAktarimYetkisi();
     var companies = JSON.parse(localStorage.getItem("UserData")).companies;
     var compKey = localStorage.getItem("secilenFirmaKeyi");
     this.companyId = companies.filter((s) => s.companyKey == compKey)[0].id;

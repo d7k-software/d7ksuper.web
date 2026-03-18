@@ -24,38 +24,6 @@
             style="width: 100%"
           />
         </div>
-        <div class="vx-col w-full sm:w-3/12">
-          <label>Satış Türü</label>
-          <vs-select
-            autocomplete
-            class="w-full"
-            v-model="secilenSatisTuru"
-            placeholder="Satış türü seçiniz..."
-          >
-            <vs-select-item
-              v-for="(item, index) in satisTurleri"
-              :key="index"
-              :value="item.value"
-              :text="item.text"
-            />
-          </vs-select>
-        </div>
-        <div class="vx-col w-full sm:w-3/12">
-          <label>Para Birimi</label>
-          <vs-select
-            autocomplete
-            class="w-full"
-            v-model="secilenParaBirimi"
-            placeholder="Para birimi seçiniz..."
-          >
-            <vs-select-item
-              v-for="(item, index) in paraBirimleri"
-              :key="index"
-              :value="item.value"
-              :text="item.text"
-            />
-          </vs-select>
-        </div>
         <div class="vx-col w-full sm:w-2/12 mt-6">
           <vs-button class="w-full mt-2" @click="listele">Listele</vs-button>
         </div>
@@ -175,7 +143,7 @@
           <div class="p-4">
             <vue-apex-charts
               type="bar"
-              height="300"
+              height="520"
               :options="topUrunlerChartOptions"
               :series="topUrunlerChartSeries"
             />
@@ -357,21 +325,7 @@ export default {
     return {
       baslangicTarihi: moment().subtract(1, "month").toDate(),
       bitisTarihi: new Date(),
-      kriterDateFormat: { year: "4-digit", month: "narrow", day: "2-digit" },
-      satisTurleri: [
-        { value: null, text: "Tümü" },
-        { value: "Yurtiçi", text: "Yurtiçi" },
-        { value: "İhracat", text: "İhracat" },
-        { value: "Online", text: "Online" },
-      ],
-      paraBirimleri: [
-        { value: null, text: "Tümü" },
-        { value: "TRY", text: "TL" },
-        { value: "USD", text: "USD" },
-        { value: "EUR", text: "EUR" },
-      ],
-      secilenSatisTuru: null,
-      secilenParaBirimi: null,
+      kriterDateFormat: "dd/MM/yyyy",
       dataSource: new DataSource({
         store: new ArrayStore({
           data: [],
@@ -536,6 +490,9 @@ export default {
         },
         dataLabels: {
           enabled: true,
+          style: {
+            colors: ["#000000"],
+          },
           formatter(val) {
             return new Intl.NumberFormat("tr-TR", {
               style: "currency",
@@ -547,6 +504,13 @@ export default {
         xaxis: {
           categories: [],
           title: { text: "Net Tutar" },
+        },
+        yaxis: {
+          labels: {
+            style: {
+              fontSize: "11px",
+            },
+          },
         },
         colors: ["#FF9F43"],
       },
@@ -602,6 +566,11 @@ export default {
       }).format(value);
     },
     async listele() {
+      // Genel listeleme butonu: şimdilik sadece
+      // "En Çok Satan Ürünler (İlk 10)" grafiği için sorguyu çağırıyor.
+      await this.listeleEnCokSatanUrunler();
+    },
+    async listeleEnCokSatanUrunler() {
       if (!this.baslangicTarihi || !this.bitisTarihi) {
         this.$vs.notify({
           title: "Uyarı",
@@ -612,17 +581,16 @@ export default {
         return;
       }
 
-      const startDate = moment(this.baslangicTarihi).format("YYYY-MM-DD");
-      const endDate = moment(this.bitisTarihi).format("YYYY-MM-DD");
-      const satisTuru = this.secilenSatisTuru || null;
-      const paraBirimi = this.secilenParaBirimi || null;
+      const startDate = moment(this.baslangicTarihi).format("DD/MM/YYYY");
+      const endDate = moment(this.bitisTarihi).format("DD/MM/YYYY");
 
       const kriterler = {
         metin1: startDate,
         metin2: endDate,
-        metin3: satisTuru,
-        metin4: paraBirimi,
-        queryKey: "SatisRaporuGetir",
+        metin3: "",
+        metin4: "",
+        metin5: "",
+        queryKey: "EnCokSatilanStoklarLogo",
       };
 
       try {
@@ -644,26 +612,18 @@ export default {
           const data = JSON.parse(response.data.data.dataJson || "[]");
           this.rawData = Array.isArray(data) ? data : [];
 
-          this.dataSource = new DataSource({
-            store: new ArrayStore({
-              data: this.rawData,
-              key: "FaturaNo",
-            }),
-          });
+          // EN ÇOK SATAN ÜRÜNLER (İlk 10) grafiği
+          const kodlar = this.rawData.map((x) => x.KOD);
+          const tutarlar = this.rawData.map((x) => x.TOPLAMTUTAR || 0);
 
-          this.hazirlaRaporVerileri(this.rawData);
-
-          this.$vs.notify({
-            title: "Bilgi",
-            text: "Satış verileri yüklendi.",
-            color: "success",
-            position: "top-center",
-          });
+          this.topUrunlerChartOptions.xaxis.categories = kodlar;
+          this.topUrunlerChartSeries[0].data = tutarlar;
+          this.topUrunlerChartSeries = [...this.topUrunlerChartSeries];
         }
         this.$vs.loading.close();
       } catch (error) {
         this.$vs.loading.close();
-        console.error("Satış raporu sorgu hatası:", error);
+        console.error("En çok satan ürünler sorgu hatası:", error);
         const errorMessage =
           error.response && error.response.data && error.response.data.Message
             ? error.response.data.Message
@@ -675,142 +635,6 @@ export default {
           position: "top-center",
         });
       }
-    },
-    hazirlaRaporVerileri(data) {
-      if (!data || data.length === 0) {
-        this.toplamCiro = 0;
-        this.faturaAdedi = 0;
-        this.ortalamaTutar = 0;
-        this.musteriSayisi = 0;
-        this.aylikSatisChartSeries[0].data = [];
-        this.aylikSatisChartOptions.xaxis.categories = [];
-        this.ceyrekSatisChartSeries[0].data = [];
-        this.ceyrekSatisChartOptions.xaxis.categories = [];
-        this.kanalDagilimiChartSeries = [];
-        this.kanalDagilimiChartOptions.labels = [];
-        this.gunlukSatisChartSeries[0].data = [];
-        this.gunlukSatisChartOptions.xaxis.categories = [];
-        this.topUrunlerChartSeries[0].data = [];
-        this.topUrunlerChartOptions.xaxis.categories = [];
-        this.topMusterilerChartSeries[0].data = [];
-        this.topMusterilerChartOptions.xaxis.categories = [];
-        return;
-      }
-
-      this.toplamCiro = data.reduce(
-        (sum, item) => sum + (item.ToplamNetTutar || 0),
-        0
-      );
-      this.faturaAdedi = data.length;
-      this.ortalamaTutar =
-        this.faturaAdedi > 0 ? this.toplamCiro / this.faturaAdedi : 0;
-
-      const musteriSet = new Set();
-      data.forEach((item) => {
-        if (item.CariKodu) musteriSet.add(item.CariKodu);
-      });
-      this.musteriSayisi = musteriSet.size;
-
-      const aylikMap = {};
-      const ceyrekMap = {};
-      const gunlukMap = {};
-      const kanalMap = {};
-      const urunMap = {};
-      const musteriMap = {};
-
-      data.forEach((item) => {
-        const tutar = item.ToplamNetTutar || 0;
-        const faturaTarihi = item.FaturaTarihi || item.Tarih;
-
-        if (faturaTarihi) {
-          const aylikKey = moment(faturaTarihi).format("YYYY-MM");
-          const gunlukKey = moment(faturaTarihi).format("DD/MM/YYYY");
-          aylikMap[aylikKey] = (aylikMap[aylikKey] || 0) + tutar;
-          gunlukMap[gunlukKey] = (gunlukMap[gunlukKey] || 0) + tutar;
-
-          const year = moment(faturaTarihi).year();
-          const month = moment(faturaTarihi).month(); // 0-11
-          const quarter = Math.floor(month / 3) + 1;
-          const ceyrekKey = `${year}-Q${quarter}`;
-          ceyrekMap[ceyrekKey] = (ceyrekMap[ceyrekKey] || 0) + tutar;
-        }
-
-        const kanal = item.SatisKanal || "Belirtilmemiş";
-        kanalMap[kanal] = (kanalMap[kanal] || 0) + tutar;
-
-        const urunKey = item.UrunAdi || item.UrunKodu || "Bilinmeyen Ürün";
-        urunMap[urunKey] = (urunMap[urunKey] || 0) + tutar;
-
-        const cariKodu = item.CariKodu || "Bilinmeyen";
-        const cariUnvan = item.CariUnvan || cariKodu;
-        if (!musteriMap[cariKodu]) {
-          musteriMap[cariKodu] = { unvan: cariUnvan, tutar: 0 };
-        }
-        musteriMap[cariKodu].tutar += tutar;
-      });
-
-      const aylikArray = Object.entries(aylikMap).sort(
-        (a, b) =>
-          moment(a[0], "YYYY-MM").valueOf() -
-          moment(b[0], "YYYY-MM").valueOf()
-      );
-      this.aylikSatisChartOptions.xaxis.categories = aylikArray.map(
-        (x) => x[0]
-      );
-      this.aylikSatisChartSeries[0].data = aylikArray.map((x) => x[1]);
-      this.aylikSatisChartSeries = [...this.aylikSatisChartSeries];
-
-      const gunlukArray = Object.entries(gunlukMap).sort(
-        (a, b) =>
-          moment(a[0], "DD/MM/YYYY").valueOf() -
-          moment(b[0], "DD/MM/YYYY").valueOf()
-      );
-      this.gunlukSatisChartOptions.xaxis.categories = gunlukArray.map(
-        (x) => x[0]
-      );
-      this.gunlukSatisChartSeries[0].data = gunlukArray.map((x) => x[1]);
-      this.gunlukSatisChartSeries = [...this.gunlukSatisChartSeries];
-
-      const ceyrekArray = Object.entries(ceyrekMap).sort((a, b) => {
-        const [yA, qA] = a[0].split("-Q").map(Number);
-        const [yB, qB] = b[0].split("-Q").map(Number);
-        if (yA === yB) return qA - qB;
-        return yA - yB;
-      });
-      this.ceyrekSatisChartOptions.xaxis.categories = ceyrekArray.map(
-        (x) => x[0]
-      );
-      this.ceyrekSatisChartSeries[0].data = ceyrekArray.map((x) => x[1]);
-      this.ceyrekSatisChartSeries = [...this.ceyrekSatisChartSeries];
-
-      this.kanalDagilimiChartOptions.labels = Object.keys(kanalMap);
-      this.kanalDagilimiChartSeries = Object.values(kanalMap);
-
-      const topUrunArray = Object.entries(urunMap)
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, 10);
-      this.topUrunlerChartOptions.xaxis.categories = topUrunArray.map(
-        (x) => x[0]
-      );
-      this.topUrunlerChartSeries[0].data = topUrunArray.map((x) => x[1]);
-      this.topUrunlerChartSeries = [...this.topUrunlerChartSeries];
-
-      const topMusteriArray = Object.entries(musteriMap)
-        .sort((a, b) => b[1].tutar - a[1].tutar)
-        .slice(0, 10);
-      this.topMusterilerChartOptions.xaxis.categories = topMusteriArray.map(
-        ([kod, info]) => {
-          const unvan =
-            (info.unvan || "").length > 35
-              ? (info.unvan || "").substring(0, 35) + "..."
-              : info.unvan || kod;
-          return `${kod} - ${unvan}`;
-        }
-      );
-      this.topMusterilerChartSeries[0].data = topMusteriArray.map(
-        ([, info]) => info.tutar
-      );
-      this.topMusterilerChartSeries = [...this.topMusterilerChartSeries];
     },
   },
 };

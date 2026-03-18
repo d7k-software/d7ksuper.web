@@ -44,7 +44,7 @@
     <div class="vx-row">
       <div class="vx-col w-full">
         <b-tabs horizontal>
-          <b-tab title="Duruş Süreleri">
+          <b-tab title="Duruş Süreleri" @click="tableReload()">
             <div class="vx-row mt-3">
               <div class="vx-col w-full">
                 <DxDataGrid
@@ -213,7 +213,7 @@
               </div>
             </div>
           </b-tab>
-          <b-tab title="Personel Süreleri">
+          <b-tab title="Personel Süreleri" @click="tableReload()">
             <div class="vx-row mt-3">
               <div class="vx-col w-full lg:w-10/12"></div>
               <div class="vx-col w-full lg:w-2/12">
@@ -380,7 +380,7 @@
               </div>
             </div>
           </b-tab>
-          <b-tab title="Tezgah Süreleri">
+          <b-tab title="Tezgah Süreleri" @click="tableReload()">
             <div class="vx-row mt-3">
               <div class="vx-col w-full">
                 <DxDataGrid
@@ -632,6 +632,11 @@ export default {
     };
   },
   methods: {
+    async tableReload() {
+      this.tezgahSource.reload();
+      this.personelSource.reload();
+      this.stopSource.reload();
+    },
     async temizle() {
       this.selectedRows = [];
       this.uretimEmri = "";
