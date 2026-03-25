@@ -345,5 +345,13 @@
   "siparis olustur text": "Sigur doriți să creați comanda?",
   "MusteriAnalizi": "Analiză client",
   "teklifToplamaMaliyetlendirme": "ACASĂ",
-  "homeTitleName": "ACASĂ"
+  "homeTitleName": "ACASĂ",
+  "uts4": {
+    "statuses": {
+      "working": "În funcțiune",
+      "shiftFinished": "Schimb încheiat",
+      "notRunning": "Nu rulează",
+      "running": "În producție"
+    }
+  }
 }

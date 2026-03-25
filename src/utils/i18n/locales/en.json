@@ -345,6 +345,14 @@
   "siparis olustur text": "Are you sure you want to create an order?",
   "MusteriAnalizi": "customer analysis",
   "teklifToplamaMaliyetlendirme": "HOME",
-  "homeTitleName": "HOME"
+  "homeTitleName": "HOME",
+  "uts4": {
+    "statuses": {
+      "working": "Running",
+      "shiftFinished": "Shift ended",
+      "notRunning": "Not running",
+      "running": "In production"
+    }
+  }
 }
 

@@ -69,7 +69,11 @@
             :caption="$t('etiketBolme.grid.stockCode')"
             :allow-editing="false"
           />
-          <DxColumn data-field="AD" :caption="$t('etiketBolme.grid.stockName')" :allow-editing="false" />
+          <DxColumn
+            data-field="AD"
+            :caption="$t('etiketBolme.grid.stockName')"
+            :allow-editing="false"
+          />
           <DxColumn
             data-field="SERINO"
             :caption="$t('etiketBolme.grid.serialNo')"
@@ -279,12 +283,18 @@ function etiketReplace(etiket, satir) {
   // Burada etiket.labelData veya etiketin içindeki template stringi alınacak
   let template = etiket.labelData + ""; // veya istediğin property
 
+  var wrapCount = parseInt(etiket.wrapCount) || 30;
   // Aynı şekilde AD bölme
-  let urunAd1 = satir.AD ? satir.AD.substring(0, 30) : "";
-  let urunAd2 = satir.AD && satir.AD.length > 30 ? satir.AD.substring(30) : "";
+  let urunAd1 = satir.AD ? satir.AD.substring(0, wrapCount) : "";
+  let urunAd2 =
+    satir.AD && satir.AD.length > wrapCount
+      ? satir.AD.substring(wrapCount)
+      : "";
 
   const replaceMap = {
     "@EvrakNo": satir.EVRAKNO != null ? satir.EVRAKNO : "",
+    "@PackingType": satir.PACKNO != null ? satir.PACKNO : "",
+    "@Location": satir.LOK != null ? satir.LOK : "",
     "@TARIH": satir.TARIH != null ? satir.TARIH : "",
     "@UrunKod": satir.KOD != null ? satir.KOD : "",
     "@UrunAd1": urunAd1,
@@ -301,7 +311,7 @@ function etiketReplace(etiket, satir) {
     "@KaliteOnay": "",
     "@IzNo": satir.MPSNO != null ? satir.MPSNO : "",
     "@Tarih": satir.TARIH != null ? satir.TARIH : "",
-    "@SevkTarih": satir.SEVKTARIHI != null ? satir.SEVKTARIHI : "",
+    "@SevkTarih": satir.TARIH != null ? satir.TARIH : "",
     "@ParcaAdi": satir.AD != null ? satir.AD : "",
     "@ParcaNo": satir.MKOD != null ? satir.MKOD : "",
     "@Musteri": satir.FIRMA != null ? satir.FIRMA : "",
@@ -404,10 +414,7 @@ export default {
     toplamMik() {
       this.toplamMiktar = this.paketIcerik * this.paketMiktari;
       if (this.toplamMiktar > this.seciliSatir.SF_MIKTAR) {
-        notify(
-          this.$t("etiketBolme.messages.totalExceedsStock"),
-          "error"
-        );
+        notify(this.$t("etiketBolme.messages.totalExceedsStock"), "error");
         this.paketIcerik = 0;
         this.paketMiktari = 0;
         return 0;
@@ -519,9 +526,7 @@ export default {
                     } else {
                       this.$vs.notify({
                         title: this.$t("etiketBolme.messages.successTitle"),
-                        text: this.$t(
-                          "etiketBolme.messages.noDocumentToPrint"
-                        ),
+                        text: this.$t("etiketBolme.messages.noDocumentToPrint"),
                         color: "success",
                         position: "top-center",
                       });
@@ -530,9 +535,7 @@ export default {
                   } else {
                     this.$vs.notify({
                       title: this.$t("etiketBolme.messages.successTitle"),
-                      text: this.$t(
-                        "etiketBolme.messages.noDocumentToPrint"
-                      ),
+                      text: this.$t("etiketBolme.messages.noDocumentToPrint"),
                       color: "success",
                       position: "top-center",
                     });
@@ -578,7 +581,7 @@ export default {
           this.kriterler1 = {
             metin1: "STOK25",
             metin2: docs[i],
-            queryKey: "Uts2EtiketUret",
+            queryKey: "Uts4EtiketUret",
           };
           const response = await this.$http.post(
             "v1/Dynamic/GetQueryReplaceData",
@@ -664,6 +667,9 @@ export default {
           } else if (ticket.etiketBoyut == "100X40") {
             data.width = 100;
             data.height = 40;
+          } else if (ticket.etiketBoyut == "170X100") {
+            data.width = 170;
+            data.height = 100;
           }
 
           const zpl = etiketReplace(ticket, satirlar[i]);

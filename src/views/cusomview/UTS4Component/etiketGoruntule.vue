@@ -22,7 +22,8 @@
               <br />
               {{ $t("etiketGoruntule.cards.fire") }}: {{ prod.FIRE }}
               <br />
-              {{ $t("etiketGoruntule.cards.urunSayisi") }}: {{ prod.URUNSAYISI }}
+              {{ $t("etiketGoruntule.cards.urunSayisi") }}:
+              {{ prod.URUNSAYISI }}
               <br />
               {{ prod.URUN }}
             </vs-button>
@@ -116,12 +117,18 @@ function etiketReplace(etiket, satir) {
   // Burada etiket.labelData veya etiketin içindeki template stringi alınacak
   let template = etiket.labelData + ""; // veya istediğin property
 
+  var wrapCount = parseInt(etiket.wrapCount) || 30;
   // Aynı şekilde AD bölme
-  let urunAd1 = satir.AD ? satir.AD.substring(0, 30) : "";
-  let urunAd2 = satir.AD && satir.AD.length > 30 ? satir.AD.substring(30) : "";
+  let urunAd1 = satir.AD ? satir.AD.substring(0, wrapCount) : "";
+  let urunAd2 =
+    satir.AD && satir.AD.length > wrapCount
+      ? satir.AD.substring(wrapCount)
+      : "";
 
   const replaceMap = {
     "@EvrakNo": satir.EVRAKNO != null ? satir.EVRAKNO : "",
+    "@PackingType": satir.PACKNO != null ? satir.PACKNO : "",
+    "@Location": satir.LOK != null ? satir.LOK : "",
     "@TARIH": satir.TARIH != null ? satir.TARIH : "",
     "@UrunKod": satir.KOD != null ? satir.KOD : "",
     "@UrunAd1": urunAd1,
@@ -250,6 +257,7 @@ export default {
   data() {
     return {
       languages: lang,
+      language: localStorage.getItem("language") || "tr",
       etiketler: [],
 
       evrakList: [], // kartta kullanılacak yapı
@@ -344,6 +352,7 @@ export default {
           var jsonmodel = {
             ID: evrak.ID,
             EVRAKNO: evrak.EVRAKNO,
+            LNG: this.language || "tr",
           };
 
           this.$vs.loading();
@@ -391,15 +400,15 @@ export default {
                   return;
                 }
               });
-        } catch {
-          this.$vs.loading.close();
-          this.$vs.dialog({
-            color: "danger",
-            title: this.$t("etiketGoruntule.dialogs.genericErrorTitle"),
-            text: this.$t("etiketGoruntule.dialogs.genericErrorText"),
-            acceptText: this.$t("etiketGoruntule.dialogs.close"),
-            accept: null,
-          });
+          } catch {
+            this.$vs.loading.close();
+            this.$vs.dialog({
+              color: "danger",
+              title: this.$t("etiketGoruntule.dialogs.genericErrorTitle"),
+              text: this.$t("etiketGoruntule.dialogs.genericErrorText"),
+              acceptText: this.$t("etiketGoruntule.dialogs.close"),
+              accept: null,
+            });
           }
         },
       });
@@ -434,7 +443,7 @@ export default {
           this.kriterler1 = {
             metin1: "STOK20",
             metin2: evrak.EVRAKNO,
-            queryKey: "Uts2EtiketUret",
+            queryKey: "Uts4EtiketUret",
           };
           this.$http
             .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
@@ -489,7 +498,9 @@ export default {
         this.$vs.notify({
           title: this.$t("etiketGoruntule.messages.errorTitle"),
           text:
-            (error.response && error.response.data && error.response.data.Message) ||
+            (error.response &&
+              error.response.data &&
+              error.response.data.Message) ||
             this.$t("etiketGoruntule.messages.labelTemplateError"),
           color: "red",
           position: "top-center",
@@ -528,6 +539,9 @@ export default {
           } else if (ticket.etiketBoyut == "100X40") {
             data.width = 100;
             data.height = 40;
+          } else if (ticket.etiketBoyut == "170X100") {
+            data.width = 170;
+            data.height = 100;
           }
 
           const zpl = etiketReplace(ticket, satirlar[i]);
@@ -589,6 +603,7 @@ export default {
             myWindow.document.open();
             myWindow.document.write(htmlContent);
             myWindow.focus();
+            return;
             setTimeout(function () {
               myWindow.print();
               myWindow.close();

@@ -344,5 +344,13 @@
   "siparis olustur text": "Sipariş oluşturmak istediğinize eminmisiniz ?",
   "MusteriAnalizi": "MÜŞTERİ ANALİZİ",
   "teklifToplamaMaliyetlendirme": "D7K",
-  "homeTitleName": "ANA SAYFA"
+  "homeTitleName": "ANA SAYFA",
+  "uts4": {
+    "statuses": {
+      "working": "Çalışıyor",
+      "shiftFinished": "Vardiya sonu",
+      "notRunning": "Çalışmıyor",
+      "running": "Üretimde"
+    }
+  }
 }

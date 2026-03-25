@@ -184,18 +184,9 @@
                 :show-row-lines="true"
                 height="50vh"
               >
-                <DxColumn
-                  data-field="KOD"
-                  :caption="$t('uts4.grid.code')"
-                />
-                <DxColumn
-                  data-field="AD"
-                  :caption="$t('uts4.grid.name')"
-                />
-                <DxColumn
-                  data-field="ASAMA"
-                  :caption="$t('uts4.grid.stage')"
-                />
+                <DxColumn data-field="KOD" :caption="$t('uts4.grid.code')" />
+                <DxColumn data-field="AD" :caption="$t('uts4.grid.name')" />
+                <DxColumn data-field="ASAMA" :caption="$t('uts4.grid.stage')" />
                 <DxColumn
                   data-field="ADRES"
                   :caption="$t('uts4.grid.address')"
@@ -256,7 +247,10 @@
         </b-tab>
       </b-tabs>
     </div>
-    <vs-popup :title="$t('uts4.popups.groupTypesTitle')" :active.sync="turlerPopup">
+    <vs-popup
+      :title="$t('uts4.popups.groupTypesTitle')"
+      :active.sync="turlerPopup"
+    >
       <div class="vx-row">
         <div
           class="vx-col w-full lg:w-4/12 mt-2 mb-2"
@@ -268,7 +262,10 @@
         </div>
       </div>
     </vs-popup>
-    <vs-popup :title="$t('uts4.popups.errorTypesTitle')" :active.sync="prodPopup">
+    <vs-popup
+      :title="$t('uts4.popups.errorTypesTitle')"
+      :active.sync="prodPopup"
+    >
       <div class="vx-row">
         <div class="vx-col w-full lg:w-4/12 mt-3 mb-3" v-for="tur in hatalar">
           <vs-button class="w-full" color="warning" @click="hataSec(tur)">
@@ -292,12 +289,18 @@ function etiketReplace(etiket, satir) {
   // Burada etiket.labelData veya etiketin içindeki template stringi alınacak
   let template = etiket.labelData + ""; // veya istediğin property
 
+  var wrapCount = parseInt(etiket.wrapCount) || 30;
   // Aynı şekilde AD bölme
-  let urunAd1 = satir.AD ? satir.AD.substring(0, 30) : "";
-  let urunAd2 = satir.AD && satir.AD.length > 30 ? satir.AD.substring(30) : "";
+  let urunAd1 = satir.AD ? satir.AD.substring(0, wrapCount) : "";
+  let urunAd2 =
+    satir.AD && satir.AD.length > wrapCount
+      ? satir.AD.substring(wrapCount)
+      : "";
 
   const replaceMap = {
     "@EvrakNo": satir.EVRAKNO != null ? satir.EVRAKNO : "",
+    "@PackingType": satir.PACKNO != null ? satir.PACKNO : "",
+    "@Location": satir.LOK != null ? satir.LOK : "",
     "@TARIH": satir.TARIH != null ? satir.TARIH : "",
     "@UrunKod": satir.KOD != null ? satir.KOD : "",
     "@UrunAd1": urunAd1,
@@ -314,7 +317,7 @@ function etiketReplace(etiket, satir) {
     "@KaliteOnay": "",
     "@IzNo": satir.MPSNO != null ? satir.MPSNO : "",
     "@Tarih": satir.TARIH != null ? satir.TARIH : "",
-    "@SevkTarih": satir.SEVKTARIHI || satir.TARIH || "",
+    "@SevkTarih": satir.TARIH != null ? satir.TARIH : "",
     "@ParcaAdi": satir.AD != null ? satir.AD : "",
     "@ParcaNo": satir.MKOD != null ? satir.MKOD : "",
     "@Musteri": satir.FIRMA != null ? satir.FIRMA : "",
@@ -593,7 +596,7 @@ export default {
           this.kriterler1 = {
             metin1: "STOK20",
             metin2: docs[i],
-            queryKey: "Uts2EtiketUret",
+            queryKey: "Uts4EtiketUret",
           };
           const response = await this.$http.post(
             "v1/Dynamic/GetQueryReplaceData",
@@ -610,7 +613,9 @@ export default {
         this.$vs.notify({
           title: this.$t("uts4.messages.errorTitle"),
           text:
-            (error.response && error.response.data && error.response.data.Message) ||
+            (error.response &&
+              error.response.data &&
+              error.response.data.Message) ||
             this.$t("uts4.messages.unknownErrorText"),
           color: "red",
           position: "top-center",
@@ -635,7 +640,9 @@ export default {
         this.$vs.notify({
           title: this.$t("uts4.messages.errorTitle"),
           text:
-            (error.response && error.response.data && error.response.data.Message) ||
+            (error.response &&
+              error.response.data &&
+              error.response.data.Message) ||
             this.$t("uts4.messages.unknownErrorOccurredText"),
           color: "red",
           position: "top-center",
@@ -678,6 +685,9 @@ export default {
           } else if (ticket.etiketBoyut == "65X40") {
             data.width = 65;
             data.height = 40;
+          } else if (ticket.etiketBoyut == "170X100") {
+            data.width = 170;
+            data.height = 100;
           }
 
           const zpl = etiketReplace(ticket, satirlar[i]);

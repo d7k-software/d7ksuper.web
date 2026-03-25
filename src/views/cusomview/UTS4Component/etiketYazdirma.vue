@@ -1,11 +1,13 @@
 <template>
-  <div class="etiket-yazdirma"> 
+  <div class="etiket-yazdirma">
     <!-- Criteria Section -->
-    <div class="card mb-3">  
+    <div class="card mb-3">
       <div class="card-body">
         <div class="row">
           <div class="col-md-3">
-            <label class="form-label">{{ $t("etiketYazdirma.labels.warehouse") }}</label>
+            <label class="form-label">{{
+              $t("etiketYazdirma.labels.warehouse")
+            }}</label>
             <vs-select
               v-model="selectedDepo"
               :placeholder="$t('etiketYazdirma.labels.warehousePlaceholder')"
@@ -21,7 +23,9 @@
             </vs-select>
           </div>
           <div class="col-md-3">
-            <label class="form-label">{{ $t("etiketYazdirma.labels.productCode") }}</label>
+            <label class="form-label">{{
+              $t("etiketYazdirma.labels.productCode")
+            }}</label>
             <input
               v-model="urunKod"
               type="text"
@@ -30,7 +34,9 @@
             />
           </div>
           <div class="col-md-3">
-            <label class="form-label">{{ $t("etiketYazdirma.labels.serialNo") }}</label>
+            <label class="form-label">{{
+              $t("etiketYazdirma.labels.serialNo")
+            }}</label>
             <input
               v-model="seriNo"
               type="text"
@@ -47,7 +53,10 @@
                 :disabled="loading || !isFormValid"
               >
                 <i class="fas fa-list" v-if="!loading"></i>
-                <span class="spinner-border spinner-border-sm" v-if="loading"></span>
+                <span
+                  class="spinner-border spinner-border-sm"
+                  v-if="loading"
+                ></span>
                 {{ $t("etiketYazdirma.buttons.list") }}
               </button>
             </div>
@@ -89,22 +98,79 @@
             :width="120"
             cell-template="evrakno-template"
           />
-          <DxColumn data-field="KOD" :caption="$t('etiketYazdirma.grid.code')" :width="150"   />
-          <DxColumn data-field="AD" :caption="$t('etiketYazdirma.grid.description')"  />
-          <DxColumn data-field="SERINO" :caption="$t('etiketYazdirma.grid.serialNo')" :width="120" />
-          <DxColumn data-field="LOTNUMBER" :caption="$t('etiketYazdirma.grid.lotNo')" :width="120" />
-         
-          <DxColumn data-field="BR" :caption="$t('etiketYazdirma.grid.unit')" :width="80" />
-          <DxColumn data-field="MIKTAR" :caption="$t('etiketYazdirma.grid.quantity')" :width="100" data-type="number" />
-          <DxColumn data-field="DEPO" :caption="$t('etiketYazdirma.grid.warehouse')" :width="100" />
-          <DxColumn data-field="L1" :caption="$t('etiketYazdirma.grid.l1')" :width="80" />
-          <DxColumn data-field="L2" :caption="$t('etiketYazdirma.grid.l2')" :width="80" />
-          <DxColumn data-field="L3" :caption="$t('etiketYazdirma.grid.l3')" :width="80" />
-          <DxColumn data-field="ASAMA" :caption="$t('etiketYazdirma.grid.stage')" :width="100" />
-          <DxColumn data-field="MPSNO" :caption="$t('etiketYazdirma.grid.mpsNo')" :width="120" />
-          <DxColumn data-field="OPRT" :caption="$t('etiketYazdirma.grid.oprt')" :width="100" />
-          
-          <DxColumn data-field="TARIH" :caption="$t('etiketYazdirma.grid.date')" :width="120" data-type="date" />
+          <DxColumn
+            data-field="KOD"
+            :caption="$t('etiketYazdirma.grid.code')"
+            :width="150"
+          />
+          <DxColumn
+            data-field="AD"
+            :caption="$t('etiketYazdirma.grid.description')"
+          />
+          <DxColumn
+            data-field="SERINO"
+            :caption="$t('etiketYazdirma.grid.serialNo')"
+            :width="120"
+          />
+          <DxColumn
+            data-field="LOTNUMBER"
+            :caption="$t('etiketYazdirma.grid.lotNo')"
+            :width="120"
+          />
+
+          <DxColumn
+            data-field="BR"
+            :caption="$t('etiketYazdirma.grid.unit')"
+            :width="80"
+          />
+          <DxColumn
+            data-field="MIKTAR"
+            :caption="$t('etiketYazdirma.grid.quantity')"
+            :width="100"
+            data-type="number"
+          />
+          <DxColumn
+            data-field="DEPO"
+            :caption="$t('etiketYazdirma.grid.warehouse')"
+            :width="100"
+          />
+          <DxColumn
+            data-field="L1"
+            :caption="$t('etiketYazdirma.grid.l1')"
+            :width="80"
+          />
+          <DxColumn
+            data-field="L2"
+            :caption="$t('etiketYazdirma.grid.l2')"
+            :width="80"
+          />
+          <DxColumn
+            data-field="L3"
+            :caption="$t('etiketYazdirma.grid.l3')"
+            :width="80"
+          />
+          <DxColumn
+            data-field="ASAMA"
+            :caption="$t('etiketYazdirma.grid.stage')"
+            :width="100"
+          />
+          <DxColumn
+            data-field="MPSNO"
+            :caption="$t('etiketYazdirma.grid.mpsNo')"
+            :width="120"
+          />
+          <DxColumn
+            data-field="OPRT"
+            :caption="$t('etiketYazdirma.grid.oprt')"
+            :width="100"
+          />
+
+          <DxColumn
+            data-field="TARIH"
+            :caption="$t('etiketYazdirma.grid.date')"
+            :width="120"
+            data-type="date"
+          />
 
           <DxColumn
             :caption="$t('etiketYazdirma.grid.actions')"
@@ -116,17 +182,17 @@
 
           <template #evrakno-template="{ data }">
             <span :class="{ 'text-danger': !data.value }">
-              {{ data.value || $t('etiketYazdirma.grid.empty') }}
+              {{ data.value || $t("etiketYazdirma.grid.empty") }}
             </span>
           </template>
 
           <template #actions-template="{ data }">
             <vs-button
               @click="yazdirRow(data.data)"
-              color="success" 
+              color="success"
               icon="print"
-               
-            >{{ $t("etiketYazdirma.buttons.print") }}</vs-button>
+              >{{ $t("etiketYazdirma.buttons.print") }}</vs-button
+            >
           </template>
         </DxDataGrid>
       </div>
@@ -170,7 +236,7 @@ import { BTabs, BTab } from "bootstrap-vue";
 import DxButton from "devextreme-vue/button";
 import { DxItem } from "devextreme-vue/form";
 import DataSource from "devextreme/data/data_source";
-import ArrayStore from "devextreme/data/array_store"; 
+import ArrayStore from "devextreme/data/array_store";
 import DxDateBox from "devextreme-vue/date-box";
 import { Base64 } from "js-base64";
 import axios from "axios";
@@ -230,7 +296,7 @@ export default {
       selectedDepo: null,
       urunKod: "",
       seriNo: "",
-      
+
       // Data sources
       dataSource: new DataSource({
         store: new ArrayStore({
@@ -239,17 +305,19 @@ export default {
       }),
       depoOptions: [],
       selectedRows: [],
-      
+
       // UI state
       loading: false,
     };
   },
   computed: {
     isFormValid() {
-      return this.selectedDepo || 
-             (this.urunKod && this.urunKod.trim() !== '') || 
-             (this.seriNo && this.seriNo.trim() !== '');
-    }
+      return (
+        this.selectedDepo ||
+        (this.urunKod && this.urunKod.trim() !== "") ||
+        (this.seriNo && this.seriNo.trim() !== "")
+      );
+    },
   },
   async created() {
     if (this.$i18n && etiketYazdirmaMessages) {
@@ -263,10 +331,13 @@ export default {
     // Load warehouse options
     async loadDepolar() {
       try {
-        const response = await this.$http.post("v1/Dynamic/GetQueryReplaceData", {
-          queryKey: "Uts2GetDepo"
-        });
-        
+        const response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          {
+            queryKey: "Uts2GetDepo",
+          }
+        );
+
         if (response.status === 200) {
           const data = JSON.parse(response.data.data.dataJson);
           this.depoOptions = data;
@@ -274,10 +345,9 @@ export default {
       } catch (error) {
         this.$vs.notify({
           title: this.$t("etiketYazdirma.messages.errorTitle"),
-          text:
-            this.$t("etiketYazdirma.messages.warehouseLoadError", {
-              message: error.message,
-            }),
+          text: this.$t("etiketYazdirma.messages.warehouseLoadError", {
+            message: error.message,
+          }),
           color: "danger",
           position: "top-center",
         });
@@ -298,17 +368,20 @@ export default {
       }
 
       this.loading = true;
-      
+
       try {
         const kriterler = {
           metin1: this.selectedDepo ? this.selectedDepo : "",
           metin2: this.urunKod ? this.urunKod.trim() : "",
           metin3: this.seriNo ? this.seriNo.trim() : "",
-          queryKey: "Uts2EtiketYazdirmaList"
+          queryKey: "Uts2EtiketYazdirmaList",
         };
 
-        const response = await this.$http.post("v1/Dynamic/GetQueryReplaceData", kriterler);
-        
+        const response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          kriterler
+        );
+
         if (response.status === 200) {
           const satirlar = JSON.parse(response.data.data.dataJson);
           this.dataSource = new DataSource({
@@ -321,10 +394,9 @@ export default {
       } catch (error) {
         this.$vs.notify({
           title: this.$t("etiketYazdirma.messages.errorTitle"),
-          text:
-            this.$t("etiketYazdirma.messages.listError", {
-              message: error.message,
-            }),
+          text: this.$t("etiketYazdirma.messages.listError", {
+            message: error.message,
+          }),
           color: "danger",
           position: "top-center",
         });
@@ -340,32 +412,29 @@ export default {
 
     // Print label for specific row
     async yazdirRow(rowData) {
-  
-
       try {
         this.$vs.loading();
-        
+
         // Get label data for the document
         // Check if EVRAKNO is empty
         let evraklar = [];
-      if (!rowData.EVRAKNO || rowData.EVRAKNO.trim() === "") {
-         evraklar = await this.evrakEtiketBilgileri(rowData.SERINO,"STOK01");        
-       } else {
-          evraklar = await this.evrakEtiketBilgileri(rowData.EVRAKNO,"STOK20");        
-      }
-       
-        
+        if (!rowData.EVRAKNO || rowData.EVRAKNO.trim() === "") {
+          evraklar = await this.evrakEtiketBilgileri(rowData.SERINO, "STOK01");
+        } else {
+          evraklar = await this.evrakEtiketBilgileri(rowData.EVRAKNO, "STOK20");
+        }
+
         if (evraklar.length > 0) {
           // Get label template
           const etiket = await this.etiketGetir(evraklar[0].FORM_KODU);
-          
+
           if (etiket) {
             // Process labels
             const etiketler = await this.etiketleriDuzenle(etiket, evraklar);
-            
+
             // Print labels
             await this.etiketYaz(etiketler);
-            
+
             this.$vs.notify({
               title: this.$t("etiketYazdirma.messages.successTitle"),
               text: this.$t("etiketYazdirma.messages.printStarted"),
@@ -375,9 +444,7 @@ export default {
           } else {
             this.$vs.notify({
               title: this.$t("etiketYazdirma.messages.errorTitle"),
-              text: this.$t(
-                "etiketYazdirma.messages.labelTemplateNotFound"
-              ),
+              text: this.$t("etiketYazdirma.messages.labelTemplateNotFound"),
               color: "danger",
               position: "top-center",
             });
@@ -390,16 +457,15 @@ export default {
             position: "top-center",
           });
         }
-        
+
         this.$vs.loading.close();
       } catch (error) {
         this.$vs.loading.close();
         this.$vs.notify({
           title: this.$t("etiketYazdirma.messages.errorTitle"),
-          text:
-            this.$t("etiketYazdirma.messages.printError", {
-              message: error.message,
-            }),
+          text: this.$t("etiketYazdirma.messages.printError", {
+            message: error.message,
+          }),
           color: "danger",
           position: "top-center",
         });
@@ -407,18 +473,21 @@ export default {
     },
 
     // Get label information for document
-    async evrakEtiketBilgileri(docno,stokTip) {
+    async evrakEtiketBilgileri(docno, stokTip) {
       if (!docno) return [];
-      
+
       try {
         const printParams = {
-          metin1:stokTip,
+          metin1: stokTip,
           metin2: docno,
-          queryKey: "Uts2EtiketUret"
+          queryKey: "Uts4EtiketUret",
         };
 
-        const response = await this.$http.post("v1/Dynamic/GetQueryReplaceData", printParams);
-        
+        const response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          printParams
+        );
+
         if (response.status === 200) {
           const satirlar = JSON.parse(response.data.data.dataJson);
           return satirlar;
@@ -442,9 +511,11 @@ export default {
     // Get label template
     async etiketGetir(etiket) {
       try {
-        const etiketResult = await this.$http.get("v1/User/GetLabel?key=" + etiket);
+        const etiketResult = await this.$http.get(
+          "v1/User/GetLabel?key=" + etiket
+        );
         const ticket = etiketResult.data.data;
-        
+
         if (ticket == null || ticket == undefined) {
           return null;
         }
@@ -495,6 +566,9 @@ export default {
           } else if (ticket.etiketBoyut == "100X40") {
             data.width = 100;
             data.height = 40;
+          } else if (ticket.etiketBoyut == "170X100") {
+            data.width = 170;
+            data.height = 100;
           }
 
           const zpl = this.etiketReplace(ticket, satirlar[i]);
@@ -519,9 +593,12 @@ export default {
       }
 
       let htmlticket = "";
-      
+
       try {
-        const response = await axios.post("https://zplconvert.d7ksuper.com/zpl/generate/pnglist", sendList);
+        const response = await axios.post(
+          "https://zplconvert.d7ksuper.com/zpl/generate/pnglist",
+          sendList
+        );
         const satirlar = response.data.fileUrls;
         const topluHtml = [];
 
@@ -546,9 +623,10 @@ export default {
           htmlticket = htmlticket.replaceAll("@TICKET", satirlar[i]);
           topluHtml.push(htmlticket);
         }
-        
+
         if (satirlar.length == topluHtml.length) {
-          const disp_setting = "toolbar=no,location=no,directories=no,menubar=no,scrollbars=no,width=1300,height=1000";
+          const disp_setting =
+            "toolbar=no,location=no,directories=no,menubar=no,scrollbars=no,width=1300,height=1000";
           const myWindow = window.open("", "_blank", disp_setting);
           const htmlContent = `${topluHtml.join("")}`;
 
@@ -556,7 +634,7 @@ export default {
           myWindow.document.write(htmlContent);
           myWindow.document.close();
           myWindow.focus();
-          
+
           // Print without auto-close
           setTimeout(function () {
             myWindow.print();
@@ -576,14 +654,21 @@ export default {
 
     // Label template replacement function
     etiketReplace(etiket, satir) {
-      let template = etiket.labelData + "";
+      // Burada etiket.labelData veya etiketin içindeki template stringi alınacak
+      let template = etiket.labelData + ""; // veya istediğin property
 
-      // Product name splitting
-      let urunAd1 = satir.AD ? satir.AD.substring(0, 30) : "";
-      let urunAd2 = satir.AD && satir.AD.length > 30 ? satir.AD.substring(30) : "";
+      var wrapCount = parseInt(etiket.wrapCount) || 30;
+      // Aynı şekilde AD bölme
+      let urunAd1 = satir.AD ? satir.AD.substring(0, wrapCount) : "";
+      let urunAd2 =
+        satir.AD && satir.AD.length > wrapCount
+          ? satir.AD.substring(wrapCount)
+          : "";
 
       const replaceMap = {
         "@EvrakNo": satir.EVRAKNO != null ? satir.EVRAKNO : "",
+        "@PackingType": satir.PACKNO != null ? satir.PACKNO : "",
+        "@Location": satir.LOK != null ? satir.LOK : "",
         "@TARIH": satir.TARIH != null ? satir.TARIH : "",
         "@UrunKod": satir.KOD != null ? satir.KOD : "",
         "@UrunAd1": urunAd1,
@@ -600,14 +685,15 @@ export default {
         "@KaliteOnay": "",
         "@IzNo": satir.MPSNO != null ? satir.MPSNO : "",
         "@Tarih": satir.TARIH != null ? satir.TARIH : "",
-        "@SevkTarih": satir.SEVKTARIHI != null ? satir.SEVKTARIHI : "",
+        "@SevkTarih": satir.TARIH != null ? satir.TARIH : "",
         "@ParcaAdi": satir.AD != null ? satir.AD : "",
         "@ParcaNo": satir.MKOD != null ? satir.MKOD : "",
         "@Musteri": satir.FIRMA != null ? satir.FIRMA : "",
         "@ParcaKod": satir.MKOD != null ? satir.MKOD : "",
         "@REV": satir.ZGS != null ? satir.ZGS : "",
         "@QMiktar": satir.SF_MIKTAR != null ? satir.SF_MIKTAR : "",
-        "@FRMTARIH": satir.TARIH != null ? moment(satir.TARIH).format("DDMMYYYY") : "",
+        "@FRMTARIH":
+          satir.TARIH != null ? moment(satir.TARIH).format("DDMMYYYY") : "", //gunayyıl
       };
 
       let result = template;

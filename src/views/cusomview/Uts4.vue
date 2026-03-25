@@ -41,14 +41,14 @@
                       <div class="vx-col w-full lg:w-6/12">
                         <div class="vx-row">
                           <div class="vx-col w-full">
-                        <vs-button
-                          class="w-full"
-                          color="success"
-                          @click="getJobs()"
-                          style="padding: 3px"
-                        >
-                          {{ $t("uts4.buttons.selectWorkOrder") }}
-                        </vs-button>
+                            <vs-button
+                              class="w-full"
+                              color="success"
+                              @click="getJobs()"
+                              style="padding: 3px"
+                            >
+                              {{ $t("uts4.buttons.selectWorkOrder") }}
+                            </vs-button>
                           </div>
                         </div>
                         <div class="vx-row">
@@ -103,8 +103,7 @@
                   <div class="vx-col w-full lg:w-3/12">
                     <small for="">
                       {{
-                        requestModel.PERSAD ||
-                          $t("uts4.placeholders.operator")
+                        requestModel.PERSAD || $t("uts4.placeholders.operator")
                       }}
                     </small>
                     <vs-input
@@ -684,7 +683,10 @@
                 />
               </div>
             </div>
-            <div class="vx-row mb-5" style="max-height: 500px; overflow-y: auto;">
+            <div
+              class="vx-row mb-5"
+              style="max-height: 500px; overflow-y: auto"
+            >
               <div class="vx-col w-full">
                 <div class="grid grid-cols-4 gap-2">
                   <div v-for="(item, index) in durusTipleri" :key="index">
@@ -792,7 +794,10 @@
                 </div>
                 <div class="vx-row mt-2 mb-2">
                   <div class="vx-col lg:w-4/12">
-                    <h2>{{ $t("uts4.popups.scannedCount") }} {{ form1List.length }}</h2>
+                    <h2>
+                      {{ $t("uts4.popups.scannedCount") }}
+                      {{ form1List.length }}
+                    </h2>
                   </div>
                   <div class="vx-col lg:w-4/12"></div>
                   <div class="vx-col lg:w-2/12">
@@ -869,7 +874,10 @@
                 </div>
                 <div class="vx-row mb-2">
                   <div class="vx-col w-full">
-                    <h2>{{ $t("uts4.popups.scannedCount") }} {{ form1AltToplamOnay }}</h2>
+                    <h2>
+                      {{ $t("uts4.popups.scannedCount") }}
+                      {{ form1AltToplamOnay }}
+                    </h2>
                   </div>
                 </div>
                 <div class="vx-row mt-2 mb-2">
@@ -1321,7 +1329,10 @@
           </div>
         </div>
       </b-tab>
-      <b-tab :title="$t('uts4.tabs.qualityPlan')" title-link-class="disabled-tab">
+      <b-tab
+        :title="$t('uts4.tabs.qualityPlan')"
+        title-link-class="disabled-tab"
+      >
         <div class="vx-row mt-2">
           <div class="vx-col w-full lg:w-1/12">
             <vs-button
@@ -1348,7 +1359,10 @@
           </div>
         </div>
       </b-tab>
-      <b-tab :title="$t('uts4.tabs.qualityReport')" title-link-class="disabled-tab">
+      <b-tab
+        :title="$t('uts4.tabs.qualityReport')"
+        title-link-class="disabled-tab"
+      >
         <div class="vx-row mt-2">
           <div class="vx-col w-full lg:w-1/12">
             <vs-button
@@ -1374,7 +1388,10 @@
           </div>
         </div>
       </b-tab>
-      <b-tab :title="$t('uts4.tabs.productTree')" title-link-class="disabled-tab">
+      <b-tab
+        :title="$t('uts4.tabs.productTree')"
+        title-link-class="disabled-tab"
+      >
         <div class="vx-row mt-2">
           <div class="vx-col w-full lg:w-1/12">
             <vs-button
@@ -1399,8 +1416,11 @@
             />
           </div>
         </div>
-      </b-tab>     
-      <b-tab :title="$t('uts4.tabs.rejectNotification')" title-link-class="disabled-tab">
+      </b-tab>
+      <b-tab
+        :title="$t('uts4.tabs.rejectNotification')"
+        title-link-class="disabled-tab"
+      >
         <div class="vx-row mt-2">
           <div class="vx-col w-full lg:w-1/12">
             <vs-button
@@ -1422,7 +1442,10 @@
           </div>
         </div>
       </b-tab>
-      <b-tab :title="$t('uts4.tabs.productionNotification')" title-link-class="disabled-tab">
+      <b-tab
+        :title="$t('uts4.tabs.productionNotification')"
+        title-link-class="disabled-tab"
+      >
         <div class="vx-row mt-2">
           <div class="vx-col w-full lg:w-1/12">
             <vs-button
@@ -1448,7 +1471,10 @@
           </div>
         </div>
       </b-tab>
-      <b-tab :title="$t('uts4.tabs.labelSplit')" title-link-class="disabled-tab">
+      <b-tab
+        :title="$t('uts4.tabs.labelSplit')"
+        title-link-class="disabled-tab"
+      >
         <div class="vx-row mt-2">
           <div class="vx-col w-full lg:w-1/12">
             <vs-button
@@ -1469,7 +1495,7 @@
             <etiket-bolme @some-event="backButton" :makine="bolmeEtiket" />
           </div>
         </div>
-      </b-tab> 
+      </b-tab>
       <b-tab :title="$t('uts4.tabs.labelView')" title-link-class="disabled-tab">
         <div class="vx-row mt-2">
           <div class="vx-col w-full lg:w-1/12">
@@ -1495,7 +1521,10 @@
           </div>
         </div>
       </b-tab>
-      <b-tab :title="$t('uts4.tabs.productFind')" title-link-class="disabled-tab">
+      <b-tab
+        :title="$t('uts4.tabs.productFind')"
+        title-link-class="disabled-tab"
+      >
         <div class="vx-row mt-2">
           <div class="vx-col w-full lg:w-1/12">
             <vs-button
@@ -1547,7 +1576,10 @@
           </div>
         </div>
       </b-tab>
-      <b-tab :title="$t('uts4.tabs.systemEffect')" title-link-class="disabled-tab">
+      <b-tab
+        :title="$t('uts4.tabs.systemEffect')"
+        title-link-class="disabled-tab"
+      >
         <div class="vx-row mt-2">
           <div class="vx-col w-full lg:w-1/12">
             <vs-button
@@ -1572,7 +1604,10 @@
           </div>
         </div>
       </b-tab>
-      <b-tab :title="$t('uts4.tabs.autonomous')" title-link-class="disabled-tab">
+      <b-tab
+        :title="$t('uts4.tabs.autonomous')"
+        title-link-class="disabled-tab"
+      >
         <div class="vx-row mt-2">
           <div class="vx-col w-full lg:w-1/12">
             <vs-button
@@ -1594,12 +1629,15 @@
               @some-event="backButton"
               :makine="otobakimMakine"
               :veri="otobakimMps"
-              :degerler="otobakimBilgi" 
+              :degerler="otobakimBilgi"
             />
           </div>
         </div>
       </b-tab>
-      <b-tab :title="$t('uts4.tabs.correction')" title-link-class="disabled-tab">
+      <b-tab
+        :title="$t('uts4.tabs.correction')"
+        title-link-class="disabled-tab"
+      >
         <div class="vx-row mt-2">
           <div class="vx-col w-full lg:w-1/12">
             <vs-button
@@ -1617,15 +1655,15 @@
         </div>
         <div class="vx-row mt-2" v-if="tahsisMakine">
           <div class="vx-col w-full">
-            <tahsis-ekrani
-              @some-event="backButton"
-              :makine="tahsisMakine" 
-            />
+            <tahsis-ekrani @some-event="backButton" :makine="tahsisMakine" />
           </div>
         </div>
       </b-tab>
     </b-tabs>
-    <vs-popup :title="$t('uts4.popups.materialTransfer')" :active.sync="malzemePopup">
+    <vs-popup
+      :title="$t('uts4.popups.materialTransfer')"
+      :active.sync="malzemePopup"
+    >
       <div class="vx-row mt-2 mb-6">
         <div class="vx-col w-full lg:w-7/12">
           <div class="vx-row">
@@ -1823,9 +1861,10 @@
       </div>
     </vs-popup>
 
- 
-
-    <vs-popup :title="$t('uts4.popups.operatorSelect')" :active.sync="operatorPopup">
+    <vs-popup
+      :title="$t('uts4.popups.operatorSelect')"
+      :active.sync="operatorPopup"
+    >
       <div class="vx-row mt-2 mb-6" style="height: 40vh">
         <div class="vx-col w-full lg:w-2/12"></div>
         <div class="vx-col w-full lg:w-6/12">
@@ -1841,7 +1880,9 @@
             :getOptionLabel="(kontrolEdenler) => kontrolEdenler.KOD"
             @search="onSearch"
           >
-            <template slot="no-options">{{ $t("uts4.popups.searchPlaceholder") }}</template>
+            <template slot="no-options">{{
+              $t("uts4.popups.searchPlaceholder")
+            }}</template>
 
             <template slot="option" slot-scope="option">
               <div class="d-center">{{ option.KOD }} - {{ option.AD }}</div>
@@ -1950,9 +1991,9 @@ export default {
     urunBul,
     isEmriDetay,
     etiketGoruntule,
-    etiketBolme, 
+    etiketBolme,
     uretimBildirimi,
-    redBildirimi, 
+    redBildirimi,
     urunAgaci,
     kaliteRapor,
     kalitePlan,
@@ -2134,7 +2175,7 @@ export default {
       //
       bolmeEtiket: null,
       //
-  
+
       etiketGoruntuleTezgah: null,
       urunBulTransferTezgah: null,
       urunBulTransferSatirlar: null,
@@ -2154,11 +2195,9 @@ export default {
       //
       otobakimMakine: null,
       otobakimMps: null,
-      otobakimBilgi: null, 
+      otobakimBilgi: null,
       //
-      tahsisMakine: null, 
-
-    
+      tahsisMakine: null,
     };
   },
   created() {
@@ -2171,7 +2210,6 @@ export default {
     this.user = JSON.parse(localStorage.getItem("UserData"));
   },
   methods: {
-  
     async getHataGoster() {
       this.ikazPopup = true;
     },
@@ -2235,7 +2273,7 @@ export default {
         });
     },
     async tahsisMethod() {
-      this.tahsisMakine = this.requestModel; 
+      this.tahsisMakine = this.requestModel;
       this.activeTabIndex = 13;
       this.digerPopup = false;
     },
@@ -2288,7 +2326,7 @@ export default {
       this.digerPopup = false;
       this.activeTabIndex = 5;
     },
- 
+
     async urunAgaciGetir() {
       this.digerPopup = false;
       var satirlar = this.dataSource.store()._array;
@@ -2364,8 +2402,7 @@ export default {
                 this.$vs.notify({
                   title: this.$t("uts4.messages.errorTitle"),
                   text:
-                    this.$t("uts4.messages.operationError") +
-                    response.message,
+                    this.$t("uts4.messages.operationError") + response.message,
                   color: "danger",
                   position: "top-center",
                   time: 6000,
@@ -2480,7 +2517,7 @@ export default {
         this.requestModel.DURUM == null ||
         this.requestModel.DURUM == ""
       ) {
-          this.$vs.notify({
+        this.$vs.notify({
           title: this.$t("uts4.messages.warningTitle"),
           text: this.$t("uts4.messages.machineNotRunning"),
           color: "warning",
@@ -3078,7 +3115,7 @@ export default {
                   this.activeTabIndex = 12;
                   this.otobakimMakine = this.requestModel;
                   this.otobakimMps = satir;
-                  this.otobakimBilgi = satir.degerler; 
+                  this.otobakimBilgi = satir.degerler;
                   resolve(false); // Bakım gerekli, false döndür
                 } else if (satir.otBakimKnt == 1) {
                   resolve(true); // Kontrol başarılı, true döndür
@@ -3109,7 +3146,7 @@ export default {
       this.digerPopup = false;
       this.activeTabIndex = 7;
     },
-   
+
     // Form 1 Üretim Şekli
     async formSearch() {
       var readProds = await this.form1Listele();
@@ -3230,7 +3267,7 @@ export default {
       } else {
         this.form1AltBarcode = "";
         this.form1AltColor = "#F3686D"; // Kırmızı
-          this.$vs.notify({
+        this.$vs.notify({
           title: this.$t("uts4.messages.errorTitle"),
           text: this.$t("uts4.messages.invalidCode"),
           color: "danger",
@@ -3328,7 +3365,7 @@ export default {
     },
     async form1Onayla() {
       if (this.form1List.length == 0) {
-     this.$vs.notify({
+        this.$vs.notify({
           title: this.$t("uts4.messages.errorTitle"),
           text: this.$t("uts4.messages.operationError"),
           color: "danger",
@@ -3389,7 +3426,9 @@ export default {
             this.$vs.notify({
               title: this.$t("uts4.messages.errorTitle"),
               text:
-                this.$t("uts4.messages.operationError") + " " + response.message,
+                this.$t("uts4.messages.operationError") +
+                " " +
+                response.message,
               color: "danger",
               position: "top-center",
               time: 6000,
@@ -3401,7 +3440,10 @@ export default {
           this.$vs.loading.close();
           this.$vs.notify({
             title: this.$t("uts4.messages.errorTitle"),
-            text: this.$t("uts4.messages.operationErrorWithMsg") + " " + response.message,
+            text:
+              this.$t("uts4.messages.operationErrorWithMsg") +
+              " " +
+              response.message,
             color: "danger",
             position: "top-center",
           });
@@ -3416,7 +3458,7 @@ export default {
     },
     async form2Onayla() {
       if (this.form2Miktar == 0 || this.form2Miktar == null) {
-  this.$vs.notify({
+        this.$vs.notify({
           title: this.$t("uts4.messages.errorTitle"),
           text: this.$t("uts4.messages.invalidQuantityEntry"),
           color: "danger",
@@ -3459,7 +3501,9 @@ export default {
             this.$vs.notify({
               title: this.$t("uts4.messages.errorTitle"),
               text:
-                this.$t("uts4.messages.operationError") + " " + response.message,
+                this.$t("uts4.messages.operationError") +
+                " " +
+                response.message,
               color: "danger",
               position: "top-center",
               time: 6000,
@@ -3471,7 +3515,10 @@ export default {
           this.$vs.loading.close();
           this.$vs.notify({
             title: this.$t("uts4.messages.errorTitle"),
-            text: this.$t("uts4.messages.operationErrorWithMsg") + " " + response.message,
+            text:
+              this.$t("uts4.messages.operationErrorWithMsg") +
+              " " +
+              response.message,
             color: "danger",
             position: "top-center",
           });
@@ -3572,7 +3619,7 @@ export default {
             }
             this.form2SelectModal = false;
             this.$vs.loading.close();
- this.$vs.notify({
+            this.$vs.notify({
               title: this.$t("uts4.messages.successTitle"),
               text: message,
               color: "success",
@@ -3607,7 +3654,7 @@ export default {
       this.uretimMakine = null;
       this.uretimMps = null;
       this.bolmeEtiket = null;
-     
+
       this.etiketGoruntuleTezgah = null;
       this.urunBulTransferTezgah = null;
       this.urunBulTransferSatirlar = null;
@@ -3617,9 +3664,9 @@ export default {
 
       this.otobakimMakine = null;
       this.otobakimMps = null;
-      this.otobakimBilgi = null; 
+      this.otobakimBilgi = null;
 
-      this.tahsisMakine = null;  
+      this.tahsisMakine = null;
 
       this.barcodeCode = this.requestModel.TEZGAHKOD;
       await this.listele();
@@ -3627,7 +3674,7 @@ export default {
     // VARDIYA BASLANGIC
     async vardiyaBaslatBitir() {
       if (this.requestModel.TEZGAHKOD == "") {
- this.$vs.notify({
+        this.$vs.notify({
           title: this.$t("uts4.messages.errorTitle"),
           text: this.$t("uts4.messages.machineInfoCannotBeEmpty"),
           color: "danger",
@@ -3637,7 +3684,7 @@ export default {
       }
       var durum = await this.selectStatu(this.requestModel.TEZGAHKOD);
       if (durum == null) {
-  this.$vs.notify({
+        this.$vs.notify({
           title: this.$t("uts4.messages.errorTitle"),
           text: this.$t("uts4.messages.workOrderInfoNotFound"),
           color: "danger",
@@ -3647,7 +3694,7 @@ export default {
         return;
       } else {
         if (durum.length == 0) {
-  this.$vs.notify({
+          this.$vs.notify({
             title: this.$t("uts4.messages.errorTitle"),
             text: this.$t("uts4.messages.workOrderInfoNotFound"),
             color: "danger",
@@ -3659,7 +3706,7 @@ export default {
       }
 
       if (this.requestModel.PERSKOD == "") {
- this.$vs.notify({
+        this.$vs.notify({
           title: this.$t("uts4.messages.errorTitle"),
           text: this.$t("uts4.messages.personnelInfoCannotBeEmpty"),
           color: "danger",
@@ -3668,7 +3715,7 @@ export default {
         return;
       }
       if (this.requestModel.VARD == "") {
-  this.$vs.notify({
+        this.$vs.notify({
           title: this.$t("uts4.messages.errorTitle"),
           text: this.$t("uts4.messages.shiftInfoCannotBeEmpty"),
           color: "danger",
@@ -3691,7 +3738,7 @@ export default {
       }
     },
     async vardiyaBitir() {
- this.$vs.dialog({
+      this.$vs.dialog({
         type: "confirm",
         color: "danger",
         title: this.$t("uts4.tabs.productionNotification"),
@@ -3828,7 +3875,7 @@ export default {
       });
     },
     async vardiyaBasla() {
- this.$vs.dialog({
+      this.$vs.dialog({
         type: "confirm",
         color: "success",
         title: this.$t("uts4.tabs.productionNotification"),
@@ -3967,7 +4014,7 @@ export default {
     // DURUS BASLANGIC
     async sendDurus(item) {
       if (item.ACIKLAMA == "VAR" && this.durusAciklama == "") {
-this.$vs.notify({
+        this.$vs.notify({
           title: this.$t("uts4.messages.warningTitle"),
           text: this.$t("uts4.messages.pleaseEnterDescription"),
           color: "warning",
@@ -3976,7 +4023,7 @@ this.$vs.notify({
         return;
       }
 
-this.$vs.dialog({
+      this.$vs.dialog({
         type: "confirm",
         color: "success",
         title: this.$t("uts4.buttons.startDowntime"),
@@ -4072,7 +4119,7 @@ this.$vs.dialog({
       });
     },
     async sendDurusBitir() {
- this.$vs.dialog({
+      this.$vs.dialog({
         type: "confirm",
         color: "success",
         title: this.$t("uts4.buttons.finishDowntime"),
@@ -4201,7 +4248,7 @@ this.$vs.dialog({
                   this.sendDurusBitir();
                 }
               } else {
-this.$vs.notify({
+                this.$vs.notify({
                   title: this.$t("uts4.messages.warningTitle"),
                   text: this.$t("uts4.messages.workOrderRowsUpdating"),
                   color: "warning",
@@ -4260,7 +4307,7 @@ this.$vs.notify({
     // Barkod Listeleme ve alt kısımdakiler sorgu istekleri
     async listele() {
       try {
-        if(this.barcodeCode==null || this.barcodeCode=="") {           
+        if (this.barcodeCode == null || this.barcodeCode == "") {
           return;
         }
         this.$vs.loading();
@@ -4345,7 +4392,7 @@ this.$vs.notify({
           if (this.requestModel.DURUM == "") {
             if (this.requestModel.TEZGAHKOD != "") {
               if (mpsBilgileri[0].ACIK_KAPALI == "K") {
-  this.$vs.notify({
+                this.$vs.notify({
                   title: this.$t("uts4.messages.errorTitle"),
                   text: this.$t("uts4.messages.cannotScanClosedWorkOrder"),
                   color: "danger",
@@ -4355,7 +4402,7 @@ this.$vs.notify({
                 var satirlar = this.dataSource.store()._array;
 
                 if (satirlar.length > 0) {
-    this.$vs.notify({
+                  this.$vs.notify({
                     title: this.$t("uts4.messages.warningTitle"),
                     text: this.$t("uts4.messages.cannotRunMultipleWorkOrders"),
                     color: "danger",
@@ -4372,7 +4419,7 @@ this.$vs.notify({
                 }
               }
             } else {
-   this.$vs.notify({
+              this.$vs.notify({
                 title: this.$t("uts4.messages.warningTitle"),
                 text: this.$t("uts4.messages.scanMachineFirst"),
                 color: "danger",
@@ -4380,7 +4427,7 @@ this.$vs.notify({
               });
             }
           } else {
-  this.$vs.notify({
+            this.$vs.notify({
               title: this.$t("uts4.messages.errorTitle"),
               text: this.$t("uts4.messages.cannotAddWorkOrderLater"),
               color: "danger",
@@ -4824,13 +4871,15 @@ this.$vs.notify({
       }
     },
     getForStatus(status) {
-    switch (status) {
+      switch (status) {
         case "OB":
           return (this.requestModel.STATU = this.$t("uts4.statuses.working"));
         case "VB":
           return (this.requestModel.STATU = this.$t("uts4.statuses.working"));
         case "VS":
-          return (this.requestModel.STATU = this.$t("uts4.statuses.shiftFinished")); // mor çerçeve Operator ve Vardiya alanı boş olacak...! Adam vardiyayı okutup tekrar vardiya başlatacak..
+          return (this.requestModel.STATU = this.$t(
+            "uts4.statuses.shiftFinished"
+          )); // mor çerçeve Operator ve Vardiya alanı boş olacak...! Adam vardiyayı okutup tekrar vardiya başlatacak..
 
         default:
           return (this.requestModel.STATU = ""); // Diğer durumlar için sınıf eklenmez

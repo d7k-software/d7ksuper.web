@@ -225,6 +225,7 @@
             <vs-select-item value="100X80" text="100X80" />
             <vs-select-item value="100X100" text="100X100" />
             <vs-select-item value="100X120" text="100X120" />
+            <vs-select-item value="170X100" text="170X100" />
           </vs-select>
         </div>
       </div>
@@ -339,6 +340,8 @@
             <vs-select-item value="100X70" text="100X70" />
             <vs-select-item value="100X80" text="100X80" />
             <vs-select-item value="100X100" text="100X100" />
+            <vs-select-item value="100X120" text="100X120" />
+            <vs-select-item value="170X100" text="170X100" />
           </vs-select>
         </div>
       </div>
