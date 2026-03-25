@@ -89,7 +89,7 @@
               caption="Toplam İhtiyaç"
               alignment="right"
               data-type="number"
-              :format="{ type: 'fixedPoint', precision: 6 }"
+              :format="{ type: 'fixedPoint', precision: 2 }"
             />
             <dx-column
               data-field="SERBEST_STOK_MIKTARI"
@@ -98,20 +98,7 @@
               data-type="number"
               :format="{ type: 'fixedPoint', precision: 0 }"
             />
-            <dx-column
-              data-field="REZERVE_STOK_MIKTARI"
-              caption="Rezerve Stok"
-              alignment="right"
-              data-type="number"
-              :format="{ type: 'fixedPoint', precision: 0 }"
-            />
-            <dx-column
-              data-field="IS_EMRI_MIKTARI"
-              caption="İş Emri Miktarı"
-              alignment="right"
-              data-type="number"
-              :format="{ type: 'fixedPoint', precision: 0 }"
-            />
+
             <dx-column
               data-field="SATINALMA_TALEBI_MIKTARI"
               caption="Satınalma Talebi"
@@ -126,6 +113,32 @@
               data-type="number"
               :format="{ type: 'fixedPoint', precision: 0 }"
             />
+            <dx-column
+              caption="Kalan İhtiyaç"
+              alignment="right"
+              data-type="number"
+              :calculate-cell-value="
+                (row) =>
+                  (row.TOPLAM_IHTIYAC || 0) -
+                  (row.SERBEST_STOK_MIKTARI || 0) -
+                  (row.SATINALMA_TALEBI_MIKTARI || 0) -
+                  (row.SATINALMA_SIPARISI_MIKTARI || 0)
+              "
+              :format="{ type: 'fixedPoint', precision: 2 }"
+              :cell-template="
+                (container, options) => {
+                  const val = options.value || 0;
+                  const color = val > 0 ? 'red' : 'green';
+
+                  container.innerHTML = `
+                   <span style='color:${color}; font-weight:600;'>
+                    ${val.toLocaleString('tr-TR', { minimumFractionDigits: 2 })}
+                  </span>
+                 `;
+                }
+              "
+            />
+
             <dx-column
               data-field="SF_SF_UNIT"
               caption="Birim"
@@ -731,19 +744,25 @@ export default {
           return;
         }
       }
-
-      const req = this.icTalepSatirlari.map((or) => ({
-        ACIKKAPALI: this.talepForm.acikkapali,
-        ID: 0,
-        KOD: or.KOD,
-        KOD_STOK00_AD: or.KOD_STOK00_AD,
-        SF_MIKTAR: or.SF_MIKTAR,
-        RTALEPEDILENTESTARIH: this.formatDate(this.talepForm.talepTarihi),
-        SATISSIPNO: or.SATISSIPNO,
-        SF_SF_UNIT: or.SF_SF_UNIT || "",
-        NOTE0: or.NOTE0 || "",
-        NONSTOK_AD: or.NONSTOK_AD || "",
-      }));
+      const filteredReq = this.icTalepSatirlari
+        .map((or) => ({
+          ACIKKAPALI: this.talepForm.acikkapali,
+          ID: 0,
+          KOD: or.KOD,
+          KOD_STOK00_AD: or.KOD_STOK00_AD,
+          SF_MIKTAR: or.SF_MIKTAR,
+          RTALEPEDILENTESTARIH: this.formatDate(this.talepForm.talepTarihi),
+          SATISSIPNO: or.SATISSIPNO,
+          SF_SF_UNIT: or.SF_SF_UNIT || "",
+          NOTE0: or.NOTE0 || "",
+          NONSTOK_AD: or.NONSTOK_AD || "",
+          KALAN_IHTIYAC:
+            (or.TOPLAM_IHTIYAC || 0) -
+            (or.SERBEST_STOK_MIKTARI || 0) -
+            (or.SATINALMA_TALEBI_MIKTARI || 0) -
+            (or.SATINALMA_SIPARISI_MIKTARI || 0),
+        }))
+        .filter((x) => (x.KALAN_IHTIYAC || 0) > 0);
 
       const jsonmodel = {
         EVRAKNO: this.STOK47E.EVRAKNO,
@@ -754,7 +773,7 @@ export default {
         GK_1: this.grupKodlar.GK_1,
         GK_2: this.grupKodlar.GK_2,
         GK_3: this.grupKodlar.GK_3,
-        data: req,
+        data: filteredReq,
       };
 
       const jsonconvert = JSON.stringify(jsonmodel);

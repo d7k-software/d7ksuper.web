@@ -4,13 +4,8 @@
       class="vx-row"
       style="display: flex; flex-wrap: wrap; align-items: stretch"
     >
-      <!-- SEPET -->
-      <div class="vx-col w-full lg:w-6/12" style="display: flex">
-        <vx-card
-          style="height: 90vh !important"
-          class="mb-base h-full w-full"
-          title="Sepet"
-        >
+      <div class="vx-col w-full lg:w-6/12">
+        <vx-card style="height: 90vh !important" class="mb-base h-full w-full">
           <div
             class="w-full h-full"
             style="display: grid; grid-template-rows: auto 1fr auto; gap: 16px"
@@ -19,7 +14,7 @@
             <div
               class="w-full flex items-center"
               :style="
-                activeInput === 'barcode'
+                activeInput === 'serino'
                   ? 'border-radius:12px; padding:6px; background:#f8fafc; box-shadow:0 0 0 2px rgba(115,103,240,0.08);'
                   : 'border-radius:12px; padding:6px;'
               "
@@ -34,16 +29,20 @@
                   background: #f4f4f5;
                 "
               >
-                <vs-icon icon-pack="feather" icon="icon-barcode" />
+                <vs-icon
+                  icon-pack="feather"
+                  icon="icon-hash"
+                  style="color: #111"
+                />
               </div>
 
               <vs-input
-                v-model="form.barcode"
+                v-model="form.serino"
                 placeholder="Barkod okutun veya yazın... (Enter)"
                 class="w-full"
                 autocomplete="nope"
-                @focus="setActiveInput('barcode')"
-                @click.native="setActiveInput('barcode')"
+                @focus="setActiveInput('serino')"
+                @click.native="setActiveInput('serino')"
                 @keyup.enter.native="keypadEnter"
               />
             </div>
@@ -255,16 +254,9 @@
         </vx-card>
       </div>
 
-      <!-- ÖDEME -->
-      <div class="vx-col w-full lg:w-2/12" style="display: flex">
-        <vx-card class="mb-base h-full w-full" title="Ödeme">
-          <vs-divider class="my-4" />
-
+      <div class="vx-col w-full lg:w-2/12">
+        <vx-card class="mb-base h-full w-full">
           <div class="vx-row w-full">
-            <div class="vx-col w-full">
-              <span class="text-xs text-grey">Ödeme Yöntemi</span>
-            </div>
-
             <div class="vx-col w-full mt-3">
               <div class="vx-row">
                 <div
@@ -317,7 +309,7 @@
             <div class="vx-col w-full">
               <span class="text-xs text-grey">
                 Tuş Takımı
-                <span v-if="activeInput === 'barcode'"> - Barkod Aktif</span>
+                <span v-if="activeInput === 'serino'"> - Barkod Aktif</span>
                 <span v-else> - {{ paymentMethodLabel }} Aktif</span>
               </span>
             </div>
@@ -425,7 +417,7 @@
                         type="border"
                         style="height: 54px; font-size: 20px; font-weight: 700"
                         @click="keypadPress(',')"
-                        :disabled="activeInput === 'barcode'"
+                        :disabled="activeInput === 'serino'"
                       >
                         ,
                       </vs-button>
@@ -567,9 +559,8 @@
         </vx-card>
       </div>
 
-      <!-- STOK -->
-      <div class="vx-col w-full lg:w-4/12" style="display: flex">
-        <vx-card class="mb-base h-full w-full" title="Stok">
+      <div class="vx-col w-full lg:w-4/12">
+        <vx-card class="mb-base h-full w-full">
           <div class="vx-row w-full">
             <div class="vx-col w-full">
               <vs-input
@@ -581,224 +572,96 @@
                 icon-no-border
               />
             </div>
-
-            <div class="vx-col w-full mt-4">
-              <div class="flex flex-wrap">
-                <vs-button
-                  size="small"
-                  type="border"
-                  color="primary"
-                  class="mr-2 mb-2"
-                >
-                  Tümü
-                </vs-button>
-                <vs-button
-                  size="small"
-                  type="border"
-                  color="success"
-                  class="mr-2 mb-2"
-                >
-                  Gıda
-                </vs-button>
-                <vs-button
-                  size="small"
-                  type="border"
-                  color="primary"
-                  class="mr-2 mb-2"
-                >
-                  Kıyafet
-                </vs-button>
-                <vs-button
-                  size="small"
-                  type="border"
-                  color="warning"
-                  class="mr-2 mb-2"
-                >
-                  İçecek
-                </vs-button>
-                <vs-button
-                  size="small"
-                  type="border"
-                  color="dark"
-                  class="mr-2 mb-2"
-                >
-                  Temizlik
-                </vs-button>
-              </div>
-            </div>
           </div>
 
           <vs-divider class="my-4" />
+
           <div class="vx-row w-full">
             <div
               class="vx-col w-full sm:w-1/3"
               v-for="p in filteredStockItems"
               :key="p.id"
+              style="padding: 0 6px"
             >
-              <vx-card
-                class="mb-base"
-                title=""
-                style="cursor: pointer; overflow: hidden"
-                @click.native="addStockItemToCart(p)"
-              >
+              <vx-card class="mb-3" @click.native="addStockItemToCart(p)">
+                <div class="vx-row" style="justify-content: space-between">
+                  <!-- Resim -->
+                  <div class="vx-col w-full lg:w-4/12">
+                    <img
+                      :src="
+                        p.image ||
+                        'https://via.placeholder.com/90x120?text=Resim'
+                      "
+                      :alt="p.name"
+                      style="width: 100%; height: 100%; object-fit: cover"
+                    />
+                  </div>
+
+                  <!-- Sağ alan -->
+                  <div class="vx-col w-full lg:w-8/12">
+                    <!-- Üst bilgi -->
+                    <div>
+                      <div
+                        style="
+                          font-size: 12px;
+                          color: #666;
+                          margin-top: 6px;
+                          max-lines: 1;
+                        "
+                      >
+                        {{ p.serino }}
+                      </div>
+                      <div
+                        style="
+                          color: #222;
+                          font-size: 15px;
+                          word-break: break-word;
+                          max-lines: 2;
+                        "
+                      >
+                        {{ p.name }}
+                      </div>
+                      <vs-divider class="my-4" />
+                    </div>
+
+                    <!-- Alt bilgi -->
+                    <div
+                      class="vx-row"
+                      style="justify-content: start; align-items: center"
+                    >
+                      <div class="vx-col">
+                        <div style="color: #666">Birim Fiyat</div>
+                        <div style="color: #f28c28; justify-content: start">
+                          {{ p.price }}
+                        </div>
+                      </div>
+
+                      <div class="vx-col">
+                        <div style="color: #666">Miktar</div>
+                        <div style="color: #28c76f; justify-content: flex-end">
+                          {{ p.stock > 0 ? p.stock : "0" }} {{ p.unit }}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
                 <div
+                  class="vx-row mt-2"
                   style="
-                    display: grid;
-                    grid-template-rows: auto 48px;
-                    min-height: 200px;
-                    margin: -1.5rem;
+                    background-color: #0277bd;
+                    padding: 7px;
+                    align-items: center;
+                    justify-content: end;
                   "
                 >
-                  <!-- Üst içerik -->
-                  <div style="padding: 18px">
-                    <div
-                      style="
-                        display: grid;
-                        grid-template-columns: 90px 1fr;
-                        gap: 16px;
-                        min-height: 120px;
-                      "
-                    >
-                      <!-- Resim -->
-                      <div
-                        style="
-                          width: 90px;
-                          height: 120px;
-                          border: 2px solid #111;
-                          display: flex;
-                          align-items: center;
-                          justify-content: center;
-                          overflow: hidden;
-                          background: #fff;
-                        "
-                      >
-                        <img
-                          :src="
-                            p.image ||
-                            'https://via.placeholder.com/90x120?text=Resim'
-                          "
-                          :alt="p.name"
-                          style="width: 100%; height: 100%; object-fit: cover"
-                        />
-                      </div>
-
-                      <!-- Sağ alan -->
-                      <div
-                        style="
-                          display: grid;
-                          grid-template-rows: 1fr auto;
-                          min-width: 0;
-                          height: 120px;
-                        "
-                      >
-                        <!-- Üst bilgi -->
-                        <div>
-                          <div
-                            style="
-                              font-size: 16px;
-                              font-weight: 700;
-                              line-height: 20px;
-                              color: #222;
-                              word-break: break-word;
-                            "
-                          >
-                            {{ p.name }}
-                          </div>
-
-                          <div
-                            style="
-                              font-size: 13px;
-                              color: #666;
-                              margin-top: 6px;
-                            "
-                          >
-                            {{ p.barcode }}
-                          </div>
-                        </div>
-
-                        <!-- Alt bilgi -->
-                        <div
-                          style="
-                            display: flex;
-                            align-items: flex-end;
-                            justify-content: space-between;
-                            gap: 12px;
-                          "
-                        >
-                          <div>
-                            <div
-                              style="
-                                font-size: 12px;
-                                color: #666;
-                                margin-bottom: 4px;
-                              "
-                            >
-                              Birim Fiyat
-                            </div>
-                            <div
-                              style="
-                                font-size: 15px;
-                                font-weight: 700;
-                                color: #f28c28;
-                              "
-                            >
-                              {{ p.price }}
-                            </div>
-                          </div>
-
-                          <div style="text-align: right">
-                            <div
-                              style="
-                                font-size: 12px;
-                                color: #666;
-                                margin-bottom: 4px;
-                              "
-                            >
-                              Miktar
-                            </div>
-                            <div
-                              style="
-                                font-size: 14px;
-                                font-weight: 700;
-                                color: #28c76f;
-                              "
-                            >
-                              {{ p.stock > 0 ? p.stock : "0" }}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <!-- Alt mor şerit -->
-                  <div
-                    style="
-                      background: #5b5ce2;
-                      display: flex;
-                      align-items: center;
-                      justify-content: flex-end;
-                      padding: 0 18px;
-                    "
-                  >
-                    <div
-                      style="
-                        display: flex;
-                        align-items: center;
-                        gap: 8px;
-                        color: white;
-                        font-size: 14px;
-                        font-weight: 700;
-                      "
-                    >
-                      <vs-icon
-                        icon-pack="feather"
-                        icon="icon-shopping-cart"
-                        style="color: white; font-size: 14px"
-                      />
-                      <span style="color: white">Sepete Ekle</span>
-                    </div>
-                  </div>
+                  <vs-icon
+                    class="mr-2"
+                    icon-pack="feather"
+                    icon="icon-shopping-cart"
+                    style="color: white; font-size: 14px"
+                  />
+                  <span style="color: white">Sepete Ekle</span>
                 </div>
               </vx-card>
             </div>
@@ -819,9 +682,9 @@ export default {
   },
   data() {
     return {
-      activeInput: "barcode",
+      activeInput: "serino",
       form: {
-        barcode: "",
+        serino: "",
         discountTl: "",
       },
       paymentOptions: [
@@ -882,47 +745,44 @@ export default {
         kdv: "₺189,90",
         netTotal: "₺1.238,40",
       },
-      payment: {
-        method: "card",
-        cashValue: "",
-        cardValue: "",
-        mixedValue: "",
-        transferValue: "",
-      },
       stock: {
         search: "",
         items: [
           {
             id: 1,
             name: "Levi's 501 Jean",
-            barcode: "8682030183123",
+            serino: "8682030183123",
             price: "₺899,00",
             stock: 12,
             image: "https://via.placeholder.com/60x60?text=LJ",
+            unit: "Ad",
           },
           {
             id: 2,
             name: "Danone Aktivia 500g",
-            barcode: "8690632091892",
+            serino: "8690632091892",
             price: "₺45,50",
             stock: 48,
             image: "https://via.placeholder.com/60x60?text=DA",
+            unit: "Ad",
           },
           {
             id: 3,
             name: "Nike Air T-Shirt",
-            barcode: "1234500000001",
+            serino: "1234500000001",
             price: "₺599,00",
             stock: 8,
             image: "https://via.placeholder.com/60x60?text=NK",
+            unit: "Ad",
           },
           {
             id: 4,
             name: "Ülker Çikolata 80g",
-            barcode: "8690504012381",
+            serino: "8690504012381",
             price: "₺29,50",
             stock: 0,
             image: "https://via.placeholder.com/60x60?text=UL",
+            unit: "Ad",
           },
         ],
       },
@@ -952,8 +812,8 @@ export default {
 
       return this.stock.items.filter((x) => {
         const name = (x.name || "").toLowerCase();
-        const barcode = (x.barcode || "").toLowerCase();
-        return name.includes(text) || barcode.includes(text);
+        const serino = (x.serino || "").toLowerCase();
+        return name.includes(text) || serino.includes(text);
       });
     },
   },
@@ -982,8 +842,8 @@ export default {
     },
 
     keypadPress(val) {
-      if (this.activeInput === "barcode") {
-        this.form.barcode = (this.form.barcode || "") + val;
+      if (this.activeInput === "serino") {
+        this.form.serino = (this.form.serino || "") + val;
         return;
       }
 
@@ -1004,8 +864,8 @@ export default {
     },
 
     keypadBackspace() {
-      if (this.activeInput === "barcode") {
-        this.form.barcode = (this.form.barcode || "").slice(0, -1);
+      if (this.activeInput === "serino") {
+        this.form.serino = (this.form.serino || "").slice(0, -1);
         return;
       }
 
@@ -1017,8 +877,8 @@ export default {
     },
 
     keypadClear() {
-      if (this.activeInput === "barcode") {
-        this.form.barcode = "";
+      if (this.activeInput === "serino") {
+        this.form.serino = "";
         return;
       }
 
@@ -1028,8 +888,8 @@ export default {
     },
 
     keypadEnter() {
-      if (this.activeInput === "barcode") {
-        this.barcodeAddProduct();
+      if (this.activeInput === "serino") {
+        this.serinoAddProduct();
         return;
       }
 
@@ -1041,25 +901,25 @@ export default {
       }
     },
 
-    barcodeAddProduct() {
-      const barcode = (this.form.barcode || "").trim();
-      if (!barcode) return;
+    serinoAddProduct() {
+      const serino = (this.form.serino || "").trim();
+      if (!serino) return;
 
-      const stockItem = this.stock.items.find((x) => x.barcode === barcode);
+      const stockItem = this.stock.items.find((x) => x.serino === serino);
 
       if (!stockItem) {
         alert("Barkoda ait ürün bulunamadı.");
         return;
       }
 
-      const existing = this.cartItems.find((x) => x.code === barcode);
+      const existing = this.cartItems.find((x) => x.code === serino);
 
       if (existing) {
         existing.qty = Number(existing.qty || 0) + 1;
       } else {
         this.cartItems.push({
           no: this.cartItems.length + 1,
-          code: stockItem.barcode,
+          code: stockItem.serino,
           serial: "-",
           name: stockItem.name,
           tag: "",
@@ -1071,7 +931,7 @@ export default {
         });
       }
 
-      this.form.barcode = "";
+      this.form.serino = "";
     },
 
     addStockItemToCart(stockItem) {
@@ -1080,14 +940,14 @@ export default {
         return;
       }
 
-      const existing = this.cartItems.find((x) => x.code === stockItem.barcode);
+      const existing = this.cartItems.find((x) => x.code === stockItem.serino);
 
       if (existing) {
         existing.qty = Number(existing.qty || 0) + 1;
       } else {
         this.cartItems.push({
           no: this.cartItems.length + 1,
-          code: stockItem.barcode,
+          code: stockItem.serino,
           serial: "-",
           name: stockItem.name,
           tag: "",
