@@ -10,11 +10,10 @@
             class="w-full h-full"
             style="display: grid; grid-template-rows: auto 1fr auto; gap: 16px"
           >
-            <!-- Barkod alanı -->
             <div
               class="w-full flex items-center"
               :style="
-                activeInput === 'serino'
+                activeInput === 'barcode'
                   ? 'border-radius:12px; padding:6px; background:#f8fafc; box-shadow:0 0 0 2px rgba(115,103,240,0.08);'
                   : 'border-radius:12px; padding:6px;'
               "
@@ -37,86 +36,63 @@
               </div>
 
               <vs-input
-                v-model="form.serino"
+                v-model="barcodeText"
                 placeholder="Barkod okutun veya yazın... (Enter)"
                 class="w-full"
                 autocomplete="nope"
-                @focus="setActiveInput('serino')"
-                @click.native="setActiveInput('serino')"
+                @focus="aktifInputDegistir('barcode')"
+                @click.native="aktifInputDegistir('barcode')"
                 @keyup.enter.native="keypadEnter"
               />
             </div>
 
-            <!-- Sepet -->
             <div style="overflow: auto">
-              <vs-table :data="cartItems">
+              <vs-table :data="selectedStokList">
                 <template slot="thead">
                   <vs-th style="text-align: left">#</vs-th>
                   <vs-th style="text-align: left">Ürün</vs-th>
-                  <vs-th style="text-align: left">Seri No</vs-th>
                   <vs-th style="text-align: left">Miktar</vs-th>
                   <vs-th style="text-align: left">Birim Fiyat</vs-th>
                   <vs-th style="text-align: left">Stok</vs-th>
                   <vs-th style="text-align: left">Toplam</vs-th>
-                  <vs-th style="text-align: left"></vs-th>
+                  <vs-th style="text-align: left; width: 100px">İşlemler</vs-th>
                 </template>
 
                 <template slot-scope="{ data }">
                   <vs-tr :key="indextr" v-for="(tr, indextr) in data">
                     <vs-td
-                      :data="data[indextr].no"
+                      :data="data[indextr].ID"
                       style="text-align: left; vertical-align: middle"
                     >
-                      {{ data[indextr].no }}
+                      {{ data[indextr].ID }}
                     </vs-td>
 
                     <vs-td
-                      :data="data[indextr].name"
+                      :data="data[indextr].AD"
                       style="text-align: left; vertical-align: middle"
                     >
                       <div class="flex items-center">
                         <vs-avatar
-                          :src="data[indextr].image"
+                          :src="data[indextr].IMAGEURL"
                           size="32px"
                           class="mr-3"
                         />
                         <div class="flex flex-col">
-                          <span class="font-semibold">
-                            {{ data[indextr].name }}
+                          <span>
+                            {{ data[indextr].KOD }}
                           </span>
-                          <span class="text-xs text-grey">
-                            {{ data[indextr].code }}
+                          <span class="font-bold">
+                            {{ data[indextr].AD }}
                           </span>
                         </div>
                       </div>
                     </vs-td>
 
-                    <vs-td
-                      :data="data[indextr].serial"
-                      style="text-align: left; vertical-align: middle"
-                    >
-                      <span class="text-xs">{{ data[indextr].serial }}</span>
-                    </vs-td>
-
-                    <vs-td
-                      :data="data[indextr].qty"
-                      style="text-align: left; vertical-align: middle"
-                    >
-                      <div
-                        class="flex items-center"
-                        style="
-                          display: inline-flex;
-                          align-items: center;
-                          background: #f8fafc;
-                          border: 1px solid #e2e8f0;
-                          border-radius: 12px;
-                          padding: 4px;
-                          gap: 4px;
-                        "
-                      >
+                    <vs-td :data="data[indextr].YENIMIKTAR">
+                      <div class="flex items-center">
                         <vs-button
-                          color="dark"
-                          type="flat"
+                          color="danger"
+                          type="filled"
                           size="small"
                           icon-pack="feather"
                           icon="icon-minus"
@@ -126,9 +102,8 @@
                             height: 30px;
                             padding: 0;
                             border-radius: 9px;
-                            background: white;
                           "
-                          @click="decreaseQty(indextr)"
+                          @click="miktarAzalt(indextr)"
                         />
 
                         <div
@@ -139,12 +114,11 @@
                             font-size: 13px;
                           "
                         >
-                          {{ data[indextr].qty }}
+                          {{ data[indextr].YENIMIKTAR }}
                         </div>
-
                         <vs-button
                           color="primary"
-                          type="flat"
+                          type="filled"
                           size="small"
                           icon-pack="feather"
                           icon="icon-plus"
@@ -154,9 +128,8 @@
                             height: 30px;
                             padding: 0;
                             border-radius: 9px;
-                            background: white;
                           "
-                          @click="increaseQty(indextr)"
+                          @click="miktarArtir(indextr)"
                         />
                       </div>
                     </vs-td>
@@ -165,14 +138,16 @@
                       :data="data[indextr].price"
                       style="text-align: left; vertical-align: middle"
                     >
-                      {{ data[indextr].price }}
+                      {{ data[indextr].SATISFIYAT }}
+                      {{ data[indextr].SATISPARABIRIMI }}
                     </vs-td>
 
                     <vs-td
                       :data="data[indextr].stockQty"
                       style="text-align: left; vertical-align: middle"
                     >
-                      {{ data[indextr].stockQty }}
+                      {{ data[indextr].STOKMIKTAR }}
+                      {{ data[indextr].BIRIM }}
                     </vs-td>
 
                     <vs-td
@@ -181,21 +156,16 @@
                     >
                       <div class="flex flex-col">
                         <span class="font-semibold">
-                          {{ data[indextr].total }}
-                        </span>
-                        <span
-                          v-if="data[indextr].oldTotal"
-                          class="text-xs text-grey line-through"
-                        >
-                          {{ data[indextr].oldTotal }}
+                          {{ data[indextr].TOPLAMTUTAR }}
+                          {{ data[indextr].SATISPARABIRIMI }}
                         </span>
                       </div>
                     </vs-td>
 
-                    <vs-td style="text-align: left; vertical-align: middle">
+                    <vs-td>
                       <vs-button
                         color="danger"
-                        type="flat"
+                        type="filled"
                         size="small"
                         icon-pack="feather"
                         icon="icon-trash"
@@ -206,7 +176,7 @@
                           padding: 0;
                           border-radius: 9px;
                         "
-                        @click="removeCartItem(indextr)"
+                        @click="satirSil(indextr)"
                       />
                     </vs-td>
                   </vs-tr>
@@ -214,7 +184,6 @@
               </vs-table>
             </div>
 
-            <!-- Toplam -->
             <div
               style="
                 border-top: 1px solid #ececec;
@@ -226,19 +195,23 @@
             >
               <div class="flex justify-between mb-2">
                 <span class="text-grey">Ara Toplam</span>
-                <span class="font-semibold">{{ totals.subTotal }}</span>
+                <span class="font-semibold">
+                  {{ Number(araToplamTutar).toFixed(2) }} {{ paraBirmi }}
+                </span>
               </div>
 
               <div class="flex justify-between mb-2">
                 <span class="text-grey">İndirim</span>
                 <span class="font-semibold text-warning">
-                  {{ totals.discount }}
+                  {{ Number(indirimTutar).toFixed(2) }} {{ paraBirmi }}
                 </span>
               </div>
 
               <div class="flex justify-between mb-2">
-                <span class="text-grey">KDV</span>
-                <span class="font-semibold">{{ totals.kdv }}</span>
+                <span class="text-grey">KDV (%8)</span>
+                <span class="font-semibold">
+                  {{ Number(kdvTutar).toFixed(2) }} {{ paraBirmi }}
+                </span>
               </div>
 
               <vs-divider />
@@ -246,7 +219,7 @@
               <div class="flex justify-between">
                 <span class="font-semibold">GENEL TOPLAM</span>
                 <span class="font-semibold text-primary">
-                  {{ totals.netTotal }}
+                  {{ Number(genelToplamTutar).toFixed(2) }} {{ paraBirmi }}
                 </span>
               </div>
             </div>
@@ -269,7 +242,7 @@
                     class="w-full"
                     :color="item.color"
                     :type="payment.method === item.key ? 'filled' : 'border'"
-                    @click="selectPaymentMethod(item.key)"
+                    @click="odemeYontemiSec(item.key)"
                   >
                     {{ item.label }}
                   </vs-button>
@@ -282,8 +255,6 @@
 
           <div class="vx-row w-full">
             <div class="vx-col w-full">
-              <span class="text-xs text-grey">Girilen Tutar</span>
-
               <div
                 :style="
                   activeInput === 'payment'
@@ -293,27 +264,46 @@
               >
                 <vs-input
                   :value="currentPaymentValue"
-                  :placeholder="paymentMethodLabel + ' tutarı girin'"
                   class="w-full"
-                  @focus="setActiveInput('payment')"
-                  @click.native="setActiveInput('payment')"
-                  @input="onPaymentInput"
+                  @focus="aktifInputDegistir('payment')"
+                  @click.native="aktifInputDegistir('payment')"
+                  @input="odemeInputTextChange"
                 />
               </div>
+            </div>
+          </div>
+          <div v-if="payment.method === 'mixed'" class="mt-2 flex gap-2">
+            <vs-button color="success" @click="odemeEkle('Nakit')">
+              Nakit
+            </vs-button>
+            <vs-button color="primary" @click="odemeEkle('Kart')">
+              Kart
+            </vs-button>
+          </div>
+          <vs-divider class="my-4" />
+
+          <div
+            class="payment-history mt-3"
+            style="max-height: 120px; overflow-y: auto"
+          >
+            <div
+              v-for="(p, index) in paymentHistory"
+              :key="index"
+              class="flex justify-between mb-1"
+            >
+              <span>{{ p.method.toUpperCase() }}</span>
+              <span>{{ p.amount.toFixed(2) }} {{ paraBirmi }}</span>
+            </div>
+
+            <div class="flex justify-between font-semibold mt-2">
+              <span>Kalan</span>
+              <span>{{ kalanOdemeTutar.toFixed(2) }} {{ paraBirmi }}</span>
             </div>
           </div>
 
           <vs-divider class="my-4" />
 
           <div class="vx-row w-full">
-            <div class="vx-col w-full">
-              <span class="text-xs text-grey">
-                Tuş Takımı
-                <span v-if="activeInput === 'serino'"> - Barkod Aktif</span>
-                <span v-else> - {{ paymentMethodLabel }} Aktif</span>
-              </span>
-            </div>
-
             <div class="vx-col w-full mt-3">
               <div class="vx-row">
                 <div class="vx-col w-8/12">
@@ -321,9 +311,9 @@
                     <div class="vx-col w-4/12 mb-2">
                       <vs-button
                         class="w-full"
-                        type="border"
+                        type="filled"
                         style="height: 54px; font-size: 18px; font-weight: 600"
-                        @click="keypadPress('1')"
+                        @click="keypadButtonPress('1')"
                       >
                         1
                       </vs-button>
@@ -331,9 +321,9 @@
                     <div class="vx-col w-4/12 mb-2">
                       <vs-button
                         class="w-full"
-                        type="border"
+                        type="filled"
                         style="height: 54px; font-size: 18px; font-weight: 600"
-                        @click="keypadPress('2')"
+                        @click="keypadButtonPress('2')"
                       >
                         2
                       </vs-button>
@@ -341,9 +331,9 @@
                     <div class="vx-col w-4/12 mb-2">
                       <vs-button
                         class="w-full"
-                        type="border"
+                        type="filled"
                         style="height: 54px; font-size: 18px; font-weight: 600"
-                        @click="keypadPress('3')"
+                        @click="keypadButtonPress('3')"
                       >
                         3
                       </vs-button>
@@ -352,9 +342,9 @@
                     <div class="vx-col w-4/12 mb-2">
                       <vs-button
                         class="w-full"
-                        type="border"
+                        type="filled"
                         style="height: 54px; font-size: 18px; font-weight: 600"
-                        @click="keypadPress('4')"
+                        @click="keypadButtonPress('4')"
                       >
                         4
                       </vs-button>
@@ -362,9 +352,9 @@
                     <div class="vx-col w-4/12 mb-2">
                       <vs-button
                         class="w-full"
-                        type="border"
+                        type="filled"
                         style="height: 54px; font-size: 18px; font-weight: 600"
-                        @click="keypadPress('5')"
+                        @click="keypadButtonPress('5')"
                       >
                         5
                       </vs-button>
@@ -372,9 +362,9 @@
                     <div class="vx-col w-4/12 mb-2">
                       <vs-button
                         class="w-full"
-                        type="border"
+                        type="filled"
                         style="height: 54px; font-size: 18px; font-weight: 600"
-                        @click="keypadPress('6')"
+                        @click="keypadButtonPress('6')"
                       >
                         6
                       </vs-button>
@@ -383,9 +373,9 @@
                     <div class="vx-col w-4/12 mb-2">
                       <vs-button
                         class="w-full"
-                        type="border"
+                        type="filled"
                         style="height: 54px; font-size: 18px; font-weight: 600"
-                        @click="keypadPress('7')"
+                        @click="keypadButtonPress('7')"
                       >
                         7
                       </vs-button>
@@ -393,9 +383,9 @@
                     <div class="vx-col w-4/12 mb-2">
                       <vs-button
                         class="w-full"
-                        type="border"
+                        type="filled"
                         style="height: 54px; font-size: 18px; font-weight: 600"
-                        @click="keypadPress('8')"
+                        @click="keypadButtonPress('8')"
                       >
                         8
                       </vs-button>
@@ -403,9 +393,9 @@
                     <div class="vx-col w-4/12 mb-2">
                       <vs-button
                         class="w-full"
-                        type="border"
+                        type="filled"
                         style="height: 54px; font-size: 18px; font-weight: 600"
-                        @click="keypadPress('9')"
+                        @click="keypadButtonPress('9')"
                       >
                         9
                       </vs-button>
@@ -414,10 +404,10 @@
                     <div class="vx-col w-4/12 mb-2">
                       <vs-button
                         class="w-full"
-                        type="border"
+                        type="filled"
                         style="height: 54px; font-size: 20px; font-weight: 700"
-                        @click="keypadPress(',')"
-                        :disabled="activeInput === 'serino'"
+                        @click="keypadButtonPress(',')"
+                        :disabled="activeInput === 'barcode'"
                       >
                         ,
                       </vs-button>
@@ -426,22 +416,12 @@
                     <div class="vx-col w-4/12 mb-2">
                       <vs-button
                         class="w-full"
-                        type="border"
+                        type="filled"
                         style="height: 54px; font-size: 20px; font-weight: 700"
-                        @click="keypadPress('0')"
+                        @click="keypadButtonPress('0')"
                       >
                         0
                       </vs-button>
-                    </div>
-
-                    <div class="vx-col w-4/12 mb-2">
-                      <div
-                        style="
-                          height: 54px;
-                          border: 1px dashed transparent;
-                          border-radius: 10px;
-                        "
-                      ></div>
                     </div>
                   </div>
                 </div>
@@ -456,27 +436,27 @@
                   >
                     <vs-button
                       class="w-full"
-                      color="dark"
+                      color="danger"
                       type="filled"
                       style="height: 54px; font-weight: 600"
-                      @click="keypadBackspace()"
+                      @click="keypadTemizle()"
                     >
                       Sil
                     </vs-button>
 
                     <vs-button
                       class="w-full"
-                      color="dark"
+                      color="danger"
                       type="filled"
                       style="height: 54px; font-weight: 600"
-                      @click="keypadClear()"
+                      @click="keypadSil()"
                     >
                       C
                     </vs-button>
 
                     <vs-button
                       class="w-full"
-                      color="dark"
+                      color="success"
                       type="filled"
                       style="height: 116px; font-weight: 700; font-size: 16px"
                       @click="keypadEnter()"
@@ -491,71 +471,47 @@
 
           <vs-divider class="my-4" />
 
-          <div class="vx-row w-full">
-            <div class="vx-col w-full">
-              <vs-button
-                color="success"
-                type="filled"
-                class="w-full"
-                icon-pack="feather"
-                icon="icon-check"
-              >
-                Ödemeyi Tamamla
-              </vs-button>
-            </div>
-          </div>
+          <vs-button
+            color="success"
+            type="filled"
+            class="w-full"
+            icon-pack="feather"
+            icon="icon-check"
+            @click="odemeyiTamamla()"
+          >
+            Ödemeyi Tamamla
+          </vs-button>
+          <vs-button
+            color="danger"
+            type="filled"
+            class="w-full mt-3"
+            icon-pack="feather"
+            icon="icon-x"
+            @click="odemeIptal()"
+          >
+            İptal
+          </vs-button>
+          <vs-button
+            color="warning"
+            type="filled"
+            class="w-full mt-3"
+            icon-pack="feather"
+            icon="icon-refresh-ccw"
+            @click="odemeIade()"
+          >
+            İade Al
+          </vs-button>
 
-          <div class="vx-row w-full mt-3">
-            <div class="vx-col w-1/2">
-              <vs-button
-                color="warning"
-                type="filled"
-                class="w-full"
-                icon-pack="feather"
-                icon="icon-refresh-ccw"
-              >
-                İade Al
-              </vs-button>
-            </div>
-
-            <div class="vx-col w-1/2">
-              <vs-button
-                color="primary"
-                type="filled"
-                class="w-full"
-                icon-pack="feather"
-                icon="icon-printer"
-              >
-                Fiş Yazdır
-              </vs-button>
-            </div>
-          </div>
-
-          <div class="vx-row w-full mt-3">
-            <div class="vx-col w-1/2">
-              <vs-button
-                color="dark"
-                type="filled"
-                class="w-full"
-                icon-pack="feather"
-                icon="icon-pause"
-              >
-                Beklet
-              </vs-button>
-            </div>
-
-            <div class="vx-col w-1/2">
-              <vs-button
-                color="danger"
-                type="filled"
-                class="w-full"
-                icon-pack="feather"
-                icon="icon-x"
-              >
-                İptal
-              </vs-button>
-            </div>
-          </div>
+          <vs-button
+            color="primary"
+            type="filled"
+            class="w-full mt-3"
+            icon-pack="feather"
+            icon="icon-printer"
+            @click="odemeFisYazdir()"
+          >
+            Fiş Yazdır
+          </vs-button>
         </vx-card>
       </div>
 
@@ -564,7 +520,7 @@
           <div class="vx-row w-full">
             <div class="vx-col w-full">
               <vs-input
-                v-model="stock.search"
+                v-model="stokSearchText"
                 placeholder="Ürün ara..."
                 class="w-full"
                 icon-pack="feather"
@@ -579,21 +535,26 @@
           <div class="vx-row w-full">
             <div
               class="vx-col w-full sm:w-1/3"
-              v-for="p in filteredStockItems"
-              :key="p.id"
+              v-for="p in filteredStokList"
+              :key="p.KOD"
               style="padding: 0 6px"
             >
-              <vx-card class="mb-3" @click.native="addStockItemToCart(p)">
+              <vx-card
+                class="mb-3 card-click"
+                @click.native="sepeteUrunEkle(p)"
+              >
                 <div class="vx-row" style="justify-content: space-between">
                   <!-- Resim -->
                   <div class="vx-col w-full lg:w-4/12">
                     <img
-                      :src="
-                        p.image ||
-                        'https://via.placeholder.com/90x120?text=Resim'
-                      "
+                      :src="p.IMAGEURL"
                       :alt="p.name"
-                      style="width: 100%; height: 100%; object-fit: cover"
+                      @error="
+                        (e) =>
+                          (e.target.src =
+                            'https://link.d7ksuper.com/linkal/noimage.png')
+                      "
+                      style="width: 100%; height: 100%; object-fit: contain"
                     />
                   </div>
 
@@ -609,7 +570,7 @@
                           max-lines: 1;
                         "
                       >
-                        {{ p.serino }}
+                        {{ p.KOD }}
                       </div>
                       <div
                         style="
@@ -619,7 +580,7 @@
                           max-lines: 2;
                         "
                       >
-                        {{ p.name }}
+                        {{ p.AD }}
                       </div>
                       <vs-divider class="my-4" />
                     </div>
@@ -632,14 +593,15 @@
                       <div class="vx-col">
                         <div style="color: #666">Birim Fiyat</div>
                         <div style="color: #f28c28; justify-content: start">
-                          {{ p.price }}
+                          {{ p.SATISFIYAT }} {{ p.SATISPARABIRIMI }}
                         </div>
                       </div>
 
                       <div class="vx-col">
                         <div style="color: #666">Miktar</div>
                         <div style="color: #28c76f; justify-content: flex-end">
-                          {{ p.stock > 0 ? p.stock : "0" }} {{ p.unit }}
+                          {{ p.STOKMIKTAR > 0 ? p.STOKMIKTAR : "0" }}
+                          {{ p.BIRIM }}
                         </div>
                       </div>
                     </div>
@@ -682,11 +644,15 @@ export default {
   },
   data() {
     return {
-      activeInput: "serino",
-      form: {
-        serino: "",
-        discountTl: "",
-      },
+      activeInput: "barcode",
+      barcodeText: "",
+      stokSearchText: "",
+      araToplamTutar: 0,
+      kdvTutar: 0,
+      indirimTutar: 0,
+      genelToplamTutar: 0,
+      paraBirmi: "₺",
+
       paymentOptions: [
         { key: "cash", label: "Nakit", color: "success" },
         { key: "card", label: "Kart", color: "primary" },
@@ -700,93 +666,14 @@ export default {
         mixedValue: "",
         transferValue: "",
       },
-      cartItems: [
-        {
-          no: 1,
-          code: "8682030183123",
-          serial: "SR-0001-001",
-          name: "Levi's 501 Jean",
-          tag: "KIYAFET",
-          qty: 1,
-          price: "₺899,00",
-          stockQty: "12",
-          total: "₺899,00",
-          image: "https://via.placeholder.com/40x40?text=LJ",
-        },
-        {
-          no: 2,
-          code: "8690632091892",
-          serial: "SR-0002-001",
-          name: "Danone Aktivia 500g",
-          tag: "GIDA",
-          qty: 2,
-          price: "₺45,50",
-          stockQty: "48",
-          total: "₺91,00",
-          image: "https://via.placeholder.com/40x40?text=DA",
-        },
-        {
-          no: 3,
-          code: "8690637000012",
-          serial: "SR-0003-001",
-          name: "Lipton Çay 100'lü",
-          tag: "GIDA",
-          qty: 1,
-          price: "₺65,00",
-          stockQty: "20",
-          total: "₺58,50",
-          oldTotal: "₺65,00",
-          image: "https://via.placeholder.com/40x40?text=LC",
-        },
-      ],
-      totals: {
-        subTotal: "₺1.055,00",
-        discount: "-₺6,50",
-        kdv: "₺189,90",
-        netTotal: "₺1.238,40",
-      },
-      stock: {
-        search: "",
-        items: [
-          {
-            id: 1,
-            name: "Levi's 501 Jean",
-            serino: "8682030183123",
-            price: "₺899,00",
-            stock: 12,
-            image: "https://via.placeholder.com/60x60?text=LJ",
-            unit: "Ad",
-          },
-          {
-            id: 2,
-            name: "Danone Aktivia 500g",
-            serino: "8690632091892",
-            price: "₺45,50",
-            stock: 48,
-            image: "https://via.placeholder.com/60x60?text=DA",
-            unit: "Ad",
-          },
-          {
-            id: 3,
-            name: "Nike Air T-Shirt",
-            serino: "1234500000001",
-            price: "₺599,00",
-            stock: 8,
-            image: "https://via.placeholder.com/60x60?text=NK",
-            unit: "Ad",
-          },
-          {
-            id: 4,
-            name: "Ülker Çikolata 80g",
-            serino: "8690504012381",
-            price: "₺29,50",
-            stock: 0,
-            image: "https://via.placeholder.com/60x60?text=UL",
-            unit: "Ad",
-          },
-        ],
-      },
+
+      stokList: [],
+      selectedStokList: [],
+      paymentHistory: [],
     };
+  },
+  created() {
+    this.stoklariGetir();
   },
   computed: {
     currentPaymentKey() {
@@ -799,34 +686,33 @@ export default {
     currentPaymentValue() {
       return this.payment[this.currentPaymentKey] || "";
     },
-    paymentMethodLabel() {
-      if (this.payment.method === "cash") return "Nakit";
-      if (this.payment.method === "card") return "Kart";
-      if (this.payment.method === "mixed") return "Nakit + Kart";
-      if (this.payment.method === "transfer") return "Havale/EFT";
-      return "Ödeme";
-    },
-    filteredStockItems() {
-      const text = (this.stock.search || "").toLowerCase().trim();
-      if (!text) return this.stock.items;
+    filteredStokList() {
+      const text = (this.stokSearchText || "").toLowerCase().trim();
 
-      return this.stock.items.filter((x) => {
-        const name = (x.name || "").toLowerCase();
-        const serino = (x.serino || "").toLowerCase();
-        return name.includes(text) || serino.includes(text);
+      if (!text) return this.stokList;
+
+      return this.stokList.filter((x) => {
+        const ad = (x.AD || "").toLowerCase();
+        const serino = (x.SERINO || "").toLowerCase();
+        const kod = (x.KOD || "").toLowerCase();
+
+        return ad.includes(text) || serino.includes(text) || kod.includes(text);
       });
+    },
+    kalanOdemeTutar() {
+      const paid = this.paymentHistory.reduce((sum, p) => sum + p.amount, 0);
+      return Math.max(this.genelToplamTutar - paid, 0);
     },
   },
   methods: {
-    setActiveInput(value) {
+    aktifInputDegistir(value) {
       this.activeInput = value;
     },
-    selectPaymentMethod(method) {
+    odemeYontemiSec(method) {
       this.payment.method = method;
-      this.setActiveInput("payment");
+      this.aktifInputDegistir("payment");
     },
-
-    onPaymentInput(val) {
+    odemeInputTextChange(val) {
       let value = val == null ? "" : String(val);
       value = value.replace(/[^0-9,]/g, "");
 
@@ -840,10 +726,9 @@ export default {
 
       this.payment[this.currentPaymentKey] = value;
     },
-
-    keypadPress(val) {
-      if (this.activeInput === "serino") {
-        this.form.serino = (this.form.serino || "") + val;
+    keypadButtonPress(val) {
+      if (this.activeInput === "barcode") {
+        this.barcodeText = (this.barcodeText || "") + val;
         return;
       }
 
@@ -863,9 +748,19 @@ export default {
       }
     },
 
-    keypadBackspace() {
-      if (this.activeInput === "serino") {
-        this.form.serino = (this.form.serino || "").slice(0, -1);
+    keypadTemizle() {
+      if (this.activeInput === "barcode") {
+        this.barcodeText = "";
+        return;
+      }
+
+      if (this.activeInput === "payment") {
+        this.payment[this.currentPaymentKey] = "";
+      }
+    },
+    keypadSil() {
+      if (this.activeInput === "barcode") {
+        this.barcodeText = (this.barcodeText || "").slice(0, -1);
         return;
       }
 
@@ -875,121 +770,196 @@ export default {
         ).slice(0, -1);
       }
     },
-
-    keypadClear() {
-      if (this.activeInput === "serino") {
-        this.form.serino = "";
-        return;
-      }
-
-      if (this.activeInput === "payment") {
-        this.payment[this.currentPaymentKey] = "";
-      }
-    },
-
     keypadEnter() {
-      if (this.activeInput === "serino") {
-        this.serinoAddProduct();
+      if (this.activeInput === "barcode") {
         return;
       }
 
       if (this.activeInput === "payment") {
-        console.log(
-          "Ödeme tutarı onaylandı:",
-          this.payment[this.currentPaymentKey]
-        );
       }
     },
-
-    serinoAddProduct() {
-      const serino = (this.form.serino || "").trim();
-      if (!serino) return;
-
-      const stockItem = this.stock.items.find((x) => x.serino === serino);
-
-      if (!stockItem) {
-        alert("Barkoda ait ürün bulunamadı.");
+    sepeteUrunEkle(stockItem) {
+      if (!stockItem || Number(stockItem.STOKMIKTAR || 0) <= 0) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Ürün stokta yok.",
+          color: "danger",
+          position: "top-center",
+        });
         return;
       }
 
-      const existing = this.cartItems.find((x) => x.code === serino);
+      const existing = this.selectedStokList.find(
+        (x) => x.KOD === stockItem.KOD
+      );
 
       if (existing) {
-        existing.qty = Number(existing.qty || 0) + 1;
+        const currentQty = Number(existing.YENIMIKTAR || 0);
+        const maxQty = Number(existing.STOKMIKTAR || 0);
+
+        if (currentQty + 1 > maxQty) {
+          // İstersen burada uyarı ver
+          this.$vs.notify({
+            title: "Uyarı",
+            text: "Stok miktarından fazla ekleyemezsiniz",
+            color: "warning",
+            position: "top-center",
+          });
+          return;
+        }
+
+        existing.YENIMIKTAR = currentQty + 1;
+        existing.TOPLAMTUTAR =
+          existing.YENIMIKTAR * Number(existing.SATISFIYAT || 0);
       } else {
-        this.cartItems.push({
-          no: this.cartItems.length + 1,
-          code: stockItem.serino,
-          serial: "-",
-          name: stockItem.name,
-          tag: "",
-          qty: 1,
-          price: stockItem.price,
-          stockQty: String(stockItem.stock),
-          total: stockItem.price,
-          image: "https://via.placeholder.com/40x40?text=PR",
-        });
+        const newItem = {
+          ...stockItem,
+          YENIMIKTAR: 1,
+          ID: this.selectedStokList.length + 1,
+          TOPLAMTUTAR: 1 * Number(stockItem.SATISFIYAT || 0),
+        };
+
+        this.selectedStokList.push(newItem);
       }
-
-      this.form.serino = "";
+      this.hesaplaTutarlar();
     },
+    miktarArtir(index) {
+      const item = this.selectedStokList[index];
+      if (!item) return;
+      const mevcutMiktar = Number(item.YENIMIKTAR || 0);
+      const stokMiktar = Number(item.STOKMIKTAR || 0);
 
-    addStockItemToCart(stockItem) {
-      if (!stockItem || Number(stockItem.stock || 0) <= 0) {
-        alert("Ürün stokta yok.");
+      if (mevcutMiktar >= stokMiktar) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Stok miktarından fazla ürün eklemesi yapamazsınız.",
+          color: "danger",
+          position: "top-center",
+        });
         return;
       }
 
-      const existing = this.cartItems.find((x) => x.code === stockItem.serino);
+      item.YENIMIKTAR = mevcutMiktar + 1;
 
-      if (existing) {
-        existing.qty = Number(existing.qty || 0) + 1;
-      } else {
-        this.cartItems.push({
-          no: this.cartItems.length + 1,
-          code: stockItem.serino,
-          serial: "-",
-          name: stockItem.name,
-          tag: "",
-          qty: 1,
-          price: stockItem.price,
-          stockQty: String(stockItem.stock),
-          total: stockItem.price,
-          image: "https://via.placeholder.com/40x40?text=PR",
-        });
-      }
+      item.TOPLAMTUTAR = item.YENIMIKTAR * Number(item.SATISFIYAT || 0);
+      this.hesaplaTutarlar();
     },
-
-    increaseQty(index) {
-      const item = this.cartItems[index];
-      if (!item) return;
-      item.qty = Number(item.qty || 0) + 1;
-    },
-
-    decreaseQty(index) {
-      const item = this.cartItems[index];
+    miktarAzalt(index) {
+      const item = this.selectedStokList[index];
       if (!item) return;
 
-      const qty = Number(item.qty || 0);
-      if (qty <= 1) {
-        this.removeCartItem(index);
+      const YENIMIKTAR = Number(item.YENIMIKTAR || 0);
+      if (YENIMIKTAR <= 1) {
+        this.satirSil(index);
         return;
       }
 
-      item.qty = qty - 1;
+      item.YENIMIKTAR = YENIMIKTAR - 1;
+      item.TOPLAMTUTAR = item.YENIMIKTAR * Number(item.SATISFIYAT || 0);
+      this.hesaplaTutarlar();
     },
-
-    removeCartItem(index) {
-      this.cartItems.splice(index, 1);
-      this.reOrderCart();
+    satirSil(index) {
+      this.selectedStokList.splice(index, 1);
+      this.listeyiSirala();
+      this.hesaplaTutarlar();
     },
-
-    reOrderCart() {
-      this.cartItems = this.cartItems.map((item, index) => ({
+    listeyiSirala() {
+      this.selectedStokList = this.selectedStokList.map((item, index) => ({
         ...item,
-        no: index + 1,
+        ID: index + 1,
       }));
     },
+    hesaplaTutarlar() {
+      let araToplam = 0;
+
+      this.selectedStokList.forEach((item) => {
+        const miktar = Number(item.YENIMIKTAR || 0);
+        const fiyat = Number(item.SATISFIYAT || 0);
+
+        const toplam = miktar * fiyat;
+
+        // item içine de yaz (opsiyonel ama iyi olur)
+        item.TOPLAMTUTAR = toplam;
+
+        araToplam += toplam;
+      });
+
+      this.araToplamTutar = araToplam;
+
+      // %1 KDV
+      this.kdvTutar = araToplam * 0.08;
+
+      // indirim (şimdilik 0)
+      this.indirimTutar = 0;
+
+      // genel toplam
+      this.genelToplamTutar =
+        this.araToplamTutar + this.kdvTutar - this.indirimTutar;
+    },
+    async stoklariGetir() {
+      const kriterler = {
+        queryKey: "MagazaSatis2Stoklar",
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", kriterler)
+        .then((response) => {
+          var satirlar = JSON.parse(response.data.data.dataJson);
+          this.stokList = satirlar;
+        });
+    },
+    odemeEkle(method) {
+      const amount = Number(this.payment[this.currentPaymentKey] || 0);
+      if (!amount || amount <= 0) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Lütfen geçerli bir tutar girin!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+
+      this.paymentHistory.push({
+        method: method,
+        amount: amount,
+      });
+      this.payment[this.currentPaymentKey] = "";
+    },
+    async odemeyiTamamla() {},
+    async odemeIptal() {},
+    async odemeIade() {},
+    async odemeFisYazdir() {},
   },
 };
 </script>
+<style scoped>
+.card-click {
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s;
+  transform-origin: center;
+}
+
+.card-click:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+
+.card-click:active {
+  animation: pressRelease 0.2s forwards;
+}
+
+@keyframes pressRelease {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+  }
+  50% {
+    transform: scale(0.92);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+  }
+}
+</style>
