@@ -4,12 +4,14 @@
       class="vx-row"
       style="display: flex; flex-wrap: wrap; align-items: stretch"
     >
+      <!-- SOL ALAN -->
       <div class="vx-col w-full lg:w-6/12">
         <vx-card style="height: 90vh !important" class="mb-base h-full w-full">
           <div
             class="w-full h-full"
             style="display: grid; grid-template-rows: auto 1fr auto; gap: 16px"
           >
+            <!-- Barkod -->
             <div
               class="w-full flex items-center"
               :style="
@@ -46,6 +48,7 @@
               />
             </div>
 
+            <!-- Sepet -->
             <div style="overflow: auto">
               <vs-table :data="selectedStokList">
                 <template slot="thead">
@@ -78,12 +81,8 @@
                           class="mr-3"
                         />
                         <div class="flex flex-col">
-                          <span>
-                            {{ data[indextr].KOD }}
-                          </span>
-                          <span class="font-bold">
-                            {{ data[indextr].AD }}
-                          </span>
+                          <span>{{ data[indextr].KOD }}</span>
+                          <span class="font-bold">{{ data[indextr].AD }}</span>
                         </div>
                       </div>
                     </vs-td>
@@ -116,6 +115,7 @@
                         >
                           {{ data[indextr].YENIMIKTAR }}
                         </div>
+
                         <vs-button
                           color="primary"
                           type="filled"
@@ -138,8 +138,8 @@
                       :data="data[indextr].price"
                       style="text-align: left; vertical-align: middle"
                     >
-                      {{ data[indextr].SATISFIYAT }}
-                      {{ data[indextr].SATISPARABIRIMI }}
+                      {{ formatMoney(data[indextr].SATISFIYAT) }}
+                      {{ data[indextr].SATISPARABIRIMI || paraBirmi }}
                     </vs-td>
 
                     <vs-td
@@ -156,8 +156,8 @@
                     >
                       <div class="flex flex-col">
                         <span class="font-semibold">
-                          {{ data[indextr].TOPLAMTUTAR }}
-                          {{ data[indextr].SATISPARABIRIMI }}
+                          {{ formatMoney(data[indextr].TOPLAMTUTAR) }}
+                          {{ data[indextr].SATISPARABIRIMI || paraBirmi }}
                         </span>
                       </div>
                     </vs-td>
@@ -184,6 +184,7 @@
               </vs-table>
             </div>
 
+            <!-- Tutar özeti -->
             <div
               style="
                 border-top: 1px solid #ececec;
@@ -196,22 +197,72 @@
               <div class="flex justify-between mb-2">
                 <span class="text-grey">Ara Toplam</span>
                 <span class="font-semibold">
-                  {{ Number(araToplamTutar).toFixed(2) }} {{ paraBirmi }}
+                  {{ formatMoney(araToplamTutar) }} {{ paraBirmi }}
                 </span>
               </div>
 
               <div class="flex justify-between mb-2">
                 <span class="text-grey">İndirim</span>
                 <span class="font-semibold text-warning">
-                  {{ Number(indirimTutar).toFixed(2) }} {{ paraBirmi }}
+                  {{ formatMoney(indirimTutar) }} {{ paraBirmi }}
                 </span>
               </div>
 
               <div class="flex justify-between mb-2">
-                <span class="text-grey">KDV (%8)</span>
+                <span class="text-grey">KDV (%1)</span>
                 <span class="font-semibold">
-                  {{ Number(kdvTutar).toFixed(2) }} {{ paraBirmi }}
+                  {{ formatMoney(kdvTutar) }} {{ paraBirmi }}
                 </span>
+              </div>
+
+              <!-- Kupon / İndirimler -->
+              <div
+                class="mt-4 mb-3"
+                style="border-top: 1px dashed #dcdcdc; padding-top: 12px"
+              >
+                <div class="font-semibold mb-2">Kupon / İndirimler</div>
+
+                <div
+                  v-if="appliedBenefits.length === 0"
+                  style="font-size: 13px; color: #64748b"
+                >
+                  Henüz indirim veya kupon uygulanmadı.
+                </div>
+
+                <div
+                  v-for="(benefit, index) in appliedBenefits"
+                  :key="'benefit-' + index"
+                  class="flex justify-between items-center mb-2"
+                  style="
+                    background: #f8fafc;
+                    border-radius: 8px;
+                    padding: 10px 12px;
+                  "
+                >
+                  <div class="flex flex-col">
+                    <span class="font-semibold">
+                      {{ benefit.type === "coupon" ? "Kupon" : "İndirim" }}
+                    </span>
+                    <span style="font-size: 12px; color: #64748b">
+                      {{ benefit.label }}
+                    </span>
+                  </div>
+
+                  <div class="flex items-center">
+                    <span class="mr-3 text-warning font-semibold">
+                      - {{ formatMoney(benefit.amount) }} {{ paraBirmi }}
+                    </span>
+
+                    <vs-button
+                      color="danger"
+                      type="line"
+                      size="small"
+                      icon-pack="feather"
+                      icon="icon-trash"
+                      @click="uygulananAvantajSil(index)"
+                    />
+                  </div>
+                </div>
               </div>
 
               <vs-divider />
@@ -219,7 +270,7 @@
               <div class="flex justify-between">
                 <span class="font-semibold">GENEL TOPLAM</span>
                 <span class="font-semibold text-primary">
-                  {{ Number(genelToplamTutar).toFixed(2) }} {{ paraBirmi }}
+                  {{ formatMoney(genelToplamTutar) }} {{ paraBirmi }}
                 </span>
               </div>
             </div>
@@ -227,24 +278,56 @@
         </vx-card>
       </div>
 
+      <!-- ORTA ALAN -->
       <div class="vx-col w-full lg:w-2/12">
         <vx-card class="mb-base h-full w-full">
+          <!-- ödeme yöntemleri -->
           <div class="vx-row w-full">
             <div class="vx-col w-full mt-3">
               <div class="vx-row">
-                <div
-                  class="vx-col w-1/2 mb-2"
-                  v-for="item in paymentOptions"
-                  :key="item.key"
-                >
+                <div class="vx-col w-6/12 mb-2">
                   <vs-button
-                    :key="item.key + '-' + payment.method"
                     class="w-full"
-                    :color="item.color"
-                    :type="payment.method === item.key ? 'filled' : 'border'"
-                    @click="odemeYontemiSec(item.key)"
+                    :color="payment.method === 'cash' ? 'success' : 'primary'"
+                    :type="payment.method === 'cash' ? 'filled' : 'line'"
+                    @click="selectPaymentMethod('cash')"
                   >
-                    {{ item.label }}
+                    Nakit
+                  </vs-button>
+                </div>
+
+                <div class="vx-col w-6/12 mb-2">
+                  <vs-button
+                    class="w-full"
+                    :color="payment.method === 'card' ? 'success' : 'primary'"
+                    :type="payment.method === 'card' ? 'filled' : 'line'"
+                    @click="selectPaymentMethod('card')"
+                  >
+                    Kart
+                  </vs-button>
+                </div>
+
+                <div class="vx-col w-6/12">
+                  <vs-button
+                    class="w-full"
+                    :color="
+                      payment.method === 'transfer' ? 'success' : 'primary'
+                    "
+                    :type="payment.method === 'transfer' ? 'filled' : 'line'"
+                    @click="selectPaymentMethod('transfer')"
+                  >
+                    Havale
+                  </vs-button>
+                </div>
+
+                <div class="vx-col w-6/12">
+                  <vs-button
+                    class="w-full"
+                    :color="payment.method === 'mixed' ? 'success' : 'primary'"
+                    :type="payment.method === 'mixed' ? 'filled' : 'line'"
+                    @click="selectPaymentMethod('mixed')"
+                  >
+                    Çoklu Ödeme
                   </vs-button>
                 </div>
               </div>
@@ -253,151 +336,182 @@
 
           <vs-divider class="my-4" />
 
-          <div class="vx-row w-full">
-            <div class="vx-col w-full">
-              <div
-                :style="
-                  activeInput === 'payment'
-                    ? 'border-radius:12px; padding:6px; background:#f5f3ff; box-shadow:0 0 0 2px rgba(115,103,240,0.08);'
-                    : 'border-radius:12px; padding:6px;'
-                "
-              >
-                <vs-input
-                  :value="currentPaymentValue"
+          <!-- ödeme input -->
+          <div
+            class="w-full"
+            style="display: flex; align-items: center; gap: 8px"
+          >
+            <div
+              style="flex: 1"
+              :style="
+                activeInput === 'payment'
+                  ? 'border-radius:12px; padding:6px; background:#f5f3ff; box-shadow:0 0 0 2px rgba(115,103,240,0.08);'
+                  : 'border-radius:12px; padding:6px;'
+              "
+            >
+              <vs-input
+                :value="currentPaymentValue"
+                class="w-full"
+                :placeholder="paymentInputPlaceholder"
+                @focus="aktifInputDegistir('payment')"
+                @click.native="aktifInputDegistir('payment')"
+                @input="odemeInputTextChange"
+              />
+            </div>
+
+            <vs-button
+              color="warning"
+              type="filled"
+              size="small"
+              style="
+                min-width: 72px;
+                height: 38px;
+                padding: 0 12px;
+                border-radius: 10px;
+                font-size: 12px;
+                font-weight: 700;
+              "
+              :disabled="
+                !payment.method || genelToplamTutar <= 0 || kalanOdemeTutar <= 0
+              "
+              @click="kalanTutariInputaYaz()"
+            >
+              Kalan
+            </vs-button>
+          </div>
+
+          <!-- Tek ödeme aksiyonları -->
+          <div
+            v-if="payment.method && payment.method !== 'mixed'"
+            class="mt-2 w-full"
+          >
+            <vs-button
+              v-if="payment.method === 'card'"
+              color="primary"
+              type="filled"
+              class="w-full"
+              :disabled="genelToplamTutar <= 0 || singlePaymentConfirmed"
+              @click="tekKartOdemeSimuleEt()"
+            >
+              Ödemeye Yönlendir
+            </vs-button>
+
+            <vs-button
+              v-else
+              color="success"
+              type="filled"
+              class="w-full"
+              :disabled="genelToplamTutar <= 0 || singlePaymentConfirmed"
+              @click="tekOdemeEkle(payment.method)"
+            >
+              Ödemeyi Ekle
+            </vs-button>
+          </div>
+
+          <!-- Çoklu ödeme aksiyonları -->
+          <div v-if="payment.method === 'mixed'" class="mt-2">
+            <div class="vx-row">
+              <div class="vx-col w-full mb-2">
+                <div
+                  style="
+                    padding: 10px 12px;
+                    border-radius: 10px;
+                    background: #f8fafc;
+                    font-size: 13px;
+                    color: #475569;
+                  "
+                >
+                  Parçalı ödeme ekleyin. Kalan tutar 0 olunca sipariş
+                  tamamlanabilir.
+                </div>
+              </div>
+
+              <div class="vx-col w-4/12">
+                <vs-button
                   class="w-full"
-                  @focus="aktifInputDegistir('payment')"
-                  @click.native="aktifInputDegistir('payment')"
-                  @input="odemeInputTextChange"
-                />
+                  color="success"
+                  :disabled="kalanOdemeTutar <= 0"
+                  @click="cokluOdemeEkle('cash')"
+                >
+                  Nakit
+                </vs-button>
+              </div>
+
+              <div class="vx-col w-4/12">
+                <vs-button
+                  class="w-full"
+                  color="primary"
+                  :disabled="kalanOdemeTutar <= 0"
+                  @click="cokluOdemeEkle('card')"
+                >
+                  Kart
+                </vs-button>
+              </div>
+
+              <div class="vx-col w-4/12">
+                <vs-button
+                  class="w-full"
+                  color="dark"
+                  :disabled="kalanOdemeTutar <= 0"
+                  @click="cokluOdemeEkle('transfer')"
+                >
+                  Havale
+                </vs-button>
               </div>
             </div>
           </div>
-          <div v-if="payment.method === 'mixed'" class="mt-2 flex gap-2">
-            <vs-button color="success" @click="odemeEkle('Nakit')">
-              Nakit
-            </vs-button>
-            <vs-button color="primary" @click="odemeEkle('Kart')">
-              Kart
-            </vs-button>
-          </div>
+
           <vs-divider class="my-4" />
 
+          <!-- ödeme geçmişi -->
           <div
             class="payment-history mt-3"
-            style="max-height: 120px; overflow-y: auto"
+            style="max-height: 180px; overflow-y: auto"
           >
+            <div
+              v-if="paymentHistory.length === 0"
+              style="font-size: 13px; color: #64748b"
+            >
+              Henüz ödeme eklenmedi.
+            </div>
+
             <div
               v-for="(p, index) in paymentHistory"
               :key="index"
               class="flex justify-between mb-1"
+              style="padding: 8px 10px; border-radius: 8px; background: #f8fafc"
             >
               <span>{{ p.method.toUpperCase() }}</span>
-              <span>{{ p.amount.toFixed(2) }} {{ paraBirmi }}</span>
+              <span>{{ formatMoney(p.amount) }} {{ paraBirmi }}</span>
+            </div>
+
+            <div class="flex justify-between font-semibold mt-2">
+              <span>Toplam Ödenen</span>
+              <span>{{ formatMoney(toplamOdenenTutar) }} {{ paraBirmi }}</span>
             </div>
 
             <div class="flex justify-between font-semibold mt-2">
               <span>Kalan</span>
-              <span>{{ kalanOdemeTutar.toFixed(2) }} {{ paraBirmi }}</span>
+              <span>{{ formatMoney(kalanOdemeTutar) }} {{ paraBirmi }}</span>
             </div>
           </div>
 
           <vs-divider class="my-4" />
 
+          <!-- keypad -->
           <div class="vx-row w-full">
             <div class="vx-col w-full mt-3">
               <div class="vx-row">
                 <div class="vx-col w-8/12">
-                  <div class="vx-row">
-                    <div class="vx-col w-4/12 mb-2">
+                  <div class="vx-row" style="display: flex; flex-wrap: wrap">
+                    <div class="vx-col w-4/12 mb-2" v-for="n in 9" :key="n">
                       <vs-button
                         class="w-full"
                         type="filled"
                         style="height: 54px; font-size: 18px; font-weight: 600"
-                        @click="keypadButtonPress('1')"
+                        @click="keypadButtonPress(String(n))"
                       >
-                        1
-                      </vs-button>
-                    </div>
-                    <div class="vx-col w-4/12 mb-2">
-                      <vs-button
-                        class="w-full"
-                        type="filled"
-                        style="height: 54px; font-size: 18px; font-weight: 600"
-                        @click="keypadButtonPress('2')"
-                      >
-                        2
-                      </vs-button>
-                    </div>
-                    <div class="vx-col w-4/12 mb-2">
-                      <vs-button
-                        class="w-full"
-                        type="filled"
-                        style="height: 54px; font-size: 18px; font-weight: 600"
-                        @click="keypadButtonPress('3')"
-                      >
-                        3
-                      </vs-button>
-                    </div>
-
-                    <div class="vx-col w-4/12 mb-2">
-                      <vs-button
-                        class="w-full"
-                        type="filled"
-                        style="height: 54px; font-size: 18px; font-weight: 600"
-                        @click="keypadButtonPress('4')"
-                      >
-                        4
-                      </vs-button>
-                    </div>
-                    <div class="vx-col w-4/12 mb-2">
-                      <vs-button
-                        class="w-full"
-                        type="filled"
-                        style="height: 54px; font-size: 18px; font-weight: 600"
-                        @click="keypadButtonPress('5')"
-                      >
-                        5
-                      </vs-button>
-                    </div>
-                    <div class="vx-col w-4/12 mb-2">
-                      <vs-button
-                        class="w-full"
-                        type="filled"
-                        style="height: 54px; font-size: 18px; font-weight: 600"
-                        @click="keypadButtonPress('6')"
-                      >
-                        6
-                      </vs-button>
-                    </div>
-
-                    <div class="vx-col w-4/12 mb-2">
-                      <vs-button
-                        class="w-full"
-                        type="filled"
-                        style="height: 54px; font-size: 18px; font-weight: 600"
-                        @click="keypadButtonPress('7')"
-                      >
-                        7
-                      </vs-button>
-                    </div>
-                    <div class="vx-col w-4/12 mb-2">
-                      <vs-button
-                        class="w-full"
-                        type="filled"
-                        style="height: 54px; font-size: 18px; font-weight: 600"
-                        @click="keypadButtonPress('8')"
-                      >
-                        8
-                      </vs-button>
-                    </div>
-                    <div class="vx-col w-4/12 mb-2">
-                      <vs-button
-                        class="w-full"
-                        type="filled"
-                        style="height: 54px; font-size: 18px; font-weight: 600"
-                        @click="keypadButtonPress('9')"
-                      >
-                        9
+                        {{ n }}
                       </vs-button>
                     </div>
 
@@ -477,10 +591,12 @@
             class="w-full"
             icon-pack="feather"
             icon="icon-check"
-            @click="odemeyiTamamla()"
+            :disabled="!siparisiTamamlaAktifMi"
+            @click="siparisiTamamla()"
           >
-            Ödemeyi Tamamla
+            Siparişi Tamamla
           </vs-button>
+
           <vs-button
             color="danger"
             type="filled"
@@ -491,6 +607,7 @@
           >
             İptal
           </vs-button>
+
           <vs-button
             color="warning"
             type="filled"
@@ -512,9 +629,52 @@
           >
             Fiş Yazdır
           </vs-button>
+
+          <!-- FİŞ YAZDIR ALTINA YENİ BUTONLAR -->
+          <div class="vx-row mt-3">
+            <div class="vx-col w-6/12">
+              <vs-button
+                color="warning"
+                type="filled"
+                class="w-full"
+                icon-pack="feather"
+                icon="icon-pause-circle"
+                :disabled="selectedStokList.length === 0"
+                @click="siparisiBeklet()"
+              >
+                Siparişi Beklet
+              </vs-button>
+            </div>
+
+            <div class="vx-col w-6/12">
+              <vs-button
+                color="primary"
+                type="filled"
+                class="w-full"
+                icon-pack="feather"
+                icon="icon-folder"
+                @click="bekleyenSiparisleriAc()"
+              >
+                Bekleyen Siparişler
+              </vs-button>
+            </div>
+          </div>
+
+          <vs-button
+            color="warning"
+            type="filled"
+            class="w-full mt-3"
+            icon-pack="feather"
+            icon="icon-percent"
+            :disabled="selectedStokList.length === 0"
+            @click="showDiscountCouponPopup = true"
+          >
+            İndirim / Kupon Ekle
+          </vs-button>
         </vx-card>
       </div>
 
+      <!-- SAĞ ALAN -->
       <div class="vx-col w-full lg:w-4/12">
         <vx-card class="mb-base h-full w-full">
           <div class="vx-row w-full">
@@ -544,11 +704,10 @@
                 @click.native="sepeteUrunEkle(p)"
               >
                 <div class="vx-row" style="justify-content: space-between">
-                  <!-- Resim -->
                   <div class="vx-col w-full lg:w-4/12">
                     <img
                       :src="p.IMAGEURL"
-                      :alt="p.name"
+                      :alt="p.AD"
                       @error="
                         (e) =>
                           (e.target.src =
@@ -558,9 +717,7 @@
                     />
                   </div>
 
-                  <!-- Sağ alan -->
                   <div class="vx-col w-full lg:w-8/12">
-                    <!-- Üst bilgi -->
                     <div>
                       <div
                         style="
@@ -585,7 +742,6 @@
                       <vs-divider class="my-4" />
                     </div>
 
-                    <!-- Alt bilgi -->
                     <div
                       class="vx-row"
                       style="justify-content: start; align-items: center"
@@ -593,7 +749,8 @@
                       <div class="vx-col">
                         <div style="color: #666">Birim Fiyat</div>
                         <div style="color: #f28c28; justify-content: start">
-                          {{ p.SATISFIYAT }} {{ p.SATISPARABIRIMI }}
+                          {{ formatMoney(p.SATISFIYAT) }}
+                          {{ p.SATISPARABIRIMI }}
                         </div>
                       </div>
 
@@ -631,6 +788,169 @@
         </vx-card>
       </div>
     </div>
+
+    <!-- İNDİRİM / KUPON POPUP -->
+    <vs-popup
+      title="İndirim / Kupon Ekle"
+      :active.sync="showDiscountCouponPopup"
+    >
+      <div class="vx-row">
+        <div class="vx-col w-full">
+          <div class="vx-row">
+            <div class="vx-col w-6/12">
+              <vs-button
+                class="w-full"
+                :type="discountPopup.mode === 'discount' ? 'filled' : 'line'"
+                :color="
+                  discountPopup.mode === 'discount' ? 'warning' : 'primary'
+                "
+                @click="discountPopup.mode = 'discount'"
+              >
+                İndirim
+              </vs-button>
+            </div>
+
+            <div class="vx-col w-6/12">
+              <vs-button
+                class="w-full"
+                :type="discountPopup.mode === 'coupon' ? 'filled' : 'line'"
+                :color="discountPopup.mode === 'coupon' ? 'warning' : 'primary'"
+                @click="discountPopup.mode = 'coupon'"
+              >
+                Kupon
+              </vs-button>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="vx-col w-full mt-4"
+          v-if="discountPopup.mode === 'discount'"
+        >
+          <div class="vx-row">
+            <div class="vx-col w-6/12">
+              <vs-button
+                class="w-full"
+                :type="
+                  discountPopup.discountType === 'percent' ? 'filled' : 'line'
+                "
+                :color="
+                  discountPopup.discountType === 'percent'
+                    ? 'success'
+                    : 'primary'
+                "
+                @click="discountPopup.discountType = 'percent'"
+              >
+                Yüzde
+              </vs-button>
+            </div>
+
+            <div class="vx-col w-6/12">
+              <vs-button
+                class="w-full"
+                :type="
+                  discountPopup.discountType === 'amount' ? 'filled' : 'line'
+                "
+                :color="
+                  discountPopup.discountType === 'amount'
+                    ? 'success'
+                    : 'primary'
+                "
+                @click="discountPopup.discountType = 'amount'"
+              >
+                Tutar
+              </vs-button>
+            </div>
+          </div>
+
+          <div class="mt-4">
+            <vs-input
+              v-model="discountPopup.value"
+              class="w-full"
+              :placeholder="
+                discountPopup.discountType === 'percent'
+                  ? 'İndirim yüzdesi girin'
+                  : 'İndirim tutarı girin'
+              "
+            />
+          </div>
+        </div>
+
+        <div class="vx-col w-full mt-4" v-if="discountPopup.mode === 'coupon'">
+          <vs-input
+            v-model="discountPopup.couponCode"
+            class="w-full"
+            placeholder="Kupon kodunu girin"
+          />
+          <div class="mt-2" style="font-size: 12px; color: #64748b">
+            Test kuponu: KUPON10TEST
+          </div>
+        </div>
+
+        <div class="vx-col w-full mt-4">
+          <vs-button
+            color="success"
+            type="filled"
+            class="w-full"
+            @click="indirimVeyaKuponUygula()"
+          >
+            Uygula
+          </vs-button>
+        </div>
+      </div>
+    </vs-popup>
+
+    <!-- BEKLEYEN SİPARİŞLER POPUP -->
+    <vs-popup title="Bekleyen Siparişler" :active.sync="showHoldOrdersPopup">
+      <div v-if="heldOrders.length === 0" style="color: #64748b">
+        Bekleyen sipariş bulunamadı.
+      </div>
+
+      <div v-else>
+        <div
+          v-for="order in heldOrders"
+          :key="order.id"
+          class="mb-3"
+          style="border: 1px solid #ececec; border-radius: 10px; padding: 12px"
+        >
+          <div class="flex justify-between items-start">
+            <div>
+              <div class="font-semibold">
+                {{ order.name }}
+              </div>
+              <div style="font-size: 12px; color: #64748b">
+                {{ order.createdAtText }}
+              </div>
+              <div style="font-size: 12px; color: #64748b" class="mt-1">
+                Ürün: {{ order.selectedStokList.length }} | Toplam:
+                {{ formatMoney(order.genelToplamTutar) }} {{ paraBirmi }}
+              </div>
+            </div>
+
+            <div class="flex">
+              <vs-button
+                color="success"
+                type="filled"
+                size="small"
+                class="mr-2"
+                @click="bekleyenSiparisYukle(order.id)"
+              >
+                Yükle
+              </vs-button>
+
+              <vs-button
+                color="danger"
+                type="line"
+                size="small"
+                @click="bekleyenSiparisSil(order.id)"
+              >
+                Sil
+              </vs-button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -653,14 +973,8 @@ export default {
       genelToplamTutar: 0,
       paraBirmi: "₺",
 
-      paymentOptions: [
-        { key: "cash", label: "Nakit", color: "success" },
-        { key: "card", label: "Kart", color: "primary" },
-        { key: "mixed", label: "Nakit + Kart", color: "warning" },
-        { key: "transfer", label: "Havale/EFT", color: "dark" },
-      ],
       payment: {
-        method: "card",
+        method: "cash",
         cashValue: "",
         cardValue: "",
         mixedValue: "",
@@ -670,11 +984,28 @@ export default {
       stokList: [],
       selectedStokList: [],
       paymentHistory: [],
+      singlePaymentConfirmed: false,
+
+      showDiscountCouponPopup: false,
+      showHoldOrdersPopup: false,
+      heldOrders: [],
+      appliedBenefits: [],
+      heldOrderStorageKey: "magaza-satis-bekleyen-siparisler",
+
+      discountPopup: {
+        mode: "discount",
+        discountType: "percent",
+        value: "",
+        couponCode: "",
+      },
     };
   },
+
   created() {
     this.stoklariGetir();
+    this.bekleyenSiparisleriGetir();
   },
+
   computed: {
     currentPaymentKey() {
       if (this.payment.method === "cash") return "cashValue";
@@ -683,9 +1014,11 @@ export default {
       if (this.payment.method === "transfer") return "transferValue";
       return "cashValue";
     },
+
     currentPaymentValue() {
       return this.payment[this.currentPaymentKey] || "";
     },
+
     filteredStokList() {
       const text = (this.stokSearchText || "").toLowerCase().trim();
 
@@ -699,19 +1032,118 @@ export default {
         return ad.includes(text) || serino.includes(text) || kod.includes(text);
       });
     },
+
+    toplamOdenenTutar() {
+      return this.paymentHistory.reduce(
+        (sum, p) => sum + Number(p.amount || 0),
+        0
+      );
+    },
+
     kalanOdemeTutar() {
-      const paid = this.paymentHistory.reduce((sum, p) => sum + p.amount, 0);
-      return Math.max(this.genelToplamTutar - paid, 0);
+      return Math.max(
+        this.roundMoney(this.genelToplamTutar - this.toplamOdenenTutar),
+        0
+      );
+    },
+
+    siparisiTamamlaAktifMi() {
+      if (this.genelToplamTutar <= 0) return false;
+
+      if (this.payment.method === "mixed") {
+        return this.roundMoney(this.kalanOdemeTutar) === 0;
+      }
+
+      return this.singlePaymentConfirmed && this.paymentHistory.length > 0;
+    },
+
+    paymentInputPlaceholder() {
+      if (this.payment.method === "cash") return "Nakit tutarı";
+      if (this.payment.method === "card") return "Kart tutarı";
+      if (this.payment.method === "mixed") return "Ödeme tutarı";
+      if (this.payment.method === "transfer") return "Havale/EFT tutarı";
+      return "Tutar girin";
     },
   },
+
   methods: {
     aktifInputDegistir(value) {
       this.activeInput = value;
     },
-    odemeYontemiSec(method) {
+
+    selectPaymentMethod(method) {
       this.payment.method = method;
+      this.activeInput = "payment";
+    },
+
+    roundMoney(value) {
+      return Number(Number(value || 0).toFixed(2));
+    },
+
+    normalizeMoney(value) {
+      if (value == null || value === "") return 0;
+      return this.roundMoney(
+        Number(String(value).replace(/\./g, "").replace(",", "."))
+      );
+    },
+
+    formatMoney(value) {
+      return this.roundMoney(value).toFixed(2);
+    },
+
+    formatInputMoney(value) {
+      return this.formatMoney(value).replace(".", ",");
+    },
+
+    tumOdemeInputlariniTemizle() {
+      this.payment.cashValue = "";
+      this.payment.cardValue = "";
+      this.payment.mixedValue = "";
+      this.payment.transferValue = "";
+    },
+
+    resetPaymentArea() {
+      this.payment.method = "";
+      this.tumOdemeInputlariniTemizle();
+      this.paymentHistory = [];
+      this.singlePaymentConfirmed = false;
+      this.activeInput = "barcode";
+    },
+
+    resetDiscountPopup() {
+      this.discountPopup = {
+        mode: "discount",
+        discountType: "percent",
+        value: "",
+        couponCode: "",
+      };
+    },
+
+    resetAllPage() {
+      this.barcodeText = "";
+      this.stokSearchText = "";
+      this.araToplamTutar = 0;
+      this.kdvTutar = 0;
+      this.indirimTutar = 0;
+      this.genelToplamTutar = 0;
+      this.selectedStokList = [];
+      this.appliedBenefits = [];
+      this.resetPaymentArea();
+      this.resetDiscountPopup();
+    },
+
+    kalanTutariInputaYaz() {
+      if (!this.payment.method) return;
+
+      const amount =
+        this.payment.method === "mixed"
+          ? this.kalanOdemeTutar
+          : this.genelToplamTutar;
+
+      this.payment[this.currentPaymentKey] = this.formatInputMoney(amount);
       this.aktifInputDegistir("payment");
     },
+
     odemeInputTextChange(val) {
       let value = val == null ? "" : String(val);
       value = value.replace(/[^0-9,]/g, "");
@@ -726,6 +1158,7 @@ export default {
 
       this.payment[this.currentPaymentKey] = value;
     },
+
     keypadButtonPress(val) {
       if (this.activeInput === "barcode") {
         this.barcodeText = (this.barcodeText || "") + val;
@@ -758,6 +1191,7 @@ export default {
         this.payment[this.currentPaymentKey] = "";
       }
     },
+
     keypadSil() {
       if (this.activeInput === "barcode") {
         this.barcodeText = (this.barcodeText || "").slice(0, -1);
@@ -770,14 +1204,188 @@ export default {
         ).slice(0, -1);
       }
     },
+
     keypadEnter() {
-      if (this.activeInput === "barcode") {
+      if (this.activeInput === "barcode") return;
+
+      if (this.activeInput === "payment") {
+        if (this.payment.method === "card") {
+          this.tekKartOdemeSimuleEt();
+          return;
+        }
+
+        if (
+          this.payment.method === "cash" ||
+          this.payment.method === "transfer"
+        ) {
+          this.tekOdemeEkle(this.payment.method);
+          return;
+        }
+
+        if (this.payment.method === "mixed") {
+          this.$vs.notify({
+            title: "Bilgi",
+            text: "Çoklu ödemede tutarı girdikten sonra alttaki yönteme basarak ekleyin.",
+            color: "primary",
+            position: "top-center",
+          });
+        }
+      }
+    },
+
+    tekOdemeEkle(method) {
+      if (!method || method === "mixed" || method === "card") return;
+
+      const amount = this.normalizeMoney(this.payment[this.currentPaymentKey]);
+
+      if (!amount || amount <= 0) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Geçerli bir tutar giriniz.",
+          color: "danger",
+          position: "top-center",
+        });
         return;
       }
 
-      if (this.activeInput === "payment") {
+      if (this.roundMoney(amount) !== this.roundMoney(this.genelToplamTutar)) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Tek ödemede tutar genel toplam kadar olmalıdır.",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+
+      const methodLabel = method === "cash" ? "Nakit" : "Havale/EFT";
+
+      this.paymentHistory = [
+        {
+          method: methodLabel,
+          amount: this.roundMoney(amount),
+        },
+      ];
+
+      this.singlePaymentConfirmed = true;
+
+      this.$vs.notify({
+        title: "Başarılı",
+        text: `${methodLabel} ödemesi eklendi.`,
+        color: "success",
+        position: "top-center",
+      });
+    },
+
+    tekKartOdemeSimuleEt() {
+      if (this.payment.method !== "card") return;
+
+      const amount = this.normalizeMoney(this.payment.cardValue);
+
+      if (!amount || amount <= 0) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Geçerli bir kart tutarı giriniz.",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+
+      if (this.roundMoney(amount) !== this.roundMoney(this.genelToplamTutar)) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Tek kart ödemede tutar genel toplam kadar olmalıdır.",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+
+      this.paymentHistory = [
+        {
+          method: "Kart",
+          amount: this.roundMoney(amount),
+        },
+      ];
+
+      this.singlePaymentConfirmed = true;
+
+      this.$vs.notify({
+        title: "POS Simülasyonu",
+        text: `${this.formatMoney(amount)} ${
+          this.paraBirmi
+        } kart ödemesi başarılı.`,
+        color: "success",
+        position: "top-center",
+      });
+    },
+
+    cokluOdemeEkle(method) {
+      if (this.payment.method !== "mixed") return;
+
+      const amount = this.normalizeMoney(this.payment.mixedValue);
+
+      if (!amount || amount <= 0) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Lütfen geçerli bir tutar girin!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+
+      if (amount > this.roundMoney(this.kalanOdemeTutar)) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Kalan tutardan fazla ödeme ekleyemezsiniz.",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+
+      let methodLabel = "";
+      if (method === "cash") methodLabel = "Nakit";
+      if (method === "card") methodLabel = "Kart";
+      if (method === "transfer") methodLabel = "Havale/EFT";
+
+      this.paymentHistory.push({
+        method: methodLabel,
+        amount: this.roundMoney(amount),
+      });
+
+      if (method === "card") {
+        this.$vs.notify({
+          title: "POS Simülasyonu",
+          text: `${this.formatMoney(amount)} ${
+            this.paraBirmi
+          } kart ödemesi başarılı.`,
+          color: "success",
+          position: "top-center",
+        });
+      } else {
+        this.$vs.notify({
+          title: "Başarılı",
+          text: `${methodLabel} ödemesi eklendi.`,
+          color: "success",
+          position: "top-center",
+        });
+      }
+
+      this.payment.mixedValue = "";
+
+      if (this.roundMoney(this.kalanOdemeTutar) === 0) {
+        this.$vs.notify({
+          title: "Bilgi",
+          text: "Tüm ödeme alındı. Sipariş tamamlanabilir.",
+          color: "success",
+          position: "top-center",
+        });
       }
     },
+
     sepeteUrunEkle(stockItem) {
       if (!stockItem || Number(stockItem.STOKMIKTAR || 0) <= 0) {
         this.$vs.notify({
@@ -798,7 +1406,6 @@ export default {
         const maxQty = Number(existing.STOKMIKTAR || 0);
 
         if (currentQty + 1 > maxQty) {
-          // İstersen burada uyarı ver
           this.$vs.notify({
             title: "Uyarı",
             text: "Stok miktarından fazla ekleyemezsiniz",
@@ -821,11 +1428,14 @@ export default {
 
         this.selectedStokList.push(newItem);
       }
+
       this.hesaplaTutarlar();
     },
+
     miktarArtir(index) {
       const item = this.selectedStokList[index];
       if (!item) return;
+
       const mevcutMiktar = Number(item.YENIMIKTAR || 0);
       const stokMiktar = Number(item.STOKMIKTAR || 0);
 
@@ -840,98 +1450,457 @@ export default {
       }
 
       item.YENIMIKTAR = mevcutMiktar + 1;
-
       item.TOPLAMTUTAR = item.YENIMIKTAR * Number(item.SATISFIYAT || 0);
       this.hesaplaTutarlar();
     },
+
     miktarAzalt(index) {
       const item = this.selectedStokList[index];
       if (!item) return;
 
-      const YENIMIKTAR = Number(item.YENIMIKTAR || 0);
-      if (YENIMIKTAR <= 1) {
+      const yeniMiktar = Number(item.YENIMIKTAR || 0);
+
+      if (yeniMiktar <= 1) {
         this.satirSil(index);
         return;
       }
 
-      item.YENIMIKTAR = YENIMIKTAR - 1;
+      item.YENIMIKTAR = yeniMiktar - 1;
       item.TOPLAMTUTAR = item.YENIMIKTAR * Number(item.SATISFIYAT || 0);
       this.hesaplaTutarlar();
     },
+
     satirSil(index) {
       this.selectedStokList.splice(index, 1);
       this.listeyiSirala();
       this.hesaplaTutarlar();
     },
+
     listeyiSirala() {
       this.selectedStokList = this.selectedStokList.map((item, index) => ({
         ...item,
         ID: index + 1,
       }));
     },
+
+    faydalariToplamla() {
+      return this.roundMoney(
+        this.appliedBenefits.reduce(
+          (sum, item) => sum + Number(item.amount || 0),
+          0
+        )
+      );
+    },
+
     hesaplaTutarlar() {
       let araToplam = 0;
 
       this.selectedStokList.forEach((item) => {
         const miktar = Number(item.YENIMIKTAR || 0);
         const fiyat = Number(item.SATISFIYAT || 0);
-
         const toplam = miktar * fiyat;
 
-        // item içine de yaz (opsiyonel ama iyi olur)
         item.TOPLAMTUTAR = toplam;
-
         araToplam += toplam;
       });
 
-      this.araToplamTutar = araToplam;
+      this.araToplamTutar = this.roundMoney(araToplam);
 
-      // %1 KDV
-      this.kdvTutar = araToplam * 0.08;
+      const maxDiscountBase = this.araToplamTutar;
+      let totalBenefit = this.faydalariToplamla();
 
-      // indirim (şimdilik 0)
-      this.indirimTutar = 0;
+      if (totalBenefit > maxDiscountBase) {
+        totalBenefit = maxDiscountBase;
+      }
 
-      // genel toplam
-      this.genelToplamTutar =
-        this.araToplamTutar + this.kdvTutar - this.indirimTutar;
+      this.indirimTutar = this.roundMoney(totalBenefit);
+
+      const netAraToplam = Math.max(
+        this.roundMoney(this.araToplamTutar - this.indirimTutar),
+        0
+      );
+
+      this.kdvTutar = this.roundMoney(netAraToplam * 0.01);
+      this.genelToplamTutar = this.roundMoney(netAraToplam + this.kdvTutar);
+
+      this.resetPaymentArea();
+
+      if (this.genelToplamTutar <= 0) {
+        this.resetPaymentArea();
+      }
     },
-    async stoklariGetir() {
-      const kriterler = {
-        queryKey: "MagazaSatis2Stoklar",
-      };
-      await this.$http
-        .post("v1/Dynamic/GetQueryReplaceData", kriterler)
-        .then((response) => {
-          var satirlar = JSON.parse(response.data.data.dataJson);
-          this.stokList = satirlar;
+
+    uygulananAvantajSil(index) {
+      this.appliedBenefits.splice(index, 1);
+      this.hesaplaTutarlar();
+
+      this.$vs.notify({
+        title: "Bilgi",
+        text: "İndirim/kupon kaldırıldı.",
+        color: "primary",
+        position: "top-center",
+      });
+    },
+
+    indirimVeyaKuponUygula() {
+      if (this.selectedStokList.length === 0) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Önce sepete ürün eklemelisiniz.",
+          color: "warning",
+          position: "top-center",
         });
+        return;
+      }
+
+      if (this.discountPopup.mode === "discount") {
+        const rawValue = this.normalizeMoney(this.discountPopup.value);
+
+        if (!rawValue || rawValue <= 0) {
+          this.$vs.notify({
+            title: "Hata",
+            text: "Geçerli bir indirim değeri giriniz.",
+            color: "danger",
+            position: "top-center",
+          });
+          return;
+        }
+
+        let discountAmount = 0;
+        let label = "";
+
+        if (this.discountPopup.discountType === "percent") {
+          if (rawValue > 100) {
+            this.$vs.notify({
+              title: "Uyarı",
+              text: "Yüzde indirim 100'den büyük olamaz.",
+              color: "warning",
+              position: "top-center",
+            });
+            return;
+          }
+
+          discountAmount = this.roundMoney(
+            this.araToplamTutar * (rawValue / 100)
+          );
+          label = `%${rawValue} indirim`;
+        } else {
+          if (rawValue > this.araToplamTutar) {
+            this.$vs.notify({
+              title: "Uyarı",
+              text: "İndirim tutarı ara toplamdan büyük olamaz.",
+              color: "warning",
+              position: "top-center",
+            });
+            return;
+          }
+
+          discountAmount = this.roundMoney(rawValue);
+          label = `${this.formatMoney(rawValue)} ${this.paraBirmi} indirim`;
+        }
+
+        this.appliedBenefits.push({
+          type: "discount",
+          label,
+          amount: discountAmount,
+          meta: {
+            discountType: this.discountPopup.discountType,
+            value: rawValue,
+          },
+        });
+
+        this.hesaplaTutarlar();
+        this.showDiscountCouponPopup = false;
+        this.resetDiscountPopup();
+
+        this.$vs.notify({
+          title: "Başarılı",
+          text: "İndirim uygulandı.",
+          color: "success",
+          position: "top-center",
+        });
+        return;
+      }
+
+      if (this.discountPopup.mode === "coupon") {
+        const code = (this.discountPopup.couponCode || "").trim().toUpperCase();
+
+        if (!code) {
+          this.$vs.notify({
+            title: "Hata",
+            text: "Kupon kodu giriniz.",
+            color: "danger",
+            position: "top-center",
+          });
+          return;
+        }
+
+        if (code !== "KUPON10TEST") {
+          this.$vs.notify({
+            title: "Hata",
+            text: "Kupon kodu geçersiz.",
+            color: "danger",
+            position: "top-center",
+          });
+          return;
+        }
+
+        const alreadyExists = this.appliedBenefits.some(
+          (x) => x.type === "coupon" && x.meta && x.meta.code === code
+        );
+
+        if (alreadyExists) {
+          this.$vs.notify({
+            title: "Uyarı",
+            text: "Bu kupon zaten uygulandı.",
+            color: "warning",
+            position: "top-center",
+          });
+          return;
+        }
+
+        const discountAmount = this.roundMoney(this.araToplamTutar * 0.1);
+
+        this.appliedBenefits.push({
+          type: "coupon",
+          label: `${code} - %10 kupon`,
+          amount: discountAmount,
+          meta: {
+            code,
+            couponType: "percent",
+            couponValue: 10,
+          },
+        });
+
+        this.hesaplaTutarlar();
+        this.showDiscountCouponPopup = false;
+        this.resetDiscountPopup();
+
+        this.$vs.notify({
+          title: "Başarılı",
+          text: "Kupon uygulandı.",
+          color: "success",
+          position: "top-center",
+        });
+      }
     },
-    odemeEkle(method) {
-      const amount = Number(this.payment[this.currentPaymentKey] || 0);
-      if (!amount || amount <= 0) {
+
+    siparisiBeklet() {
+      if (this.selectedStokList.length === 0) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Bekletmek için sepette ürün olmalıdır.",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+
+      const list = this.getHeldOrdersFromStorage();
+      const now = new Date();
+
+      const newOrder = {
+        id: "HOLD_" + now.getTime(),
+        name: `Bekleyen Sipariş #${list.length + 1}`,
+        createdAt: now.toISOString(),
+        createdAtText: this.formatDateTime(now),
+        barcodeText: this.barcodeText,
+        stokSearchText: this.stokSearchText,
+        araToplamTutar: this.araToplamTutar,
+        kdvTutar: this.kdvTutar,
+        indirimTutar: this.indirimTutar,
+        genelToplamTutar: this.genelToplamTutar,
+        paraBirmi: this.paraBirmi,
+        payment: JSON.parse(JSON.stringify(this.payment)),
+        selectedStokList: JSON.parse(JSON.stringify(this.selectedStokList)),
+        paymentHistory: JSON.parse(JSON.stringify(this.paymentHistory)),
+        singlePaymentConfirmed: this.singlePaymentConfirmed,
+        appliedBenefits: JSON.parse(JSON.stringify(this.appliedBenefits)),
+      };
+
+      list.unshift(newOrder);
+      localStorage.setItem(this.heldOrderStorageKey, JSON.stringify(list));
+      this.bekleyenSiparisleriGetir();
+      this.resetAllPage();
+
+      this.$vs.notify({
+        title: "Başarılı",
+        text: "Sipariş beklemeye alındı.",
+        color: "success",
+        position: "top-center",
+      });
+    },
+
+    bekleyenSiparisleriAc() {
+      this.bekleyenSiparisleriGetir();
+      this.showHoldOrdersPopup = true;
+    },
+
+    bekleyenSiparisleriGetir() {
+      this.heldOrders = this.getHeldOrdersFromStorage();
+    },
+
+    getHeldOrdersFromStorage() {
+      try {
+        const raw = localStorage.getItem(this.heldOrderStorageKey);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (error) {
+        return [];
+      }
+    },
+
+    bekleyenSiparisYukle(orderId) {
+      const list = this.getHeldOrdersFromStorage();
+      const selectedOrder = list.find((x) => x.id === orderId);
+
+      if (!selectedOrder) {
         this.$vs.notify({
           title: "Hata",
-          text: "Lütfen geçerli bir tutar girin!",
+          text: "Bekleyen sipariş bulunamadı.",
           color: "danger",
           position: "top-center",
         });
         return;
       }
 
-      this.paymentHistory.push({
-        method: method,
-        amount: amount,
+      this.barcodeText = selectedOrder.barcodeText || "";
+      this.stokSearchText = selectedOrder.stokSearchText || "";
+      this.araToplamTutar = Number(selectedOrder.araToplamTutar || 0);
+      this.kdvTutar = Number(selectedOrder.kdvTutar || 0);
+      this.indirimTutar = Number(selectedOrder.indirimTutar || 0);
+      this.genelToplamTutar = Number(selectedOrder.genelToplamTutar || 0);
+      this.paraBirmi = selectedOrder.paraBirmi || "₺";
+
+      this.payment = JSON.parse(
+        JSON.stringify(
+          selectedOrder.payment || {
+            method: "cash",
+            cashValue: "",
+            cardValue: "",
+            mixedValue: "",
+            transferValue: "",
+          }
+        )
+      );
+
+      this.selectedStokList = JSON.parse(
+        JSON.stringify(selectedOrder.selectedStokList || [])
+      );
+
+      this.paymentHistory = JSON.parse(
+        JSON.stringify(selectedOrder.paymentHistory || [])
+      );
+
+      this.singlePaymentConfirmed = !!selectedOrder.singlePaymentConfirmed;
+
+      this.appliedBenefits = JSON.parse(
+        JSON.stringify(selectedOrder.appliedBenefits || [])
+      );
+
+      this.listeyiSirala();
+      this.showHoldOrdersPopup = false;
+
+      this.$vs.notify({
+        title: "Başarılı",
+        text: "Bekleyen sipariş yüklendi.",
+        color: "success",
+        position: "top-center",
       });
-      this.payment[this.currentPaymentKey] = "";
     },
-    async odemeyiTamamla() {},
-    async odemeIptal() {},
-    async odemeIade() {},
-    async odemeFisYazdir() {},
+
+    bekleyenSiparisSil(orderId) {
+      let list = this.getHeldOrdersFromStorage();
+      list = list.filter((x) => x.id !== orderId);
+
+      localStorage.setItem(this.heldOrderStorageKey, JSON.stringify(list));
+      this.bekleyenSiparisleriGetir();
+
+      this.$vs.notify({
+        title: "Bilgi",
+        text: "Bekleyen sipariş silindi.",
+        color: "primary",
+        position: "top-center",
+      });
+    },
+
+    formatDateTime(date) {
+      const d = new Date(date);
+      const day = String(d.getDate()).padStart(2, "0");
+      const month = String(d.getMonth() + 1).padStart(2, "0");
+      const year = d.getFullYear();
+      const hour = String(d.getHours()).padStart(2, "0");
+      const minute = String(d.getMinutes()).padStart(2, "0");
+
+      return `${day}.${month}.${year} ${hour}:${minute}`;
+    },
+
+    async stoklariGetir() {
+      const kriterler = {
+        queryKey: "MagazaSatis2Stoklar",
+      };
+
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", kriterler)
+        .then((response) => {
+          const satirlar = JSON.parse(response.data.data.dataJson);
+          this.stokList = satirlar;
+        });
+    },
+
+    async siparisiTamamla() {
+      if (!this.siparisiTamamlaAktifMi) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Sipariş tamamlanmadan önce ödeme işlemlerini bitirmelisiniz.",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+
+      this.$vs.notify({
+        title: "Başarılı",
+        text: "Sipariş başarıyla oluşturuldu. (Simülasyon)",
+        color: "success",
+        position: "top-center",
+      });
+
+      this.resetAllPage();
+    },
+
+    async odemeIptal() {
+      this.resetAllPage();
+
+      this.$vs.notify({
+        title: "Bilgi",
+        text: "Tüm sayfa temizlendi.",
+        color: "primary",
+        position: "top-center",
+      });
+    },
+
+    async odemeIade() {
+      this.$vs.notify({
+        title: "Bilgi",
+        text: "İade Al metodu çalıştı. (Simülasyon)",
+        color: "warning",
+        position: "top-center",
+      });
+    },
+
+    async odemeFisYazdir() {
+      this.$vs.notify({
+        title: "Bilgi",
+        text: "Fiş Yazdır metodu çalıştı. (Simülasyon)",
+        color: "primary",
+        position: "top-center",
+      });
+    },
   },
 };
 </script>
+
 <style scoped>
 .card-click {
   cursor: pointer;
