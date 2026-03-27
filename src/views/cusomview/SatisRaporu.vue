@@ -292,10 +292,10 @@
       </div>
       <div class="vx-col w-full sm:w-3/12 mb-4 satis-raporu-ozet-kart-col">
         <statistics-card-line
-          icon="DollarSignIcon"
+          icon="PackageIcon"
           color="warning"
-          :statistic="formatPara(ortalamaTutar)"
-          statistic-title="Ortalama Fatura Tutarı"
+          :statistic="formatOzetMiktar(toplamMiktar)"
+          statistic-title="Toplam Miktar"
           :hide-chart="true"
         />
       </div>
@@ -357,7 +357,11 @@
               </button>
             </div>
           </div>
-          <div v-else class="p-4">
+          <div
+            v-else
+            class="p-4 aylik-ay-detay-wrap"
+            @contextmenu="onAylikAyDetayChartContextMenu"
+          >
             <div
               class="sat-tutar-detay-header-actions flex flex-wrap items-center mb-3"
             >
@@ -388,18 +392,99 @@
               :options="aylikAyDetayChartOptions"
               :series="aylikAyDetayChartSeries"
             />
+            <div
+              v-show="
+                aylikAyDetayContextMenuVisible &&
+                (aylikAyDetayTip === 'musteri' || aylikAyDetayTip === 'stok')
+              "
+              class="top-musteri-context-menu"
+              :style="{
+                position: 'fixed',
+                top: aylikAyDetayContextMenuY + 'px',
+                left: aylikAyDetayContextMenuX + 'px',
+                zIndex: 99999,
+              }"
+              @click.stop
+            >
+              <button
+                type="button"
+                class="top-musteri-context-menu__item"
+                @click="onAylikAyDetayDetayGor"
+              >
+                Detay Gör
+              </button>
+            </div>
           </div>
         </vx-card>
       </div>
       <div class="vx-col w-full lg:w-6/12 mb-4">
-        <vx-card title="Çeyrek Bazında Satış Tutarı">
-          <div class="p-4">
+        <vx-card
+          class="ceyrek-satis-card"
+          :class="{ 'ceyrek-satis-card--detay': ceyrekDetayModu }"
+          title="Çeyrek Bazında Satış Tutarı"
+        >
+          <div
+            v-if="!ceyrekDetayModu"
+            class="p-4 ceyrek-satis-chart-wrap"
+            @contextmenu.prevent="onCeyrekSatisChartContextMenu"
+          >
             <vue-apex-charts
               :key="'ceyrek-liste-' + ceyrekSatisChartRenderKey"
               type="bar"
               height="500"
               :options="ceyrekSatisChartOptions"
               :series="ceyrekSatisChartSeries"
+            />
+            <div
+              v-show="ceyrekSatisContextMenuVisible"
+              class="top-musteri-context-menu"
+              :style="{
+                position: 'fixed',
+                top: ceyrekSatisContextMenuY + 'px',
+                left: ceyrekSatisContextMenuX + 'px',
+                zIndex: 99999,
+              }"
+              @click.stop
+            >
+              <button
+                type="button"
+                class="top-musteri-context-menu__item"
+                @click="onCeyrekSatisStokDetayGor"
+              >
+                Stok Detay Gör
+              </button>
+            </div>
+          </div>
+          <div v-else class="p-4">
+            <div
+              class="sat-tutar-detay-header-actions flex flex-wrap items-center mb-3"
+            >
+              <vs-button
+                type="border"
+                color="primary"
+                class="sat-tutar-detay-geri-btn"
+                @click="geriCeyrekAnaGrafik"
+                size="small"
+              >
+                <feather-icon
+                  icon="ArrowLeftIcon"
+                  svgClasses="h-3 w-3 mr-1 inline-block"
+                />
+                Geri
+              </vs-button>
+              <span
+                v-if="ceyrekDetayBaslik"
+                class="sat-tutar-detay-cari-ad ml-2 sm:ml-3"
+              >
+                {{ ceyrekDetayBaslik }}
+              </span>
+            </div>
+            <vue-apex-charts
+              :key="'ceyrek-detay-' + ceyrekDetayChartRenderKey"
+              type="bar"
+              height="500"
+              :options="ceyrekDetayChartOptions"
+              :series="ceyrekDetayChartSeries"
             />
           </div>
         </vx-card>
@@ -574,131 +659,689 @@
     </div>
 
     <!-- DETAY TABLOSU -->
-    <div class="vx-row">
+    <div
+      ref="detaySatisListesiAnchor"
+      class="vx-row detay-satis-listesi-anchor"
+    >
       <div class="vx-col w-full">
-        <vx-card title="Detaylı Satış Listesi">
+        <vx-card title="Listeler">
           <div class="p-4">
-            <DxDataGrid
-              :data-source="dataSource"
-              height="62vh"
-              :word-wrap-enabled="true"
-              :show-borders="true"
-              :show-row-lines="true"
-              :row-alternation-enabled="true"
-              :allow-column-reordering="true"
-              :allow-column-resizing="true"
-              :column-auto-width="true"
-              :remote-operations="false"
-              column-resizing-mode="widget"
-              :column-min-width="60"
-            >
-              <DxPaging :page-size="50" />
-              <DxPager
-                :show-page-size-selector="true"
-                :allowed-page-sizes="[20, 50, 100, 200]"
-                :show-info="true"
-              />
-              <DxColumnFixing :enabled="true" />
-              <DxColumnChooser :enabled="true" />
-              <DxGroupPanel :visible="true" />
-              <DxHeaderFilter :visible="true" />
-              <DxFilterRow :visible="true" />
-              <DxFilterPanel :visible="true" />
-              <DxGrouping :auto-expand-all="false" />
-              <DxExport :enabled="true" :allow-export-selected-data="true" />
-
-              <DxColumn
-                data-field="FaturaNo"
-                caption="Fatura No"
-                :width="140"
-                :allow-editing="false"
-              />
-              <DxColumn
-                data-field="FaturaTarihi"
-                caption="Fatura Tarihi"
-                data-type="datetime"
-                format="dd/MM/yyyy"
-                :width="130"
-                :allow-editing="false"
-              />
-              <DxColumn
-                data-field="CariKodu"
-                caption="Cari Kodu"
-                :width="120"
-                :allow-editing="false"
-              />
-              <DxColumn
-                data-field="CariUnvan"
-                caption="Cari Ünvan"
-                :min-width="250"
-                :allow-editing="false"
-              />
-              <DxColumn
-                data-field="SatisKanal"
-                caption="Satış Kanalı"
-                :width="130"
-                :allow-editing="false"
-              />
-              <DxColumn
-                data-field="ParaBirimi"
-                caption="PB"
-                :width="80"
-                :allow-editing="false"
-              />
-              <DxColumn
-                data-field="ToplamNetTutar"
-                caption="Net Tutar"
-                data-type="number"
-                format="#,##0.00"
-                alignment="right"
-                :width="150"
-                :allow-editing="false"
-              />
-              <DxColumn
-                data-field="ToplamKdvTutar"
-                caption="KDV"
-                data-type="number"
-                format="#,##0.00"
-                alignment="right"
-                :width="130"
-                :allow-editing="false"
-              />
-              <DxColumn
-                data-field="ToplamBrutTutar"
-                caption="Brüt Tutar"
-                data-type="number"
-                format="#,##0.00"
-                alignment="right"
-                :width="150"
-                :allow-editing="false"
-              />
-
-              <DxSummary>
-                <DxTotalItem
-                  column="ToplamNetTutar"
-                  summary-type="sum"
-                  value-format="#,##0.00"
-                  display-format="Toplam Net: {0}"
-                  alignment="right"
-                />
-                <DxTotalItem
-                  column="ToplamBrutTutar"
-                  summary-type="sum"
-                  value-format="#,##0.00"
-                  display-format="Toplam Brüt: {0}"
-                  alignment="right"
-                />
-              </DxSummary>
-            </DxDataGrid>
+            <b-tabs v-model="altListeTabIndex" content-class="mt-3">
+              <b-tab title="Siparişler">
+                <div
+                  v-if="musteriSiparisleriBaslik"
+                  class="mb-3 satis-musteri-siparis-baslik"
+                >
+                  {{ musteriSiparisleriBaslik }}
+                </div>
+                <DxDataGrid
+                  :data-source="musteriSiparisleriDataSource"
+                  height="62vh"
+                  :word-wrap-enabled="true"
+                  :show-borders="true"
+                  :show-row-lines="true"
+                  :row-alternation-enabled="true"
+                  :allow-column-reordering="true"
+                  :allow-column-resizing="true"
+                  :column-auto-width="true"
+                  :remote-operations="false"
+                  column-resizing-mode="widget"
+                  :column-min-width="50"
+                >
+                  <DxPaging :page-size="50" />
+                  <DxPager
+                    :show-page-size-selector="true"
+                    :allowed-page-sizes="[20, 50, 100, 200]"
+                    :show-info="true"
+                  />
+                  <DxColumnFixing :enabled="true" />
+                  <DxColumnChooser :enabled="true" />
+                  <DxGroupPanel :visible="true" />
+                  <DxHeaderFilter :visible="true" />
+                  <DxFilterRow :visible="true" />
+                  <DxFilterPanel :visible="true" />
+                  <DxGrouping :auto-expand-all="true" />
+                  <DxExport
+                    :enabled="true"
+                    :allow-export-selected-data="true"
+                  />
+                  <DxColumn
+                    :width="130"
+                    data-field="SiparisTarihi"
+                    caption="Sipariş Tarihi"
+                    :allow-editing="false"
+                    data-type="datetime"
+                    format="dd/MM/yyyy"
+                  />
+                  <DxColumn
+                    :width="150"
+                    data-field="EvrakDurumu"
+                    caption="Evrak Durumu"
+                    :allow-editing="false"
+                    cellTemplate="srEvrakDurumuTemplate"
+                  />
+                  <template #srEvrakDurumuTemplate="{ data }">
+                    <b-badge
+                      v-if="data.data.EvrakDurumu === 'Bekleyen'"
+                      variant="warning"
+                    >
+                      Bekleyen
+                    </b-badge>
+                    <b-badge
+                      v-else-if="data.data.EvrakDurumu === 'Sevk Emri verilmiş'"
+                      variant="primary"
+                    >
+                      Sevk Emri verilmiş
+                    </b-badge>
+                    <b-badge
+                      v-else-if="data.data.EvrakDurumu === 'Sevk Edilmiş'"
+                      variant="success"
+                    >
+                      Sevk Edilmiş
+                    </b-badge>
+                    <span v-else>{{ data.data.EvrakDurumu || "-" }}</span>
+                  </template>
+                  <DxColumn
+                    :width="120"
+                    data-field="CariKodu"
+                    caption="Cari Kodu"
+                    :allow-editing="false"
+                  />
+                  <DxColumn
+                    :min-width="300"
+                    data-field="CariUnvan"
+                    caption="Cari Ünvan"
+                    :allow-editing="false"
+                  />
+                  <DxColumn
+                    :width="120"
+                    data-field="SiparisNo"
+                    caption="Sipariş No"
+                    :allow-editing="false"
+                  />
+                  <DxColumn
+                    :width="130"
+                    data-field="ToplamNetTutar"
+                    caption="Toplam Net Tutar"
+                    :allow-editing="false"
+                    data-type="number"
+                    format="#,##0.00"
+                    alignment="right"
+                  />
+                  <DxColumn
+                    :width="150"
+                    data-field="SonSevkNo"
+                    caption="İrsaliye No"
+                    :allow-editing="false"
+                  />
+                  <DxColumn
+                    :width="130"
+                    data-field="SonSevkTarihi"
+                    caption="Sevk Tarihi"
+                    :allow-editing="false"
+                    data-type="datetime"
+                    format="dd/MM/yyyy"
+                  />
+                  <DxColumn
+                    :width="120"
+                    data-field="FaturaEvrakAdedi"
+                    caption="Fatura Evrak Adedi"
+                    :allow-editing="false"
+                    data-type="number"
+                    alignment="right"
+                  />
+                  <DxColumn
+                    :width="150"
+                    data-field="SonFaturaNo"
+                    caption="Fatura No"
+                    :allow-editing="false"
+                  />
+                  <DxColumn
+                    :width="120"
+                    data-field="SonFaturaTarihi"
+                    caption="Fatura Tarihi"
+                    :allow-editing="false"
+                    data-type="datetime"
+                    format="dd/MM/yyyy"
+                  />
+                  <DxColumn
+                    :width="90"
+                    :fixed="true"
+                    caption="İşlemler"
+                    fixedPosition="right"
+                    cellTemplate="srSiparisIslemlerTemplate"
+                    :allow-editing="false"
+                  />
+                  <template #srSiparisIslemlerTemplate="{ data }">
+                    <div class="vx-row">
+                      <div class="vx-col w-1/2" v-if="data.data.SonFaturaNo">
+                        <vx-tooltip
+                          text="Fatura Detay"
+                          style="text-align: center; margin: auto"
+                        >
+                          <vs-button
+                            color="warning"
+                            @click="faturaDetay(data.data)"
+                            style="
+                              padding: 0.15rem 2rem !important;
+                              padding-left: 0px !important;
+                              width: 40px;
+                            "
+                          >
+                            <vs-avatar
+                              style="height: 100%"
+                              icon-pack="feather"
+                              icon="icon-search"
+                            />
+                          </vs-button>
+                        </vx-tooltip>
+                      </div>
+                    </div>
+                  </template>
+                  <DxSummary>
+                    <DxTotalItem
+                      column="ToplamNetTutar"
+                      summary-type="sum"
+                      value-format="#,##0.00"
+                      display-format="Toplam: {0} ₺"
+                      alignment="right"
+                    />
+                  </DxSummary>
+                </DxDataGrid>
+              </b-tab>
+              <b-tab title="Ürün Sipariş Miktarları">
+                <div
+                  v-if="urunSiparisMiktarlariBaslik"
+                  class="mb-3 satis-musteri-siparis-baslik"
+                >
+                  {{ urunSiparisMiktarlariBaslik }}
+                </div>
+                <DxDataGrid
+                  v-if="urunSiparisMiktarlariListe.length > 0"
+                  :data-source="urunSiparisMiktarlariDataSource"
+                  height="62vh"
+                  :word-wrap-enabled="true"
+                  :show-borders="true"
+                  :show-row-lines="true"
+                  :row-alternation-enabled="true"
+                  :allow-column-reordering="true"
+                  :allow-column-resizing="true"
+                  :column-auto-width="true"
+                  :remote-operations="false"
+                  column-resizing-mode="widget"
+                  :column-min-width="50"
+                >
+                  <DxPaging :page-size="50" />
+                  <DxPager
+                    :show-page-size-selector="true"
+                    :allowed-page-sizes="[20, 50, 100, 200]"
+                    :show-info="true"
+                  />
+                  <DxColumnFixing :enabled="true" />
+                  <DxColumnChooser :enabled="true" />
+                  <DxGroupPanel :visible="true" />
+                  <DxHeaderFilter :visible="true" />
+                  <DxFilterRow :visible="true" />
+                  <DxFilterPanel :visible="true" />
+                  <DxGrouping :auto-expand-all="true" />
+                  <DxExport
+                    :enabled="true"
+                    :allow-export-selected-data="true"
+                  />
+                  <DxColumn
+                    v-for="field in urunSiparisMiktarlariGridFields"
+                    :key="field"
+                    :data-field="field"
+                    :caption="field"
+                    :allow-editing="false"
+                  />
+                  <DxSummary>
+                    <DxTotalItem
+                      v-if="urunSiparisMiktarlariOzetMiktarField"
+                      :column="urunSiparisMiktarlariOzetMiktarField"
+                      summary-type="sum"
+                      value-format="#,##0.##"
+                      display-format="Toplam: {0}"
+                      alignment="right"
+                    />
+                    <DxTotalItem
+                      v-if="urunSiparisMiktarlariOzetSatisTutarField"
+                      :column="urunSiparisMiktarlariOzetSatisTutarField"
+                      summary-type="sum"
+                      value-format="#,##0.00"
+                      display-format="Toplam: {0} ₺"
+                      alignment="right"
+                    />
+                  </DxSummary>
+                </DxDataGrid>
+                <div
+                  v-else-if="urunSiparisMiktarlariBaslik"
+                  class="py-8 text-center text-gray-600"
+                >
+                  <p class="mb-0">Bu kriter için kayıt bulunamadı.</p>
+                </div>
+                <div v-else class="py-8 text-center text-gray-600">
+                  <p class="mb-0">
+                    Stok bazlı aylık grafikte çubuğa sağ tıklayıp «Detay Gör»
+                    ile sorgu sonuçları burada listelenir.
+                  </p>
+                </div>
+              </b-tab>
+            </b-tabs>
           </div>
         </vx-card>
       </div>
     </div>
+
+    <!-- Sipariş / fatura detay — CariSiparisRaporu ile aynı sorgular -->
+    <vs-popup
+      fullscreen
+      class="holamundo"
+      :title="`Sipariş Detay - ${seciliSiparisNo || ''}`"
+      :active.sync="siparisDetayPopup"
+      style="z-index: 9 !important"
+    >
+      <div class="vx-row mb-4" style="z-index: 9 !important">
+        <div class="vx-col w-full">
+          <vx-card style="background-color: #f5f5f5">
+            <div class="vx-row">
+              <div class="vx-col w-full sm:w-1/4 mb-2">
+                <label class="text-sm font-semibold text-gray-600"
+                  >Sipariş No:</label
+                >
+                <p class="text-base font-medium">
+                  {{ siparisDetayBilgileri.SiparisNo || "-" }}
+                </p>
+              </div>
+              <div class="vx-col w-full sm:w-1/4 mb-2">
+                <label class="text-sm font-semibold text-gray-600"
+                  >Sipariş Tarihi:</label
+                >
+                <p class="text-base font-medium">
+                  {{ formatFaturaTarihi(siparisDetayBilgileri.SiparisTarihi) }}
+                </p>
+              </div>
+              <div class="vx-col w-full sm:w-1/4 mb-2">
+                <label class="text-sm font-semibold text-gray-600"
+                  >Cari Kodu:</label
+                >
+                <p class="text-base font-medium">
+                  {{ siparisDetayBilgileri.CariKodu || "-" }}
+                </p>
+              </div>
+              <div class="vx-col w-full sm:w-1/4 mb-2">
+                <label class="text-sm font-semibold text-gray-600"
+                  >Cari Ünvan:</label
+                >
+                <p class="text-base font-medium">
+                  {{ siparisDetayBilgileri.CariUnvan || "-" }}
+                </p>
+              </div>
+              <div class="vx-col w-full sm:w-1/4 mb-2">
+                <label class="text-sm font-semibold text-gray-600"
+                  >Evrak Durumu:</label
+                >
+                <p class="text-base font-medium">
+                  <b-badge
+                    v-if="siparisDetayBilgileri.EvrakDurumu === 'Bekleyen'"
+                    variant="warning"
+                  >
+                    Bekleyen
+                  </b-badge>
+                  <b-badge
+                    v-else-if="
+                      siparisDetayBilgileri.EvrakDurumu === 'Sevk Emri verilmiş'
+                    "
+                    variant="primary"
+                  >
+                    Sevk Emri verilmiş
+                  </b-badge>
+                  <b-badge
+                    v-else-if="
+                      siparisDetayBilgileri.EvrakDurumu === 'Sevk Edilmiş'
+                    "
+                    variant="success"
+                  >
+                    Sevk Edilmiş
+                  </b-badge>
+                  <span v-else>{{
+                    siparisDetayBilgileri.EvrakDurumu || "-"
+                  }}</span>
+                </p>
+              </div>
+            </div>
+          </vx-card>
+        </div>
+      </div>
+      <div class="vx-row" style="z-index: 9 !important">
+        <div class="vx-col w-full" style="z-index: 9 !important">
+          <DxDataGrid
+            :data-source="siparisDetayDataSource"
+            height="55vh"
+            :word-wrap-enabled="true"
+            :show-borders="true"
+            :show-row-lines="true"
+            :row-alternation-enabled="true"
+            :allow-column-reordering="true"
+            :allow-column-resizing="true"
+            :column-auto-width="true"
+            :remote-operations="false"
+            column-resizing-mode="widget"
+            :column-min-width="50"
+          >
+            <DxPaging :page-size="50" />
+            <DxPager
+              :show-page-size-selector="true"
+              :allowed-page-sizes="[20, 50, 100, 200]"
+              :show-info="true"
+            />
+            <DxColumnFixing :enabled="true" />
+            <DxColumnChooser :enabled="true" />
+            <DxHeaderFilter :visible="true" />
+            <DxFilterRow :visible="true" />
+            <DxFilterPanel :visible="true" />
+            <DxExport :enabled="true" :allow-export-selected-data="true" />
+            <DxColumn
+              :width="120"
+              data-field="StokKodu"
+              caption="Stok Kodu"
+              :allow-editing="false"
+            />
+            <DxColumn
+              :width="300"
+              data-field="StokAdi"
+              caption="Stok Adı"
+              :allow-editing="false"
+            />
+            <DxColumn
+              :width="120"
+              data-field="SiparisMiktar"
+              caption="Sipariş Miktar"
+              :allow-editing="false"
+              data-type="number"
+              format="#,##0"
+              alignment="right"
+            />
+            <DxColumn
+              :width="120"
+              data-field="BirimFiyat"
+              caption="Birim Fiyat"
+              :allow-editing="false"
+              data-type="number"
+              format="#,##0.00"
+              alignment="right"
+            />
+            <DxColumn
+              :width="180"
+              data-field="SatirNetTutar"
+              caption="Satır Net Tutar"
+              :allow-editing="false"
+              data-type="number"
+              format="#,##0.00"
+              alignment="right"
+            />
+            <DxColumn
+              :width="130"
+              data-field="SevkEdilenMiktar"
+              caption="Sevk Edilen Miktar"
+              :allow-editing="false"
+              data-type="number"
+              format="#,##0"
+              alignment="right"
+            />
+            <DxColumn
+              :width="120"
+              data-field="KalanMiktar"
+              caption="Kalan Miktar"
+              :allow-editing="false"
+              data-type="number"
+              format="#,##0"
+              alignment="right"
+            />
+            <DxColumn
+              :width="150"
+              data-field="LastDispatchNo"
+              caption="İrsaliye No"
+              :allow-editing="false"
+            />
+            <DxColumn
+              :width="130"
+              data-field="LastDispatchDate"
+              caption="Sevk Tarihi"
+              :allow-editing="false"
+              data-type="datetime"
+              format="dd/MM/yyyy"
+            />
+            <DxColumn
+              :width="150"
+              data-field="LastInvoiceNo"
+              caption="Fatura No"
+              :allow-editing="false"
+            />
+            <DxColumn
+              :width="130"
+              data-field="LastInvoiceDate"
+              caption="Fatura Tarihi"
+              :allow-editing="false"
+              data-type="datetime"
+              format="dd/MM/yyyy"
+            />
+            <DxSummary>
+              <DxTotalItem
+                column="SiparisMiktar"
+                summary-type="sum"
+                value-format="#,##0"
+                display-format="Toplam: {0}"
+                alignment="right"
+              />
+              <DxTotalItem
+                column="SatirNetTutar"
+                summary-type="sum"
+                value-format="#,##0.00"
+                display-format="Toplam: {0} ₺"
+                alignment="right"
+              />
+              <DxTotalItem
+                column="SevkEdilenMiktar"
+                summary-type="sum"
+                value-format="#,##0"
+                display-format="Toplam: {0}"
+                alignment="right"
+              />
+              <DxTotalItem
+                column="KalanMiktar"
+                summary-type="sum"
+                value-format="#,##0"
+                display-format="Toplam: {0}"
+                alignment="right"
+              />
+            </DxSummary>
+          </DxDataGrid>
+        </div>
+      </div>
+    </vs-popup>
+
+    <vs-popup
+      fullscreen
+      class="holamundo"
+      :title="`Fatura Detay - ${seciliFaturaNo || ''}`"
+      :active.sync="faturaDetayPopup"
+      style="z-index: 9 !important"
+    >
+      <div class="vx-row mb-4" style="z-index: 9 !important">
+        <div class="vx-col w-full">
+          <vx-card style="background-color: #f5f5f5">
+            <div class="vx-row">
+              <div class="vx-col w-full sm:w-1/4 mb-2">
+                <label class="text-sm font-semibold text-gray-600"
+                  >Fatura No:</label
+                >
+                <p class="text-base font-medium">
+                  {{ faturaDetayBilgileri.FaturaNo || "-" }}
+                </p>
+              </div>
+              <div class="vx-col w-full sm:w-1/4 mb-2">
+                <label class="text-sm font-semibold text-gray-600"
+                  >Fatura Tarihi:</label
+                >
+                <p class="text-base font-medium">
+                  {{ formatFaturaTarihi(faturaDetayBilgileri.FaturaTarihi) }}
+                </p>
+              </div>
+              <div class="vx-col w-full sm:w-1/4 mb-2">
+                <label class="text-sm font-semibold text-gray-600"
+                  >Cari Kodu:</label
+                >
+                <p class="text-base font-medium">
+                  {{ faturaDetayBilgileri.CariKodu || "-" }}
+                </p>
+              </div>
+              <div class="vx-col w-full sm:w-1/4 mb-2">
+                <label class="text-sm font-semibold text-gray-600"
+                  >Cari Ünvan:</label
+                >
+                <p class="text-base font-medium">
+                  {{ faturaDetayBilgileri.CariUnvan || "-" }}
+                </p>
+              </div>
+            </div>
+          </vx-card>
+        </div>
+      </div>
+      <div class="vx-row" style="z-index: 9 !important">
+        <div class="vx-col w-full" style="z-index: 9 !important">
+          <DxDataGrid
+            :data-source="faturaDetayDataSource"
+            height="calc(100vh - 250px)"
+            :word-wrap-enabled="true"
+            :show-borders="true"
+            :show-row-lines="true"
+            :row-alternation-enabled="true"
+            :allow-column-reordering="true"
+            :allow-column-resizing="true"
+            :column-auto-width="true"
+            :remote-operations="false"
+            column-resizing-mode="widget"
+            :column-min-width="50"
+          >
+            <DxPaging :page-size="50" />
+            <DxPager
+              :show-page-size-selector="true"
+              :allowed-page-sizes="[20, 50, 100, 200]"
+              :show-info="true"
+            />
+            <DxColumnFixing :enabled="true" />
+            <DxColumnChooser :enabled="true" />
+            <DxHeaderFilter :visible="true" />
+            <DxFilterRow :visible="true" />
+            <DxFilterPanel :visible="true" />
+            <DxExport :enabled="true" :allow-export-selected-data="true" />
+            <DxColumn
+              :width="120"
+              data-field="StokKodu"
+              caption="Stok Kodu"
+              :allow-editing="false"
+            />
+            <DxColumn
+              :min-width="300"
+              data-field="StokAdi"
+              caption="Stok Adı"
+              :allow-editing="false"
+            />
+            <DxColumn
+              :width="120"
+              data-field="FaturaMiktar"
+              caption="Fatura Miktar"
+              :allow-editing="false"
+              data-type="number"
+              format="#,##0"
+              alignment="right"
+            />
+            <DxColumn
+              :width="120"
+              data-field="BirimFiyat"
+              caption="Birim Fiyat"
+              :allow-editing="false"
+              data-type="number"
+              format="#,##0.00"
+              alignment="right"
+            />
+            <DxColumn
+              :width="130"
+              data-field="KdvOrani"
+              caption="KDV Oranı (%)"
+              :allow-editing="false"
+              data-type="number"
+              format="#,##0"
+              alignment="right"
+            />
+            <DxColumn
+              :width="180"
+              data-field="SatirNetTutar"
+              caption="Satır Net Tutar"
+              :allow-editing="false"
+              data-type="number"
+              format="#,##0.00"
+              alignment="right"
+            />
+            <DxColumn
+              :width="180"
+              data-field="KdvTutar"
+              caption="KDV Tutar"
+              :allow-editing="false"
+              data-type="number"
+              format="#,##0.00"
+              alignment="right"
+            />
+            <DxColumn
+              :width="180"
+              data-field="KdvDahilTutar"
+              caption="KDV Dahil Tutar"
+              :allow-editing="false"
+              data-type="number"
+              format="#,##0.00"
+              alignment="right"
+            />
+            <DxSummary>
+              <DxTotalItem
+                column="FaturaMiktar"
+                summary-type="sum"
+                value-format="#,##0"
+                display-format="Toplam: {0}"
+                alignment="right"
+              />
+              <DxTotalItem
+                column="SatirNetTutar"
+                summary-type="sum"
+                value-format="#,##0.00"
+                display-format="Toplam: {0} ₺"
+                alignment="right"
+              />
+              <DxTotalItem
+                column="KdvTutar"
+                summary-type="sum"
+                value-format="#,##0.00"
+                display-format="Toplam: {0} ₺"
+                alignment="right"
+              />
+              <DxTotalItem
+                column="KdvDahilTutar"
+                summary-type="sum"
+                value-format="#,##0.00"
+                display-format="Toplam: {0} ₺"
+                alignment="right"
+              />
+            </DxSummary>
+          </DxDataGrid>
+        </div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
 <script>
 import DxDateBox from "devextreme-vue/date-box";
+import { BTabs, BTab } from "bootstrap-vue";
 import moment from "moment";
 import VueApexCharts from "vue-apexcharts";
 import {
@@ -723,9 +1366,32 @@ import StatisticsCardLine from "@/components/statistics-cards/StatisticsCardLine
 import vSelect from "vue-select";
 import "vue-select/dist/vue-select.css";
 
+/**
+ * Apex grafikleri: tr-TR’de ondalık ayırıcı virgül çubuk/tooltip’te istenmiyor → noktaya çevir.
+ * (Binlik ayırıcı zaten nokta; sadece ‘,’ karakterlerini kaldırırız.)
+ */
+function grafikSayiStr(val, options) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return "";
+  const s = new Intl.NumberFormat("tr-TR", options).format(n);
+  return s.replace(/,/g, ".");
+}
+
+function grafikParaStr(val, overrides) {
+  return grafikSayiStr(val, {
+    style: "currency",
+    currency: "TRY",
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+    ...overrides,
+  });
+}
+
 export default {
   name: "SatisRaporu",
   components: {
+    BTabs,
+    BTab,
     "v-select": vSelect,
     DxDateBox,
     DxDataGrid,
@@ -792,6 +1458,63 @@ export default {
         },
       ],
       aylikAyDetayChartTooltipRows: [],
+      /** Müşteri detay grafiğinde sağ tık — çubuk indeksi */
+      aylikAyDetayChartHoverIndex: -1,
+      aylikAyDetayContextMenuVisible: false,
+      aylikAyDetayContextMenuX: 0,
+      aylikAyDetayContextMenuY: 0,
+      aylikAyDetayContextMenuIndex: -1,
+      /** Ana aylık grafikten seçilen ay (müşteri detay sağ tık payload) */
+      aylikAyDetaySecilenAy: { yil: null, ay: null },
+      /** MusteriSiparisleriGetir — Siparişler sekmesi grid verisi */
+      musteriSiparisleriGetirListe: [],
+      musteriSiparisleriDataSource: new DataSource({
+        store: new ArrayStore({
+          data: [],
+          key: "SiparisNo",
+        }),
+      }),
+      /** Örn. «2026 1. Ay - KERVAN Satışları» */
+      musteriSiparisleriBaslik: "",
+      /** StokKodSiparisMiktarlariGetir — Ürün Sipariş Miktarları sekmesi */
+      urunSiparisMiktarlariListe: [],
+      urunSiparisMiktarlariDataSource: new DataSource({
+        store: new ArrayStore({
+          data: [],
+          key: "__rowKey",
+        }),
+      }),
+      urunSiparisMiktarlariBaslik: "",
+      altListeTabIndex: 0,
+      siparisDetayPopup: false,
+      seciliSiparisNo: "",
+      siparisDetayBilgileri: {
+        SiparisNo: "",
+        SiparisTarihi: "",
+        CariKodu: "",
+        CariUnvan: "",
+        EvrakDurumu: "",
+      },
+      siparisDetayDataSource: new DataSource({
+        store: new ArrayStore({
+          data: [],
+          key: "SiparisSatirRef",
+        }),
+      }),
+      faturaDetayPopup: false,
+      seciliFaturaNo: "",
+      faturaDetayBilgileri: {
+        FaturaNo: "",
+        FaturaTarihi: "",
+        CariKodu: "",
+        CariUnvan: "",
+      },
+      faturaDetayDataSource: new DataSource({
+        store: new ArrayStore({
+          data: [],
+          key: "FaturaSatirNo",
+        }),
+      }),
       aylikAyDetayChartOptions: {
         chart: {
           toolbar: { show: false },
@@ -810,11 +1533,7 @@ export default {
             colors: ["#000000"],
           },
           formatter(val) {
-            return new Intl.NumberFormat("tr-TR", {
-              style: "currency",
-              currency: "TRY",
-              minimumFractionDigits: 0,
-            }).format(val);
+            return grafikParaStr(val, { maximumFractionDigits: 0 });
           },
         },
         grid: {
@@ -841,7 +1560,7 @@ export default {
             },
           },
         },
-        colors: ["#00CFE8"],
+        colors: ["#C15146"],
         legend: {
           labels: {
             colors: "#000000",
@@ -853,10 +1572,97 @@ export default {
       },
       aylikSatisChartRenderKey: 0,
       ceyrekSatisChartRenderKey: 0,
+      /** Çeyrek grafiği — çubuk başına satır (sağ tık / tooltip) */
+      ceyrekSatisChartTooltipRows: [],
+      ceyrekSatisChartHoverIndex: -1,
+      ceyrekSatisContextMenuVisible: false,
+      ceyrekSatisContextMenuX: 0,
+      ceyrekSatisContextMenuY: 0,
+      ceyrekSatisContextMenuIndex: -1,
+      /** CeyrekSatisSayilari — çeyrek içi aylık miktar grafiği */
+      ceyrekDetayModu: false,
+      ceyrekDetayBaslik: "",
+      ceyrekDetayChartRenderKey: 0,
+      ceyrekDetayChartSeries: [
+        {
+          name: "Satış Miktarı",
+          data: [],
+        },
+      ],
+      ceyrekDetayChartOptions: {
+        chart: {
+          toolbar: { show: false },
+          parentHeightOffset: 0,
+          foreColor: "#000000",
+        },
+        plotOptions: {
+          bar: {
+            borderRadius: 4,
+            columnWidth: "55%",
+          },
+        },
+        dataLabels: {
+          enabled: true,
+          style: {
+            colors: ["#000000"],
+          },
+          formatter(val) {
+            return grafikSayiStr(val, {
+              minimumFractionDigits: 0,
+              maximumFractionDigits: 2,
+            });
+          },
+        },
+        grid: {
+          padding: { left: 8, right: 12 },
+        },
+        xaxis: {
+          categories: [],
+          title: {
+            text: "Çeyrek içi ay",
+            style: { color: "#000000" },
+          },
+          labels: {
+            style: {
+              colors: "#000000",
+            },
+          },
+        },
+        yaxis: {
+          title: {
+            text: "Satış Miktarı",
+            style: { color: "#000000" },
+          },
+          labels: {
+            style: {
+              colors: "#000000",
+              fontSize: "11px",
+            },
+            formatter(val) {
+              return grafikSayiStr(val, {
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 2,
+              });
+            },
+          },
+        },
+        colors: ["#0282d0"],
+        tooltip: {
+          y: {
+            formatter(val) {
+              return grafikSayiStr(val, {
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 2,
+              });
+            },
+          },
+        },
+      },
       /** Çeyrek sorgusundan ilk karta: en güncel çeyrek satırı (yıl, çeyrek, tutar) */
       ceyrekKartOzet: null,
       faturaAdedi: 0,
-      ortalamaTutar: 0,
+      /** FaturaveMusteriSayilari — ToplamMiktar */
+      toplamMiktar: 0,
       musteriSayisi: 0,
       aylikSatisChartSeries: [
         {
@@ -882,11 +1688,7 @@ export default {
             colors: ["#000000"],
           },
           formatter(val) {
-            return new Intl.NumberFormat("tr-TR", {
-              style: "currency",
-              currency: "TRY",
-              minimumFractionDigits: 0,
-            }).format(val);
+            return grafikParaStr(val, { maximumFractionDigits: 0 });
           },
         },
         grid: {
@@ -913,7 +1715,7 @@ export default {
             },
           },
         },
-        colors: ["#7367F0"],
+        colors: ["#28C76F"],
         legend: {
           labels: {
             colors: "#000000",
@@ -923,11 +1725,7 @@ export default {
           enabled: true,
           y: {
             formatter(val) {
-              return new Intl.NumberFormat("tr-TR", {
-                style: "currency",
-                currency: "TRY",
-                minimumFractionDigits: 0,
-              }).format(val);
+              return grafikParaStr(val, { maximumFractionDigits: 0 });
             },
           },
         },
@@ -956,11 +1754,7 @@ export default {
             colors: ["#000000"],
           },
           formatter(val) {
-            return new Intl.NumberFormat("tr-TR", {
-              style: "currency",
-              currency: "TRY",
-              minimumFractionDigits: 0,
-            }).format(val);
+            return grafikParaStr(val, { maximumFractionDigits: 0 });
           },
         },
         grid: {
@@ -989,7 +1783,7 @@ export default {
             },
           },
         },
-        colors: ["#28C76F"],
+        colors: ["#0282d0"],
         legend: {
           labels: {
             colors: "#000000",
@@ -999,11 +1793,7 @@ export default {
           enabled: true,
           y: {
             formatter(val) {
-              return new Intl.NumberFormat("tr-TR", {
-                style: "currency",
-                currency: "TRY",
-                minimumFractionDigits: 0,
-              }).format(val);
+              return grafikParaStr(val, { maximumFractionDigits: 0 });
             },
           },
         },
@@ -1031,10 +1821,10 @@ export default {
           title: { text: "Net Tutar" },
           labels: {
             formatter(val) {
-              return new Intl.NumberFormat("tr-TR", {
+              return grafikSayiStr(val, {
                 minimumFractionDigits: 0,
                 maximumFractionDigits: 0,
-              }).format(val);
+              });
             },
           },
         },
@@ -1042,11 +1832,7 @@ export default {
         tooltip: {
           y: {
             formatter(val) {
-              return new Intl.NumberFormat("tr-TR", {
-                style: "currency",
-                currency: "TRY",
-                minimumFractionDigits: 0,
-              }).format(val);
+              return grafikParaStr(val, { maximumFractionDigits: 0 });
             },
           },
         },
@@ -1075,11 +1861,7 @@ export default {
             colors: ["#000000"],
           },
           formatter(val) {
-            return new Intl.NumberFormat("tr-TR", {
-              style: "currency",
-              currency: "TRY",
-              minimumFractionDigits: 0,
-            }).format(val);
+            return grafikParaStr(val, { maximumFractionDigits: 0 });
           },
         },
         grid: {
@@ -1139,11 +1921,7 @@ export default {
             colors: ["#000000"],
           },
           formatter(val) {
-            return new Intl.NumberFormat("tr-TR", {
-              style: "currency",
-              currency: "TRY",
-              minimumFractionDigits: 0,
-            }).format(val);
+            return grafikParaStr(val, { maximumFractionDigits: 0 });
           },
         },
         grid: {
@@ -1172,7 +1950,7 @@ export default {
             },
           },
         },
-        colors: ["#28C76F"],
+        colors: ["#C15146"],
         legend: {
           labels: {
             colors: "#000000",
@@ -1224,11 +2002,7 @@ export default {
             colors: ["#000000"],
           },
           formatter(val) {
-            return new Intl.NumberFormat("tr-TR", {
-              style: "currency",
-              currency: "TRY",
-              minimumFractionDigits: 0,
-            }).format(val);
+            return grafikParaStr(val, { maximumFractionDigits: 0 });
           },
         },
         grid: {
@@ -1246,7 +2020,7 @@ export default {
             },
           },
         },
-        colors: ["#00CFE8"],
+        colors: ["#FF9F43"],
         tooltip: {
           enabled: true,
         },
@@ -1269,11 +2043,7 @@ export default {
             colors: ["#000000"],
           },
           formatter(val) {
-            return new Intl.NumberFormat("tr-TR", {
-              style: "currency",
-              currency: "TRY",
-              minimumFractionDigits: 0,
-            }).format(val);
+            return grafikParaStr(val, { maximumFractionDigits: 0 });
           },
         },
         grid: {
@@ -1302,7 +2072,7 @@ export default {
             },
           },
         },
-        colors: ["#7367F0"],
+        colors: ["#C15146"],
         legend: {
           labels: {
             colors: "#000000",
@@ -1330,6 +2100,78 @@ export default {
           ? Number(o.ceyrek)
           : "—";
       return `${o.yil} yılı · ${cq}. çeyrek`;
+    },
+    /** SQL kolon adları runtime’da geldiği için grid sütunları ilk satırdan türetilir */
+    urunSiparisMiktarlariGridFields() {
+      const list = this.urunSiparisMiktarlariListe;
+      if (!Array.isArray(list) || !list.length) return [];
+      const keys = new Set();
+      list.forEach((row) => {
+        if (row && typeof row === "object") {
+          Object.keys(row).forEach((k) => {
+            if (k !== "__rowKey") keys.add(k);
+          });
+        }
+      });
+      return Array.from(keys);
+    },
+    /** StokKodSiparisMiktarlariGetir kolon adı farklı gelebileceği için dip toplam hedefi */
+    urunSiparisMiktarlariOzetMiktarField() {
+      const fields = this.urunSiparisMiktarlariGridFields;
+      if (!fields.length) return null;
+      const prefer = [
+        "Miktar",
+        "MIKTAR",
+        "SiparisMiktar",
+        "SIPARISMIKTAR",
+        "ToplamMiktar",
+        "TOPLAMMIKTAR",
+      ];
+      for (let i = 0; i < prefer.length; i++) {
+        if (fields.includes(prefer[i])) return prefer[i];
+      }
+      const hit = fields.find((f) => {
+        const s = String(f);
+        return (
+          /^miktar$/i.test(s) ||
+          /^siparismiktar$/i.test(s) ||
+          /^toplammiktar$/i.test(s)
+        );
+      });
+      if (hit) return hit;
+      return (
+        fields.find(
+          (f) =>
+            /miktar/i.test(f) &&
+            !/tutar|satış|satis|fiyat|birim|oran|kdv|isk/i.test(String(f))
+        ) || null
+      );
+    },
+    urunSiparisMiktarlariOzetSatisTutarField() {
+      const fields = this.urunSiparisMiktarlariGridFields;
+      if (!fields.length) return null;
+      const prefer = [
+        "SatisTutar",
+        "SATISTUTAR",
+        "SatışTutarı",
+        "Satış Tutarı",
+        "TOPLAMSATIS",
+        "TOPLAMTUTAR",
+        "NetTutar",
+        "NETTUTAR",
+        "Tutar",
+        "TUTAR",
+      ];
+      for (let i = 0; i < prefer.length; i++) {
+        if (fields.includes(prefer[i])) return prefer[i];
+      }
+      const hit = fields.find((f) =>
+        /(satis|satış|satış).*tutar|satistutar|nettutar|toplamsatis/i.test(
+          String(f)
+        )
+      );
+      if (hit) return hit;
+      return fields.find((f) => /tutar$/i.test(String(f).trim())) || null;
     },
   },
   mounted() {
@@ -1368,6 +2210,8 @@ export default {
       this.topMusteriContextMenuVisible = false;
       this.topUrunContextMenuVisible = false;
       this.aylikContextMenuVisible = false;
+      this.aylikAyDetayContextMenuVisible = false;
+      this.ceyrekSatisContextMenuVisible = false;
       const c = this.$refs.cariSecimWrap;
       const u = this.$refs.urunSecimWrap;
       if (c && !c.contains(e.target)) this.cariPopoverAcik = false;
@@ -1478,9 +2322,8 @@ export default {
           vm.cariler = gelenler;
           loading(false);
         })
-        .catch((error) => {
+        .catch(() => {
           loading(false);
-          console.error("Cari getirme hatası:", error);
         });
     },
     urunAra(search, loading) {
@@ -1501,9 +2344,8 @@ export default {
           vm.urunler = Array.isArray(gelenler) ? gelenler : [];
           loading(false);
         })
-        .catch((error) => {
+        .catch(() => {
           loading(false);
-          console.error("Ürün getirme hatası:", error);
         });
     },
     onTopMusteriDataPointMouseEnter(_event, _chartContext, config) {
@@ -1586,7 +2428,6 @@ export default {
           this.satisTutarinaGoreDetayModu = true;
         }
       } catch (error) {
-        console.error("SatisDetayStoklariLogo sorgu hatası:", error);
         const errorMessage =
           error.response && error.response.data && error.response.data.Message
             ? error.response.data.Message
@@ -1685,6 +2526,532 @@ export default {
     onAylikChartDataPointMouseLeave() {
       this.aylikChartHoverIndex = -1;
     },
+    onCeyrekSatisChartDataPointMouseEnter(_event, _chartContext, config) {
+      const idx =
+        config && typeof config.dataPointIndex === "number"
+          ? config.dataPointIndex
+          : -1;
+      this.ceyrekSatisChartHoverIndex = idx;
+    },
+    onCeyrekSatisChartDataPointMouseLeave() {
+      this.ceyrekSatisChartHoverIndex = -1;
+    },
+    onCeyrekSatisChartContextMenu(e) {
+      const idx = this.ceyrekSatisChartHoverIndex;
+      if (idx < 0) return;
+      const row =
+        idx >= 0 && this.ceyrekSatisChartTooltipRows[idx]
+          ? this.ceyrekSatisChartTooltipRows[idx]
+          : null;
+      if (!row) return;
+      e.preventDefault();
+      this.ceyrekSatisContextMenuIndex = idx;
+      this.ceyrekSatisContextMenuX = e.clientX;
+      this.ceyrekSatisContextMenuY = e.clientY;
+      this.ceyrekSatisContextMenuVisible = true;
+    },
+    async onCeyrekSatisStokDetayGor() {
+      this.ceyrekSatisContextMenuVisible = false;
+      const idx = this.ceyrekSatisContextMenuIndex;
+      const row =
+        idx >= 0 && this.ceyrekSatisChartTooltipRows[idx]
+          ? this.ceyrekSatisChartTooltipRows[idx]
+          : null;
+      if (!row || row.yil == null || row.ceyrek == null) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Yıl / çeyrek bilgisi bulunamadı.",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+
+      const kriterler = {
+        metin1: String(row.yil),
+        metin2: String(row.ceyrek),
+        metin3: this.getSorguCariKodu(),
+        metin4: this.getSorguUrunKodu(),
+        metin5: "",
+        queryKey: "CeyrekSatısSayilari",
+      };
+
+      try {
+        this.$vs.loading();
+        const response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          kriterler
+        );
+        if (response.status === 200) {
+          const data = JSON.parse(response.data.data.dataJson || "[]");
+          const liste = Array.isArray(data) ? data : [];
+          if (!liste.length) {
+            this.$vs.notify({
+              title: "Bilgi",
+              text: "Bu çeyrek için ay kaydı bulunamadı.",
+              color: "warning",
+              position: "top-center",
+            });
+            return;
+          }
+          if (!this.applyCeyrekDetayMiktarChart(liste, row)) {
+            this.$vs.notify({
+              title: "Uyarı",
+              text: "Grafik için geçerli ay / miktar verisi yok.",
+              color: "warning",
+              position: "top-center",
+            });
+            return;
+          }
+        }
+      } catch (error) {
+        const errorMessage =
+          error.response && error.response.data && error.response.data.Message
+            ? error.response.data.Message
+            : "Bir hata oluştu.";
+        this.$vs.notify({
+          title: "Hata",
+          text: errorMessage,
+          color: "danger",
+          position: "top-center",
+        });
+      } finally {
+        this.$vs.loading.close();
+      }
+    },
+    geriCeyrekAnaGrafik() {
+      this.ceyrekDetayModu = false;
+      this.ceyrekDetayBaslik = "";
+    },
+    /**
+     * CeyrekSatisSayilari — Ay / SatisMiktar sütun grafiği (çeyrek içi aylar).
+     */
+    applyCeyrekDetayMiktarChart(liste, row) {
+      const sorted = [...liste]
+        .map((x) => {
+          const ay = Number(x.Ay != null ? x.Ay : x.AY);
+          const miktarRaw =
+            x.SatisMiktar != null
+              ? x.SatisMiktar
+              : x.SATISMIKTAR != null
+              ? x.SATISMIKTAR
+              : NaN;
+          const miktar = Number(miktarRaw);
+          return {
+            ay: Number.isFinite(ay) ? ay : null,
+            miktar: Number.isFinite(miktar) ? miktar : 0,
+          };
+        })
+        .filter((r) => r.ay != null)
+        .sort((a, b) => a.ay - b.ay);
+      if (!sorted.length) return false;
+      const categories = sorted.map((r) => `${r.ay}. ay`);
+      const seri = sorted.map((r) => r.miktar);
+      this.ceyrekDetayChartSeries = [
+        {
+          name: "Satış Miktarı",
+          data: seri,
+        },
+      ];
+      this.ceyrekDetayChartOptions = {
+        ...this.ceyrekDetayChartOptions,
+        xaxis: {
+          ...this.ceyrekDetayChartOptions.xaxis,
+          categories,
+        },
+      };
+      this.ceyrekDetayBaslik = `${row.yil} · ${row.ceyrek}. çeyrek — Aylık satış miktarı`;
+      this.ceyrekDetayModu = true;
+      this.ceyrekDetayChartRenderKey += 1;
+      return true;
+    },
+    onAylikAyDetayMusteriChartDataPointMouseEnter(
+      _event,
+      _chartContext,
+      config
+    ) {
+      const idx =
+        config && typeof config.dataPointIndex === "number"
+          ? config.dataPointIndex
+          : -1;
+      this.aylikAyDetayChartHoverIndex = idx;
+    },
+    onAylikAyDetayMusteriChartDataPointMouseLeave() {
+      this.aylikAyDetayChartHoverIndex = -1;
+    },
+    /** Aylık detay — sağ tık (müşteri / stok); çubuk üzerindeyken index gerekir */
+    onAylikAyDetayChartContextMenu(e) {
+      if (
+        this.aylikAyDetayTip !== "musteri" &&
+        this.aylikAyDetayTip !== "stok"
+      ) {
+        return;
+      }
+      e.preventDefault();
+      const idx = this.aylikAyDetayChartHoverIndex;
+      if (idx < 0) return;
+      const row =
+        idx >= 0 && this.aylikAyDetayChartTooltipRows[idx]
+          ? this.aylikAyDetayChartTooltipRows[idx]
+          : null;
+      if (this.aylikAyDetayTip === "musteri") {
+        if (!row || (!row.cariKod && !row.cariAd)) return;
+      } else if (this.aylikAyDetayTip === "stok") {
+        if (!row || (!row.stokKod && !row.stokAd)) return;
+      }
+      this.aylikAyDetayContextMenuIndex = idx;
+      this.aylikAyDetayContextMenuX = e.clientX;
+      this.aylikAyDetayContextMenuY = e.clientY;
+      this.aylikAyDetayContextMenuVisible = true;
+    },
+    /** Sağ tık «Detay Gör» — müşteri: siparişler; stok: StokKodSiparisMiktarlariGetir */
+    async onAylikAyDetayDetayGor() {
+      if (this.aylikAyDetayTip === "stok") {
+        return this.onAylikAyDetayStokKodSiparisMiktarlariGetir();
+      }
+      return this.onAylikAyDetayMusteriContextMenuIslem();
+    },
+    /** Müşteri detay grafiği sağ tık → MusteriSiparisleriGetir; sonuç tabloya aktarılacak */
+    async onAylikAyDetayMusteriContextMenuIslem() {
+      this.aylikAyDetayContextMenuVisible = false;
+      const idx = this.aylikAyDetayContextMenuIndex;
+      const row =
+        idx >= 0 && this.aylikAyDetayChartTooltipRows[idx]
+          ? this.aylikAyDetayChartTooltipRows[idx]
+          : null;
+      const secilen = this.aylikAyDetaySecilenAy || {};
+      const yil = secilen.yil;
+      const ay = secilen.ay;
+      if (yil == null || ay == null) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Yıl / ay bilgisi bulunamadı. Önce aylık grafikten müşteri bazlı görünüme geçin.",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+      const cariKod = row && row.cariKod ? String(row.cariKod).trim() : "";
+      if (!cariKod) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Cari kodu bulunamadı.",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+
+      const kriterler = {
+        metin1: String(yil),
+        metin2: String(ay),
+        metin3: cariKod,
+        metin4: "",
+        metin5: "",
+        queryKey: "MusteriSiparisleriGetir",
+      };
+
+      try {
+        this.$vs.loading();
+        const response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          kriterler
+        );
+        if (response.status === 200) {
+          const data = JSON.parse(response.data.data.dataJson || "[]");
+          const liste = Array.isArray(data) ? data : [];
+          this.musteriSiparisleriGetirListe = liste;
+          this.musteriSiparisleriBaslik = this.buildMusteriSiparisleriBaslik(
+            this.aylikAyDetaySecilenAy,
+            row
+          );
+          this.musteriSiparisleriDataSource = new DataSource({
+            store: new ArrayStore({
+              data: liste,
+              key: "SiparisNo",
+            }),
+          });
+          this.altListeTabIndex = 0;
+          this.$nextTick(() => {
+            const el = this.$refs.detaySatisListesiAnchor;
+            if (el && typeof el.scrollIntoView === "function") {
+              el.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+          });
+        }
+      } catch (error) {
+        const errorMessage =
+          error.response && error.response.data && error.response.data.Message
+            ? error.response.data.Message
+            : "Bir hata oluştu.";
+        this.$vs.notify({
+          title: "Hata",
+          text: errorMessage,
+          color: "danger",
+          position: "top-center",
+        });
+      } finally {
+        this.$vs.loading.close();
+      }
+    },
+    /** Stok bazlı aylık detay grafiği sağ tık → StokKodSiparisMiktarlariGetir; Ürün Sipariş Miktarları sekmesi */
+    async onAylikAyDetayStokKodSiparisMiktarlariGetir() {
+      this.aylikAyDetayContextMenuVisible = false;
+      const idx = this.aylikAyDetayContextMenuIndex;
+      const row =
+        idx >= 0 && this.aylikAyDetayChartTooltipRows[idx]
+          ? this.aylikAyDetayChartTooltipRows[idx]
+          : null;
+      const secilen = this.aylikAyDetaySecilenAy || {};
+      const yil = secilen.yil;
+      const ay = secilen.ay;
+      if (yil == null || ay == null) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Yıl / ay bilgisi bulunamadı. Önce aylık grafikten stok bazlı görünüme geçin.",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+      const stokKod = row && row.stokKod ? String(row.stokKod).trim() : "";
+      if (!stokKod) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Stok kodu bulunamadı.",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+
+      const kriterler = {
+        metin1: String(yil),
+        metin2: String(ay),
+        metin3: stokKod,
+        metin4: "",
+        metin5: "",
+        queryKey: "StokKodSiparisMiktarlariGetir",
+      };
+
+      try {
+        this.$vs.loading();
+        const response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          kriterler
+        );
+        if (response.status === 200) {
+          const raw = response.data.data.dataJson;
+          const data = raw ? JSON.parse(raw) : [];
+          const liste = Array.isArray(data) ? data : [];
+          const listeWithKey = liste.map((r, i) => ({
+            ...r,
+            __rowKey: i,
+          }));
+          this.urunSiparisMiktarlariListe = listeWithKey;
+          this.urunSiparisMiktarlariBaslik =
+            this.buildUrunSiparisMiktarlariBaslik(
+              this.aylikAyDetaySecilenAy,
+              row
+            );
+          this.urunSiparisMiktarlariDataSource = new DataSource({
+            store: new ArrayStore({
+              data: listeWithKey,
+              key: "__rowKey",
+            }),
+          });
+          this.altListeTabIndex = 1;
+          this.$nextTick(() => {
+            const el = this.$refs.detaySatisListesiAnchor;
+            if (el && typeof el.scrollIntoView === "function") {
+              el.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+          });
+        }
+      } catch (error) {
+        const errorMessage =
+          error.response && error.response.data && error.response.data.Message
+            ? error.response.data.Message
+            : "Bir hata oluştu.";
+        this.$vs.notify({
+          title: "Hata",
+          text: errorMessage,
+          color: "danger",
+          position: "top-center",
+        });
+      } finally {
+        this.$vs.loading.close();
+      }
+    },
+    /** Aylık müşteri → Siparişler üst başlığı */
+    buildMusteriSiparisleriBaslik(secilenAy, musteriRow) {
+      if (!secilenAy || musteriRow == null) return "";
+      const y = secilenAy.yil != null ? secilenAy.yil : "";
+      const a = secilenAy.ay != null ? secilenAy.ay : "";
+      if (y === "" || a === "") return "";
+      const unvan =
+        musteriRow.cariAd != null ? String(musteriRow.cariAd).trim() : "";
+      const kisa = unvan ? this.cariAdIlkKelime(unvan) : "";
+      return `${y} ${a}. Ay - ${kisa || unvan || "—"} Satışları`;
+    },
+    /** Stok bazlı aylık detay — Ürün Sipariş Miktarları üst başlığı */
+    buildUrunSiparisMiktarlariBaslik(secilenAy, stokRow) {
+      if (!secilenAy || stokRow == null) return "";
+      const y = secilenAy.yil != null ? secilenAy.yil : "";
+      const a = secilenAy.ay != null ? secilenAy.ay : "";
+      if (y === "" || a === "") return "";
+      const kod = stokRow.stokKod != null ? String(stokRow.stokKod).trim() : "";
+      return `${y} ${a}. Ay · ${kod || "—"} — Ürün sipariş miktarları`;
+    },
+    formatFaturaTarihi(tarih) {
+      if (!tarih) return "-";
+      return moment(tarih).format("DD/MM/YYYY");
+    },
+    /** CariSiparisRaporu ile aynı — CariSiparisDetayGetir */
+    async siparisDetay(rowData) {
+      if (!rowData || !rowData.SiparisNo) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Sipariş numarası bulunamadı.",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+      const startDate = moment(this.baslangicTarihi).format("YYYY-MM-DD");
+      const endDate = moment(this.bitisTarihi).format("YYYY-MM-DD");
+      const cariKodu = rowData.CariKodu || null;
+      const siparisNo = rowData.SiparisNo;
+      const kriterler = {
+        metin1: startDate,
+        metin2: endDate,
+        metin3: cariKodu,
+        metin4: siparisNo,
+        queryKey: "CariSiparisDetayGetir",
+      };
+      try {
+        this.$vs.loading();
+        const response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          kriterler
+        );
+        if (response.status === 200) {
+          const raw = response.data.data.dataJson;
+          const sonuc = raw ? JSON.parse(raw) : [];
+          this.$vs.loading.close();
+          if (sonuc && sonuc.length > 0) {
+            this.seciliSiparisNo = siparisNo;
+            this.siparisDetayBilgileri = {
+              SiparisNo: sonuc[0].SiparisNo || siparisNo,
+              SiparisTarihi: sonuc[0].SiparisTarihi || "",
+              CariKodu: sonuc[0].CariKodu || "",
+              CariUnvan: sonuc[0].CariUnvan || "",
+              EvrakDurumu: sonuc[0].EvrakDurumu || "",
+            };
+            this.siparisDetayDataSource = new DataSource({
+              store: new ArrayStore({
+                data: sonuc,
+                key: "SiparisSatirRef",
+              }),
+            });
+            this.siparisDetayPopup = true;
+          } else {
+            this.$vs.notify({
+              title: "Bilgi",
+              text: "Kayıt bulunamadı.",
+              color: "warning",
+              position: "top-center",
+            });
+          }
+        }
+      } catch (error) {
+        this.$vs.loading.close();
+        const errorMessage =
+          error.response && error.response.data && error.response.data.Message
+            ? error.response.data.Message
+            : "Bir hata oluştu.";
+        this.$vs.notify({
+          title: "Hata",
+          text: errorMessage,
+          color: "danger",
+          position: "top-center",
+        });
+      }
+    },
+    async faturaDetay(rowData) {
+      if (!rowData || !rowData.SiparisNo) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Sipariş numarası bulunamadı.",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+      if (!rowData.SonFaturaNo) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Fatura numarası bulunamadı. Fatura detayı gösterilemez.",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+      await this.faturaDetayGetir(rowData.SonFaturaNo);
+    },
+    async faturaDetayGetir(faturaNo) {
+      const kriterler = {
+        metin1: faturaNo,
+        queryKey: "CariSiparisFaturaGetir",
+      };
+      try {
+        this.$vs.loading();
+        const response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          kriterler
+        );
+        if (response.status === 200) {
+          const raw = response.data.data.dataJson;
+          const sonuc = raw ? JSON.parse(raw) : [];
+          this.$vs.loading.close();
+          if (sonuc && sonuc.length > 0) {
+            this.seciliFaturaNo = sonuc[0].FaturaNo || faturaNo;
+            this.faturaDetayBilgileri = {
+              FaturaNo: sonuc[0].FaturaNo || faturaNo,
+              FaturaTarihi: sonuc[0].FaturaTarihi || "",
+              CariKodu: sonuc[0].CariKodu || "",
+              CariUnvan: sonuc[0].CariUnvan || "",
+            };
+            this.faturaDetayDataSource = new DataSource({
+              store: new ArrayStore({
+                data: sonuc,
+                key: "FaturaSatirNo",
+              }),
+            });
+            this.faturaDetayPopup = true;
+          } else {
+            this.$vs.notify({
+              title: "Bilgi",
+              text: "Kayıt bulunamadı.",
+              color: "warning",
+              position: "top-center",
+            });
+          }
+        }
+      } catch (error) {
+        this.$vs.loading.close();
+        const errorMessage =
+          error.response && error.response.data && error.response.data.Message
+            ? error.response.data.Message
+            : "Bir hata oluştu.";
+        this.$vs.notify({
+          title: "Hata",
+          text: errorMessage,
+          color: "danger",
+          position: "top-center",
+        });
+      }
+    },
     onAylikSatisChartContextMenu(e) {
       const idx = this.aylikChartHoverIndex;
       if (idx < 0) return;
@@ -1698,12 +3065,29 @@ export default {
       this.aylikContextMenuY = e.clientY;
       this.aylikContextMenuVisible = true;
     },
-    /** Cari ünvanının eksende kısa etiket için ilk kelimesi */
-    cariAdIlkKelime(cariAdi) {
-      const s = cariAdi != null ? String(cariAdi).trim() : "";
-      if (!s) return "—";
-      const parts = s.split(/\s+/).filter(Boolean);
+    /**
+     * Grafik metinleri: "virgül + boşluk" sonrasını gösterme (ünvan ekleri vb.).
+     * Ondalık virgülü kesmez: "1,5 mm" içinde virgülden sonra boşluk yoktur.
+     */
+    metinGrafikVirgulKes(metin) {
+      if (metin == null) return "";
+      const s = String(metin).trim();
+      if (!s) return "";
+      const idx = s.search(/,\s+/);
+      if (idx >= 0) return s.slice(0, idx).trim();
+      return s;
+    },
+    /**
+     * Eksen kısa etiket: önce virgül+boşluk sonrasını at, sonra ilk kelime.
+     */
+    metinIlkKelimeVirguldenOnce(metin) {
+      const base = this.metinGrafikVirgulKes(metin);
+      if (!base) return "—";
+      const parts = base.split(/\s+/).filter(Boolean);
       return parts.length ? parts[0] : "—";
+    },
+    cariAdIlkKelime(cariAdi) {
+      return this.metinIlkKelimeVirguldenOnce(cariAdi);
     },
     applyAylikMusteriBazliChart(rawData) {
       const arr = Array.isArray(rawData) ? rawData : [];
@@ -1742,10 +3126,21 @@ export default {
 
       this.aylikAyDetayChartOptions = {
         ...this.aylikAyDetayChartOptions,
-        colors: ["#00CFE8"],
+        colors: ["#C15146"],
         chart: {
           ...this.aylikAyDetayChartOptions.chart,
-          events: {},
+          events: {
+            dataPointMouseEnter: (e, chartCtx, cfg) => {
+              this.onAylikAyDetayMusteriChartDataPointMouseEnter(
+                e,
+                chartCtx,
+                cfg
+              );
+            },
+            dataPointMouseLeave: () => {
+              this.onAylikAyDetayMusteriChartDataPointMouseLeave();
+            },
+          },
         },
         xaxis: {
           ...this.aylikAyDetayChartOptions.xaxis,
@@ -1768,6 +3163,8 @@ export default {
         },
       ];
       this.aylikAyDetayTip = "musteri";
+      this.aylikAyDetayChartHoverIndex = -1;
+      this.aylikAyDetayContextMenuVisible = false;
       this.aylikAyDetayChartRenderKey += 1;
     },
     applyAylikStokBazliChart(rawData) {
@@ -1816,10 +3213,20 @@ export default {
 
       this.aylikAyDetayChartOptions = {
         ...this.aylikAyDetayChartOptions,
-        colors: ["#FF9F43"],
         chart: {
           ...this.aylikAyDetayChartOptions.chart,
-          events: {},
+          events: {
+            dataPointMouseEnter: (e, chartCtx, cfg) => {
+              this.onAylikAyDetayMusteriChartDataPointMouseEnter(
+                e,
+                chartCtx,
+                cfg
+              );
+            },
+            dataPointMouseLeave: () => {
+              this.onAylikAyDetayMusteriChartDataPointMouseLeave();
+            },
+          },
         },
         xaxis: {
           ...this.aylikAyDetayChartOptions.xaxis,
@@ -1834,6 +3241,7 @@ export default {
           enabled: true,
           custom: (opts) => this.aylikAyDetayTooltipHtml(opts),
         },
+        colors: ["#FF9F43"],
       };
       this.aylikAyDetayChartSeries = [
         {
@@ -1842,6 +3250,8 @@ export default {
         },
       ];
       this.aylikAyDetayTip = "stok";
+      this.aylikAyDetayChartHoverIndex = -1;
+      this.aylikAyDetayContextMenuVisible = false;
       this.aylikAyDetayChartRenderKey += 1;
     },
     aylikAyDetayTooltipHtml({ series, seriesIndex, dataPointIndex }) {
@@ -1854,19 +3264,20 @@ export default {
           : null;
       const fmtTutar =
         val != null && Number.isFinite(Number(val))
-          ? new Intl.NumberFormat("tr-TR", {
-              style: "currency",
-              currency: "TRY",
-              minimumFractionDigits: 0,
-            }).format(Number(val))
+          ? grafikParaStr(Number(val), { maximumFractionDigits: 0 })
           : "—";
 
       if (this.aylikAyDetayTip === "stok") {
         const kod =
           row && row.stokKod ? this.escapeTooltipHtml(row.stokKod) : "—";
-        const ad = row && row.stokAd ? this.escapeTooltipHtml(row.stokAd) : "";
-        const adBlock = ad
-          ? `<div style="font-weight:600;margin-bottom:6px;max-width:300px;white-space:normal;line-height:1.35;">${ad}</div>`
+        const adBaslik =
+          row && row.stokAd
+            ? this.escapeTooltipHtml(
+                this.metinGrafikVirgulKes(row.stokAd) || "—"
+              )
+            : "";
+        const adBlock = adBaslik
+          ? `<div style="font-weight:600;margin-bottom:6px;max-width:300px;white-space:normal;line-height:1.35;">${adBaslik}</div>`
           : "";
         const miktarLine =
           row && row.miktar != null && Number.isFinite(Number(row.miktar))
@@ -1884,9 +3295,12 @@ export default {
 
       const kod =
         row && row.cariKod ? this.escapeTooltipHtml(row.cariKod) : "—";
-      const ad = row && row.cariAd ? this.escapeTooltipHtml(row.cariAd) : "";
-      const adBlock = ad
-        ? `<div style="font-weight:600;margin-bottom:6px;max-width:300px;white-space:normal;line-height:1.35;">${ad}</div>`
+      const adBaslik =
+        row && row.cariAd
+          ? this.escapeTooltipHtml(this.metinGrafikVirgulKes(row.cariAd) || "—")
+          : "";
+      const adBlock = adBaslik
+        ? `<div style="font-weight:600;margin-bottom:6px;max-width:300px;white-space:normal;line-height:1.35;">${adBaslik}</div>`
         : "";
       return `<div class="apexcharts-tooltip-custom" style="padding:10px 12px;font-size:12px;">
         ${adBlock}
@@ -1898,6 +3312,10 @@ export default {
       this.aylikAyDetayModu = false;
       this.aylikAyDetayBaslik = "";
       this.aylikAyDetayTip = null;
+      this.aylikAyDetaySecilenAy = { yil: null, ay: null };
+      this.aylikAyDetayChartHoverIndex = -1;
+      this.aylikAyDetayContextMenuVisible = false;
+      this.aylikAyDetayContextMenuIndex = -1;
     },
     async onAylikMusteriBazli() {
       const idx = this.aylikContextMenuIndex;
@@ -1907,6 +3325,8 @@ export default {
           ? this.aylikSatisChartTooltipRows[idx]
           : null;
       if (!row || row.yil == null || row.ay == null) return;
+
+      this.aylikAyDetaySecilenAy = { yil: row.yil, ay: row.ay };
 
       const kriterler = {
         metin1: String(row.yil),
@@ -1926,7 +3346,6 @@ export default {
         if (response.status === 200) {
           const data = JSON.parse(response.data.data.dataJson || "[]");
           const liste = Array.isArray(data) ? data : [];
-          console.log("SecilenAyinMusterileri", liste);
           if (liste.length === 0) {
             this.$vs.notify({
               title: "Müşteri bazlı",
@@ -1950,7 +3369,6 @@ export default {
           this.aylikAyDetayModu = true;
         }
       } catch (error) {
-        console.error("SecilenAyinMusterileri sorgu hatası:", error);
         const errorMessage =
           error.response && error.response.data && error.response.data.Message
             ? error.response.data.Message
@@ -1974,6 +3392,8 @@ export default {
           : null;
       if (!row || row.yil == null || row.ay == null) return;
 
+      this.aylikAyDetaySecilenAy = { yil: row.yil, ay: row.ay };
+
       const kriterler = {
         metin1: String(row.yil),
         metin2: String(row.ay),
@@ -1992,7 +3412,6 @@ export default {
         if (response.status === 200) {
           const data = JSON.parse(response.data.data.dataJson || "[]");
           const liste = Array.isArray(data) ? data : [];
-          console.log("SecilenAyinStoklari", liste);
           if (liste.length === 0) {
             this.$vs.notify({
               title: "Stok bazlı",
@@ -2016,7 +3435,6 @@ export default {
           this.aylikAyDetayModu = true;
         }
       } catch (error) {
-        console.error("SecilenAyinStoklari sorgu hatası:", error);
         const errorMessage =
           error.response && error.response.data && error.response.data.Message
             ? error.response.data.Message
@@ -2097,6 +3515,14 @@ export default {
         minimumFractionDigits: 0,
         maximumFractionDigits: 0,
       }).format(value);
+    },
+    /** Özet kart — ToplamMiktar (ondalık olabilir) */
+    formatOzetMiktar(value) {
+      if (value == null || value === "" || isNaN(value)) return "0";
+      return new Intl.NumberFormat("tr-TR", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2,
+      }).format(Number(value));
     },
     escapeTooltipHtml(text) {
       return String(text)
@@ -2197,20 +3623,21 @@ export default {
           : null;
       const fmtTutar =
         val != null && Number.isFinite(Number(val))
-          ? new Intl.NumberFormat("tr-TR", {
-              style: "currency",
-              currency: "TRY",
-              minimumFractionDigits: 0,
-            }).format(Number(val))
+          ? grafikParaStr(Number(val), { maximumFractionDigits: 0 })
           : "—";
       const kod = row && row.kod ? this.escapeTooltipHtml(row.kod) : "—";
-      const ad = row && row.urunAdi ? this.escapeTooltipHtml(row.urunAdi) : "";
+      const adBaslik =
+        row && row.urunAdi
+          ? this.escapeTooltipHtml(
+              this.metinGrafikVirgulKes(row.urunAdi) || "—"
+            )
+          : "";
       const m =
         row && row.miktar != null && Number.isFinite(row.miktar)
           ? this.formatSayi(row.miktar)
           : "—";
-      const adBlock = ad
-        ? `<div style="font-weight:600;margin-bottom:6px;max-width:280px;white-space:normal;line-height:1.35;">${ad}</div>`
+      const adBlock = adBaslik
+        ? `<div style="font-weight:600;margin-bottom:6px;max-width:280px;white-space:normal;line-height:1.35;">${adBaslik}</div>`
         : "";
       return `<div class="apexcharts-tooltip-custom" style="padding:10px 12px;font-size:12px;">
         ${adBlock}
@@ -2229,17 +3656,16 @@ export default {
           : null;
       const fmtTutar =
         val != null && Number.isFinite(Number(val))
-          ? new Intl.NumberFormat("tr-TR", {
-              style: "currency",
-              currency: "TRY",
-              minimumFractionDigits: 0,
-            }).format(Number(val))
+          ? grafikParaStr(Number(val), { maximumFractionDigits: 0 })
           : "—";
       const kod =
         row && row.cariKod ? this.escapeTooltipHtml(row.cariKod) : "—";
-      const ad = row && row.cariAd ? this.escapeTooltipHtml(row.cariAd) : "";
-      const adBlock = ad
-        ? `<div style="font-weight:600;margin-bottom:6px;max-width:300px;white-space:normal;line-height:1.35;">${ad}</div>`
+      const adBaslik =
+        row && row.cariAd
+          ? this.escapeTooltipHtml(this.metinGrafikVirgulKes(row.cariAd) || "—")
+          : "";
+      const adBlock = adBaslik
+        ? `<div style="font-weight:600;margin-bottom:6px;max-width:300px;white-space:normal;line-height:1.35;">${adBaslik}</div>`
         : "";
       return `<div class="apexcharts-tooltip-custom" style="padding:10px 12px;font-size:12px;">
         ${adBlock}
@@ -2258,17 +3684,16 @@ export default {
           : null;
       const fmtTutar =
         val != null && Number.isFinite(Number(val))
-          ? new Intl.NumberFormat("tr-TR", {
-              style: "currency",
-              currency: "TRY",
-              minimumFractionDigits: 0,
-            }).format(Number(val))
+          ? grafikParaStr(Number(val), { maximumFractionDigits: 0 })
           : "—";
       const kod =
         row && row.cariKod ? this.escapeTooltipHtml(row.cariKod) : "—";
-      const ad = row && row.cariAd ? this.escapeTooltipHtml(row.cariAd) : "";
-      const adBlock = ad
-        ? `<div style="font-weight:600;margin-bottom:6px;max-width:300px;white-space:normal;line-height:1.35;">${ad}</div>`
+      const adBaslik =
+        row && row.cariAd
+          ? this.escapeTooltipHtml(this.metinGrafikVirgulKes(row.cariAd) || "—")
+          : "";
+      const adBlock = adBaslik
+        ? `<div style="font-weight:600;margin-bottom:6px;max-width:300px;white-space:normal;line-height:1.35;">${adBaslik}</div>`
         : "";
       return `<div class="apexcharts-tooltip-custom" style="padding:10px 12px;font-size:12px;">
         ${adBlock}
@@ -2286,20 +3711,21 @@ export default {
           : null;
       const fmtTutar =
         val != null && Number.isFinite(Number(val))
-          ? new Intl.NumberFormat("tr-TR", {
-              style: "currency",
-              currency: "TRY",
-              minimumFractionDigits: 0,
-            }).format(Number(val))
+          ? grafikParaStr(Number(val), { maximumFractionDigits: 0 })
           : "—";
       const kod = row && row.kod ? this.escapeTooltipHtml(row.kod) : "—";
-      const ad = row && row.urunAdi ? this.escapeTooltipHtml(row.urunAdi) : "";
+      const adBaslik =
+        row && row.urunAdi
+          ? this.escapeTooltipHtml(
+              this.metinGrafikVirgulKes(row.urunAdi) || "—"
+            )
+          : "";
       const m =
         row && row.miktar != null && Number.isFinite(row.miktar)
           ? this.formatSayi(row.miktar)
           : "—";
-      const adBlock = ad
-        ? `<div style="font-weight:600;margin-bottom:6px;max-width:280px;white-space:normal;line-height:1.35;">${ad}</div>`
+      const adBlock = adBaslik
+        ? `<div style="font-weight:600;margin-bottom:6px;max-width:280px;white-space:normal;line-height:1.35;">${adBaslik}</div>`
         : "";
       return `<div class="apexcharts-tooltip-custom" style="padding:10px 12px;font-size:12px;">
         ${adBlock}
@@ -2331,20 +3757,24 @@ export default {
         .slice(0, 10);
 
       this.musteriSatisDetayChartTooltipRows = rows;
-      const kodlar = rows.map((x) => x.kod);
+      const urunEksenEtiketleri = rows.map((x) => {
+        const ad = x.urunAdi ? String(x.urunAdi).trim() : "";
+        return ad ? this.metinIlkKelimeVirguldenOnce(ad) : x.kod || "—";
+      });
       const tutarlar = rows.map((x) =>
         Number.isFinite(x.tutar) ? x.tutar : 0
       );
 
       this.musteriSatisDetayChartOptions = {
         ...this.musteriSatisDetayChartOptions,
+        colors: ["#FF9F43"],
         chart: {
           ...this.musteriSatisDetayChartOptions.chart,
           events: {},
         },
         xaxis: {
           ...this.musteriSatisDetayChartOptions.xaxis,
-          categories: kodlar,
+          categories: urunEksenEtiketleri,
         },
         tooltip: {
           ...this.musteriSatisDetayChartOptions.tooltip,
@@ -2386,7 +3816,9 @@ export default {
         .slice(0, 10);
 
       this.topUrunDetayChartTooltipRows = chartRows;
-      const categories = chartRows.map((x) => x.cariKod || x.cariAd);
+      const categories = chartRows.map((x) =>
+        x.cariAd ? this.metinIlkKelimeVirguldenOnce(x.cariAd) : x.cariKod || "—"
+      );
       const tutarlar = chartRows.map((x) =>
         Number.isFinite(x.tutar) ? x.tutar : 0
       );
@@ -2480,7 +3912,6 @@ export default {
           this.topUrunDetayModu = true;
         }
       } catch (error) {
-        console.error("StokDetayinaGoreMusteriler sorgu hatası:", error);
         const errorMessage =
           error.response && error.response.data && error.response.data.Message
             ? error.response.data.Message
@@ -2512,10 +3943,67 @@ export default {
       this.aylikAyDetayModu = false;
       this.aylikAyDetayBaslik = "";
       this.aylikAyDetayTip = null;
+      this.aylikAyDetaySecilenAy = { yil: null, ay: null };
+      this.aylikAyDetayChartHoverIndex = -1;
+      this.aylikAyDetayContextMenuVisible = false;
+      this.aylikAyDetayContextMenuIndex = -1;
+      this.musteriSiparisleriGetirListe = [];
+      this.musteriSiparisleriBaslik = "";
+      this.musteriSiparisleriDataSource = new DataSource({
+        store: new ArrayStore({
+          data: [],
+          key: "SiparisNo",
+        }),
+      });
+      this.altListeTabIndex = 0;
+      this.faturaAdedi = 0;
+      this.musteriSayisi = 0;
+      this.toplamMiktar = 0;
+      this.ceyrekSatisChartHoverIndex = -1;
+      this.ceyrekSatisContextMenuVisible = false;
+      this.ceyrekSatisContextMenuIndex = -1;
+      this.ceyrekDetayModu = false;
+      this.ceyrekDetayBaslik = "";
       await this.listeleEnCokSatanUrunler();
       await this.listeleSatisTutarinaGoreMusteri();
       await this.listeleCeyrekBazliSatisTutarlari();
       await this.listeleAyBazliSatisTutarlari();
+      await this.listeleFaturaVeMusteriSayilari();
+    },
+    /**
+     * Listele — queryKey: FaturaveMusteriSayilari (metin1–2 tarih, metin3 cari IN, metin4 stok IN)
+     */
+    async listeleFaturaVeMusteriSayilari() {
+      const startDate = moment(this.baslangicTarihi).format("DD/MM/YYYY");
+      const endDate = moment(this.bitisTarihi).format("DD/MM/YYYY");
+
+      const kriterler = {
+        metin1: startDate,
+        metin2: endDate,
+        metin3: this.getSorguCariKodu(),
+        metin4: this.getSorguUrunKodu(),
+        metin5: "",
+        queryKey: "FaturaveMusteriSayilari",
+      };
+
+      try {
+        const response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          kriterler
+        );
+        if (response.status === 200) {
+          const data = JSON.parse(response.data.data.dataJson || "[]");
+          const liste = Array.isArray(data) ? data : [];
+          const o = liste[0] || {};
+          const n = (v) => {
+            const x = Number(v);
+            return Number.isFinite(x) ? x : 0;
+          };
+          this.faturaAdedi = n(o.FaturaSayisi);
+          this.musteriSayisi = n(o.FarkliMusteriSayisi);
+          this.toplamMiktar = n(o.ToplamMiktar);
+        }
+      } catch {}
     },
     async listeleEnCokSatanUrunler() {
       const startDate = moment(this.baslangicTarihi).format("DD/MM/YYYY");
@@ -2569,7 +4057,10 @@ export default {
 
           this.topUrunlerChartTooltipRows = rows;
 
-          const kodlar = rows.map((x) => x.kod);
+          const urunEksenEtiketleri = rows.map((x) => {
+            const ad = x.urunAdi ? String(x.urunAdi).trim() : "";
+            return ad ? this.metinIlkKelimeVirguldenOnce(ad) : x.kod || "—";
+          });
           const tutarlar = rows.map((x) =>
             Number.isFinite(x.tutar) ? x.tutar : 0
           );
@@ -2589,7 +4080,7 @@ export default {
             },
             xaxis: {
               ...this.topUrunlerChartOptions.xaxis,
-              categories: kodlar,
+              categories: urunEksenEtiketleri,
             },
             tooltip: {
               ...this.topUrunlerChartOptions.tooltip,
@@ -2608,7 +4099,6 @@ export default {
         this.$vs.loading.close();
       } catch (error) {
         this.$vs.loading.close();
-        console.error("En çok satan ürünler sorgu hatası:", error);
         const errorMessage =
           error.response && error.response.data && error.response.data.Message
             ? error.response.data.Message
@@ -2666,7 +4156,11 @@ export default {
 
           this.topMusterilerChartTooltipRows = chartRows;
 
-          const categories = chartRows.map((x) => x.cariKod || x.cariAd);
+          const categories = chartRows.map((x) =>
+            x.cariAd
+              ? this.metinIlkKelimeVirguldenOnce(x.cariAd)
+              : x.cariKod || "—"
+          );
           const tutarlar = chartRows.map((x) =>
             Number.isFinite(x.tutar) ? x.tutar : 0
           );
@@ -2707,7 +4201,6 @@ export default {
           this.topMusterilerChartRenderKey += 1;
         }
       } catch (error) {
-        console.error("SatisTutarinaGoreMusteri sorgu hatası:", error);
         const errorMessage =
           error.response && error.response.data && error.response.data.Message
             ? error.response.data.Message
@@ -2758,6 +4251,7 @@ export default {
                 tutar,
                 yil: Number.isFinite(yil) ? yil : null,
                 ceyrek: Number.isFinite(ceyrek) ? ceyrek : null,
+                raw: x,
               };
             })
             .filter(
@@ -2780,9 +4274,13 @@ export default {
           const categories = rows.map((r) =>
             r.yil != null && r.ceyrek != null
               ? `${r.yil} · ${r.ceyrek}. çeyrek`
-              : r.etiket
+              : this.metinGrafikVirgulKes(r.etiket) || r.etiket || "—"
           );
           const tutarlar = rows.map((r) => r.tutar);
+
+          this.ceyrekSatisChartTooltipRows = rows;
+          this.ceyrekSatisChartHoverIndex = -1;
+          this.ceyrekSatisContextMenuVisible = false;
 
           if (rows.length) {
             const son = rows[rows.length - 1];
@@ -2797,6 +4295,17 @@ export default {
 
           this.ceyrekSatisChartOptions = {
             ...this.ceyrekSatisChartOptions,
+            chart: {
+              ...this.ceyrekSatisChartOptions.chart,
+              events: {
+                dataPointMouseEnter: (e, chartCtx, cfg) => {
+                  this.onCeyrekSatisChartDataPointMouseEnter(e, chartCtx, cfg);
+                },
+                dataPointMouseLeave: () => {
+                  this.onCeyrekSatisChartDataPointMouseLeave();
+                },
+              },
+            },
             xaxis: {
               ...this.ceyrekSatisChartOptions.xaxis,
               categories,
@@ -2815,7 +4324,6 @@ export default {
           this.ceyrekSatisChartRenderKey += 1;
         }
       } catch (error) {
-        console.error("CeyrekBazliSatisTutarlari sorgu hatası:", error);
         const errorMessage =
           error.response && error.response.data && error.response.data.Message
             ? error.response.data.Message
@@ -2910,7 +4418,6 @@ export default {
           this.aylikSatisChartRenderKey += 1;
         }
       } catch (error) {
-        console.error("AyBazliSatisTutarlari sorgu hatası:", error);
         const errorMessage =
           error.response && error.response.data && error.response.data.Message
             ? error.response.data.Message
@@ -2930,6 +4437,18 @@ export default {
 <style scoped lang="scss">
 /* Tüm kurallar .satis-raporu-view kökü altında — bu sayfaya özel, başka view’lara sızmasın */
 .satis-raporu-view {
+  /* Sağ tık sonrası kaydırma — üst sabit başlık ile çakışmayı azaltır */
+  .detay-satis-listesi-anchor {
+    scroll-margin-top: 80px;
+  }
+
+  .satis-musteri-siparis-baslik {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: #5e5873;
+    letter-spacing: 0.01em;
+  }
+
   .satis-filtre-panel {
     background: linear-gradient(145deg, #ffffff 0%, #f4f6fb 100%);
     border: 1px solid rgba(115, 103, 240, 0.1);
@@ -3282,6 +4801,10 @@ export default {
   }
 
   .aylik-satis-card--detay ::v-deep .vx-card__header {
+    display: none !important;
+  }
+
+  .ceyrek-satis-card--detay ::v-deep .vx-card__header {
     display: none !important;
   }
 
