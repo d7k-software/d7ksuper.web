@@ -607,6 +607,16 @@
           >
             İndirim / Kupon Ekle
           </vs-button>
+          <vs-button
+            color="primary"
+            type="filled"
+            class="w-full mt-3 responsive-btn"
+            icon-pack="feather"
+            icon="icon-clock"
+            @click="gecmisSiparisleriAc()"
+          >
+            Geçmiş Siparişler
+          </vs-button>
         </vx-card>
       </div>
 
@@ -912,16 +922,249 @@
         </div>
       </div>
     </vs-popup>
+
+    <vs-popup title="Geçmiş Siparişler" :active.sync="showPastOrdersPopup">
+      <DxDataGrid
+        style="min-height: 70vh"
+        :data-source="gecmisSiparislerListesi"
+        :remote-operations="false"
+        :allow-column-resizing="true"
+        :allow-column-reordering="true"
+        column-resizing-mode="widget"
+        :column-min-width="100"
+        :row-alternation-enabled="false"
+        :show-borders="true"
+        :show-row-lines="true"
+        :show-column-headers="true"
+        :word-wrap-enabled="true"
+        key-expr="ID"
+      >
+        <DxEditing
+          :allow-updating="false"
+          :allow-adding="false"
+          :allow-deleting="false"
+          :allow-editing="false"
+          mode="cell"
+        />
+
+        <DxFilterRow :visible="true" />
+        <DxFilterPanel :visible="true" />
+        <DxFilterBuilderPopup :position="filterBuilderPopupPosition" />
+        <DxHeaderFilter :visible="true" />
+        <DxColumnFixing :enabled="true" />
+
+        <DxMasterDetail :enabled="true" template="masterDetailTemplate" />
+
+        <DxColumn
+          :width="140"
+          data-field="EVRAKNO"
+          caption="Evrak No"
+          :allow-editing="false"
+        />
+        <DxColumn
+          :width="110"
+          data-field="TARIH"
+          format="dd/MM/yyyy"
+          alignment="right"
+          data-type="date"
+          caption="Tarih"
+          :allow-editing="false"
+        />
+        <DxColumn
+          :width="120"
+          data-field="CARIKODU"
+          caption="Cari Kod"
+          :allow-editing="false"
+        />
+        <DxColumn
+          data-field="CARIAD"
+          caption="Cari Ad"
+          :allow-editing="false"
+        />
+        <DxColumn
+          :width="140"
+          data-field="TOPLAMTUTAR"
+          caption="Toplam Tutar"
+          format="#,##0.00"
+          alignment="right"
+          :allow-editing="false"
+        />
+        <DxColumn
+          :width="150"
+          data-field="TOPLAMKDVTUTAR"
+          caption="KDV Toplam Tutar"
+          format="#,##0.00"
+          alignment="right"
+          :allow-editing="false"
+        />
+        <DxColumn
+          :width="170"
+          data-field="TOPLAMKDVDAHILTUTAR"
+          caption="KDV Dahil Toplam"
+          format="#,##0.00"
+          alignment="right"
+          :allow-editing="false"
+        />
+        <DxColumn
+          :width="110"
+          data-field="PARABIRIMI"
+          caption="Para Birimi"
+          :allow-editing="false"
+        />
+        <template #masterDetailTemplate="{ data }">
+          <div class="past-order-detail-wrap">
+            <DxDataGrid
+              :data-source="
+                data && data.data && Array.isArray(data.data.SATIRLAR)
+                  ? data.data.SATIRLAR
+                  : []
+              "
+              :remote-operations="false"
+              :show-borders="true"
+              :show-row-lines="true"
+              :show-column-headers="true"
+              :word-wrap-enabled="true"
+              :column-auto-width="true"
+            >
+              <DxEditing
+                :allow-updating="false"
+                :allow-adding="false"
+                :allow-deleting="false"
+                :allow-editing="false"
+                mode="cell"
+              />
+
+              <DxColumn data-field="KOD" caption="Kod" :allow-editing="false" />
+              <DxColumn data-field="AD" caption="Ad" :allow-editing="false" />
+              <DxColumn
+                data-field="SF_MIKTAR"
+                caption="Miktar"
+                format="#,##0.00"
+                :allow-editing="false"
+              />
+              <DxColumn
+                data-field="SF_SF_UNIT"
+                caption="Birim"
+                :allow-editing="false"
+              />
+              <DxColumn
+                data-field="OR_FIYAT"
+                caption="Birim Fiyat"
+                format="#,##0.00"
+                :allow-editing="false"
+              />
+              <DxColumn
+                data-field="OR_TUTAR"
+                caption="Tutar"
+                format="#,##0.00"
+                :allow-editing="false"
+              />
+              <DxColumn
+                data-field="PRICEUNIT"
+                caption="Para Birimi"
+                :allow-editing="false"
+              />
+              <DxColumn
+                data-field="KDV_ORANI"
+                caption="KDV %"
+                format="#,##0.00"
+                :allow-editing="false"
+              />
+              <DxColumn
+                data-field="KDVTUTAR"
+                caption="KDV Tutar"
+                format="#,##0.00"
+                :allow-editing="false"
+              />
+              <DxColumn
+                data-field="KDVDAHILTUTAR"
+                caption="KDV Dahil"
+                format="#,##0.00"
+                :allow-editing="false"
+              />
+            </DxDataGrid>
+
+            <div class="past-order-summary-box">
+              <div class="past-order-summary-row">
+                <span>Toplam Tutar:</span>
+                <strong>
+                  {{ formatMoney(data.data.TOPLAMTUTAR || 0) }}
+                  {{ data.data.PARABIRIMI || "" }}
+                </strong>
+              </div>
+
+              <div class="past-order-summary-row">
+                <span>KDV Toplam Tutar:</span>
+                <strong>
+                  {{ formatMoney(data.data.TOPLAMKDVTUTAR || 0) }}
+                  {{ data.data.PARABIRIMI || "" }}
+                </strong>
+              </div>
+
+              <div class="past-order-summary-row">
+                <span>KDV Dahil Toplam Tutar:</span>
+                <strong>
+                  {{ formatMoney(data.data.TOPLAMKDVDAHILTUTAR || 0) }}
+                  {{ data.data.PARABIRIMI || "" }}
+                </strong>
+              </div>
+            </div>
+          </div>
+        </template>
+        <DxGroupPanel :visible="false" />
+        <DxSearchPanel :visible="false" :highlight-case-sensitive="true" />
+        <DxGrouping :auto-expand-all="false" />
+        <DxPager
+          :allowed-page-sizes="pageSizes"
+          :show-page-size-selector="true"
+        />
+        <DxPaging :page-size="20" />
+      </DxDataGrid>
+    </vs-popup>
   </div>
 </template>
 
 <script>
+import {
+  DxDataGrid,
+  DxColumn,
+  DxEditing,
+  DxFilterRow,
+  DxFilterPanel,
+  DxFilterBuilderPopup,
+  DxHeaderFilter,
+  DxColumnFixing,
+  DxGroupPanel,
+  DxSearchPanel,
+  DxGrouping,
+  DxPager,
+  DxPaging,
+  DxMasterDetail,
+  DxSummary,
+  DxTotalItem,
+} from "devextreme-vue/data-grid";
 import vSelect from "vue-select";
 
 export default {
   name: "MagazaSatis2",
   components: {
     vSelect,
+    DxDataGrid,
+    DxColumn,
+    DxEditing,
+    DxFilterRow,
+    DxFilterPanel,
+    DxFilterBuilderPopup,
+    DxHeaderFilter,
+    DxColumnFixing,
+    DxGroupPanel,
+    DxSearchPanel,
+    DxGrouping,
+    DxPager,
+    DxPaging,
+    DxMasterDetail,
+    DxSummary,
+    DxTotalItem,
   },
 
   data() {
@@ -938,7 +1181,10 @@ export default {
       genelToplamTutar: 0,
       paraBirmi: "₺",
       screenClass: "screen-md",
-
+      userKasaVarMi: "",
+      userDepoVarMi: "",
+      depoList: [],
+      kasaList: [],
       payment: {
         method: "cash",
         cashValue: "",
@@ -962,6 +1208,8 @@ export default {
       showHoldOrdersPopup: false,
       heldOrders: [],
       appliedBenefits: [],
+      showPastOrdersPopup: false,
+      gecmisSiparislerListesi: [],
       heldOrderStorageKey: "magaza-satis-bekleyen-siparisler",
 
       discountPopup: {
@@ -970,12 +1218,20 @@ export default {
         value: "",
         couponCode: "",
       },
+      pageSizes: [10, 20, 50, 100],
+      filterBuilderPopupPosition: {
+        of: window,
+        at: "top",
+        my: "top",
+        offset: { y: 10 },
+      },
     };
   },
 
-  created() {
-    this.stoklariGetir();
-    this.bekleyenSiparisleriGetir();
+  async created() {
+    await this.sayfaAcilisKontrolleri();
+    await this.bekleyenSiparisleriGetir();
+    await this.stoklariGetir();
   },
 
   mounted() {
@@ -1279,12 +1535,63 @@ export default {
       }
     },
 
-    keypadEnter() {
-      if (this.activeInput === "barcode") return;
+    async keypadEnter() {
+      if (this.activeInput === "barcode") {
+        const barkod = (this.barcodeText || "").trim();
+
+        if (!barkod) {
+          this.$vs.notify({
+            title: "Uyarı",
+            text: "Lütfen barkod giriniz.",
+            color: "warning",
+            position: "top-center",
+          });
+          return;
+        }
+
+        const kriterler = {
+          queryKey: "MagazaSatis2BarkodCikis",
+          metin1: barkod,
+        };
+
+        try {
+          const response = await this.$http.post(
+            "v1/Dynamic/GetQueryReplaceData",
+            kriterler
+          );
+
+          const satirlar = JSON.parse(response.data.data.dataJson || "[]");
+
+          if (!Array.isArray(satirlar) || satirlar.length === 0) {
+            this.$vs.notify({
+              title: "Uyarı",
+              text: "Barkoda ait ürün bulunamadı.",
+              color: "warning",
+              position: "top-center",
+            });
+            return;
+          }
+
+          satirlar.forEach((stok) => {
+            this.sepeteUrunEkle(stok);
+          });
+
+          this.barcodeText = "";
+        } catch (error) {
+          this.$vs.notify({
+            title: "Hata",
+            text: "Ürün bilgisi alınamadı.",
+            color: "danger",
+            position: "top-center",
+          });
+        }
+
+        return;
+      }
 
       if (this.activeInput === "payment") {
         if (this.payment.method === "card") {
-          this.tekKartOdemeSimuleEt();
+          this.tekKartOdemeYap();
           return;
         }
 
@@ -1377,47 +1684,10 @@ export default {
       }
 
       try {
-        this.$vs.loading();
-
-        const payload = {
-          orderId: "ORD_" + new Date().getTime(),
-          brand: this.selectedPosBrand || "pavo", // örnek
-          terminalId: this.selectedTerminalId || "TERM01",
-          amount: this.roundMoney(amount),
-          currency: "TRY",
-          installment: 0,
-          paymentType: "sale",
-          basket: this.selectedStokList.map((x) => ({
-            code: x.KOD,
-            name: x.AD,
-            qty: Number(x.YENIMIKTAR || 0),
-            unitPrice: Number(x.SATISFIYAT || 0),
-            total: Number(x.TOPLAMTUTAR || 0),
-            vatRate: 1,
-          })),
-          customer: {
-            code: this.selectedCari.KOD || "",
-            name: this.selectedCari.AD || "",
-          },
-        };
-
-        const response = await this.$http.post(
-          "/api/pos/payment/start",
-          payload
-        );
-        const result = response.data;
-
-        if (!result.success) {
-          throw new Error(result.message || "POS ödeme başarısız");
-        }
-
         this.paymentHistory = [
           {
             method: "Kart",
             amount: this.roundMoney(amount),
-            authCode: result.authCode || "",
-            rrn: result.rrn || "",
-            trxId: result.transactionId || "",
           },
         ];
 
@@ -1425,7 +1695,7 @@ export default {
 
         this.$vs.notify({
           title: "Başarılı",
-          text: `Kart ödemesi alındı. Ref: ${result.transactionId || "-"}`,
+          text: `Kart ödemesi alındı.`,
           color: "success",
           position: "top-center",
         });
@@ -1437,9 +1707,9 @@ export default {
           position: "top-center",
         });
       } finally {
-        this.$vs.loading.close();
       }
     },
+
     async cokluOdemeEkle(method) {
       if (this.payment.method !== "mixed") return;
 
@@ -1470,86 +1740,6 @@ export default {
       if (method === "card") methodLabel = "Kart";
       if (method === "transfer") methodLabel = "Havale/EFT";
 
-      if (method === "card") {
-        try {
-          this.$vs.loading();
-
-          const payload = {
-            orderId: "ORD_" + new Date().getTime(),
-            brand: this.selectedPosBrand || "pavo",
-            terminalId: this.selectedTerminalId || "TERM01",
-            amount: this.roundMoney(amount),
-            currency: "TRY",
-            installment: 0,
-            paymentType: "sale",
-            basket: this.selectedStokList.map((x) => ({
-              code: x.KOD,
-              name: x.AD,
-              qty: Number(x.YENIMIKTAR || 0),
-              unitPrice: Number(x.SATISFIYAT || 0),
-              total: Number(x.TOPLAMTUTAR || 0),
-              vatRate: 1,
-            })),
-            customer: {
-              code: this.selectedCari.KOD || "",
-              name: this.selectedCari.AD || "",
-            },
-          };
-
-          const response = await this.$http.post(
-            "/api/pos/payment/start",
-            payload
-          );
-          const result = response.data;
-
-          if (!result.success) {
-            throw new Error(result.message || "Kart ödeme alınamadı");
-          }
-
-          this.paymentHistory.push({
-            method: "Kart",
-            amount: this.roundMoney(amount),
-            authCode: result.authCode || "",
-            rrn: result.rrn || "",
-            trxId: result.transactionId || "",
-          });
-
-          this.$vs.notify({
-            title: "Başarılı",
-            text: "Kart ödemesi eklendi.",
-            color: "success",
-            position: "top-center",
-          });
-        } catch (error) {
-          this.$vs.notify({
-            title: "POS Hatası",
-            text: error.message || "Kart ödemesi başarısız.",
-            color: "danger",
-            position: "top-center",
-          });
-          return;
-        } finally {
-          this.$vs.loading.close();
-        }
-      } else {
-        this.paymentHistory.push({
-          method: methodLabel,
-          amount: this.roundMoney(amount),
-          authCode: "",
-          rrn: "",
-          trxId: "",
-        });
-
-        this.$vs.notify({
-          title: "Başarılı",
-          text: `${methodLabel} ödemesi eklendi.`,
-          color: "success",
-          position: "top-center",
-        });
-      }
-
-      this.payment.mixedValue = "";
-
       if (this.roundMoney(this.kalanOdemeTutar) === 0) {
         this.$vs.notify({
           title: "Bilgi",
@@ -1559,7 +1749,31 @@ export default {
         });
       }
     },
+
     sepeteUrunEkle(stockItem) {
+      if (!this.kontrollerSepeteEklemeIcinUygunMu()) {
+        var mesaj = "";
+
+        if (!this.userKasaVarMi && !this.userDepoVarMi) {
+          mesaj =
+            "Kullanıcıya kasa ve depo tanımı yapılmadığı için sepete ekleme yapılamaz.";
+        } else if (!this.userKasaVarMi) {
+          mesaj =
+            "Kullanıcıya kasa tanımı yapılmadığı için sepete ekleme yapılamaz.";
+        } else if (!this.userDepoVarMi) {
+          mesaj =
+            "Kullanıcıya depo tanımı yapılmadığı için sepete ekleme yapılamaz.";
+        }
+
+        this.$vs.notify({
+          title: "Uyarı",
+          text: mesaj,
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+
       if (!stockItem || Number(stockItem.STOKMIKTAR || 0) <= 0) {
         this.$vs.notify({
           title: "Uyarı",
@@ -1570,9 +1784,9 @@ export default {
         return;
       }
 
-      const existing = this.selectedStokList.find(
-        (x) => x.KOD === stockItem.KOD
-      );
+      const existing = this.selectedStokList.find(function (x) {
+        return x.KOD === stockItem.KOD;
+      });
 
       if (existing) {
         const currentQty = Number(existing.YENIMIKTAR || 0);
@@ -2018,8 +2232,10 @@ export default {
     },
 
     async stoklariGetir() {
+      console.log(this.depoList);
       const kriterler = {
         queryKey: "MagazaSatis2Stoklar",
+        metin1: this.depoList[0].AMBARKODU || "",
       };
 
       await this.$http
@@ -2077,14 +2293,105 @@ export default {
         return;
       }
 
-      this.$vs.notify({
-        title: "Başarılı",
-        text: "Sipariş başarıyla oluşturuldu. (Simülasyon)",
-        color: "success",
-        position: "top-center",
-      });
+      const odemeMethodu = this.payment.method || "";
 
-      this.resetAllPage();
+      let hedefOdemeTuru = "";
+      if (odemeMethodu === "cash") {
+        hedefOdemeTuru = "N";
+      } else if (
+        odemeMethodu === "card" ||
+        odemeMethodu === "transfer" ||
+        odemeMethodu === "mixed"
+      ) {
+        hedefOdemeTuru = "D";
+      }
+
+      if (!hedefOdemeTuru) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Lütfen geçerli bir ödeme türü seçiniz.",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+      console.log(this.kasaList);
+      const uygunKasa = (this.kasaList || []).find(
+        (k) => (k.ODEMETURU || "").toString().trim() === hedefOdemeTuru
+      );
+
+      if (!uygunKasa) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text:
+            hedefOdemeTuru === "N"
+              ? "Seçilen ödeme türü için nakit kasa tanımlı değil."
+              : "Seçilen ödeme türü için döviz/kart kasası tanımlı değil.",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+
+      var sendModel = {
+        EVRAKNO: "",
+        CARIKODU: (this.selectedCari && this.selectedCari.KOD) || "",
+        DEPOKODU: (this.depoList[0] && this.depoList[0].AMBARKODU) || "",
+        KASAKODU: uygunKasa.KOD || "",
+        DATA: this.selectedStokList || [],
+      };
+
+      this.$vs.loading();
+
+      var jsonconvert = JSON.stringify(sendModel);
+      var request = {
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
+        JsonParams: jsonconvert,
+        MacroKey: "MagazaSatis2SatisSiparisOlustur",
+      };
+
+      console.log("Gönderilen model:", jsonconvert);
+
+      await this.$http
+        .post("Com/RunMacroWithAuth", request)
+        .then(async (response0) => {
+          console.log(response0);
+
+          var response = JSON.parse(response0.data.data);
+
+          if (response.result == true) {
+            this.$vs.notify({
+              title: "Başarılı",
+              text: "İşlem Başarılı.",
+              color: "success",
+              position: "top-center",
+            });
+
+            this.resetAllPage();
+            await this.stoklariGetir();
+            this.$vs.loading.close();
+          } else {
+            this.$vs.loading.close();
+            this.$vs.notify({
+              title: "Hata",
+              text:
+                "İşlem Hatalı Lütfen Tekrar Deneyiniz !! " + response.message,
+              color: "danger",
+              position: "top-center",
+            });
+            return;
+          }
+        })
+        .catch((response) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: "İşlem Hatalı Lütfen Tekrar Deneyiniz ! " + response.message,
+            color: "danger",
+            position: "top-center",
+          });
+        });
     },
 
     async odemeIptal() {
@@ -2114,6 +2421,121 @@ export default {
         color: "primary",
         position: "top-center",
       });
+    },
+
+    async sayfaAcilisKontrolleri() {
+      await Promise.all([this.depoTanimlimiKontrol(), this.kasaVarmiKontrol()]);
+    },
+
+    async kasaVarmiKontrol() {
+      try {
+        var userData = JSON.parse(localStorage.getItem("UserData"));
+
+        const kriterler = {
+          queryKey: "KasaTanimlimiKontrol",
+          metin1: userData ? userData.email || "" : "",
+        };
+
+        const response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          kriterler
+        );
+
+        const satirlar = JSON.parse(response.data.data.dataJson || "[]");
+
+        if (Array.isArray(satirlar) && satirlar.length > 0) {
+          this.userKasaVarMi = true;
+          this.kasaList = satirlar;
+          console.log(this.kasaList);
+        } else {
+          this.userKasaVarMi = false;
+          this.kasaList = [];
+        }
+      } catch (error) {
+        this.userKasaVarMi = false;
+        this.kasaList = [];
+      }
+    },
+
+    async depoTanimlimiKontrol() {
+      try {
+        var userData = JSON.parse(localStorage.getItem("UserData"));
+
+        const kriterler = {
+          queryKey: "DepoTanimlimiKontrol",
+          metin1: userData ? userData.email || "" : "",
+        };
+        console.log(userData.email);
+        const response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          kriterler
+        );
+
+        const satirlar = JSON.parse(response.data.data.dataJson || "[]");
+        console.log(satirlar);
+        if (Array.isArray(satirlar) && satirlar.length > 0) {
+          this.userDepoVarMi = true;
+          this.depoList = satirlar;
+        } else {
+          this.userDepoVarMi = false;
+          this.depoList = [];
+        }
+      } catch (error) {
+        this.userDepoVarMi = false;
+        this.depoList = [];
+      }
+    },
+
+    kontrollerSepeteEklemeIcinUygunMu() {
+      return this.userKasaVarMi && this.userDepoVarMi;
+    },
+    async gecmisSiparisleriAc() {
+      this.showPastOrdersPopup = true;
+      this.gecmisSiparislerListesi = [];
+
+      try {
+        this.$vs.loading();
+
+        const kriterler = {
+          queryKey: "MagazaSatis2GecmisSiparisler",
+        };
+
+        const response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          kriterler
+        );
+
+        const satirlar = JSON.parse(response.data.data.dataJson || "[]");
+
+        this.gecmisSiparislerListesi = Array.isArray(satirlar)
+          ? satirlar.map((item, index) => {
+              let parsedSatirlar = [];
+
+              try {
+                parsedSatirlar = JSON.parse(item.SATIRLAR || "[]");
+              } catch (e) {
+                parsedSatirlar = [];
+              }
+
+              return {
+                ...item,
+                ID: index + 1,
+                SATIRLAR: parsedSatirlar,
+              };
+            })
+          : [];
+      } catch (error) {
+        this.gecmisSiparislerListesi = [];
+
+        this.$vs.notify({
+          title: "Hata",
+          text: "Geçmiş siparişler alınamadı.",
+          color: "danger",
+          position: "top-center",
+        });
+      } finally {
+        this.$vs.loading.close();
+      }
     },
   },
 };
@@ -2795,5 +3217,38 @@ export default {
   min-width: 42px;
   width: 42px;
   height: 42px;
+}
+.past-order-detail-wrap {
+  padding: 10px;
+  background: #fafafa;
+  border-top: 1px solid #ececec;
+}
+.past-order-detail-wrap {
+  padding: 10px;
+  background: #fafafa;
+  border-top: 1px solid #ececec;
+}
+
+.past-order-summary-box {
+  width: 360px;
+  max-width: 100%;
+  margin-left: auto;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid #dfe6e9;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.past-order-summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+}
+
+.past-order-summary-row + .past-order-summary-row {
+  border-top: 1px solid #f1f5f9;
 }
 </style>
