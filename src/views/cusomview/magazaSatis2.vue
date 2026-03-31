@@ -75,12 +75,11 @@
                     <vs-td :data="data[indextr].YENIMIKTAR">
                       <div class="flex items-center">
                         <vs-button
-                          color="danger"
                           type="filled"
                           size="small"
                           icon-pack="feather"
                           icon="icon-minus"
-                          class="qty-btn"
+                          class="qty-btn pos-btn-danger"
                           @click="miktarAzalt(indextr)"
                         />
 
@@ -89,12 +88,11 @@
                         </div>
 
                         <vs-button
-                          color="primary"
                           type="filled"
                           size="small"
                           icon-pack="feather"
                           icon="icon-plus"
-                          class="qty-btn"
+                          class="qty-btn pos-btn-success"
                           @click="miktarArtir(indextr)"
                         />
                       </div>
@@ -130,12 +128,11 @@
 
                     <vs-td>
                       <vs-button
-                        color="danger"
                         type="filled"
                         size="small"
                         icon-pack="feather"
                         icon="icon-trash"
-                        class="qty-btn"
+                        class="qty-btn pos-btn-danger"
                         @click="satirSil(indextr)"
                       />
                     </vs-td>
@@ -197,11 +194,11 @@
                     </span>
 
                     <vs-button
-                      color="danger"
                       type="line"
                       size="small"
                       icon-pack="feather"
                       icon="icon-trash"
+                      class="pos-btn-danger-line"
                       @click="uygulananAvantajSil(index)"
                     />
                   </div>
@@ -237,18 +234,16 @@
               </div>
 
               <vs-button
-                color="danger"
                 type="filled"
-                class="pos-cari-clear-btn"
+                class="pos-cari-clear-btn pos-btn-danger"
                 icon-pack="feather"
                 icon="icon-x"
                 @click="cariTemizle"
               />
 
               <vs-button
-                color="primary"
                 type="filled"
-                class="pos-cari-add-btn"
+                class="pos-cari-add-btn pos-btn-info"
                 icon-pack="feather"
                 icon="icon-plus"
                 @click="openCariPopup"
@@ -263,8 +258,8 @@
               <div class="vx-row">
                 <div class="vx-col w-6/12 mb-2">
                   <vs-button
-                    class="w-full responsive-btn"
-                    :color="payment.method === 'cash' ? 'success' : 'primary'"
+                    class="w-full responsive-btn pos-method-btn pos-method-cash"
+                    :class="{ 'pos-method-active': payment.method === 'cash' }"
                     :type="payment.method === 'cash' ? 'filled' : 'line'"
                     @click="selectPaymentMethod('cash')"
                   >
@@ -274,8 +269,8 @@
 
                 <div class="vx-col w-6/12 mb-2">
                   <vs-button
-                    class="w-full responsive-btn"
-                    :color="payment.method === 'card' ? 'success' : 'primary'"
+                    class="w-full responsive-btn pos-method-btn pos-method-card"
+                    :class="{ 'pos-method-active': payment.method === 'card' }"
                     :type="payment.method === 'card' ? 'filled' : 'line'"
                     @click="selectPaymentMethod('card')"
                   >
@@ -285,10 +280,10 @@
 
                 <div class="vx-col w-6/12">
                   <vs-button
-                    class="w-full responsive-btn"
-                    :color="
-                      payment.method === 'transfer' ? 'success' : 'primary'
-                    "
+                    class="w-full responsive-btn pos-method-btn pos-method-transfer"
+                    :class="{
+                      'pos-method-active': payment.method === 'transfer',
+                    }"
                     :type="payment.method === 'transfer' ? 'filled' : 'line'"
                     @click="selectPaymentMethod('transfer')"
                   >
@@ -298,8 +293,8 @@
 
                 <div class="vx-col w-6/12">
                   <vs-button
-                    class="w-full responsive-btn"
-                    :color="payment.method === 'mixed' ? 'success' : 'primary'"
+                    class="w-full responsive-btn pos-method-btn pos-method-mixed"
+                    :class="{ 'pos-method-active': payment.method === 'mixed' }"
                     :type="payment.method === 'mixed' ? 'filled' : 'line'"
                     @click="selectPaymentMethod('mixed')"
                   >
@@ -333,10 +328,9 @@
 
             <div class="pos-payment-btn-wrap">
               <vs-button
-                color="warning"
                 type="filled"
                 size="small"
-                class="kalan-btn"
+                class="kalan-btn pos-btn-warning"
                 :disabled="
                   !payment.method ||
                   genelToplamTutar <= 0 ||
@@ -355,9 +349,8 @@
           >
             <vs-button
               v-if="payment.method === 'card'"
-              color="primary"
               type="filled"
-              class="w-full responsive-btn"
+              class="w-full responsive-btn pos-btn-card-action"
               :disabled="genelToplamTutar <= 0 || singlePaymentConfirmed"
               @click="tekKartOdemeYap()"
             >
@@ -366,9 +359,8 @@
 
             <vs-button
               v-else
-              color="success"
               type="filled"
-              class="w-full responsive-btn"
+              class="w-full responsive-btn pos-btn-success"
               :disabled="genelToplamTutar <= 0 || singlePaymentConfirmed"
               @click="tekOdemeEkle(payment.method)"
             >
@@ -387,8 +379,8 @@
 
               <div class="vx-col w-4/12">
                 <vs-button
-                  class="w-full responsive-btn"
-                  color="success"
+                  class="w-full responsive-btn pos-method-cash"
+                  type="filled"
                   :disabled="kalanOdemeTutar <= 0"
                   @click="cokluOdemeEkle('cash')"
                 >
@@ -398,8 +390,8 @@
 
               <div class="vx-col w-4/12">
                 <vs-button
-                  class="w-full responsive-btn"
-                  color="primary"
+                  class="w-full responsive-btn pos-method-card"
+                  type="filled"
                   :disabled="kalanOdemeTutar <= 0"
                   @click="cokluOdemeEkle('card')"
                 >
@@ -409,8 +401,8 @@
 
               <div class="vx-col w-4/12">
                 <vs-button
-                  class="w-full responsive-btn"
-                  color="dark"
+                  class="w-full responsive-btn pos-method-transfer"
+                  type="filled"
                   :disabled="kalanOdemeTutar <= 0"
                   @click="cokluOdemeEkle('transfer')"
                 >
@@ -455,7 +447,7 @@
                   <div class="keypad-grid">
                     <div v-for="n in 9" :key="n">
                       <vs-button
-                        class="w-full keypad-btn"
+                        class="w-full keypad-btn pos-btn-keypad"
                         type="filled"
                         @click="keypadButtonPress(String(n))"
                       >
@@ -465,7 +457,7 @@
 
                     <div>
                       <vs-button
-                        class="w-full keypad-btn"
+                        class="w-full keypad-btn pos-btn-keypad"
                         type="filled"
                         @click="keypadButtonPress(',')"
                         :disabled="activeInput === 'barcode'"
@@ -476,7 +468,7 @@
 
                     <div>
                       <vs-button
-                        class="w-full keypad-btn"
+                        class="w-full keypad-btn pos-btn-keypad"
                         type="filled"
                         @click="keypadButtonPress('0')"
                       >
@@ -489,8 +481,7 @@
                 <div class="keypad-actions">
                   <div class="pos-keypad-side">
                     <vs-button
-                      class="w-full side-key-btn"
-                      color="danger"
+                      class="w-full side-key-btn pos-btn-danger"
                       type="filled"
                       @click="keypadTemizle()"
                     >
@@ -498,8 +489,7 @@
                     </vs-button>
 
                     <vs-button
-                      class="w-full side-key-btn"
-                      color="danger"
+                      class="w-full side-key-btn pos-btn-dark"
                       type="filled"
                       @click="keypadSil()"
                     >
@@ -507,8 +497,7 @@
                     </vs-button>
 
                     <vs-button
-                      class="w-full enter-btn"
-                      color="success"
+                      class="w-full enter-btn pos-btn-success"
                       type="filled"
                       @click="keypadEnter()"
                     >
@@ -523,9 +512,8 @@
           <vs-divider class="my-4" />
 
           <vs-button
-            color="success"
             type="filled"
-            class="w-full responsive-btn"
+            class="w-full responsive-btn pos-btn-complete"
             icon-pack="feather"
             icon="icon-check"
             :disabled="!siparisiTamamlaAktifMi"
@@ -535,9 +523,8 @@
           </vs-button>
 
           <vs-button
-            color="danger"
             type="filled"
-            class="w-full mt-3 responsive-btn"
+            class="w-full mt-3 responsive-btn pos-btn-danger"
             icon-pack="feather"
             icon="icon-x"
             @click="odemeIptal()"
@@ -546,9 +533,8 @@
           </vs-button>
 
           <vs-button
-            color="warning"
             type="filled"
-            class="w-full mt-3 responsive-btn"
+            class="w-full mt-3 responsive-btn pos-btn-refund"
             icon-pack="feather"
             icon="icon-refresh-ccw"
             @click="odemeIade()"
@@ -557,9 +543,8 @@
           </vs-button>
 
           <vs-button
-            color="primary"
             type="filled"
-            class="w-full mt-3 responsive-btn"
+            class="w-full mt-3 responsive-btn pos-btn-info"
             icon-pack="feather"
             icon="icon-printer"
             @click="odemeFisYazdir()"
@@ -570,9 +555,8 @@
           <div class="vx-row mt-3">
             <div class="vx-col w-6/12">
               <vs-button
-                color="warning"
                 type="filled"
-                class="w-full responsive-btn"
+                class="w-full responsive-btn pos-btn-hold"
                 icon-pack="feather"
                 icon="icon-pause-circle"
                 :disabled="selectedStokList.length === 0"
@@ -584,9 +568,8 @@
 
             <div class="vx-col w-6/12">
               <vs-button
-                color="primary"
                 type="filled"
-                class="w-full responsive-btn"
+                class="w-full responsive-btn pos-btn-info"
                 icon-pack="feather"
                 icon="icon-folder"
                 @click="bekleyenSiparisleriAc()"
@@ -597,9 +580,8 @@
           </div>
 
           <vs-button
-            color="warning"
             type="filled"
-            class="w-full mt-3 responsive-btn"
+            class="w-full mt-3 responsive-btn pos-btn-discount"
             icon-pack="feather"
             icon="icon-percent"
             :disabled="selectedStokList.length === 0"
@@ -607,10 +589,10 @@
           >
             İndirim / Kupon Ekle
           </vs-button>
+
           <vs-button
-            color="primary"
             type="filled"
-            class="w-full mt-3 responsive-btn"
+            class="w-full mt-3 responsive-btn pos-btn-history"
             icon-pack="feather"
             icon="icon-clock"
             @click="gecmisSiparisleriAc()"
@@ -751,9 +733,9 @@
               </div>
 
               <vs-button
-                color="success"
                 type="filled"
                 size="small"
+                class="pos-btn-success"
                 @click.stop="cariSec(cari)"
               >
                 Seç
@@ -773,11 +755,12 @@
           <div class="vx-row">
             <div class="vx-col w-6/12">
               <vs-button
-                class="w-full"
+                class="w-full pos-btn-discount-mode"
+                :class="{
+                  'pos-btn-discount-mode-active':
+                    discountPopup.mode === 'discount',
+                }"
                 :type="discountPopup.mode === 'discount' ? 'filled' : 'line'"
-                :color="
-                  discountPopup.mode === 'discount' ? 'warning' : 'primary'
-                "
                 @click="discountPopup.mode = 'discount'"
               >
                 İndirim
@@ -786,9 +769,12 @@
 
             <div class="vx-col w-6/12">
               <vs-button
-                class="w-full"
+                class="w-full pos-btn-discount-mode"
+                :class="{
+                  'pos-btn-discount-mode-active':
+                    discountPopup.mode === 'coupon',
+                }"
                 :type="discountPopup.mode === 'coupon' ? 'filled' : 'line'"
-                :color="discountPopup.mode === 'coupon' ? 'warning' : 'primary'"
                 @click="discountPopup.mode = 'coupon'"
               >
                 Kupon
@@ -804,14 +790,13 @@
           <div class="vx-row">
             <div class="vx-col w-6/12">
               <vs-button
-                class="w-full"
+                class="w-full pos-btn-discount-type"
+                :class="{
+                  'pos-btn-discount-type-active':
+                    discountPopup.discountType === 'percent',
+                }"
                 :type="
                   discountPopup.discountType === 'percent' ? 'filled' : 'line'
-                "
-                :color="
-                  discountPopup.discountType === 'percent'
-                    ? 'success'
-                    : 'primary'
                 "
                 @click="discountPopup.discountType = 'percent'"
               >
@@ -821,14 +806,13 @@
 
             <div class="vx-col w-6/12">
               <vs-button
-                class="w-full"
+                class="w-full pos-btn-discount-type"
+                :class="{
+                  'pos-btn-discount-type-active':
+                    discountPopup.discountType === 'amount',
+                }"
                 :type="
                   discountPopup.discountType === 'amount' ? 'filled' : 'line'
-                "
-                :color="
-                  discountPopup.discountType === 'amount'
-                    ? 'success'
-                    : 'primary'
                 "
                 @click="discountPopup.discountType = 'amount'"
               >
@@ -863,9 +847,8 @@
 
         <div class="vx-col w-full mt-4">
           <vs-button
-            color="success"
             type="filled"
-            class="w-full"
+            class="w-full pos-btn-success"
             @click="indirimVeyaKuponUygula()"
           >
             Uygula
@@ -900,19 +883,18 @@
 
             <div class="flex">
               <vs-button
-                color="success"
                 type="filled"
                 size="small"
-                class="mr-2"
+                class="mr-2 pos-btn-success"
                 @click="bekleyenSiparisYukle(order.id)"
               >
                 Yükle
               </vs-button>
 
               <vs-button
-                color="danger"
                 type="line"
                 size="small"
+                class="pos-btn-danger-line"
                 @click="bekleyenSiparisSil(order.id)"
               >
                 Sil
@@ -1011,6 +993,7 @@
           caption="Para Birimi"
           :allow-editing="false"
         />
+
         <template #masterDetailTemplate="{ data }">
           <div class="past-order-detail-wrap">
             <DxDataGrid
@@ -1111,6 +1094,7 @@
             </div>
           </div>
         </template>
+
         <DxGroupPanel :visible="false" />
         <DxSearchPanel :visible="false" :highlight-case-sensitive="true" />
         <DxGrouping :auto-expand-all="false" />
@@ -1364,12 +1348,14 @@ export default {
       this.cariList = [];
       this.cariLoading = false;
     },
+
     cariTemizle() {
       this.selectedCari = {
         KOD: "",
         AD: "",
       };
     },
+
     handleCariSearch(val) {
       const text = (val || "").trim();
 
@@ -2489,6 +2475,7 @@ export default {
     kontrollerSepeteEklemeIcinUygunMu() {
       return this.userKasaVarMi && this.userDepoVarMi;
     },
+
     async gecmisSiparisleriAc() {
       this.showPastOrdersPopup = true;
       this.gecmisSiparislerListesi = [];
@@ -2788,7 +2775,7 @@ export default {
 }
 
 .pos-add-cart-bar {
-  background-color: #0277bd;
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
   padding: 6px 8px;
   align-items: center;
   justify-content: flex-end;
@@ -2836,6 +2823,257 @@ export default {
     transform: scale(1);
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
   }
+}
+
+/* POS BUTTON THEMES */
+.pos-btn-success >>> button,
+.pos-btn-success {
+  background: #16a34a !important;
+  border-color: #16a34a !important;
+  color: #fff !important;
+}
+
+.pos-btn-success:hover >>> button,
+.pos-btn-success:hover {
+  background: #15803d !important;
+  border-color: #15803d !important;
+}
+
+.pos-btn-danger >>> button,
+.pos-btn-danger {
+  background: #dc2626 !important;
+  border-color: #dc2626 !important;
+  color: #fff !important;
+}
+
+.pos-btn-danger:hover >>> button,
+.pos-btn-danger:hover {
+  background: #b91c1c !important;
+  border-color: #b91c1c !important;
+}
+
+.pos-btn-danger-line >>> button,
+.pos-btn-danger-line {
+  color: #dc2626 !important;
+  border-color: #dc2626 !important;
+  background: transparent !important;
+}
+
+.pos-btn-danger-line:hover >>> button,
+.pos-btn-danger-line:hover {
+  color: #b91c1c !important;
+  border-color: #b91c1c !important;
+  background: rgba(220, 38, 38, 0.05) !important;
+}
+
+.pos-btn-warning >>> button,
+.pos-btn-warning {
+  background: #f59e0b !important;
+  border-color: #f59e0b !important;
+  color: #fff !important;
+}
+
+.pos-btn-warning:hover >>> button,
+.pos-btn-warning:hover {
+  background: #d97706 !important;
+  border-color: #d97706 !important;
+}
+
+.pos-btn-info >>> button,
+.pos-btn-info {
+  background: #2563eb !important;
+  border-color: #2563eb !important;
+  color: #fff !important;
+}
+
+.pos-btn-info:hover >>> button,
+.pos-btn-info:hover {
+  background: #1d4ed8 !important;
+  border-color: #1d4ed8 !important;
+}
+
+.pos-btn-dark >>> button,
+.pos-btn-dark {
+  background: #334155 !important;
+  border-color: #334155 !important;
+  color: #fff !important;
+}
+
+.pos-btn-dark:hover >>> button,
+.pos-btn-dark:hover {
+  background: #1e293b !important;
+  border-color: #1e293b !important;
+}
+
+.pos-btn-complete >>> button,
+.pos-btn-complete {
+  background: linear-gradient(135deg, #16a34a, #15803d) !important;
+  border-color: #15803d !important;
+  color: #fff !important;
+  box-shadow: 0 8px 20px rgba(22, 163, 74, 0.22);
+}
+
+.pos-btn-complete:hover >>> button,
+.pos-btn-complete:hover {
+  background: linear-gradient(135deg, #15803d, #166534) !important;
+  border-color: #166534 !important;
+}
+
+.pos-btn-refund >>> button,
+.pos-btn-refund {
+  background: #ea580c !important;
+  border-color: #ea580c !important;
+  color: #fff !important;
+}
+
+.pos-btn-refund:hover >>> button,
+.pos-btn-refund:hover {
+  background: #c2410c !important;
+  border-color: #c2410c !important;
+}
+
+.pos-btn-hold >>> button,
+.pos-btn-hold {
+  background: #f59e0b !important;
+  border-color: #f59e0b !important;
+  color: #fff !important;
+}
+
+.pos-btn-hold:hover >>> button,
+.pos-btn-hold:hover {
+  background: #d97706 !important;
+  border-color: #d97706 !important;
+}
+
+.pos-btn-discount >>> button,
+.pos-btn-discount {
+  background: #f97316 !important;
+  border-color: #f97316 !important;
+  color: #fff !important;
+}
+
+.pos-btn-discount:hover >>> button,
+.pos-btn-discount:hover {
+  background: #ea580c !important;
+  border-color: #ea580c !important;
+}
+
+.pos-btn-history >>> button,
+.pos-btn-history {
+  background: #0f766e !important;
+  border-color: #0f766e !important;
+  color: #fff !important;
+}
+
+.pos-btn-history:hover >>> button,
+.pos-btn-history:hover {
+  background: #115e59 !important;
+  border-color: #115e59 !important;
+}
+
+.pos-btn-card-action >>> button,
+.pos-btn-card-action {
+  background: linear-gradient(135deg, #4f46e5, #4338ca) !important;
+  border-color: #4338ca !important;
+  color: #fff !important;
+  box-shadow: 0 8px 18px rgba(79, 70, 229, 0.18);
+}
+
+.pos-btn-card-action:hover >>> button,
+.pos-btn-card-action:hover {
+  background: linear-gradient(135deg, #4338ca, #3730a3) !important;
+  border-color: #3730a3 !important;
+}
+
+.pos-btn-keypad >>> button,
+.pos-btn-keypad {
+  background: #e2e8f0 !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+  font-weight: 700;
+}
+
+.pos-btn-keypad:hover >>> button,
+.pos-btn-keypad:hover {
+  background: #cbd5e1 !important;
+  border-color: #94a3b8 !important;
+}
+
+.pos-btn-discount-mode {
+  color: #ea580c !important;
+  border-color: #fb923c !important;
+}
+
+.pos-btn-discount-mode-active,
+.pos-btn-discount-mode-active >>> button {
+  background: #f97316 !important;
+  border-color: #f97316 !important;
+  color: #fff !important;
+}
+
+.pos-btn-discount-type {
+  color: #15803d !important;
+  border-color: #22c55e !important;
+}
+
+.pos-btn-discount-type-active,
+.pos-btn-discount-type-active >>> button {
+  background: #16a34a !important;
+  border-color: #16a34a !important;
+  color: #fff !important;
+}
+
+/* ödeme yöntemi butonları */
+.pos-method-btn {
+  transition: all 0.2s ease;
+}
+
+.pos-method-cash {
+  color: #fff !important;
+  border-color: #15803d !important;
+}
+
+.pos-method-card {
+  color: #fff !important;
+  border-color: #0f766e !important;
+}
+
+.pos-method-transfer {
+  color: #fff !important;
+  border-color: #0f766e !important;
+}
+
+.pos-method-mixed {
+  color: #475569 !important;
+  border-color: #64748b !important;
+}
+
+.pos-method-active.pos-method-cash,
+.pos-method-active.pos-method-cash >>> button {
+  background: #16a34a !important;
+  border-color: #16a34a !important;
+  color: #fff !important;
+}
+
+.pos-method-active.pos-method-card,
+.pos-method-active.pos-method-card >>> button {
+  background: #4f46e5 !important;
+  border-color: #4f46e5 !important;
+  color: #fff !important;
+}
+
+.pos-method-active.pos-method-transfer,
+.pos-method-active.pos-method-transfer >>> button {
+  background: #0f766e !important;
+  border-color: #0f766e !important;
+  color: #fff !important;
+}
+
+.pos-method-active.pos-method-mixed,
+.pos-method-active.pos-method-mixed >>> button {
+  background: #334155 !important;
+  border-color: #334155 !important;
+  color: #fff !important;
 }
 
 /* 1024 */
@@ -3201,6 +3439,7 @@ export default {
   font-size: 13px !important;
   white-space: nowrap;
 }
+
 .screen-sm .pos-cari-clear-btn {
   min-width: 32px;
   width: 32px;
@@ -3218,11 +3457,7 @@ export default {
   width: 42px;
   height: 42px;
 }
-.past-order-detail-wrap {
-  padding: 10px;
-  background: #fafafa;
-  border-top: 1px solid #ececec;
-}
+
 .past-order-detail-wrap {
   padding: 10px;
   background: #fafafa;
