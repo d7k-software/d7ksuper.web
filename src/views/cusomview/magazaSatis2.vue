@@ -6,31 +6,82 @@
         <vx-card class="mb-base h-full w-full pos-main-card">
           <div class="w-full h-full pos-left-grid">
             <!-- Barkod -->
-            <div
-              class="w-full flex items-center"
-              :style="
-                activeInput === 'barcode'
-                  ? 'border-radius:12px; padding:6px; background:#f8fafc; box-shadow:0 0 0 2px rgba(115,103,240,0.08);'
-                  : 'border-radius:12px; padding:6px;'
-              "
-            >
-              <div class="pos-input-icon">
-                <vs-icon
-                  icon-pack="feather"
-                  icon="icon-hash"
-                  style="color: #111"
+            <div class="pos-barcode-section">
+              <div
+                class="w-full flex items-center"
+                :style="
+                  activeInput === 'barcode'
+                    ? 'border-radius:12px; padding:6px; background:#f8fafc; box-shadow:0 0 0 2px rgba(37,99,235,0.08);'
+                    : 'border-radius:12px; padding:6px;'
+                "
+              >
+                <div class="pos-input-icon">
+                  <vs-icon
+                    icon-pack="feather"
+                    icon="icon-hash"
+                    style="color: #111"
+                  />
+                </div>
+
+                <vs-input
+                  v-model="barcodeText"
+                  placeholder="Barkod okutun veya yazın... (Enter)"
+                  class="w-full pos-text-input"
+                  autocomplete="nope"
+                  @focus="aktifInputDegistir('barcode')"
+                  @click.native="aktifInputDegistir('barcode')"
+                  @keyup.enter.native="keypadEnter"
                 />
+
+                <div class="pos-status-pill" :class="barcodeStatusClass">
+                  {{ barcodeStatusText }}
+                </div>
               </div>
 
-              <vs-input
-                v-model="barcodeText"
-                placeholder="Barkod okutun veya yazın... (Enter)"
-                class="w-full pos-text-input"
-                autocomplete="nope"
-                @focus="aktifInputDegistir('barcode')"
-                @click.native="aktifInputDegistir('barcode')"
-                @keyup.enter.native="keypadEnter"
-              />
+              <div
+                v-if="lastScannedProduct && lastScannedProduct.AD"
+                class="pos-last-scanned-card"
+              >
+                <div class="pos-last-scanned-left">
+                  <div class="pos-last-scanned-title">Son Okutulan</div>
+                  <div class="pos-last-scanned-name">
+                    {{ lastScannedProduct.AD }}
+                  </div>
+                  <div class="pos-last-scanned-meta">
+                    {{ lastScannedProduct.KOD }} •
+                    {{ formatMoney(lastScannedProduct.SATISFIYAT || 0) }}
+                    {{ lastScannedProduct.SATISPARABIRIMI || paraBirmi }}
+                  </div>
+                </div>
+
+                <div class="pos-last-scanned-right">
+                  <div class="pos-last-scanned-qty">
+                    x{{ lastScannedProduct.YENIMIKTAR || 1 }}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sepet üst aksiyon -->
+            <div class="pos-cart-toolbar">
+              <div class="pos-cart-toolbar-left">
+                <div class="pos-toolbar-chip">
+                  {{ totalCartLineCount }} Kalem
+                </div>
+                <div class="pos-toolbar-chip">{{ totalCartQty }} Ürün</div>
+              </div>
+
+              <div class="pos-cart-toolbar-right">
+                <vs-button
+                  type="line"
+                  size="small"
+                  class="pos-btn-neutral-line"
+                  :disabled="selectedStokList.length === 0"
+                  @click="sepetiTemizle()"
+                >
+                  Sepeti Temizle
+                </vs-button>
+              </div>
             </div>
 
             <!-- Sepet -->
@@ -66,8 +117,12 @@
                           class="mr-3"
                         />
                         <div class="flex flex-col">
-                          <span>{{ data[indextr].KOD }}</span>
-                          <span class="font-bold">{{ data[indextr].AD }}</span>
+                          <span class="pos-cart-item-code">
+                            {{ data[indextr].KOD }}
+                          </span>
+                          <span class="font-bold pos-cart-item-name">
+                            {{ data[indextr].AD }}
+                          </span>
                         </div>
                       </div>
                     </vs-td>
@@ -110,8 +165,10 @@
                       :data="data[indextr].stockQty"
                       style="text-align: left; vertical-align: middle"
                     >
-                      {{ data[indextr].STOKMIKTAR }}
-                      {{ data[indextr].BIRIM }}
+                      <span class="pos-stock-badge">
+                        {{ data[indextr].STOKMIKTAR }}
+                        {{ data[indextr].BIRIM }}
+                      </span>
                     </vs-td>
 
                     <vs-td
@@ -119,7 +176,7 @@
                       style="text-align: left; vertical-align: middle"
                     >
                       <div class="flex flex-col">
-                        <span class="font-semibold">
+                        <span class="font-semibold pos-cart-total-text">
                           {{ formatMoney(data[indextr].TOPLAMTUTAR) }}
                           {{ data[indextr].SATISPARABIRIMI || paraBirmi }}
                         </span>
@@ -209,7 +266,7 @@
 
               <div class="flex justify-between">
                 <span class="font-semibold">GENEL TOPLAM</span>
-                <span class="font-semibold text-primary">
+                <span class="font-semibold text-primary pos-grand-total">
                   {{ formatMoney(genelToplamTutar) }} {{ paraBirmi }}
                 </span>
               </div>
@@ -221,288 +278,337 @@
       <!-- ORTA ALAN -->
       <div class="pos-col pos-center">
         <vx-card class="mb-base h-full w-full pos-main-card pos-center-card">
-          <!-- Cari Seçim -->
-          <div class="vx-col w-full mt-3">
-            <div class="pos-cari-row">
-              <div class="pos-cari-input-wrap">
+          <!-- Cari -->
+          <div class="pos-section-block">
+            <div class="pos-section-title">Cari ve Ödeme</div>
+
+            <div class="vx-col w-full mt-3">
+              <div class="pos-cari-row">
+                <div class="pos-cari-input-wrap">
+                  <vs-input
+                    :value="selectedCari.AD || ''"
+                    class="w-full pos-text-input"
+                    placeholder="Cari seçiniz"
+                    readonly
+                  />
+                </div>
+
+                <vs-button
+                  type="filled"
+                  class="pos-cari-clear-btn pos-btn-danger"
+                  icon-pack="feather"
+                  icon="icon-x"
+                  @click="cariTemizle"
+                />
+
+                <vs-button
+                  type="filled"
+                  class="pos-cari-add-btn pos-btn-info"
+                  icon-pack="feather"
+                  icon="icon-plus"
+                  @click="openCariPopup"
+                />
+              </div>
+            </div>
+
+            <vs-divider class="my-4" />
+
+            <div class="vx-row w-full">
+              <div class="vx-col w-full mt-3">
+                <div class="vx-row">
+                  <div class="vx-col w-6/12 mb-2">
+                    <vs-button
+                      class="w-full responsive-btn pos-method-btn pos-method-cash"
+                      :class="{
+                        'pos-method-active': payment.method === 'cash',
+                      }"
+                      :type="payment.method === 'cash' ? 'filled' : 'line'"
+                      @click="selectPaymentMethod('cash')"
+                    >
+                      Nakit
+                    </vs-button>
+                  </div>
+
+                  <div class="vx-col w-6/12 mb-2">
+                    <vs-button
+                      class="w-full responsive-btn pos-method-btn pos-method-card"
+                      :class="{
+                        'pos-method-active': payment.method === 'card',
+                      }"
+                      :type="payment.method === 'card' ? 'filled' : 'line'"
+                      @click="selectPaymentMethod('card')"
+                    >
+                      Kart
+                    </vs-button>
+                  </div>
+
+                  <div class="vx-col w-6/12">
+                    <vs-button
+                      class="w-full responsive-btn pos-method-btn pos-method-transfer"
+                      :class="{
+                        'pos-method-active': payment.method === 'transfer',
+                      }"
+                      :type="payment.method === 'transfer' ? 'filled' : 'line'"
+                      @click="selectPaymentMethod('transfer')"
+                    >
+                      Havale
+                    </vs-button>
+                  </div>
+
+                  <div class="vx-col w-6/12">
+                    <vs-button
+                      class="w-full responsive-btn pos-method-btn pos-method-mixed"
+                      :class="{
+                        'pos-method-active': payment.method === 'mixed',
+                      }"
+                      :type="payment.method === 'mixed' ? 'filled' : 'line'"
+                      @click="selectPaymentMethod('mixed')"
+                    >
+                      Çoklu Ödeme
+                    </vs-button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <vs-divider class="my-4" />
+
+            <div class="w-full pos-payment-row">
+              <div
+                class="pos-payment-input-wrap"
+                :style="
+                  activeInput === 'payment'
+                    ? 'border-radius:12px; padding:6px; background:#f5f3ff; box-shadow:0 0 0 2px rgba(37,99,235,0.08);'
+                    : 'border-radius:12px; padding:6px;'
+                "
+              >
                 <vs-input
-                  :value="selectedCari.AD || ''"
+                  :value="currentPaymentValue"
                   class="w-full pos-text-input"
-                  placeholder="Cari seçiniz"
-                  readonly
+                  :placeholder="paymentInputPlaceholder"
+                  @focus="aktifInputDegistir('payment')"
+                  @click.native="aktifInputDegistir('payment')"
+                  @input="odemeInputTextChange"
                 />
               </div>
 
-              <vs-button
-                type="filled"
-                class="pos-cari-clear-btn pos-btn-danger"
-                icon-pack="feather"
-                icon="icon-x"
-                @click="cariTemizle"
-              />
-
-              <vs-button
-                type="filled"
-                class="pos-cari-add-btn pos-btn-info"
-                icon-pack="feather"
-                icon="icon-plus"
-                @click="openCariPopup"
-              />
+              <div class="pos-payment-btn-wrap">
+                <vs-button
+                  type="filled"
+                  size="small"
+                  class="kalan-btn pos-btn-warning"
+                  :disabled="
+                    !payment.method ||
+                    genelToplamTutar <= 0 ||
+                    kalanOdemeTutar <= 0
+                  "
+                  @click="kalanTutariInputaYaz()"
+                >
+                  Kalan
+                </vs-button>
+              </div>
             </div>
-          </div>
 
-          <vs-divider class="my-4" />
+            <!-- Ödeme özeti -->
+            <div class="pos-payment-summary-box">
+              <div class="pos-payment-summary-row">
+                <span>Ödenen</span>
+                <strong>
+                  {{ formatMoney(toplamOdenenTutar) }} {{ paraBirmi }}
+                </strong>
+              </div>
 
-          <div class="vx-row w-full">
-            <div class="vx-col w-full mt-3">
+              <div
+                class="pos-payment-summary-row pos-payment-summary-row-highlight"
+                :class="kalanOdemeTutar === 0 ? 'is-paid' : 'is-open'"
+              >
+                <span>Kalan</span>
+                <strong>
+                  {{ formatMoney(kalanOdemeTutar) }} {{ paraBirmi }}
+                </strong>
+              </div>
+            </div>
+
+            <div
+              v-if="payment.method && payment.method !== 'mixed'"
+              class="mt-2 w-full"
+            >
+              <vs-button
+                v-if="payment.method === 'card'"
+                type="filled"
+                class="w-full responsive-btn pos-btn-primary"
+                :disabled="genelToplamTutar <= 0 || singlePaymentConfirmed"
+                @click="tekKartOdemeYap()"
+              >
+                Ödemeye Yönlendir
+              </vs-button>
+
+              <vs-button
+                v-else
+                type="filled"
+                class="w-full responsive-btn pos-btn-success"
+                :disabled="genelToplamTutar <= 0 || singlePaymentConfirmed"
+                @click="tekOdemeEkle(payment.method)"
+              >
+                Ödemeyi Ekle
+              </vs-button>
+            </div>
+
+            <div v-if="payment.method === 'mixed'" class="mt-2">
               <div class="vx-row">
-                <div class="vx-col w-6/12 mb-2">
+                <div class="vx-col w-full mb-2">
+                  <div class="pos-mixed-info">
+                    Parçalı ödeme ekleyin. Kalan tutar 0 olunca sipariş
+                    tamamlanabilir.
+                  </div>
+                </div>
+
+                <div class="vx-col w-4/12">
                   <vs-button
-                    class="w-full responsive-btn pos-method-btn pos-method-cash"
-                    :class="{ 'pos-method-active': payment.method === 'cash' }"
-                    :type="payment.method === 'cash' ? 'filled' : 'line'"
-                    @click="selectPaymentMethod('cash')"
+                    class="w-full responsive-btn pos-btn-success"
+                    type="filled"
+                    :disabled="kalanOdemeTutar <= 0"
+                    @click="cokluOdemeEkle('cash')"
                   >
                     Nakit
                   </vs-button>
                 </div>
 
-                <div class="vx-col w-6/12 mb-2">
+                <div class="vx-col w-4/12">
                   <vs-button
-                    class="w-full responsive-btn pos-method-btn pos-method-card"
-                    :class="{ 'pos-method-active': payment.method === 'card' }"
-                    :type="payment.method === 'card' ? 'filled' : 'line'"
-                    @click="selectPaymentMethod('card')"
+                    class="w-full responsive-btn pos-btn-primary"
+                    type="filled"
+                    :disabled="kalanOdemeTutar <= 0"
+                    @click="cokluOdemeEkle('card')"
                   >
                     Kart
                   </vs-button>
                 </div>
 
-                <div class="vx-col w-6/12">
+                <div class="vx-col w-4/12">
                   <vs-button
-                    class="w-full responsive-btn pos-method-btn pos-method-transfer"
-                    :class="{
-                      'pos-method-active': payment.method === 'transfer',
-                    }"
-                    :type="payment.method === 'transfer' ? 'filled' : 'line'"
-                    @click="selectPaymentMethod('transfer')"
+                    class="w-full responsive-btn pos-btn-info"
+                    type="filled"
+                    :disabled="kalanOdemeTutar <= 0"
+                    @click="cokluOdemeEkle('transfer')"
                   >
                     Havale
                   </vs-button>
                 </div>
+              </div>
+            </div>
+          </div>
 
-                <div class="vx-col w-6/12">
+          <vs-divider class="my-4" />
+
+          <!-- Ödeme geçmişi -->
+          <div class="pos-section-block">
+            <div class="pos-section-title">Ödeme Geçmişi</div>
+
+            <div class="payment-history mt-3">
+              <div v-if="paymentHistory.length === 0">
+                Henüz ödeme eklenmedi.
+              </div>
+
+              <div v-else class="pos-payment-history-list">
+                <div
+                  v-for="(p, index) in paymentHistory"
+                  :key="index"
+                  class="pos-payment-history-row"
+                  :class="paymentChipClass(p.method)"
+                >
+                  <div class="pos-payment-history-text">
+                    <span class="pos-payment-history-method">
+                      {{ p.method.toUpperCase() }}
+                    </span>
+                    <span class="pos-payment-history-amount">
+                      {{ formatMoney(p.amount) }} {{ paraBirmi }}
+                    </span>
+                  </div>
+
                   <vs-button
-                    class="w-full responsive-btn pos-method-btn pos-method-mixed"
-                    :class="{ 'pos-method-active': payment.method === 'mixed' }"
-                    :type="payment.method === 'mixed' ? 'filled' : 'line'"
-                    @click="selectPaymentMethod('mixed')"
-                  >
-                    Çoklu Ödeme
-                  </vs-button>
+                    type="line"
+                    size="small"
+                    icon-pack="feather"
+                    icon="icon-trash"
+                    class="pos-btn-danger-line"
+                    @click="odemeGecmisiSatirSil(index)"
+                  />
                 </div>
               </div>
-            </div>
-          </div>
-
-          <vs-divider class="my-4" />
-
-          <div class="w-full pos-payment-row">
-            <div
-              class="pos-payment-input-wrap"
-              :style="
-                activeInput === 'payment'
-                  ? 'border-radius:12px; padding:6px; background:#f5f3ff; box-shadow:0 0 0 2px rgba(115,103,240,0.08);'
-                  : 'border-radius:12px; padding:6px;'
-              "
-            >
-              <vs-input
-                :value="currentPaymentValue"
-                class="w-full pos-text-input"
-                :placeholder="paymentInputPlaceholder"
-                @focus="aktifInputDegistir('payment')"
-                @click.native="aktifInputDegistir('payment')"
-                @input="odemeInputTextChange"
-              />
-            </div>
-
-            <div class="pos-payment-btn-wrap">
-              <vs-button
-                type="filled"
-                size="small"
-                class="kalan-btn pos-btn-warning"
-                :disabled="
-                  !payment.method ||
-                  genelToplamTutar <= 0 ||
-                  kalanOdemeTutar <= 0
-                "
-                @click="kalanTutariInputaYaz()"
-              >
-                Kalan
-              </vs-button>
-            </div>
-          </div>
-
-          <div
-            v-if="payment.method && payment.method !== 'mixed'"
-            class="mt-2 w-full"
-          >
-            <vs-button
-              v-if="payment.method === 'card'"
-              type="filled"
-              class="w-full responsive-btn pos-btn-card-action"
-              :disabled="genelToplamTutar <= 0 || singlePaymentConfirmed"
-              @click="tekKartOdemeYap()"
-            >
-              Ödemeye Yönlendir
-            </vs-button>
-
-            <vs-button
-              v-else
-              type="filled"
-              class="w-full responsive-btn pos-btn-success"
-              :disabled="genelToplamTutar <= 0 || singlePaymentConfirmed"
-              @click="tekOdemeEkle(payment.method)"
-            >
-              Ödemeyi Ekle
-            </vs-button>
-          </div>
-
-          <div v-if="payment.method === 'mixed'" class="mt-2">
-            <div class="vx-row">
-              <div class="vx-col w-full mb-2">
-                <div class="pos-mixed-info">
-                  Parçalı ödeme ekleyin. Kalan tutar 0 olunca sipariş
-                  tamamlanabilir.
-                </div>
-              </div>
-
-              <div class="vx-col w-4/12">
-                <vs-button
-                  class="w-full responsive-btn pos-method-cash"
-                  type="filled"
-                  :disabled="kalanOdemeTutar <= 0"
-                  @click="cokluOdemeEkle('cash')"
-                >
-                  Nakit
-                </vs-button>
-              </div>
-
-              <div class="vx-col w-4/12">
-                <vs-button
-                  class="w-full responsive-btn pos-method-card"
-                  type="filled"
-                  :disabled="kalanOdemeTutar <= 0"
-                  @click="cokluOdemeEkle('card')"
-                >
-                  Kart
-                </vs-button>
-              </div>
-
-              <div class="vx-col w-4/12">
-                <vs-button
-                  class="w-full responsive-btn pos-method-transfer"
-                  type="filled"
-                  :disabled="kalanOdemeTutar <= 0"
-                  @click="cokluOdemeEkle('transfer')"
-                >
-                  Havale
-                </vs-button>
-              </div>
-            </div>
-          </div>
-
-          <vs-divider class="my-4" />
-
-          <div class="payment-history mt-3">
-            <div v-if="paymentHistory.length === 0">Henüz ödeme eklenmedi.</div>
-
-            <div
-              v-for="(p, index) in paymentHistory"
-              :key="index"
-              class="flex justify-between mb-1 pos-history-item"
-            >
-              <span>{{ p.method.toUpperCase() }}</span>
-              <span>{{ formatMoney(p.amount) }} {{ paraBirmi }}</span>
-            </div>
-
-            <div class="flex justify-between font-semibold mt-2">
-              <span>Toplam Ödenen</span>
-              <span>{{ formatMoney(toplamOdenenTutar) }} {{ paraBirmi }}</span>
-            </div>
-
-            <div class="flex justify-between font-semibold mt-2">
-              <span>Kalan</span>
-              <span>{{ formatMoney(kalanOdemeTutar) }} {{ paraBirmi }}</span>
             </div>
           </div>
 
           <vs-divider class="my-4" />
 
           <!-- keypad -->
-          <div class="vx-row w-full">
-            <div class="vx-col w-full mt-3">
-              <div class="keypad-wrap">
-                <div>
-                  <div class="keypad-grid">
-                    <div v-for="n in 9" :key="n">
-                      <vs-button
-                        class="w-full keypad-btn pos-btn-keypad"
-                        type="filled"
-                        @click="keypadButtonPress(String(n))"
-                      >
-                        {{ n }}
-                      </vs-button>
-                    </div>
+          <div class="pos-section-block">
+            <div class="pos-section-title">Hızlı Tuş Takımı</div>
 
-                    <div>
-                      <vs-button
-                        class="w-full keypad-btn pos-btn-keypad"
-                        type="filled"
-                        @click="keypadButtonPress(',')"
-                        :disabled="activeInput === 'barcode'"
-                      >
-                        ,
-                      </vs-button>
-                    </div>
+            <div class="vx-row w-full">
+              <div class="vx-col w-full mt-3">
+                <div class="keypad-wrap">
+                  <div>
+                    <div class="keypad-grid">
+                      <div v-for="n in 9" :key="n">
+                        <vs-button
+                          class="w-full keypad-btn pos-btn-keypad"
+                          type="filled"
+                          @click="keypadButtonPress(String(n))"
+                        >
+                          {{ n }}
+                        </vs-button>
+                      </div>
 
-                    <div>
-                      <vs-button
-                        class="w-full keypad-btn pos-btn-keypad"
-                        type="filled"
-                        @click="keypadButtonPress('0')"
-                      >
-                        0
-                      </vs-button>
+                      <div>
+                        <vs-button
+                          class="w-full keypad-btn pos-btn-keypad"
+                          type="filled"
+                          @click="keypadButtonPress(',')"
+                          :disabled="activeInput === 'barcode'"
+                        >
+                          ,
+                        </vs-button>
+                      </div>
+
+                      <div>
+                        <vs-button
+                          class="w-full keypad-btn pos-btn-keypad"
+                          type="filled"
+                          @click="keypadButtonPress('0')"
+                        >
+                          0
+                        </vs-button>
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                <div class="keypad-actions">
-                  <div class="pos-keypad-side">
-                    <vs-button
-                      class="w-full side-key-btn pos-btn-danger"
-                      type="filled"
-                      @click="keypadTemizle()"
-                    >
-                      Sil
-                    </vs-button>
+                  <div class="keypad-actions">
+                    <div class="pos-keypad-side">
+                      <vs-button
+                        class="w-full side-key-btn pos-btn-danger"
+                        type="filled"
+                        @click="keypadTemizle()"
+                      >
+                        Sil
+                      </vs-button>
 
-                    <vs-button
-                      class="w-full side-key-btn pos-btn-dark"
-                      type="filled"
-                      @click="keypadSil()"
-                    >
-                      C
-                    </vs-button>
+                      <vs-button
+                        class="w-full side-key-btn pos-btn-dark"
+                        type="filled"
+                        @click="keypadSil()"
+                      >
+                        C
+                      </vs-button>
 
-                    <vs-button
-                      class="w-full enter-btn pos-btn-success"
-                      type="filled"
-                      @click="keypadEnter()"
-                    >
-                      Enter
-                    </vs-button>
+                      <vs-button
+                        class="w-full enter-btn pos-btn-success"
+                        type="filled"
+                        @click="keypadEnter()"
+                      >
+                        Enter
+                      </vs-button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -511,111 +617,169 @@
 
           <vs-divider class="my-4" />
 
-          <vs-button
-            type="filled"
-            class="w-full responsive-btn pos-btn-complete"
-            icon-pack="feather"
-            icon="icon-check"
-            :disabled="!siparisiTamamlaAktifMi"
-            @click="siparisiTamamla()"
-          >
-            Siparişi Tamamla
-          </vs-button>
+          <!-- Ana aksiyonlar -->
+          <div class="pos-main-actions">
+            <vs-button
+              type="filled"
+              class="w-full responsive-btn pos-btn-complete"
+              icon-pack="feather"
+              icon="icon-check"
+              :disabled="!siparisiTamamlaAktifMi"
+              @click="siparisiTamamla()"
+            >
+              Siparişi Tamamla
+            </vs-button>
 
-          <vs-button
-            type="filled"
-            class="w-full mt-3 responsive-btn pos-btn-danger"
-            icon-pack="feather"
-            icon="icon-x"
-            @click="odemeIptal()"
-          >
-            İptal
-          </vs-button>
+            <div class="vx-row mt-3">
+              <div class="vx-col w-6/12">
+                <vs-button
+                  type="filled"
+                  class="w-full responsive-btn pos-btn-secondary"
+                  icon-pack="feather"
+                  icon="icon-pause-circle"
+                  :disabled="selectedStokList.length === 0"
+                  @click="siparisiBeklet()"
+                >
+                  Siparişi Beklet
+                </vs-button>
+              </div>
 
-          <vs-button
-            type="filled"
-            class="w-full mt-3 responsive-btn pos-btn-refund"
-            icon-pack="feather"
-            icon="icon-refresh-ccw"
-            @click="odemeIade()"
-          >
-            İade Al
-          </vs-button>
-
-          <vs-button
-            type="filled"
-            class="w-full mt-3 responsive-btn pos-btn-info"
-            icon-pack="feather"
-            icon="icon-printer"
-            @click="odemeFisYazdir()"
-          >
-            Fiş Yazdır
-          </vs-button>
-
-          <div class="vx-row mt-3">
-            <div class="vx-col w-6/12">
-              <vs-button
-                type="filled"
-                class="w-full responsive-btn pos-btn-hold"
-                icon-pack="feather"
-                icon="icon-pause-circle"
-                :disabled="selectedStokList.length === 0"
-                @click="siparisiBeklet()"
-              >
-                Siparişi Beklet
-              </vs-button>
-            </div>
-
-            <div class="vx-col w-6/12">
-              <vs-button
-                type="filled"
-                class="w-full responsive-btn pos-btn-info"
-                icon-pack="feather"
-                icon="icon-folder"
-                @click="bekleyenSiparisleriAc()"
-              >
-                Bekleyen Siparişler
-              </vs-button>
+              <div class="vx-col w-6/12">
+                <vs-button
+                  type="filled"
+                  class="w-full responsive-btn pos-btn-danger"
+                  icon-pack="feather"
+                  icon="icon-x"
+                  @click="odemeIptal()"
+                >
+                  İptal
+                </vs-button>
+              </div>
             </div>
           </div>
 
-          <vs-button
-            type="filled"
-            class="w-full mt-3 responsive-btn pos-btn-discount"
-            icon-pack="feather"
-            icon="icon-percent"
-            :disabled="selectedStokList.length === 0"
-            @click="showDiscountCouponPopup = true"
-          >
-            İndirim / Kupon Ekle
-          </vs-button>
+          <vs-divider class="my-4" />
 
-          <vs-button
-            type="filled"
-            class="w-full mt-3 responsive-btn pos-btn-history"
-            icon-pack="feather"
-            icon="icon-clock"
-            @click="gecmisSiparisleriAc()"
-          >
-            Geçmiş Siparişler
-          </vs-button>
+          <!-- Yardımcı işlemler -->
+          <div class="pos-side-actions">
+            <vs-button
+              type="filled"
+              class="w-full mt-3 responsive-btn pos-btn-info"
+              icon-pack="feather"
+              icon="icon-printer"
+              @click="odemeFisYazdir()"
+            >
+              Fiş Yazdır
+            </vs-button>
+
+            <vs-button
+              type="filled"
+              class="w-full mt-3 responsive-btn pos-btn-warning"
+              icon-pack="feather"
+              icon="icon-percent"
+              :disabled="selectedStokList.length === 0"
+              @click="showDiscountCouponPopup = true"
+            >
+              İndirim / Kupon Ekle
+            </vs-button>
+
+            <vs-button
+              type="filled"
+              class="w-full mt-3 responsive-btn pos-btn-neutral"
+              icon-pack="feather"
+              icon="icon-folder"
+              @click="bekleyenSiparisleriAc()"
+            >
+              Bekleyen Siparişler
+            </vs-button>
+
+            <vs-button
+              type="filled"
+              class="w-full mt-3 responsive-btn pos-btn-neutral"
+              icon-pack="feather"
+              icon="icon-clock"
+              @click="gecmisSiparisleriAc()"
+            >
+              Geçmiş Siparişler
+            </vs-button>
+
+            <vs-button
+              type="filled"
+              class="w-full mt-3 responsive-btn pos-btn-secondary"
+              icon-pack="feather"
+              icon="icon-refresh-ccw"
+              @click="odemeIade()"
+            >
+              İade Al
+            </vs-button>
+          </div>
         </vx-card>
       </div>
 
       <!-- SAĞ ALAN -->
       <div class="pos-col pos-right">
         <vx-card class="mb-base h-full w-full pos-main-card">
-          <div class="vx-row w-full">
-            <div class="vx-col w-full">
-              <vs-input
-                v-model="stokSearchText"
-                placeholder="Ürün ara..."
-                class="w-full pos-text-input"
-                icon-pack="feather"
-                icon="icon-search"
-                icon-no-border
-              />
+          <div class="pos-product-header">
+            <div class="pos-product-header-top">
+              <div>
+                <div class="pos-section-title">Stok Listesi</div>
+                <div class="pos-product-subtitle">
+                  Toplam {{ filteredStokList.length }} ürün
+                </div>
+              </div>
             </div>
+
+            <div class="vx-row w-full">
+              <div class="vx-col w-full">
+                <vs-input
+                  v-model="stokSearchText"
+                  placeholder="Ürün ara..."
+                  class="w-full pos-text-input"
+                  icon-pack="feather"
+                  icon="icon-search"
+                  icon-no-border
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- hızlı filtre -->
+          <div class="pos-product-filters">
+            <vs-button
+              size="small"
+              :type="productQuickFilter === 'all' ? 'filled' : 'line'"
+              class="pos-filter-btn"
+              @click="productQuickFilter = 'all'"
+            >
+              Tümü
+            </vs-button>
+
+            <vs-button
+              size="small"
+              :type="productQuickFilter === 'stock' ? 'filled' : 'line'"
+              class="pos-filter-btn"
+              @click="productQuickFilter = 'stock'"
+            >
+              Stokta Olanlar
+            </vs-button>
+
+            <vs-button
+              size="small"
+              :type="productQuickFilter === 'favorite' ? 'filled' : 'line'"
+              class="pos-filter-btn"
+              @click="productQuickFilter = 'favorite'"
+            >
+              Favoriler
+            </vs-button>
+
+            <vs-button
+              size="small"
+              :type="productQuickFilter === 'popular' ? 'filled' : 'line'"
+              class="pos-filter-btn"
+              @click="productQuickFilter = 'popular'"
+            >
+              Sık Satılanlar
+            </vs-button>
           </div>
 
           <vs-divider class="my-4" />
@@ -627,64 +791,79 @@
               :key="p.KOD"
             >
               <vx-card
-                class="mb-3 card-click pos-product-card"
+                class="mb-0 card-click pos-product-card"
                 @click.native="sepeteUrunEkle(p)"
               >
-                <div class="vx-row pos-product-row">
-                  <div class="pos-product-image-col">
-                    <img
-                      :src="p.IMAGEURL"
-                      :alt="p.AD"
-                      @error="
-                        (e) =>
-                          (e.target.src =
-                            'https://link.d7ksuper.com/linkal/noimage.png')
-                      "
-                      class="pos-product-image"
-                    />
+                <div class="pos-product-card-top">
+                  <div
+                    class="pos-product-stock-pill"
+                    :class="
+                      Number(p.STOKMIKTAR || 0) > 0
+                        ? 'is-in-stock'
+                        : 'is-out-stock'
+                    "
+                  >
+                    {{ Number(p.STOKMIKTAR || 0) > 0 ? "Stokta" : "Tükendi" }}
                   </div>
 
-                  <div class="pos-product-info-col">
-                    <div>
-                      <div class="pos-product-code">
-                        {{ p.KOD }}
-                      </div>
+                  <div class="pos-product-code">
+                    {{ p.KOD }}
+                  </div>
+                </div>
 
-                      <div class="pos-product-name">
-                        {{ p.AD }}
-                      </div>
+                <div class="pos-product-image-wrap">
+                  <img
+                    :src="p.IMAGEURL"
+                    :alt="p.AD"
+                    @error="
+                      (e) =>
+                        (e.target.src =
+                          'https://link.d7ksuper.com/linkal/noimage.png')
+                    "
+                    class="pos-product-image"
+                  />
+                </div>
 
-                      <vs-divider class="my-3" />
+                <div class="pos-product-content">
+                  <div class="pos-product-name">
+                    {{ p.AD }}
+                  </div>
+
+                  <div class="pos-product-meta-grid">
+                    <div class="pos-product-meta-box">
+                      <div class="pos-mini-label">Birim Fiyat</div>
+                      <div class="pos-price-text">
+                        {{ formatMoney(p.SATISFIYAT) }}
+                        {{ p.SATISPARABIRIMI || paraBirmi }}
+                      </div>
                     </div>
 
-                    <div class="vx-row pos-product-bottom">
-                      <div class="vx-col">
-                        <div class="pos-mini-label">Birim Fiyat</div>
-                        <div class="pos-price-text">
-                          {{ formatMoney(p.SATISFIYAT) }}
-                          {{ p.SATISPARABIRIMI }}
-                        </div>
-                      </div>
-
-                      <div class="vx-col">
-                        <div class="pos-mini-label">Miktar</div>
-                        <div class="pos-stock-text">
-                          {{ p.STOKMIKTAR > 0 ? p.STOKMIKTAR : "0" }}
-                          {{ p.BIRIM }}
-                        </div>
+                    <div class="pos-product-meta-box">
+                      <div class="pos-mini-label">Stok</div>
+                      <div class="pos-stock-text">
+                        {{ p.STOKMIKTAR > 0 ? p.STOKMIKTAR : "0" }}
+                        {{ p.BIRIM }}
                       </div>
                     </div>
                   </div>
                 </div>
 
                 <div class="pos-add-cart-bar">
+                  <div class="flex items-center">
+                    <vs-icon
+                      class="mr-2"
+                      icon-pack="feather"
+                      icon="icon-shopping-cart"
+                      style="color: white"
+                    />
+                    <span>Sepete Ekle</span>
+                  </div>
+
                   <vs-icon
-                    class="mr-2"
                     icon-pack="feather"
-                    icon="icon-shopping-cart"
+                    icon="icon-plus"
                     style="color: white"
                   />
-                  <span style="color: white">Sepete Ekle</span>
                 </div>
               </vx-card>
             </div>
@@ -1202,6 +1381,7 @@ export default {
         value: "",
         couponCode: "",
       },
+
       pageSizes: [10, 20, 50, 100],
       filterBuilderPopupPosition: {
         of: window,
@@ -1209,6 +1389,10 @@ export default {
         my: "top",
         offset: { y: 10 },
       },
+
+      productQuickFilter: "all",
+      barcodeStatusText: "Hazır",
+      lastScannedProduct: null,
     };
   },
 
@@ -1267,9 +1451,31 @@ export default {
     filteredStokList() {
       const text = (this.stokSearchText || "").toLowerCase().trim();
 
-      if (!text) return this.stokList;
+      let list = Array.isArray(this.stokList) ? [...this.stokList] : [];
 
-      return this.stokList.filter((x) => {
+      if (this.productQuickFilter === "stock") {
+        list = list.filter((x) => Number(x.STOKMIKTAR || 0) > 0);
+      } else if (this.productQuickFilter === "favorite") {
+        list = list.filter(
+          (x) =>
+            x.FAVORI === 1 ||
+            x.FAVORI === true ||
+            x.ISFAVORITE === 1 ||
+            x.ISFAVORITE === true
+        );
+      } else if (this.productQuickFilter === "popular") {
+        list = list.filter(
+          (x) =>
+            Number(x.SATIS_ADEDI || 0) > 0 ||
+            Number(x.POPULARITY || 0) > 0 ||
+            x.COKSATILAN === 1 ||
+            x.COKSATILAN === true
+        );
+      }
+
+      if (!text) return list;
+
+      return list.filter((x) => {
         const ad = (x.AD || "").toLowerCase();
         const serino = (x.SERINO || "").toLowerCase();
         const kod = (x.KOD || "").toLowerCase();
@@ -1316,6 +1522,24 @@ export default {
       if (this.payment.method === "mixed") return "Ödeme tutarı";
       if (this.payment.method === "transfer") return "Havale/EFT tutarı";
       return "Tutar girin";
+    },
+
+    totalCartLineCount() {
+      return this.selectedStokList.length;
+    },
+
+    totalCartQty() {
+      return this.selectedStokList.reduce(
+        (sum, item) => sum + Number(item.YENIMIKTAR || 0),
+        0
+      );
+    },
+
+    barcodeStatusClass() {
+      if (this.barcodeStatusText === "Hazır") return "is-ready";
+      if (this.barcodeStatusText === "Bulunamadı") return "is-error";
+      if (this.barcodeStatusText === "Eklendi") return "is-success";
+      return "is-ready";
     },
   },
 
@@ -1444,6 +1668,8 @@ export default {
       this.genelToplamTutar = 0;
       this.selectedStokList = [];
       this.appliedBenefits = [];
+      this.lastScannedProduct = null;
+      this.barcodeStatusText = "Hazır";
       this.resetPaymentArea();
       this.resetDiscountPopup();
     },
@@ -1500,6 +1726,7 @@ export default {
     keypadTemizle() {
       if (this.activeInput === "barcode") {
         this.barcodeText = "";
+        this.barcodeStatusText = "Hazır";
         return;
       }
 
@@ -1538,6 +1765,7 @@ export default {
         const kriterler = {
           queryKey: "MagazaSatis2BarkodCikis",
           metin1: barkod,
+          metin2: this.depoList[0] ? this.depoList[0].AMBARKODU || "" : "",
         };
 
         try {
@@ -1549,6 +1777,7 @@ export default {
           const satirlar = JSON.parse(response.data.data.dataJson || "[]");
 
           if (!Array.isArray(satirlar) || satirlar.length === 0) {
+            this.barcodeStatusText = "Bulunamadı";
             this.$vs.notify({
               title: "Uyarı",
               text: "Barkoda ait ürün bulunamadı.",
@@ -1559,11 +1788,13 @@ export default {
           }
 
           satirlar.forEach((stok) => {
-            this.sepeteUrunEkle(stok);
+            this.sepeteUrunEkle(stok, true);
           });
 
           this.barcodeText = "";
+          this.barcodeStatusText = "Eklendi";
         } catch (error) {
+          this.barcodeStatusText = "Bulunamadı";
           this.$vs.notify({
             title: "Hata",
             text: "Ürün bilgisi alınamadı.",
@@ -1692,7 +1923,6 @@ export default {
           color: "danger",
           position: "top-center",
         });
-      } finally {
       }
     },
 
@@ -1726,6 +1956,15 @@ export default {
       if (method === "card") methodLabel = "Kart";
       if (method === "transfer") methodLabel = "Havale/EFT";
 
+      if (!methodLabel) return;
+
+      this.paymentHistory.push({
+        method: methodLabel,
+        amount: this.roundMoney(amount),
+      });
+
+      this.payment.mixedValue = "";
+
       if (this.roundMoney(this.kalanOdemeTutar) === 0) {
         this.$vs.notify({
           title: "Bilgi",
@@ -1733,10 +1972,17 @@ export default {
           color: "success",
           position: "top-center",
         });
+      } else {
+        this.$vs.notify({
+          title: "Başarılı",
+          text: `${methodLabel} ödemesi eklendi.`,
+          color: "success",
+          position: "top-center",
+        });
       }
     },
 
-    sepeteUrunEkle(stockItem) {
+    sepeteUrunEkle(stockItem, isBarcodeFlow = false) {
       if (!this.kontrollerSepeteEklemeIcinUygunMu()) {
         var mesaj = "";
 
@@ -1791,6 +2037,10 @@ export default {
         existing.YENIMIKTAR = currentQty + 1;
         existing.TOPLAMTUTAR =
           existing.YENIMIKTAR * Number(existing.SATISFIYAT || 0);
+
+        this.lastScannedProduct = {
+          ...existing,
+        };
       } else {
         const newItem = {
           ...stockItem,
@@ -1800,6 +2050,13 @@ export default {
         };
 
         this.selectedStokList.push(newItem);
+        this.lastScannedProduct = {
+          ...newItem,
+        };
+      }
+
+      if (isBarcodeFlow) {
+        this.barcodeStatusText = "Eklendi";
       }
 
       this.hesaplaTutarlar();
@@ -1824,6 +2081,7 @@ export default {
 
       item.YENIMIKTAR = mevcutMiktar + 1;
       item.TOPLAMTUTAR = item.YENIMIKTAR * Number(item.SATISFIYAT || 0);
+      this.lastScannedProduct = { ...item };
       this.hesaplaTutarlar();
     },
 
@@ -1847,6 +2105,19 @@ export default {
       this.selectedStokList.splice(index, 1);
       this.listeyiSirala();
       this.hesaplaTutarlar();
+    },
+
+    sepetiTemizle() {
+      if (this.selectedStokList.length === 0) return;
+
+      this.resetAllPage();
+
+      this.$vs.notify({
+        title: "Bilgi",
+        text: "Sepet temizlendi.",
+        color: "primary",
+        position: "top-center",
+      });
     },
 
     listeyiSirala() {
@@ -1901,6 +2172,30 @@ export default {
       if (this.genelToplamTutar <= 0) {
         this.resetPaymentArea();
       }
+    },
+
+    paymentChipClass(method) {
+      const m = (method || "").toLowerCase();
+
+      if (m.includes("nakit")) return "is-cash";
+      if (m.includes("kart")) return "is-card";
+      if (m.includes("havale")) return "is-transfer";
+      return "is-default";
+    },
+
+    odemeGecmisiSatirSil(index) {
+      this.paymentHistory.splice(index, 1);
+
+      if (this.payment.method !== "mixed") {
+        this.singlePaymentConfirmed = false;
+      }
+
+      this.$vs.notify({
+        title: "Bilgi",
+        text: "Ödeme satırı kaldırıldı.",
+        color: "primary",
+        position: "top-center",
+      });
     },
 
     uygulananAvantajSil(index) {
@@ -2058,6 +2353,18 @@ export default {
       }
     },
 
+    siparisBaslikOlustur(listLength, now) {
+      const saat = `${String(now.getHours()).padStart(2, "0")}:${String(
+        now.getMinutes()
+      ).padStart(2, "0")}`;
+
+      if (this.selectedCari && this.selectedCari.AD) {
+        return `${this.selectedCari.AD} - ${this.selectedStokList.length} Kalem`;
+      }
+
+      return `Perakende Satış - ${saat}`;
+    },
+
     siparisiBeklet() {
       if (this.selectedStokList.length === 0) {
         this.$vs.notify({
@@ -2074,7 +2381,7 @@ export default {
 
       const newOrder = {
         id: "HOLD_" + now.getTime(),
-        name: `Bekleyen Sipariş #${list.length + 1}`,
+        name: this.siparisBaslikOlustur(list.length, now),
         createdAt: now.toISOString(),
         createdAtText: this.formatDateTime(now),
         barcodeText: this.barcodeText,
@@ -2218,16 +2525,15 @@ export default {
     },
 
     async stoklariGetir() {
-      console.log(this.depoList);
       const kriterler = {
         queryKey: "MagazaSatis2Stoklar",
-        metin1: this.depoList[0].AMBARKODU || "",
+        metin1: this.depoList[0] ? this.depoList[0].AMBARKODU || "" : "",
       };
 
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", kriterler)
         .then((response) => {
-          const satirlar = JSON.parse(response.data.data.dataJson);
+          const satirlar = JSON.parse(response.data.data.dataJson || "[]");
           this.stokList = satirlar;
         });
     },
@@ -2301,7 +2607,7 @@ export default {
         });
         return;
       }
-      console.log(this.kasaList);
+
       const uygunKasa = (this.kasaList || []).find(
         (k) => (k.ODEMETURU || "").toString().trim() === hedefOdemeTuru
       );
@@ -2337,13 +2643,9 @@ export default {
         MacroKey: "MagazaSatis2SatisSiparisOlustur",
       };
 
-      console.log("Gönderilen model:", jsonconvert);
-
       await this.$http
         .post("Com/RunMacroWithAuth", request)
         .then(async (response0) => {
-          console.log(response0);
-
           var response = JSON.parse(response0.data.data);
 
           if (response.result == true) {
@@ -2432,7 +2734,6 @@ export default {
         if (Array.isArray(satirlar) && satirlar.length > 0) {
           this.userKasaVarMi = true;
           this.kasaList = satirlar;
-          console.log(this.kasaList);
         } else {
           this.userKasaVarMi = false;
           this.kasaList = [];
@@ -2451,14 +2752,14 @@ export default {
           queryKey: "DepoTanimlimiKontrol",
           metin1: userData ? userData.email || "" : "",
         };
-        console.log(userData.email);
+
         const response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
           kriterler
         );
 
         const satirlar = JSON.parse(response.data.data.dataJson || "[]");
-        console.log(satirlar);
+
         if (Array.isArray(satirlar) && satirlar.length > 0) {
           this.userDepoVarMi = true;
           this.depoList = satirlar;
@@ -2527,7 +2828,6 @@ export default {
   },
 };
 </script>
-
 <style scoped>
 .pos-page {
   width: 100%;
@@ -2568,9 +2868,111 @@ export default {
 
 .pos-left-grid {
   display: grid;
-  grid-template-rows: auto 1fr auto;
-  gap: 5px;
+  grid-template-rows: auto auto 1fr auto;
+  gap: 8px;
   height: 100%;
+}
+
+.pos-barcode-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pos-status-pill {
+  min-width: 74px;
+  padding: 0 10px;
+  height: 34px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 6px;
+  white-space: nowrap;
+}
+
+.pos-status-pill.is-ready {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.pos-status-pill.is-success {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.pos-status-pill.is-error {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.pos-last-scanned-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.pos-last-scanned-title {
+  font-size: 11px;
+  color: #64748b;
+  margin-bottom: 2px;
+}
+
+.pos-last-scanned-name {
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.pos-last-scanned-meta {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.pos-last-scanned-qty {
+  min-width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: #dbeafe;
+  color: #1d4ed8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+
+.pos-cart-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  border-radius: 12px;
+  padding: 8px 10px;
+}
+
+.pos-cart-toolbar-left,
+.pos-cart-toolbar-right {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.pos-toolbar-chip {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .pos-cart-area {
@@ -2580,7 +2982,7 @@ export default {
 
 .pos-summary-area {
   border-top: 1px solid #ececec;
-  padding-top: 5px;
+  padding-top: 8px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -2593,8 +2995,12 @@ export default {
 
 .pos-benefit-item {
   background: #f8fafc;
-  border-radius: 5px;
-  padding: 5px 5px;
+  border-radius: 8px;
+  padding: 6px 8px;
+}
+
+.pos-grand-total {
+  font-size: 16px;
 }
 
 .pos-input-icon {
@@ -2652,6 +3058,19 @@ export default {
   padding: 12px 4px;
 }
 
+.pos-section-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pos-section-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #334155;
+  letter-spacing: 0.2px;
+}
+
 .pos-payment-row {
   display: flex;
   align-items: center;
@@ -2673,17 +3092,92 @@ export default {
   width: 100%;
 }
 
+.pos-payment-summary-box {
+  margin-top: 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.pos-payment-summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  background: #fff;
+  color: #334155;
+}
+
+.pos-payment-summary-row + .pos-payment-summary-row {
+  border-top: 1px solid #e2e8f0;
+}
+
+.pos-payment-summary-row-highlight.is-open {
+  background: #fff7ed;
+  color: #9a3412;
+}
+
+.pos-payment-summary-row-highlight.is-paid {
+  background: #ecfdf5;
+  color: #166534;
+}
+
 .pos-mixed-info {
-  padding: 5px 5px;
-  border-radius: 5px;
+  padding: 8px 10px;
+  border-radius: 8px;
   background: #f8fafc;
   color: #475569;
 }
 
-.pos-history-item {
-  padding: 5px 5px;
-  border-radius: 5px;
-  background: #f8fafc;
+.pos-payment-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pos-payment-history-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-radius: 12px;
+  padding: 10px 12px;
+  color: #fff;
+}
+
+.pos-payment-history-row.is-cash {
+  background: linear-gradient(135deg, #16a34a, #15803d);
+}
+
+.pos-payment-history-row.is-card {
+  background: linear-gradient(135deg, #4f46e5, #4338ca);
+}
+
+.pos-payment-history-row.is-transfer {
+  background: linear-gradient(135deg, #0f766e, #115e59);
+}
+
+.pos-payment-history-row.is-default {
+  background: linear-gradient(135deg, #475569, #334155);
+}
+
+.pos-payment-history-text {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1;
+  gap: 12px;
+  min-width: 0;
+}
+
+.pos-payment-history-method {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pos-payment-history-amount {
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .keypad-wrap {
@@ -2691,6 +3185,7 @@ export default {
   grid-template-columns: minmax(0, 1fr) 72px;
   gap: 6px;
   width: 100%;
+  align-items: stretch;
 }
 
 .keypad-grid {
@@ -2701,41 +3196,139 @@ export default {
 
 .keypad-actions {
   min-width: 0;
+  height: 100%;
 }
 
 .pos-keypad-side {
   display: grid;
-  gap: 6px;
   grid-template-rows: 1fr 1fr 2fr;
+  gap: 6px;
   height: 100%;
+}
+.keypad-btn {
+  height: 52px;
+  border-radius: 12px !important;
+  font-size: 18px;
+  font-weight: 700;
+  padding: 0 !important;
+}
+.side-key-btn {
+  height: 52px;
+  border-radius: 12px !important;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 0 !important;
+}
+
+.enter-btn {
+  height: 110px;
+  border-radius: 12px !important;
+  font-size: 16px;
+  font-weight: 700;
+  padding: 0 !important;
+}
+
+/* SAĞ SÜTUN TASARIMI */
+.pos-product-header {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pos-product-header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pos-product-subtitle {
+  font-size: 12px;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+.pos-product-filters {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.pos-filter-btn {
+  border-radius: 999px !important;
 }
 
 .pos-product-list {
-  height: calc(90vh - 90px);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  height: calc(90vh - 120px);
   overflow-y: auto;
   overflow-x: hidden;
   padding-right: 4px;
+  align-content: start;
 }
 
 .pos-product-item {
   width: 100%;
+  min-width: 0;
 }
 
 .pos-product-card {
   overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid #e5e7eb;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 }
 
-.pos-product-row {
+.pos-product-card-top {
+  display: flex;
+  align-items: center;
   justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 8px;
 }
 
-.pos-product-image-col {
-  width: 32%;
-  padding-right: 8px;
+.pos-product-stock-pill {
+  min-width: 54px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.pos-product-info-col {
-  width: 68%;
+.pos-product-stock-pill.is-in-stock {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+}
+
+.pos-product-stock-pill.is-out-stock {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+.pos-product-image-wrap {
+  width: 100%;
+  height: 110px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid #eef2f7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  margin-bottom: 10px;
 }
 
 .pos-product-image {
@@ -2744,42 +3337,107 @@ export default {
   object-fit: contain;
 }
 
+.pos-product-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 10px;
+}
+
 .pos-product-code {
-  color: #666;
-  margin-top: 4px;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 700;
+  word-break: break-word;
+  text-align: right;
 }
 
 .pos-product-name {
-  color: #222;
+  color: #0f172a;
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.3;
+  min-height: 34px;
   word-break: break-word;
   display: -webkit-box;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
-.pos-product-bottom {
-  justify-content: start;
-  align-items: center;
+.pos-product-meta-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.pos-product-meta-box {
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 8px;
 }
 
 .pos-mini-label {
-  color: #666;
+  color: #64748b;
+  font-size: 11px;
+  margin-bottom: 4px;
 }
 
 .pos-price-text {
-  color: #f28c28;
+  color: #ea580c;
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 1.25;
+  word-break: break-word;
 }
 
 .pos-stock-text {
-  color: #28c76f;
+  color: #16a34a;
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 1.25;
+  word-break: break-word;
 }
 
 .pos-add-cart-bar {
   background: linear-gradient(135deg, #2563eb, #1d4ed8);
-  padding: 6px 8px;
+  padding: 8px 10px;
+  margin-top: 10px;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
   display: flex;
+  color: white;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.pos-cart-item-code {
+  color: #64748b;
+  font-size: 11px;
+}
+
+.pos-cart-item-name {
+  color: #0f172a;
+}
+
+.pos-stock-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #ecfdf5;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 11px;
+}
+
+.pos-cart-total-text {
+  font-size: 13px;
+  color: #0f172a;
 }
 
 .qty-btn {
@@ -2803,7 +3461,7 @@ export default {
 
 .card-click:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.12);
 }
 
 .card-click:active {
@@ -2825,7 +3483,6 @@ export default {
   }
 }
 
-/* POS BUTTON THEMES */
 .pos-btn-success >>> button,
 .pos-btn-success {
   background: #16a34a !important;
@@ -2881,13 +3538,26 @@ export default {
 
 .pos-btn-info >>> button,
 .pos-btn-info {
-  background: #2563eb !important;
-  border-color: #2563eb !important;
+  background: #0f766e !important;
+  border-color: #0f766e !important;
   color: #fff !important;
 }
 
 .pos-btn-info:hover >>> button,
 .pos-btn-info:hover {
+  background: #115e59 !important;
+  border-color: #115e59 !important;
+}
+
+.pos-btn-primary >>> button,
+.pos-btn-primary {
+  background: #2563eb !important;
+  border-color: #2563eb !important;
+  color: #fff !important;
+}
+
+.pos-btn-primary:hover >>> button,
+.pos-btn-primary:hover {
   background: #1d4ed8 !important;
   border-color: #1d4ed8 !important;
 }
@@ -2905,6 +3575,44 @@ export default {
   border-color: #1e293b !important;
 }
 
+.pos-btn-neutral >>> button,
+.pos-btn-neutral {
+  background: #475569 !important;
+  border-color: #475569 !important;
+  color: #fff !important;
+}
+
+.pos-btn-neutral:hover >>> button,
+.pos-btn-neutral:hover {
+  background: #334155 !important;
+  border-color: #334155 !important;
+}
+
+.pos-btn-neutral-line >>> button,
+.pos-btn-neutral-line {
+  color: #475569 !important;
+  border-color: #94a3b8 !important;
+  background: transparent !important;
+}
+
+.pos-btn-neutral-line:hover >>> button,
+.pos-btn-neutral-line:hover {
+  background: rgba(71, 85, 105, 0.05) !important;
+}
+
+.pos-btn-secondary >>> button,
+.pos-btn-secondary {
+  background: #f59e0b !important;
+  border-color: #f59e0b !important;
+  color: #fff !important;
+}
+
+.pos-btn-secondary:hover >>> button,
+.pos-btn-secondary:hover {
+  background: #d97706 !important;
+  border-color: #d97706 !important;
+}
+
 .pos-btn-complete >>> button,
 .pos-btn-complete {
   background: linear-gradient(135deg, #16a34a, #15803d) !important;
@@ -2917,72 +3625,6 @@ export default {
 .pos-btn-complete:hover {
   background: linear-gradient(135deg, #15803d, #166534) !important;
   border-color: #166534 !important;
-}
-
-.pos-btn-refund >>> button,
-.pos-btn-refund {
-  background: #ea580c !important;
-  border-color: #ea580c !important;
-  color: #fff !important;
-}
-
-.pos-btn-refund:hover >>> button,
-.pos-btn-refund:hover {
-  background: #c2410c !important;
-  border-color: #c2410c !important;
-}
-
-.pos-btn-hold >>> button,
-.pos-btn-hold {
-  background: #f59e0b !important;
-  border-color: #f59e0b !important;
-  color: #fff !important;
-}
-
-.pos-btn-hold:hover >>> button,
-.pos-btn-hold:hover {
-  background: #d97706 !important;
-  border-color: #d97706 !important;
-}
-
-.pos-btn-discount >>> button,
-.pos-btn-discount {
-  background: #f97316 !important;
-  border-color: #f97316 !important;
-  color: #fff !important;
-}
-
-.pos-btn-discount:hover >>> button,
-.pos-btn-discount:hover {
-  background: #ea580c !important;
-  border-color: #ea580c !important;
-}
-
-.pos-btn-history >>> button,
-.pos-btn-history {
-  background: #0f766e !important;
-  border-color: #0f766e !important;
-  color: #fff !important;
-}
-
-.pos-btn-history:hover >>> button,
-.pos-btn-history:hover {
-  background: #115e59 !important;
-  border-color: #115e59 !important;
-}
-
-.pos-btn-card-action >>> button,
-.pos-btn-card-action {
-  background: linear-gradient(135deg, #4f46e5, #4338ca) !important;
-  border-color: #4338ca !important;
-  color: #fff !important;
-  box-shadow: 0 8px 18px rgba(79, 70, 229, 0.18);
-}
-
-.pos-btn-card-action:hover >>> button,
-.pos-btn-card-action:hover {
-  background: linear-gradient(135deg, #4338ca, #3730a3) !important;
-  border-color: #3730a3 !important;
 }
 
 .pos-btn-keypad >>> button,
@@ -3023,23 +3665,22 @@ export default {
   color: #fff !important;
 }
 
-/* ödeme yöntemi butonları */
 .pos-method-btn {
   transition: all 0.2s ease;
 }
 
 .pos-method-cash {
-  color: #fff !important;
-  border-color: #15803d !important;
+  color: #166534 !important;
+  border-color: #16a34a !important;
 }
 
 .pos-method-card {
-  color: #fff !important;
-  border-color: #0f766e !important;
+  color: #1d4ed8 !important;
+  border-color: #2563eb !important;
 }
 
 .pos-method-transfer {
-  color: #fff !important;
+  color: #0f766e !important;
   border-color: #0f766e !important;
 }
 
@@ -3057,8 +3698,8 @@ export default {
 
 .pos-method-active.pos-method-card,
 .pos-method-active.pos-method-card >>> button {
-  background: #4f46e5 !important;
-  border-color: #4f46e5 !important;
+  background: #2563eb !important;
+  border-color: #2563eb !important;
   color: #fff !important;
 }
 
@@ -3071,12 +3712,11 @@ export default {
 
 .pos-method-active.pos-method-mixed,
 .pos-method-active.pos-method-mixed >>> button {
-  background: #334155 !important;
-  border-color: #334155 !important;
+  background: #475569 !important;
+  border-color: #475569 !important;
   color: #fff !important;
 }
 
-/* 1024 */
 .screen-sm {
   font-size: 0.7rem;
 }
@@ -3177,27 +3817,44 @@ export default {
 }
 
 .screen-sm .pos-mixed-info,
-.screen-sm .pos-history-item,
 .screen-sm .pos-benefit-item {
   font-size: 0.7rem;
 }
 
-.screen-sm .pos-product-code {
-  font-size: 0.7rem;
+.screen-sm .pos-product-list {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.screen-sm .pos-product-image-wrap {
+  height: 72px;
+  padding: 6px;
+  margin-bottom: 6px;
 }
 
 .screen-sm .pos-product-name {
-  font-size: 0.7rem;
+  font-size: 10px;
+  min-height: 26px;
 }
 
+.screen-sm .pos-product-code,
 .screen-sm .pos-mini-label,
 .screen-sm .pos-price-text,
-.screen-sm .pos-stock-text {
-  font-size: 0.7rem;
+.screen-sm .pos-stock-text,
+.screen-sm .pos-add-cart-bar,
+.screen-sm .pos-product-subtitle,
+.screen-sm .pos-product-count-badge {
+  font-size: 0.62rem;
 }
 
-.screen-sm .pos-add-cart-bar {
-  font-size: 0.7rem;
+.screen-sm .pos-product-meta-box {
+  padding: 6px;
+}
+
+.screen-sm .pos-product-stock-pill {
+  height: 20px;
+  min-width: 44px;
+  font-size: 9px;
 }
 
 .screen-sm .pos-text-input >>> input {
@@ -3206,196 +3863,25 @@ export default {
 
 .screen-sm .pos-cart-area >>> table th,
 .screen-sm .pos-cart-area >>> table td {
-  font-size: 0.7rem !important;
-  white-space: nowrap;
-}
-
-.screen-sm .pos-product-list {
-  display: block;
-  height: calc(90vh - 78px);
-}
-
-/* 1366 */
-.screen-md {
-  font-size: 0.75rem;
-}
-
-.screen-md .pos-left {
-  flex: 0 0 47%;
-  max-width: 47%;
-}
-
-.screen-md .pos-center {
-  flex: 0 0 21%;
-  max-width: 21%;
-}
-
-.screen-md .pos-right {
-  flex: 0 0 32%;
-  max-width: 32%;
-}
-
-.screen-md .responsive-btn {
-  height: 35px;
-  font-size: 0.75rem;
-  line-height: 1.1;
-}
-
-.screen-md .qty-btn {
-  height: 26px;
-  min-width: 26px;
-  width: 26px;
-}
-
-.screen-md .qty-text {
-  font-size: 0.75rem;
-  min-width: 24px;
-}
-
-.screen-md .keypad-wrap {
-  grid-template-columns: minmax(0, 1fr) 62px;
-  gap: 4px;
-}
-
-.screen-md .keypad-grid {
-  gap: 4px;
-}
-
-.screen-md .keypad-btn {
-  height: 40px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  padding: 0 !important;
-}
-
-.screen-md .side-key-btn {
-  height: 40px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  padding: 0 !important;
-}
-
-.screen-md .enter-btn {
-  height: 84px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  padding: 0 !important;
-}
-
-.screen-md .pos-input-icon {
-  width: 36px;
-  min-width: 36px;
-  height: 36px;
-}
-
-.screen-md .kalan-btn {
-  min-width: 58px;
-  height: 34px;
-  padding: 0 8px;
-  border-radius: 8px;
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.screen-md .pos-cari-add-btn {
-  min-width: 36px;
-  width: 36px;
-  height: 36px;
-}
-
-.screen-md .pos-product-code {
-  font-size: 0.75rem;
-}
-
-.screen-md .pos-product-name {
-  font-size: 0.75rem;
-}
-
-.screen-md .pos-mini-label,
-.screen-md .pos-price-text,
-.screen-md .pos-stock-text {
-  font-size: 0.75rem;
-}
-
-.screen-md .pos-add-cart-bar {
-  font-size: 0.75rem;
-}
-
-.screen-md .pos-text-input >>> input {
-  height: 34px !important;
-  font-size: 12px !important;
-}
-
-.screen-md .pos-cart-area >>> table th,
-.screen-md .pos-cart-area >>> table td {
-  font-size: 11px !important;
+  font-size: 0.68rem !important;
   white-space: nowrap;
 }
 
 .screen-md .pos-product-list {
-  display: block;
-  height: calc(90vh - 84px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
 }
 
-/* 1920 ve üstü */
+.screen-md .pos-product-image-wrap {
+  height: 110px;
+}
+
 .screen-xl {
   font-size: 1rem;
 }
 
-.screen-xl .pos-left {
-  flex: 0 0 46%;
-  max-width: 46%;
-}
-
-.screen-xl .pos-center {
-  flex: 0 0 21%;
-  max-width: 21%;
-}
-
-.screen-xl .pos-right {
-  flex: 0 0 33%;
-  max-width: 33%;
-}
-
 .screen-xl .responsive-btn {
-  height: 42px;
-  font-size: 1rem;
-}
-
-.screen-xl .qty-btn {
-  height: 30px;
-  min-width: 30px;
-  width: 30px;
-}
-
-.screen-xl .qty-text {
-  min-width: 30px;
-  font-size: 1rem;
-}
-
-.screen-xl .keypad-wrap {
-  grid-template-columns: minmax(0, 1fr) 125px;
-  gap: 6px;
-}
-
-.screen-xl .keypad-grid {
-  gap: 6px;
-}
-
-.screen-xl .keypad-btn {
-  height: 52px;
-  font-size: 1rem;
-  font-weight: 700;
-}
-
-.screen-xl .side-key-btn {
-  height: 52px;
-  font-size: 1rem;
-  font-weight: 700;
-}
-
-.screen-xl .enter-btn {
-  height: 110px;
+  height: 40px;
   font-size: 1rem;
   font-weight: 700;
 }
@@ -3422,40 +3908,14 @@ export default {
 }
 
 .screen-xl .pos-product-list {
-  display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
-  height: calc(100vh - 92px);
+  height: calc(100vh - 120px);
   padding-right: 4px;
 }
 
-.screen-xl .pos-text-input >>> input {
-  height: 40px !important;
-  font-size: 14px !important;
-}
-
-.screen-xl .pos-cart-area >>> table th,
-.screen-xl .pos-cart-area >>> table td {
-  font-size: 13px !important;
-  white-space: nowrap;
-}
-
-.screen-sm .pos-cari-clear-btn {
-  min-width: 32px;
-  width: 32px;
-  height: 32px;
-}
-
-.screen-md .pos-cari-clear-btn {
-  min-width: 36px;
-  width: 36px;
-  height: 36px;
-}
-
-.screen-xl .pos-cari-clear-btn {
-  min-width: 42px;
-  width: 42px;
-  height: 42px;
+.screen-xl .pos-product-image-wrap {
+  height: 125px;
 }
 
 .past-order-detail-wrap {
