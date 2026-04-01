@@ -894,13 +894,14 @@
                     :data-field="field"
                     :caption="field"
                     :allow-editing="false"
+                    :format="urunSiparisMiktarlariSayiColumnFormat(field)"
                   />
                   <DxSummary>
                     <DxTotalItem
                       v-if="urunSiparisMiktarlariOzetMiktarField"
                       :column="urunSiparisMiktarlariOzetMiktarField"
                       summary-type="sum"
-                      value-format="#,##0.##"
+                      value-format="#,##0"
                       display-format="Toplam: {0}"
                       alignment="right"
                     />
@@ -908,7 +909,7 @@
                       v-if="urunSiparisMiktarlariOzetSatisTutarField"
                       :column="urunSiparisMiktarlariOzetSatisTutarField"
                       summary-type="sum"
-                      value-format="#,##0.00"
+                      value-format="#,##0"
                       display-format="Toplam: {0} ₺"
                       alignment="right"
                     />
@@ -2088,7 +2089,7 @@ export default {
     ceyrekOzetKartTutarText() {
       const o = this.ceyrekKartOzet;
       if (!o || !Number.isFinite(o.tutar)) return "—";
-      return this.formatPara(o.tutar);
+      return this.formatSayi(o.tutar) + " ₺";
     },
     ceyrekOzetKartBaslikText() {
       const o = this.ceyrekKartOzet;
@@ -3078,14 +3079,17 @@ export default {
       return s;
     },
     /**
-     * Eksen kısa etiket: önce virgül+boşluk sonrasını at, sonra ilk kelime.
+     * Eksen kısa etiket: önce virgül+boşluk sonrasını at, sonra en fazla ilk iki kelime.
      */
     metinIlkKelimeVirguldenOnce(metin) {
       const base = this.metinGrafikVirgulKes(metin);
       if (!base) return "—";
       const parts = base.split(/\s+/).filter(Boolean);
-      return parts.length ? parts[0] : "—";
+      if (!parts.length) return "—";
+      if (parts.length === 1) return parts[0];
+      return `${parts[0]} ${parts[1]}`;
     },
+    /** Cari / stok adı kısa eksen etiketi (virgül kes + ilk iki kelime) */
     cariAdIlkKelime(cariAdi) {
       return this.metinIlkKelimeVirguldenOnce(cariAdi);
     },
@@ -3499,6 +3503,13 @@ export default {
           });
         },
       });
+    },
+    /** Ürün Sipariş Miktarları — Miktar / Satış tutar sütunlarında ondalık gösterme */
+    urunSiparisMiktarlariSayiColumnFormat(field) {
+      const m = this.urunSiparisMiktarlariOzetMiktarField;
+      const t = this.urunSiparisMiktarlariOzetSatisTutarField;
+      if (field && (field === m || field === t)) return "#,##0";
+      return undefined;
     },
     formatPara(value) {
       if (!value || isNaN(value)) return "0 ₺";
