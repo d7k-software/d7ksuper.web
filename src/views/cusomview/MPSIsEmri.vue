@@ -701,6 +701,7 @@
       style="z-index: 52000 !important"
       class="holamundo"
       title="İhtiyaç planlama — Alt İş Emirlerini Oluştur"
+      fullscreen
       :active.sync="popupAltMpsIhtiyac"
     >
       <div class="vx-row mt-2 mb-2">
@@ -755,6 +756,12 @@
               :allow-editing="false"
             />
             <DxColumn
+              data-field="MPSNO"
+              caption="MPS No"
+              :allow-editing="false"
+              :width="100"
+            />
+            <DxColumn
               data-field="SEVIYE"
               caption="Seviye"
               :width="70"
@@ -762,6 +769,7 @@
               :allow-editing="false"
               :customize-text="altMpsIhtiyacSayiCustomizeText"
             />
+
             <DxColumn data-field="KOD" caption="Kod" :allow-editing="false" />
             <DxColumn data-field="AD" caption="Ad" :allow-editing="false" />
             <DxColumn
@@ -1146,8 +1154,30 @@ export default {
       if (v == null) return false;
       return String(v).trim() !== "";
     },
+    /** MPS No doluysa bu satır için alt MPS zaten oluşturulmuştur; seçilemez */
+    altMpsRowMpsAlreadyCreated(row) {
+      if (!row) return false;
+      const v = row.MPSNO;
+      if (v == null || v === "") return false;
+      return String(v).trim() !== "";
+    },
     onAltMpsIhtiyacSelectionChanged(e) {
       const selected = e.selectedRowsData || [];
+      const mpsVar = selected.filter((r) => this.altMpsRowMpsAlreadyCreated(r));
+      if (mpsVar.length) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Bu satır için MPS zaten oluşturulmuş; seçilemez.",
+          color: "warning",
+          position: "top-center",
+        });
+        const grid = this.$refs.altMpsIhtiyacGrid;
+        const keys = mpsVar.map((r) => r.__rowKey).filter(Boolean);
+        if (grid && grid.instance && keys.length) {
+          grid.instance.deselectRows(keys);
+        }
+        return;
+      }
       const invalid = selected.filter(
         (r) => !this.altMpsRowHasUrunAgaciEvrak(r)
       );
