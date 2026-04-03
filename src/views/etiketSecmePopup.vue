@@ -65,33 +65,43 @@
                 cell-template="html-yazdirma-temasi"
               />
               <template #html-yazdirma-temasi="{ data }">
-  <div class="vx-row" style="margin-top: 5px !important">
-    <div class="vx-col w-full" v-if="data.data.TIP==undefined">
-      <vs-button
-        color="primary"
-        type="filled"
-        class="w-full"
-        @click="printHtml(
-                                                data.data.labelData,
-                                                data.data.rowLabelData,
-                                                data.data.key
-                                              )"
-      >Yazdır</vs-button>
-    </div>
-    <div class="vx-col w-full" v-if="data.data.TIP=='F'">
-      <vs-button
-        class="w-full"
-        color="warning"
-        type="filled"
-        @click="viewForm(data.data)"
-      >Form Getir</vs-button>
-    </div>
-    <div class="vx-col w-full" v-if="data.data.TIP=='M'">
-      <vs-button class="w-full" color="success" type="filled" @click="runMail(data.data)">Çalıştır</vs-button>
-    </div>
-  </div>
-</template>
- </DxDataGrid>
+                <div class="vx-row" style="margin-top: 5px !important">
+                  <div class="vx-col w-full" v-if="data.data.TIP == undefined">
+                    <vs-button
+                      color="primary"
+                      type="filled"
+                      class="w-full"
+                      @click="
+                        printHtml(
+                          data.data.labelData,
+                          data.data.rowLabelData,
+                          data.data.key
+                        )
+                      "
+                      >Yazdır</vs-button
+                    >
+                  </div>
+                  <div class="vx-col w-full" v-if="data.data.TIP == 'F'">
+                    <vs-button
+                      class="w-full"
+                      color="warning"
+                      type="filled"
+                      @click="viewForm(data.data)"
+                      >Form Getir</vs-button
+                    >
+                  </div>
+                  <div class="vx-col w-full" v-if="data.data.TIP == 'M'">
+                    <vs-button
+                      class="w-full"
+                      color="success"
+                      type="filled"
+                      @click="runMail(data.data)"
+                      >Çalıştır</vs-button
+                    >
+                  </div>
+                </div>
+              </template>
+            </DxDataGrid>
             <DxToast
               :visible="isVisible"
               :message="message"
@@ -114,7 +124,7 @@ import {
   DxEditing,
   DxSelection,
   DxSearchPanel,
-  DxLookup
+  DxLookup,
 } from "devextreme-vue/data-grid";
 import DxToolbar, { DxItem } from "devextreme-vue/toolbar";
 import { DxButton } from "devextreme-vue/button";
@@ -140,7 +150,7 @@ export default {
     DxSearchPanel,
     DxToast,
     DxToolbar,
-    DxItem
+    DxItem,
   },
   data() {
     return {
@@ -149,85 +159,85 @@ export default {
       rowHtml: "",
       isVisible: false,
       message: "",
-      type: "info"
+      type: "info",
     };
   },
   name: "EtiketSecmePopup",
   props: {
     color: {
       default: "primary",
-      type: String
+      type: String,
     },
     active: {
       default: false,
-      type: Boolean
+      type: Boolean,
     },
     title: {
       default: "popup",
-      type: String
+      type: String,
     },
     buttonCloseHidden: {
       default: false,
-      type: Boolean
+      type: Boolean,
     },
     fullscreen: {
       default: false,
-      type: Boolean
+      type: Boolean,
     },
     backgroundColor: {
       default: null,
-      type: String
+      type: String,
     },
     backgroundColorPopup: {
       default: "rgb(255,255,255)",
-      type: String
+      type: String,
     },
     styleContent: {
       default: null,
-      type: String
+      type: String,
     },
     classContent: {
       default: null,
-      type: String
+      type: String,
     },
     iconPack: {
       default: "material-icons",
-      type: String
+      type: String,
     },
     iconClose: {
       default: "close",
-      type: String
+      type: String,
     },
     veriler: {
       type: Array,
-      default: []
+      default: [],
     },
     compKey: {
       type: String,
-      default: ""
-    }
+      default: "",
+    },
   },
   computed: {
     styleHeader() {
       return {
-        color: _color.getColor(this.color, 1)
+        color: _color.getColor(this.color, 1),
       };
     },
     styleAfter() {
       return {
-        background: _color.getColor(this.color, 1)
+        background: _color.getColor(this.color, 1),
       };
     },
     styleCon() {
       return {
-        background: _color.getColor(this.backgroundColor, 1)
+        background: _color.getColor(this.backgroundColor, 1),
       };
     },
     stylePopup() {
       return {
-        background: _color.getColor(this.backgroundColorPopup, 1)
+        background: _color.getColor(this.backgroundColorPopup, 1),
       };
-    }
+    },
   },
   mounted() {
     this.insertBody();
@@ -247,7 +257,7 @@ export default {
         this.message = "Lütfen önce evrak seçiniz.";
         this.isVisible = true;
         const self = this;
-        setTimeout(function() {
+        setTimeout(function () {
           self.isVisible = false;
         }, 1500);
       } else {
@@ -255,18 +265,18 @@ export default {
           this.$vs.loading();
           var jsonmodel = {
             FORMNO: data.FROMNO.trim(),
-            EVRAKNO: evrakNo.trim()
+            EVRAKNO: evrakNo.trim(),
           };
           var request = {
             FunctionName: "d7kRun",
             MacroName: "D7KSUP007",
             JsonParams: JSON.stringify(jsonmodel),
-            MacroKey: "PDF_Form_Calistir"
+            MacroKey: "PDF_Form_Calistir",
           };
 
           await this.$http
             .post("Com/RunMacroWithAuth", request)
-            .then(response => {
+            .then((response) => {
               if (response.data.succeeded == false) {
                 this.$vs.loading.close();
                 this.$vs.dialog({
@@ -274,7 +284,7 @@ export default {
                   title: "Hata",
                   text: response.data.message,
                   acceptText: "Kapat",
-                  accept: null
+                  accept: null,
                 });
 
                 return;
@@ -293,7 +303,7 @@ export default {
             title: "Hata",
             text: "bir sorun oluştu lütfen tekrar deneyin.!",
             acceptText: "Kapat",
-            accept: null
+            accept: null,
           });
         }
       }
@@ -306,7 +316,7 @@ export default {
         this.message = "Lütfen önce evrak seçiniz.";
         this.isVisible = true;
         const self = this;
-        setTimeout(function() {
+        setTimeout(function () {
           self.isVisible = false;
         }, 1500);
       } else {
@@ -314,18 +324,18 @@ export default {
           this.$vs.loading();
           var jsonmodel = {
             FORMNO: data.FROMNO.trim(),
-            EVRAKNO: evrakNo.trim()
+            EVRAKNO: evrakNo.trim(),
           };
           var request = {
             FunctionName: "d7kRun",
             MacroName: "D7KSUP007",
             JsonParams: JSON.stringify(jsonmodel),
-            MacroKey: "PDF_Form_Calistir"
+            MacroKey: "PDF_Form_Calistir",
           };
 
           await this.$http
             .post("Com/RunMacroWithAuth", request)
-            .then(response => {
+            .then((response) => {
               if (response.data.succeeded == false) {
                 this.$vs.loading.close();
                 this.$vs.dialog({
@@ -333,7 +343,7 @@ export default {
                   title: "Hata",
                   text: response.data.message,
                   acceptText: "Kapat",
-                  accept: null
+                  accept: null,
                 });
 
                 return;
@@ -344,7 +354,7 @@ export default {
                   title: "Başarılı",
                   text: "Mail başarı ile gönderildi..",
                   color: "success",
-                  position: "top-right"
+                  position: "top-right",
                 });
               }
             });
@@ -355,7 +365,7 @@ export default {
             title: "Başarılı",
             text: "Mail başarı ile gönderildi..",
             color: "success",
-            position: "top-right"
+            position: "top-right",
           });
         }
       }
@@ -367,37 +377,41 @@ export default {
         var token = localStorage.getItem("UserToken");
         var userData = JSON.parse(localStorage.getItem("UserData"));
         var companyKey = localStorage.getItem("secilenFirmaKeyi");
-        var userCompany = userData.companies.find(company => company.companyKey === companyKey);
+        var userCompany = userData.companies.find(
+          (company) => company.companyKey === companyKey
+        );
 
-        if(userCompany == undefined || userCompany == null || userCompany == undefined) {
+        if (
+          userCompany == undefined ||
+          userCompany == null ||
+          userCompany == undefined
+        ) {
           this.$vs.notify({
             title: "Hata",
             text: "Firma seçilmedi.",
             color: "danger",
-            position: "top-right"
+            position: "top-right",
           });
           return;
+        } else {
+          link = userCompany.apiUrl.replace("api/", "Dokuman/Link/") + fileName;
         }
-        else
-        {
-          link = userCompany.apiUrl.replace("api/", "Dokuman/Link/") + fileName; 
-        }
- 
+
         const config = {
           method: "post",
           url: "https://docsee.shaesk.com/api/DocSee",
           responseType: "blob",
           headers: {
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
           },
           data: {
             Link: link,
-            FileName: fileName
-          }
+            FileName: fileName,
+          },
         };
         this.$vs.loading();
         axios(config)
-          .then(response => {
+          .then((response) => {
             //const fileURL = window.URL.createObjectURL(new Blob([response.data]));
             const fileURL = window.URL.createObjectURL(
               new Blob([response.data], { type: "application/pdf" })
@@ -411,7 +425,7 @@ export default {
             this.$vs.loading.close();
             this.fileName = "";
           })
-          .catch(error => {
+          .catch((error) => {
             this.$vs.loading.close();
             console.error("Error downloading the file:", error);
           });
@@ -420,8 +434,8 @@ export default {
         console.error("Error downloading the file:", e);
       }
 
-      // cloudflare bozulduğu       
-     /* try {
+      // cloudflare bozulduğu
+      /* try {
         var token = localStorage.getItem("UserToken");
         const config = {
           method: "get",
@@ -457,8 +471,6 @@ export default {
         this.$vs.loading.close();
         console.error("Error downloading the file:", e);
       }*/
-
-
     },
     // Bu üst aralık
     printHtml(html, rowHtml, key) {
@@ -468,7 +480,7 @@ export default {
         this.message = "Lütfen önce evrak seçiniz.";
         this.isVisible = true;
         const self = this;
-        setTimeout(function() {
+        setTimeout(function () {
           self.isVisible = false;
         }, 1500);
       } else {
@@ -503,7 +515,7 @@ export default {
       var self = this;
       this.orjinal = JSON.parse(JSON.stringify(self.veriler));
 
-      e.toolbarOptions.items[1].options.onClick = async function(x) {
+      e.toolbarOptions.items[1].options.onClick = async function (x) {
         try {
           self.$vs.loading();
           e.component.saveEditData();
@@ -511,14 +523,14 @@ export default {
           let guncellemeModeli = {
             tabloAdi: self.tabloAdi,
             evrakNo: self.kosul,
-            data: self.veriler
+            data: self.veriler,
           };
 
           var jsonconvert = JSON.stringify(guncellemeModeli);
           var request = {
             FunctionName: "GrupKodlariOlusturGuncelle",
             MacroName: "D7KSUP010",
-            JsonParams: jsonconvert
+            JsonParams: jsonconvert,
           };
 
           var yanit = await self.$http.post("Com/MacroRunnerWithAuth", request);
@@ -537,14 +549,14 @@ export default {
               title: "Başarılı",
               text: "Kayıt başarı ile gerçekleşti.",
               color: "success",
-              position: "top-right"
+              position: "top-right",
             });
           } else {
             self.$vs.notify({
               title: "Hata",
               text: cevap.message,
               color: "danger",
-              position: "top-right"
+              position: "top-right",
             });
           }
           self.$vs.loading.close();
@@ -554,7 +566,7 @@ export default {
             title: "Hata",
             text: "Bir hata oluştu. Lütfen daha sonra tekrar deneyiniz.",
             color: "danger",
-            position: "top-right"
+            position: "top-right",
           });
         }
         self.$vs.loading.close();
@@ -565,8 +577,8 @@ export default {
       e.toolbarOptions.items[1].showText = "always";
       e.toolbarOptions.items[1].options.text = "Kaydet";
       e.toolbarOptions.items[1].options.hint = "Kaydet";
-    }
-  }
+    },
+  },
 };
 </script>
 <style>

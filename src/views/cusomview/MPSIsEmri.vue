@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div @contextmenu.prevent="onMpsRootContextMenu">
     <div
       class="vx-row"
       style="margin: 0; margin-bottom: -15px; margin-top: -10px"
@@ -93,7 +93,7 @@
               @click="satirEkle()"
             >
               <feather-icon icon="PlusCircleIcon"></feather-icon>
-              <br />Hammadde Ekle
+              <br />Malzeme Ekle
             </vs-button>
           </div>
 
@@ -228,7 +228,11 @@
           </div>
         </div>
         <div class="vx-row">
-          <div class="vx-col w-full lg:w-7/12">
+          <div class="vx-col w-full lg:w-2/12">
+            <small>Kaynak İş Emri</small>
+            <vs-input v-model="MMPS10E.KAYNAKMPS" class="w-full" disabled />
+          </div>
+          <div class="vx-col w-full lg:w-6/12">
             <small>Müşteri Adı</small>
             <vs-input
               v-model="MMPS10E.MUSTERIKODU_AD"
@@ -236,7 +240,7 @@
               disabled
             />
           </div>
-          <div class="vx-col w-full lg:w-4/12">
+          <div class="vx-col w-full lg:w-3/12">
             <small>Müşteri Sipariş No</small>
             <vx-input-group class="mb-base">
               <vs-input title="URL" v-model="MMPS10E.MUSTERISIPINO" disabled />
@@ -252,7 +256,7 @@
             <vs-button
               color="danger"
               style="padding: 5px !important; height: 41px !important"
-              class="mt-5"
+              class="w-full mt-5"
               @click="siparisTemizle()"
               >Temizle
             </vs-button>
@@ -261,7 +265,7 @@
       </div>
     </div>
 
-    <div class="vx-row" style="margin: 0; margin-top: -40px !important">
+    <div class="vx-row" style="margin: 0; margin-top: -45px !important">
       <div class="vx-col w-full lg:w-9/12">
         <vs-input
           v-model="MMPS10E.NOTLAR_1"
@@ -282,11 +286,8 @@
       </div>
     </div>
 
-    <div
-      class="vx-row w-full"
-      style="width: 100%; margin: 0px; margin-top: 15px !important"
-    >
-      <div class="vx-col w-full" style="width: 100%; padding-left: 5px">
+    <div class="vx-row" style="margin: 0px; margin-top: 15px !important">
+      <div class="vx-col w-full" style="padding-left: 5px">
         <DxDataGrid
           :data-source="dataSource"
           :show-row-lines="true"
@@ -542,14 +543,13 @@
               width="80"
             />
             <DxColumn
-             
               alignment="center"
               :allow-editing="false"
               cellTemplate="siparisSecTemplate"
               width="100"
               :fixed="true"
-            caption="İşlemler"
-            fixedPosition="right"
+              caption="İşlemler"
+              fixedPosition="right"
             />
             <template #siparisSecTemplate="{ data }">
               <vs-button
@@ -696,6 +696,154 @@
         </div>
       </div>
     </vs-popup>
+
+    <vs-popup
+      style="z-index: 52000 !important"
+      class="holamundo"
+      title="İhtiyaç planlama — Alt İş Emirlerini Oluştur"
+      :active.sync="popupAltMpsIhtiyac"
+    >
+      <div class="vx-row mt-2 mb-2">
+        <div class="vx-col w-full">
+          <vs-button
+            color="primary"
+            class="w-full sm:w-auto"
+            @click="onAltMpsOlusturClick"
+          >
+            Alt İş Emirleri Oluştur
+          </vs-button>
+        </div>
+      </div>
+      <div class="vx-row">
+        <div class="vx-col w-full">
+          <DxDataGrid
+            ref="altMpsIhtiyacGrid"
+            :data-source="altMpsIhtiyacDataSource"
+            :show-borders="true"
+            :show-row-lines="true"
+            :remote-operations="false"
+            :column-min-width="80"
+            :row-alternation-enabled="true"
+            :allow-column-resizing="true"
+            :column-auto-width="true"
+            column-resizing-mode="widget"
+            height="60vh"
+            @selection-changed="onAltMpsIhtiyacSelectionChanged"
+          >
+            <DxEditing
+              :allow-updating="true"
+              :allow-adding="false"
+              :allow-deleting="false"
+              mode="cell"
+            />
+            <DxSelection
+              mode="multiple"
+              :allow-select-all="true"
+              show-check-boxes-mode="always"
+            />
+            <DxPaging :page-size="50" />
+            <DxPager
+              :show-page-size-selector="true"
+              :allowed-page-sizes="pageSizes"
+              :show-info="true"
+            />
+            <DxColumnFixing :enabled="true" />
+            <DxColumn
+              data-field="__rowKey"
+              caption=""
+              :visible="false"
+              :allow-editing="false"
+            />
+            <DxColumn
+              data-field="SEVIYE"
+              caption="Seviye"
+              :width="70"
+              alignment="right"
+              :allow-editing="false"
+              :customize-text="altMpsIhtiyacSayiCustomizeText"
+            />
+            <DxColumn data-field="KOD" caption="Kod" :allow-editing="false" />
+            <DxColumn data-field="AD" caption="Ad" :allow-editing="false" />
+            <DxColumn
+              data-field="TOPLAM_IHTIYAC"
+              caption="Toplam İhtiyaç"
+              data-type="number"
+              alignment="right"
+              cssClass="AltMpsToplamIhtiyacCol"
+              :allow-editing="true"
+              :customize-text="altMpsIhtiyacSayiCustomizeText"
+              :editor-options="altMpsToplamIhtiyacEditorOptions"
+            />
+            <DxColumn
+              data-field="SERBEST_STOK_MIKTARI"
+              caption="Serbest Stok"
+              alignment="right"
+              :allow-editing="false"
+              :customize-text="altMpsIhtiyacSayiCustomizeText"
+            />
+            <DxColumn
+              data-field="REZERVE_STOK_MIKTARI"
+              caption="Rezerve Stok"
+              alignment="right"
+              :allow-editing="false"
+              :customize-text="altMpsIhtiyacSayiCustomizeText"
+            />
+            <DxColumn
+              data-field="IS_EMRI_MIKTARI"
+              caption="İş Emri Mik."
+              alignment="right"
+              :allow-editing="false"
+              :customize-text="altMpsIhtiyacSayiCustomizeText"
+            />
+            <DxColumn
+              data-field="SATINALMA_TALEBI_MIKTARI"
+              caption="Sat. Talebi"
+              alignment="right"
+              :allow-editing="false"
+              :customize-text="altMpsIhtiyacSayiCustomizeText"
+            />
+            <DxColumn
+              data-field="SATINALMA_SIPARISI_MIKTARI"
+              caption="Sat. Siparişi"
+              alignment="right"
+              :allow-editing="false"
+              :customize-text="altMpsIhtiyacSayiCustomizeText"
+            />
+            <DxColumn
+              data-field="IUNIT"
+              caption="Birim"
+              :width="70"
+              :allow-editing="false"
+            />
+            <DxColumn
+              data-field="URUNAGACIEVRAKNO"
+              caption="Ürün Ağacı Evrak"
+              :allow-editing="false"
+            />
+          </DxDataGrid>
+        </div>
+      </div>
+    </vs-popup>
+
+    <div
+      v-show="mpsRootContextMenuVisible"
+      class="mps-root-context-menu"
+      :style="{
+        position: 'fixed',
+        top: mpsRootContextMenuY + 'px',
+        left: mpsRootContextMenuX + 'px',
+        zIndex: 99999,
+      }"
+      @click.stop
+    >
+      <button
+        type="button"
+        class="mps-root-context-menu__item"
+        @click="onAltMpsleriGoster"
+      >
+        Alt İş Emirlerini Göster
+      </button>
+    </div>
   </div>
 </template>
 <script>
@@ -759,6 +907,23 @@ export default {
   },
   data() {
     return {
+      mpsRootContextMenuVisible: false,
+      mpsRootContextMenuX: 0,
+      mpsRootContextMenuY: 0,
+
+      popupAltMpsIhtiyac: false,
+      altMpsIhtiyacDataSource: new DataSource({
+        store: new ArrayStore({
+          data: [],
+          key: "__rowKey",
+        }),
+      }),
+      altMpsIhtiyacSecilenler: [],
+      altMpsToplamIhtiyacEditorOptions: {
+        format: "#,##0.######",
+        step: 0.000001,
+      },
+
       pageSizes: [50, 100, 200, 500],
 
       dataSource: new DataSource({
@@ -805,6 +970,7 @@ export default {
         MUSTERIKODU_AD: "",
         MUSTERISIPINO: "",
         MUSTERISIPIARTNO: "",
+        KAYNAKMPS: "",
       },
 
       MMPS10T: {
@@ -818,6 +984,7 @@ export default {
         R_MIKTAR0: "",
         TRNUM: "",
         SRNUM: "",
+        KAYNAKMPS: "",
       },
       oncekievrakno: "",
       popupAdd: false,
@@ -924,7 +1091,12 @@ export default {
     },
     dissecilenUrun(newVal, oldVal) {
       // Ürün seçiliyken ürün değişimi yapıldığında
-      if (oldVal != null && oldVal != "" && newVal != null && newVal != oldVal) {
+      if (
+        oldVal != null &&
+        oldVal != "" &&
+        newVal != null &&
+        newVal != oldVal
+      ) {
         this.siparisTemizle();
         // Alttaki tabloyu temizle
         this.dataSource = new DataSource({
@@ -935,14 +1107,221 @@ export default {
         });
       }
     },
+    popupAltMpsIhtiyac(isOpen) {
+      if (isOpen) {
+        this.clearAltMpsIhtiyacGridSelection();
+      }
+    },
+  },
+  mounted() {
+    document.addEventListener("click", this.onMpsRootDocumentClick);
+  },
+  beforeDestroy() {
+    document.removeEventListener("click", this.onMpsRootDocumentClick);
   },
 
   methods: {
+    onMpsRootContextMenu(e) {
+      this.mpsRootContextMenuX = e.clientX;
+      this.mpsRootContextMenuY = e.clientY;
+      this.mpsRootContextMenuVisible = true;
+    },
+    onMpsRootDocumentClick() {
+      this.mpsRootContextMenuVisible = false;
+    },
+    /** Alt MPS grid — virgülden sonra en fazla 6 hane (tr-TR) */
+    altMpsIhtiyacSayiCustomizeText(cellInfo) {
+      const v = cellInfo.value;
+      if (v == null || v === "") return "";
+      const n = Number(v);
+      if (!Number.isFinite(n)) return String(v);
+      return new Intl.NumberFormat("tr-TR", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 6,
+      }).format(n);
+    },
+    altMpsRowHasUrunAgaciEvrak(row) {
+      if (!row) return false;
+      const v = row.URUNAGACIEVRAKNO;
+      if (v == null) return false;
+      return String(v).trim() !== "";
+    },
+    onAltMpsIhtiyacSelectionChanged(e) {
+      const selected = e.selectedRowsData || [];
+      const invalid = selected.filter(
+        (r) => !this.altMpsRowHasUrunAgaciEvrak(r)
+      );
+      if (invalid.length) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Ürün ağacı evrak bilgisi eksik; bu satır seçilemez.",
+          color: "warning",
+          position: "top-center",
+        });
+        const grid = this.$refs.altMpsIhtiyacGrid;
+        const keys = invalid.map((r) => r.__rowKey).filter(Boolean);
+        if (grid && grid.instance && keys.length) {
+          grid.instance.deselectRows(keys);
+        }
+        return;
+      }
+      this.altMpsIhtiyacSecilenler = selected;
+    },
+    clearAltMpsIhtiyacGridSelection() {
+      this.altMpsIhtiyacSecilenler = [];
+      this.$nextTick(() => {
+        this.$nextTick(() => {
+          const grid = this.$refs.altMpsIhtiyacGrid;
+          if (
+            grid &&
+            grid.instance &&
+            typeof grid.instance.clearSelection === "function"
+          ) {
+            grid.instance.clearSelection();
+          }
+        });
+      });
+    },
+    async onAltMpsOlusturClick() {
+      const secilen = this.altMpsIhtiyacSecilenler;
+      if (!secilen || !secilen.length) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "En az bir satır seçin.",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+      this.$vs.dialog({
+        type: "confirm",
+        color: "primary",
+        title: "Alt İş Emirleri oluştur",
+        text: "Seçilen satırları göndermek istediğinize emin misiniz?",
+        acceptText: "Evet",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          var jsonmodel = {
+            EVRAKNO: this.MMPS10E.EVRAKNO,
+            KOD: this.dissecilenUrun.KOD,
+            SATIRLAR: secilen,
+          };
+          var jsonconvert = JSON.stringify(jsonmodel);
+          var request = {
+            FunctionName: "d7kRun",
+            MacroName: "D7KSUP007",
+            JsonParams: jsonconvert,
+            MacroKey: "AltSeviyeMMPS10IsEmriOlustur",
+          };
+          this.$vs.loading();
+          var response0 = await this.$http.post(
+            "Com/RunMacroWithAuth",
+            request
+          );
+          this.$vs.loading.close();
+          var response = JSON.parse(response0.data.data);
+          this.$vs.loading.close();
+          if (response == null) {
+            this.$vs.loading.close();
+            this.$vs.dialog({
+              color: "danger",
+              title: "Hata",
+              text: "Evrak İşlenirken Hata Oluştu.!",
+              acceptText: "Kapat",
+              accept: null,
+            });
+            return;
+          }
+
+          if (response.result == false) {
+            this.$vs.loading.close();
+            this.$vs.dialog({
+              color: "danger",
+              title: "Hata",
+              text: response.message,
+              acceptText: "Kapat",
+              accept: null,
+            });
+          } else {
+            this.$vs.loading.close();
+            this.$vs.dialog({
+              color: "success",
+              title: "Başarılı",
+              text: "İşlem Başarılı Bir Şekilde Gerçekleştirildi",
+              acceptText: "Kapat",
+              accept: null,
+            });
+            this.popupAltMpsIhtiyac = false;
+            this.evrakYukle(response.data, "");
+          }
+        },
+      });
+    },
+    async onAltMpsleriGoster() {
+      this.mpsRootContextMenuVisible = false;
+      const evrakNo =
+        this.MMPS10E && this.MMPS10E.EVRAKNO != null
+          ? String(this.MMPS10E.EVRAKNO).trim()
+          : "";
+      if (!evrakNo) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Evrak numarası yok. Önce bir evrak yükleyin..",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+      const kriterler = {
+        metin1: evrakNo,
+        queryKey: "MPSIhtiyacPlanlama",
+      };
+      this.$vs.loading();
+      this.altMpsIhtiyacSecilenler = [];
+      try {
+        const response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          kriterler
+        );
+        if (response.status === 200 && response.data && response.data.data) {
+          const raw = response.data.data.dataJson;
+          let data = [];
+          if (raw != null && raw !== "") {
+            if (Array.isArray(raw)) data = raw;
+            else if (typeof raw === "string") data = JSON.parse(raw);
+          }
+          const withKeys = data.map((row, idx) => ({
+            ...row,
+            __rowKey: `${String(row.KOD != null ? row.KOD : "row")}_${idx}`,
+          }));
+          this.altMpsIhtiyacDataSource = new DataSource({
+            store: new ArrayStore({
+              data: withKeys,
+              key: "__rowKey",
+            }),
+          });
+          this.popupAltMpsIhtiyac = true;
+        }
+      } catch (error) {
+        this.$vs.notify({
+          title: "Hata",
+          text:
+            error.response && error.response.data && error.response.data.Message
+              ? error.response.data.Message
+              : String(error),
+          color: "danger",
+          position: "top-center",
+        });
+      } finally {
+        this.$vs.loading.close();
+      }
+    },
     async siparisTemizle() {
       this.MMPS10E.MUSTERISIPINO = "";
       this.MMPS10E.MUSTERISIPIARTNO = "";
       this.MMPS10E.MUSTERIKODU = "";
       this.MMPS10E.MUSTERIKODU_AD = "";
+      this.MMPS10E.KAYNAKMPS = "";
     },
     async SelectProduct(e) {
       var satirlar = e.selectedRowsData;
@@ -1076,6 +1455,7 @@ export default {
             this.MMPS10E.MUSTERIKODU_AD = evrak[0].MUSTERIKODU_AD || "";
             this.MMPS10E.MUSTERISIPINO = evrak[0].MUSTERISIPINO || "";
             this.MMPS10E.MUSTERISIPIARTNO = evrak[0].MUSTERISIPIARTNO || "";
+            this.MMPS10E.KAYNAKMPS = evrak[0].KAYNAKMPS || "";
 
             var kriterler1 = {
               metin1: this.MMPS10E.EVRAKNO,
@@ -1502,6 +1882,7 @@ export default {
               this.MMPS10E.MUSTERIKODU_AD = evrak[0].MUSTERIKODU_AD || "";
               this.MMPS10E.MUSTERISIPINO = evrak[0].MUSTERISIPINO || "";
               this.MMPS10E.MUSTERISIPIARTNO = evrak[0].MUSTERISIPIARTNO || "";
+              this.MMPS10E.KAYNAKMPS = evrak[0].KAYNAKMPS || "";
 
               var kriterler1 = {
                 metin1: this.MMPS10E.EVRAKNO,
@@ -1618,7 +1999,6 @@ export default {
             });
 
             var satirlar = JSON.parse(response.data.data.dataJson);
-            console.log(satirlar);
             satirlar.forEach((or) => {
               or.R_MIKTAR0 =
                 (or.R_MIKTAR0 / or.MAMULMIKTAR) * this.MMPS10E.MIKTAR;
@@ -1744,7 +2124,7 @@ export default {
         .then((res) => {
           this.$vs.loading.close();
           var satirlar = JSON.parse(res.data.data.dataJson);
-           
+
           this.siparislerPop = new DataSource({
             store: new ArrayStore({
               data: satirlar,
@@ -1811,5 +2191,35 @@ export default {
 <style>
 .ColumnsAutomatic {
   background-color: #ecf2ff !important;
+}
+
+.AltMpsToplamIhtiyacCol {
+  background-color: #e3f2fd !important;
+}
+
+.mps-root-context-menu {
+  min-width: 180px;
+  padding: 4px 0;
+  background: #fff;
+  border: 1px solid #e0e0e6;
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+.mps-root-context-menu__item {
+  display: block;
+  width: 100%;
+  padding: 8px 14px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  font-size: 13px;
+  color: #5e5873;
+  cursor: pointer;
+}
+
+.mps-root-context-menu__item:hover {
+  background: #f8f8f8;
+  color: #7367f0;
 }
 </style>
