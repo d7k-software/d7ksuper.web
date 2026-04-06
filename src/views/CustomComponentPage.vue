@@ -149,28 +149,51 @@ export default {
       //this.metaInfo(this.active_pages.caption);
     },
     navigateToTab(index) {
-      //component tip 41 i ekledim sisteme 41 olursa otomatik geçiş kapalı özel bir sayfa gibi işleyecek ve sadece özel gönderme ile geçer.
-      if (this.active_pages.components[index].componentType != 41) {
-        var wizard = this.$refs.sihirbaz;
+      // props.index sihirbazdaki sıra = getActivePages() (8 ve 9 filtreli); components[index] değil — arada tip 8/9 veya 41 varken indeks kayar ve geçiş yanlışlıkla bloklanırdı.
+      const pages = this.getActivePages();
+      const target = pages[index];
+      if (!target || target.componentType == 41) {
+        return;
+      }
+      const wizard = this.$refs.sihirbaz;
+      if (wizard) {
         wizard.changeTab(wizard.activeTabIndex, index);
       }
     },
 
     navigateToTabHard(index) {
-      var wizard = this.$refs.sihirbaz;
-      wizard.changeTab(wizard.activeTabIndex, index);
+      const tryChange = () => {
+        const wizard = this.$refs.sihirbaz;
+        if (!wizard || typeof wizard.changeTab !== "function") {
+          return false;
+        }
+        if (document.activeElement && typeof document.activeElement.blur === "function") {
+          document.activeElement.blur();
+        }
+        wizard.changeTab(wizard.activeTabIndex, index);
+        return true;
+      };
+      if (!tryChange()) {
+        this.$nextTick(() => {
+          if (!tryChange()) {
+            this.$nextTick(tryChange);
+          }
+        });
+      }
+    },
+    activateWizardTabsIfPresent() {
+      const wizard = this.$refs.sihirbaz;
+      if (wizard && typeof wizard.activateAll === "function") {
+        wizard.activateAll();
+      }
     },
   },
   mounted() {
-    var wizard = this.$refs.sihirbaz;
-    wizard.activateAll();
+    this.activateWizardTabsIfPresent();
   },
   created() {
     this.getData();
     var self = this;
-    emitter.on("SayfaDegis", function (index) {
-      self.navigateToTabHard(index);
-    });
     emitter.on("SayfaDegis", function (index) {
       self.navigateToTabHard(index);
     });
@@ -181,6 +204,9 @@ export default {
       this.reRender = false;
       this.$nextTick(() => {
         this.reRender = true;
+        this.$nextTick(() => {
+          this.activateWizardTabsIfPresent();
+        });
       });
     },
   },

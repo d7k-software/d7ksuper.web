@@ -250,10 +250,15 @@ export default {
       let li = this.$refs.li;
       this.ssMex = li.clientWidth;
     },
+    syncTabIdsToStore() {
+      const snapshot = this.tabs.map((t) => ({ tabId: t.tabId }));
+      this.$store.commit("platformSettingsStore/setTabs", snapshot);
+    },
     addTab(item) {
       const index = this.$slots.default.indexOf(item.$vnode);
       item.tabId = `${item.title.replace(/ /g, "")}${index}`;
       this.tabs.splice(index, 0, item);
+      this.syncTabIdsToStore();
       // if a step is added before the current one, go to it
       if (index < this.activeTabIndex + 1) {
         this.maxStep = index;
@@ -275,6 +280,7 @@ export default {
           this.emitTabChange(this.activeTabIndex + 1, this.activeTabIndex);
         }
         tabs.splice(index, 1);
+        this.syncTabIdsToStore();
       }
     },
     reset() {
@@ -482,9 +488,7 @@ export default {
     },
   },
   created() {
-    // Commit a cloned copy so Vuex state is not mutated directly by wizard tab changes
-    //this.$store.commit("platformSettingsStore/setTabs", this.tabs.slice());
-    this.$store.commit("platformSettingsStore/setTabs", this.tabs);
+    this.$store.commit("platformSettingsStore/setTabs", []);
   },
   mounted() {
     this.initializeTabs();
@@ -492,6 +496,7 @@ export default {
     this.$nextTick(() => {
       let self = this;
       this.ssMex = self.$refs.mainUl.childNodes[0].clientWidth;
+      this.syncTabIdsToStore();
     });
   },
   watch: {

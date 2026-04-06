@@ -443,6 +443,10 @@ export default {
       ),
     "mps-is-emri": () =>
       import(/*webpackChunkName:"MPSIsEmri"*/ "../cusomview/MPSIsEmri.vue"),
+    "mps-is-emri-listesi": () =>
+      import(
+        /*webpackChunkName:"MPSIsEmriListesi"*/ "../cusomview/MPSIsEmriListesi.vue"
+      ),
     "fiyat-listesi-satirlari": () =>
       import(
         /*webpackChunkName:"FiyatListesiSatirlari"*/ "../cusomview/FiyatListesiSatirlari.vue"
@@ -1691,6 +1695,8 @@ export default {
           },
           FiyatListesi: { name: "fiyat-listesi", props: ["comp"] },
           MPSIsEmri: { name: "mps-is-emri", props: ["comp"] },
+          MPSIsEmriListesi: { name: "mps-is-emri-listesi", props: ["comp"] },
+
           FiyatListesiSatirlari: {
             name: "fiyat-listesi-satirlari",
             props: ["comp"],
