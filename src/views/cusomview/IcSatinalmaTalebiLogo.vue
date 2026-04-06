@@ -394,7 +394,7 @@
                 <vx-tooltip text="Sil">
                   <vs-button
                     radius
-                    size="small"
+                    size="medium"
                     color="danger"
                     @click="TalepSatirSil(data.data)"
                     type="filled"
@@ -513,7 +513,7 @@
                   <vx-tooltip text="Detayı Gör">
                     <vs-button
                       radius
-                      size="small"
+                      size="medium"
                       color="success"
                       @click="TalepDetayiGoruntule(data.data)"
                       type="filled"
@@ -710,6 +710,7 @@ export default {
       this.selectedPersonel = "";
       this.seciliTalep = "";
       this.selectedBolum = "";
+      this.ortakSearch = [];
     },
     async TalepSec() {
       this.talepSource = new DataSource({
@@ -790,8 +791,8 @@ export default {
 
       if (data && validValue(data.OLUSTURAN_KOD)) {
         this.selectedPersonel = {
-          KOD: data.OLUSTURAN_KOD,
-          AD: data.OLUSTURAN_AD,
+          KOD: data.PERSONEL_KOD,
+          AD: data.PERSONEL_AD,
         };
       }
 
@@ -905,9 +906,52 @@ export default {
         }
       }
     },
+    async evrakSil(data) {
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: `Satınalma`,
+        text:
+          data.EVRAKNO +
+          " 'lu Satınalma Siparişini silmek istediğinizden eminmisiniz.",
+        acceptText: "Sil",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          this.seciliSatir = data;
+          var kriterler2 = {
+            ModulName: "",
+            DocNo: data.EVRAKNO,
+          };
+          var request = {
+            FunctionName: "d7kRun",
+            MacroName: "D7KSUP007",
+            JsonParams: JSON.stringify(kriterler2),
+            MacroKey: "EvrakSil",
+          };
+          this.$vs.loading();
+          var response0 = await this.$http.post(
+            "Com/RunMacroWithAuth",
+            request
+          );
+          var response = JSON.parse(response0.data.data);
+          this.olusturulmusSatinAlmaSource.store().remove(data.ID);
+          this.$vs.loading.close();
 
+          if (response.result == false) {
+            this.$vs.dialog({
+              color: "danger",
+              title: "Hata",
+              text: response.message,
+              acceptText: "Kapat",
+              accept: null,
+            });
+          }
+          this.olusturulmusSatinAlmaSource.reload();
+        },
+      });
+    },
     formatDate(newDate) {
-      return moment(newDate).format("YYYY/MM/DD");
+      return moment(newDate).format("YYYY-MM-DD");
     },
     addDays(date, days) {
       const result = new Date(date);
@@ -945,6 +989,7 @@ export default {
         .post("v1/Dynamic/GetQueryReplaceData", kriterler)
         .then((res) => {
           this.fabrikaList = JSON.parse(res.data.data.dataJson);
+          this.selectedFabrika = this.fabrikaList[0];
         });
     },
     AmbarGetir() {
@@ -955,6 +1000,7 @@ export default {
         .post("v1/Dynamic/GetQueryReplaceData", kriterler)
         .then((res) => {
           this.ambarList = JSON.parse(res.data.data.dataJson);
+          this.selectedAmbar = this.ambarList[0];
         });
     },
     OzelKodGetir() {
@@ -975,6 +1021,7 @@ export default {
         .post("v1/Dynamic/GetQueryReplaceData", kriterler)
         .then((res) => {
           this.bolumList = JSON.parse(res.data.data.dataJson);
+          this.selectedBolum = this.bolumList[0];
         });
     },
     IsyeriGetir() {
@@ -985,6 +1032,7 @@ export default {
         .post("v1/Dynamic/GetQueryReplaceData", kriterler)
         .then((res) => {
           this.isyeriList = JSON.parse(res.data.data.dataJson);
+          this.selectedIsyeri = this.isyeriList[0];
         });
     },
     BirimleriGetir() {
@@ -1002,13 +1050,15 @@ export default {
       var satirdata = this.talepSatirlariSource.store()._array;
       const newList = [];
       satirdata.forEach((or) => {
+        const product = or.PRODUCT || {};
+
         const reqItem = {
           ID: or.ID,
-          KOD: or.KOD,
-          AD: or.AD,
+          KOD: or.KOD || product.KOD || "",
+          AD: or.AD || product.AD || "",
           ACIKLAMA: or.ACIKLAMA,
           MIKTAR: or.MIKTAR,
-          BIRIM: or.IUNIT,
+          BIRIM: or.BIRIM,
           TUR: or.TUR == "Hizmet" ? "4" : "0",
           TESLIMTARIHI: this.formatDate(or.TESLIMTARIHI),
         };
@@ -1081,6 +1131,7 @@ export default {
 
       this.$vs.loading();
       var json = {
+        LOGICALREF: this.seciliTalep ? this.seciliTalep.LOGICALREF : "0",
         TALEPNO: this.talepNo,
         STATUS: this.talepStatus,
         PERSONEL: this.selectedPersonel,
@@ -1097,56 +1148,59 @@ export default {
         FunctionName: "d7kRun",
         MacroName: "D7KSUP007",
         JsonParams: jsonconvert,
-        MacroKey: "IcMalzemeTalebiOlustur",
+        MacroKey: "LogoIcMalzemeTalebiOlustur",
       };
-      try {
-        await this.$http
-          .post("Com/RunMacroWithAuth", request)
-          .then((response) => {
-            if (response.status == 200) {
-              if (response.data.succeeded == false) {
-                this.$vs.loading.close();
-                this.$vs.dialog({
-                  color: "danger",
-                  title: "Makro Hatası",
-                  text: response.data.message,
-                  acceptText: "Kapat",
-                  accept: null,
-                });
-                return;
-              } else {
-                this.$vs.loading.close();
-
-                for (var i = 0; i < this.selectedUretilecekler.length; i++) {
-                  this.uretilecekler
-                    .store()
-                    .remove(this.selectedUretilecekler[i].ID);
-                }
-                this.uretilecekler.reload();
-
-                notify("İşlem Başarılı..", "success", 2000);
-              }
-            } else {
-              // Api dönüş hatasına bakıcam
-              this.$vs.loading.close();
-              this.$vs.dialog({
-                color: "danger",
-                title: "Api Hatası",
-                text: response.data.message,
-                position: "top-center",
-              });
-            }
+      await this.$http
+        .post("Com/RunMacroWithAuth", request)
+        .then(async (response0) => {
+          var response = JSON.parse(response0.data.data);
+          console.log("Response", response);
+          if (response.result == true) {
+            this.$vs.notify({
+              title: "Başarılı",
+              text: "İşlem Başarılı.",
+              color: "success",
+              position: "top-center",
+            });
+            await this.SonTalepGetir(response.data);
+            this.$vs.loading.close();
+          } else {
+            this.$vs.loading.close();
+            this.$vs.notify({
+              title: "Hata",
+              text:
+                "İşlem Hatalı Lütfen Tekrar Deneyiniz !! " + response.message,
+              color: "danger",
+              position: "top-center",
+            });
+            return;
+          }
+        })
+        .catch((response) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: "İşlem Hatalı Lütfen Tekrar Deneyiniz ! " + response.message,
+            color: "danger",
+            position: "top-center",
           });
-      } catch {
-        this.$vs.loading.close();
-        this.$vs.dialog({
-          color: "danger",
-          title: "Web Hatası",
-          text: "Web tarafın bir sorun oluştu sistem yöneticiniz ile görüşünüz.!",
-          acceptText: "Kapat",
-          accept: null,
         });
-      }
+    },
+    async SonTalepGetir(data) {
+      this.kriterler1 = {
+        queryKey: "LogoIcSatinalmaSonTalepGetir",
+        metin1: data.toString(),
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(async (response) => {
+          var evraklar = JSON.parse(response.data.data.dataJson);
+          if (evraklar.length === 1) {
+            this.seciliTalep = evraklar[0];
+            this.talepNo = evraklar[0].FICHENO;
+            await this.TalepDetayiGoruntule(evraklar[0]);
+          }
+        });
     },
   },
   created() {
@@ -1160,6 +1214,15 @@ export default {
   },
 };
 </script>
+<style scoped>
+[dir] .vs-input input,
+[dir] .vs-input__input,
+[dir] .vs-input--input {
+  font-size: 14px !important;
+  padding: 9px !important;
+}
+</style>
+
 <style type="text/css">
 .ColumnsAutomatic {
   background-color: aliceblue;

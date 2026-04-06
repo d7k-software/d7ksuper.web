@@ -11,7 +11,7 @@
               </div>
               <vs-input
                 class="vx-col w-full lg:w-8/12"
-                size="small"
+                size="medium"
                 disabled
                 v-model="secilenEvrakNo"
                 style="color: red !important"
@@ -25,7 +25,7 @@
                   class="w-full"
                   type="date"
                   format="yyyy/MM/dd"
-                  size="small"
+                  size="medium"
                   v-model="secilenTarih"
                 ></vs-input>
               </div>
@@ -36,7 +36,7 @@
               <div class="vx-col w-full lg:w-8/12">
                 <vs-input
                   class="w-full"
-                  size="small"
+                  size="medium"
                   disabled
                   v-model="secilenSaat"
                   style="color: red !important"
@@ -51,7 +51,7 @@
               <div class="vx-col w-full lg:w-8/12">
                 <vs-input
                   class="w-full"
-                  size="small"
+                  size="medium"
                   v-model="secilenBelgeNo"
                 />
               </div>
@@ -65,28 +65,27 @@
                 <span>Cari Kod</span>
               </div>
               <div class="vx-col w-full lg:w-8/12">
-                <vx-input-group
-                  prependClasses="border border-solid border-grey border-r-0"
+                <v-select
+                  label="AD"
+                  :filterable="false"
+                  :options="musteriler"
+                  v-model="secilenMusteri"
+                  :getOptionLabel="(musteri) => musteri.AD"
+                  @search="musterionSearch"
+                  @input="cariSecimCikis"
                 >
-                  <template slot="prepend">
-                    <div class="prepend-text">
-                      <a
-                        href="#"
-                        @click="cariSecim()"
-                        class="flex items-center text-sm"
-                      >
-                        <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
-                      </a>
+                  <template slot="no-options">Tedarikçi ara..</template>
+
+                  <template slot="option" slot-scope="option">
+                    <div class="d-center">
+                      {{ option.AD }} - {{ option.KOD }}
                     </div>
                   </template>
-                  <vs-input
-                    class="w-full"
-                    size="small"
-                    disabled
-                    v-model="secilenMusteri.KOD"
-                    style="color: red !important"
-                  />
-                </vx-input-group>
+
+                  <template slot="selected-option" slot-scope="option">
+                    <div class="selected d-center">{{ option.AD }}</div>
+                  </template>
+                </v-select>
               </div>
             </div>
 
@@ -97,7 +96,7 @@
               <div class="vx-col w-full lg:w-8/12">
                 <vs-input
                   class="w-full"
-                  size="small"
+                  size="medium"
                   disabled
                   v-model="secilenMusteri.AD"
                   style="color: red !important"
@@ -216,7 +215,7 @@
                   class="w-full"
                   type="date"
                   format="yyyy/MM/dd"
-                  size="small"
+                  size="medium"
                   v-model="secilenYuklemeTarihi"
                 ></vs-input>
               </div>
@@ -310,7 +309,7 @@
                 <vs-button
                   color="warning"
                   class="w-full flex items-center justify-center"
-                  @click="vazgec()"
+                  @click="ekraniTemizle()"
                 >
                   <div class="flex items-center justify-center w-full">
                     <feather-icon
@@ -547,7 +546,7 @@
                   <vx-tooltip text="Satırı Sil">
                     <vs-button
                       radius
-                      size="small"
+                      size="medium"
                       color="danger"
                       @click="satirSil(data.data)"
                       type="filled"
@@ -583,15 +582,22 @@
             </div>
             <div class="vx-row mt-2">
               <div class="vx-col w-full">
-                <vs-radio color="danger" v-model="satirRadio" vs-value="1"
+                <vs-radio color="danger" v-model="evrakRadio" vs-value="1"
                   >Yerel Para Birimi</vs-radio
                 >
               </div>
             </div>
             <div class="vx-row mt-2">
               <div class="vx-col w-full">
-                <vs-radio color="danger" v-model="satirRadio" vs-value="2"
+                <vs-radio color="danger" v-model="evrakRadio" vs-value="2"
                   >İşlem Dövizi</vs-radio
+                >
+              </div>
+            </div>
+            <div class="vx-row mt-2">
+              <div class="vx-col w-full">
+                <vs-radio color="danger" v-model="evrakRadio" vs-value="3"
+                  >Euro</vs-radio
                 >
               </div>
             </div>
@@ -831,7 +837,7 @@
                     <vx-tooltip text="Talepleri Gör">
                       <vs-button
                         radius
-                        size="small"
+                        size="medium"
                         color="success"
                         @click="talepGoruntule(data.data)"
                         type="filled"
@@ -989,25 +995,12 @@
                     >
                       <vs-button
                         radius
-                        size="small"
+                        size="medium"
                         color="warning"
                         @click="evrakiAc(data.data)"
                         type="filled"
                         icon-pack="feather"
                         icon="icon-edit"
-                      ></vs-button>
-                    </vx-tooltip>
-                  </div>
-                  <div class="vx-col w-full lg:w-6/12">
-                    <vx-tooltip text="Siparişi Sil" style="margin-right: 5px">
-                      <vs-button
-                        radius
-                        size="small"
-                        color="danger"
-                        @click="evrakSil(data.data)"
-                        type="filled"
-                        icon-pack="feather"
-                        icon="icon-trash"
                       ></vs-button>
                     </vx-tooltip>
                   </div>
@@ -1030,37 +1023,6 @@
         </div>
       </vs-tab>
     </vs-tabs>
-    <vs-popup class="holamundo" title="Cari Seçimi" :active.sync="cariPopup">
-      <div class="vx-row" style="height: 450px">
-        <div class="vx-col w-full lg:w-10/12">
-          <v-select
-            label="AD"
-            :filterable="false"
-            :options="musteriler"
-            v-model="secilenMusteri"
-            :getOptionLabel="(musteriler) => musteriler.AD"
-            @search="musterionSearch"
-            @input="cariSecimCikis"
-          >
-            <!-- @input="urunsearchClear" -->
-            <template slot="no-options">Tedarikçi ara..</template>
-            <template slot="option" slot-scope="option">
-              <div class="d-center">
-                {{ option["AD"] }} - {{ option["KOD"] }}
-              </div>
-            </template>
-            <template slot="selected-option" slot-scope="option">
-              <div class="selected d-center">{{ option["AD"] }}</div>
-            </template>
-          </v-select>
-        </div>
-        <div class="vx-col w-full lg:w-2/12">
-          <vs-button @click="cariSec()" color="danger" class="w-full"
-            >Tamam</vs-button
-          >
-        </div>
-      </div>
-    </vs-popup>
     <vs-popup
       class="holamundo"
       title="Talep Görüntüle"
@@ -1290,8 +1252,8 @@ export default {
         AD: "",
         LOGICALREF: 0,
       },
-      secilenTarih: "",
-      secilenYuklemeTarihi: "",
+      secilenTarih: new Date().toISOString().substr(0, 10),
+      secilenYuklemeTarihi: new Date().toISOString().substr(0, 10),
       secilenSatisElemani: {
         KOD: "",
         AD: "",
@@ -1300,6 +1262,7 @@ export default {
       secilenDepo: { KOD: "", AD: "", LOGICALREF: 0 },
       secilenTicariGrup: { KOD: "", AD: "", LOGICALREF: 0 },
       secilenEvrakNo: "",
+      secilenLogRef: 0,
       secilenSaat: "",
       secilenBelgeNo: "",
       secilenFabrika: { NR: "", AD: "" },
@@ -1339,12 +1302,10 @@ export default {
       ortakSearch: [], // Kod Ve Hizmet Aramalrını satır türüne göre veriyorum
       //Array Modelleribitti
       //
-      // Popup Aralıgı
-      cariPopup: false,
 
       // Popup Aralıgı
       tabIndex: 0, //Satınalma Siparişi Oluştur 0 // Satınalma Talepleri 1 // Oluşturulmuş Siparişleri 2
-      satirRadio: "1", // 4 Fiyatlandırma dövizi - 3 Euro - 2 İşlem Dövizi - 1 Raporlama Dövizi - 0 Yerel Para Birimi
+      evrakRadio: "1", // 3 Euro - 2 İşlem Dövizi - 1 Raporlama Dövizi - 0 Yerel Para Birimi
       secilisatirTuru: 0, // satır türü seçime göre değişecek
 
       // Talep kısmı modelleri
@@ -1404,7 +1365,7 @@ export default {
         accept: async () => {
           this.seciliSatir = data;
           var kriterler2 = {
-            ModulName: "ZU_46",
+            ModulName: "",
             DocNo: data.EVRAKNO,
           };
           var request = {
@@ -1437,8 +1398,6 @@ export default {
     },
     // Evrakı Tekrar açıp Düzenleme Yapıyorum..
     async evrakiAc(data) {
-      // this.satirRadio = data.STR_RADIO;
-      console.log(data);
       this.secilenMusteri.KOD = data.CARIKOD;
       this.secilenMusteri.AD = data.CARIAD;
 
@@ -1475,14 +1434,21 @@ export default {
         }
       }
       this.secilenDoviz = null;
-      for (var a = 0; a < this.islemDovizleri.length; a++) {
-        if (data.DOVIZKOD == this.islemDovizleri[a].KOD) {
-          this.secilenDoviz = this.islemDovizleri[a];
+      if (data.DOVIZKOD == 0) {
+        this.secilenDoviz =
+          this.islemDovizleri.length > 0 ? this.islemDovizleri[0] : null;
+      } else {
+        this.secilenDoviz = null;
+        for (var a = 0; a < this.islemDovizleri.length; a++) {
+          if (data.DOVIZKOD == this.islemDovizleri[a].KOD) {
+            this.secilenDoviz = this.islemDovizleri[a];
+            break;
+          }
         }
       }
 
       this.secilenTarih = moment(data.TARIH).format("YYYY-MM-DD");
-      this.secilenSaat = data.SAAT;
+      this.secilenSaat = this.formatLogoTime(data.SAAT);
       this.secilenYuklemeTarihi = moment(data.YUKLEMETARIHI).format(
         "YYYY-MM-DD"
       );
@@ -1498,6 +1464,7 @@ export default {
 
       this.secilenBelgeNo = data.ACIKLAMA;
       this.secilenEvrakNo = data.EVRAKNO;
+      this.secilenLogRef = data.LOGICALREF;
 
       this.satinAlmaSource = new DataSource({
         store: new ArrayStore({
@@ -1515,19 +1482,20 @@ export default {
           var satirlar = JSON.parse(response.data.data.dataJson);
           for (var i = 0; i < satirlar.length; i++) {
             var masrafMerkez = null;
+
             if (satirlar[i].MASRAF_KOD > 0) {
-              masrafMerkez = this.masrafMerkezleri.filter(
-                (item) => item.MASRAF_REF === satirlar[i].MASRAF_KOD
-              )[0];
+              masrafMerkez = this.masrafMerkezleri.find(
+                (item) => item.MASRAF_KOD === satirlar[i].MASRAF_KOD
+              );
             }
             var newProduct = {
               KOD: satirlar[i].STOKKOD,
               AD: satirlar[i].STOKAD,
               BIRIM: satirlar[i].BIRIMKOD,
             };
-            console.log(newProduct);
             this.ortakSearch.push(newProduct);
-
+            console.log(satirlar[i].PARABIRIMKOD);
+            console.log(this.paraBirimleri);
             var newRow = {
               MASRAFMERKEZI: masrafMerkez,
               TUR: satirlar[i].TUR,
@@ -1543,6 +1511,7 @@ export default {
               KDVTUTAR: satirlar[i].KDVTUTAR,
               KDVORANI: satirlar[i].KDV,
               LOGICALREF: satirlar[i].LOGICALREF,
+              TALEPNO: satirlar[i].TALEPNO,
             };
             this.satinAlmaSource
               .store()
@@ -1595,7 +1564,7 @@ export default {
         });
     },
     async talepAc() {
-      await this.vazgec();
+      await this.ekraniTemizle();
       this.talepPopup = false;
       var satirlar = this.talepGorSource.store()._array;
       for (var i = 0; i < satirlar.length; i++) {
@@ -1618,6 +1587,8 @@ export default {
           KDVTUTAR: 0,
           KDVORANI: 20,
           TALEPNO: satirlar[i].TALEPNO,
+          TALEPLOGICALREF: satirlar[i].SATIRLOGICALREF,
+          TALEPMIKTAR: satirlar[i].TALEPMIKTAR,
         };
         for (var a = 0; a < this.paraBirimleri.length; a++) {
           if (this.paraBirimleri[a].KOD == 160) {
@@ -1755,9 +1726,7 @@ export default {
         }
       }
     },
-    async aramaCikis(e) {
-      //  console.log(e);
-    },
+    async aramaCikis(e) {},
     // Yeni satır eklediğim method
     async satirEkle() {
       var newRow = {
@@ -1936,16 +1905,35 @@ export default {
           return;
         }
       }
+      const items = this.satinAlmaSource.store()._array.map((item) => {
+        const paraBirimKod =
+          item && item.PARABIRIMI && item.PARABIRIMI.KOD
+            ? Number(item.PARABIRIMI.KOD)
+            : 0;
 
+        const dovizBilgisi = Array.isArray(this.islemDovizleri)
+          ? this.islemDovizleri.find((x) => Number(x.KOD) === paraBirimKod)
+          : null;
+
+        const kur =
+          dovizBilgisi && dovizBilgisi.KUR ? Number(dovizBilgisi.KUR) : 1;
+        const birimFiyat =
+          item && item.BIRIMFIYAT ? Number(item.BIRIMFIYAT) : 0;
+
+        return {
+          ...item,
+          DOVIZLI_BIRIMFIYAT:
+            kur > 0 ? Number((birimFiyat / kur).toFixed(6)) : 0,
+        };
+      });
       var sendModel = {
-        ROWS: this.satinAlmaSource.store()._array, // Satın alma satırları
+        Items: items, // Satın alma satırları
 
-        EVR_DURUM: "ONAYBEKLIYOR",
+        LOGICALREF: this.secilenLogRef,
 
         ACIKLAMA: this.secilenBelgeNo, // Bu alana açıklama giriliyormuş
         EVRAKNO: this.secilenEvrakNo,
         EVR_RADIO: this.evrakRadio,
-        STR_RADIO: this.satirRadio,
 
         MUS_KOD: this.secilenMusteri.KOD,
         MUS_AD: this.secilenMusteri.AD,
@@ -1957,10 +1945,6 @@ export default {
         TES_KOD: this.secilenTeslimatSekli.KOD,
         TES_AD: this.secilenTeslimatSekli.AD,
         TES_LOGICALREF: this.secilenTeslimatSekli.LOGICALREF,
-
-        SAT_KOD: this.secilenSatisElemani.KOD,
-        SAT_AD: this.secilenSatisElemani.AD,
-        SAT_LOGICALREF: this.secilenSatisElemani.LOGICALREF,
 
         DEP_KOD: this.secilenDepo.KOD,
         DEP_AD: this.secilenDepo.AD,
@@ -2020,7 +2004,7 @@ export default {
               color: "success",
               position: "top-center",
             });
-            this.vazgec();
+            this.SonSatinAlmaSiparisleriGetir(response.data);
             this.$vs.loading.close();
           } else {
             this.$vs.loading.close();
@@ -2046,7 +2030,7 @@ export default {
         });
     },
     async Sil() {},
-    async vazgec() {
+    async ekraniTemizle() {
       this.satinAlmaSource = new DataSource({
         store: new ArrayStore({
           data: null,
@@ -2064,9 +2048,11 @@ export default {
       this.secilenSatisElemani = null;
       this.secilenTicariGrup = null;
       this.secilenDepo = null;
-      this.secilenTarih = "";
-      this.secilenYuklemeTarihi = "";
+      this.secilenTarih = new Date().toISOString().substr(0, 10);
+      this.secilenYuklemeTarihi = new Date().toISOString().substr(0, 10);
       this.secilenEvrakNo = "";
+      this.secilenLogRef = 0;
+
       this.secilenSaat = moment(new Date()).format("HH:mm:ss");
       this.secilenBelgeNo = "";
 
@@ -2087,6 +2073,7 @@ export default {
       this.kriterler1 = {
         queryKey: "LogoIcSatinalmaTalepleriniGetir",
       };
+      this.$vs.loading();
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then((response) => {
@@ -2098,6 +2085,7 @@ export default {
               .insert(or)
               .then(() => this.talepSource.reload());
           });
+          this.$vs.loading.close();
         });
     },
     musterionSearch(search, loading) {
@@ -2105,6 +2093,17 @@ export default {
         loading(true);
         search = search.toUpperCase();
         this.musterisearch(loading, search);
+      }
+    },
+    async cariSecimCikis() {
+      if (this.secilenMusteri && this.secilenMusteri.ODEMEREF > 0) {
+        const bulunan = this.odemeler.find(
+          (item) => this.secilenMusteri.ODEMEREF == item.LOGICALREF
+        );
+
+        if (bulunan) {
+          this.secilenOdeme = bulunan;
+        }
       }
     },
     musterisearch(loading, search, vm) {
@@ -2120,29 +2119,7 @@ export default {
           loading(false);
         });
     },
-    async cariSecim() {
-      this.secilenMusteri = {
-        AD: "",
-        KOD: "",
-        ODEMEREF: 0,
-      };
-      this.cariPopup = true;
-    },
-    async cariSecimCikis() {
-      if (this.secilenMusteri != null) {
-        if (this.secilenMusteri.ODEMEREF > 0) {
-          for (var i = 0; i < this.odemeler.length; i++) {
-            if (this.secilenMusteri.ODEMEREF == this.odemeler[i].LOGICALREF) {
-              this.secilenOdeme = this.odemeler[i];
-            }
-          }
-        }
-      }
-      this.cariPopup = false;
-    },
-    async cariSec() {
-      this.cariPopup = false;
-    },
+
     // TAB 1 ARALIGI
 
     /// Baslangıc kısmı
@@ -2155,7 +2132,6 @@ export default {
         .then((response) => {
           var satirlar = JSON.parse(response.data.data.dataJson);
           this.odemeler = satirlar;
-          console.log(this.odemeler);
         });
     },
     async masrafMerkezleriGetir() {
@@ -2253,6 +2229,20 @@ export default {
           this.secilenDoviz = this.islemDovizleri[0];
         });
     },
+    async SonSatinAlmaSiparisleriGetir(data) {
+      this.kriterler1 = {
+        queryKey: "SatinAlmaSiparisleriSonEvrakGetir",
+        metin1: data.toString(),
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(async (response) => {
+          var evraklar = JSON.parse(response.data.data.dataJson);
+          if (evraklar.length === 1) {
+            await this.evrakiAc(evraklar[0]);
+          }
+        });
+    },
     statusDisplay(rowData) {
       switch (rowData.STATUS) {
         case 0:
@@ -2266,6 +2256,21 @@ export default {
           return "";
       }
     },
+    formatLogoTime(timeValue) {
+      if (!timeValue) return "";
+
+      const saat = (timeValue >> 24) & 0xff;
+      const dakika = (timeValue >> 16) & 0xff;
+      const saniye = (timeValue >> 8) & 0xff;
+
+      return (
+        String(saat).padStart(2, "0") +
+        ":" +
+        String(dakika).padStart(2, "0") +
+        ":" +
+        String(saniye).padStart(2, "0")
+      );
+    },
   },
 };
 </script>
@@ -2275,8 +2280,11 @@ export default {
   background-color: aliceblue;
 }
 </style>
-<style>
-[dir] .con-select .vs-select--input {
-  padding: 6px;
+<style scoped>
+[dir] .vs-input input,
+[dir] .vs-input__input,
+[dir] .vs-input--input {
+  font-size: 14px !important;
+  padding: 9px !important;
 }
 </style>

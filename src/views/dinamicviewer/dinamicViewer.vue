@@ -398,7 +398,7 @@ export default {
       ),
     "ic-satinalma-talebi-logo": () =>
       import(
-        /*webpackChunkName:"IcSatinalmaTalebiLogo"*/ "../cusomview/IcSatinalmaTalebiLogo.vue"
+        /*webpackChunkName:"LogoIcSatinalmaTalebi"*/ "../cusomview/IcSatinalmaTalebiLogo.vue"
       ),
     "hammadde-maliyet-tanimi": () =>
       import(
