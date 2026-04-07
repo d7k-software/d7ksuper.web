@@ -705,8 +705,6 @@ export default {
             JSONMODEL: JSON.stringify(jsonList),
             LNG: language || "tr",
           };
-          console.log("jsonmodel", jsonmodel);
-          return;
           var jsonconvert = JSON.stringify(jsonmodel);
           var request = {
             FunctionName: "d7kRun",
