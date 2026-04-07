@@ -30,7 +30,7 @@
                   autocomplete="nope"
                   @focus="aktifInputDegistir('barcode')"
                   @click.native="aktifInputDegistir('barcode')"
-                  @keyup.enter.native="keypadEnter"
+                  @keyup.enter.native="barkodEnter"
                 />
 
                 <div class="pos-status-pill" :class="barcodeStatusClass">
@@ -313,66 +313,6 @@
 
             <vs-divider class="my-4" />
 
-            <div class="vx-row w-full">
-              <div class="vx-col w-full mt-3">
-                <div class="vx-row">
-                  <div class="vx-col w-6/12 mb-2">
-                    <vs-button
-                      class="w-full responsive-btn pos-method-btn pos-method-cash"
-                      :class="{
-                        'pos-method-active': payment.method === 'cash',
-                      }"
-                      :type="payment.method === 'cash' ? 'filled' : 'line'"
-                      @click="selectPaymentMethod('cash')"
-                    >
-                      Nakit
-                    </vs-button>
-                  </div>
-
-                  <div class="vx-col w-6/12 mb-2">
-                    <vs-button
-                      class="w-full responsive-btn pos-method-btn pos-method-card"
-                      :class="{
-                        'pos-method-active': payment.method === 'card',
-                      }"
-                      :type="payment.method === 'card' ? 'filled' : 'line'"
-                      @click="selectPaymentMethod('card')"
-                    >
-                      Kart
-                    </vs-button>
-                  </div>
-
-                  <div class="vx-col w-6/12">
-                    <vs-button
-                      class="w-full responsive-btn pos-method-btn pos-method-transfer"
-                      :class="{
-                        'pos-method-active': payment.method === 'transfer',
-                      }"
-                      :type="payment.method === 'transfer' ? 'filled' : 'line'"
-                      @click="selectPaymentMethod('transfer')"
-                    >
-                      Havale
-                    </vs-button>
-                  </div>
-
-                  <div class="vx-col w-6/12">
-                    <vs-button
-                      class="w-full responsive-btn pos-method-btn pos-method-mixed"
-                      :class="{
-                        'pos-method-active': payment.method === 'mixed',
-                      }"
-                      :type="payment.method === 'mixed' ? 'filled' : 'line'"
-                      @click="selectPaymentMethod('mixed')"
-                    >
-                      Çoklu Ödeme
-                    </vs-button>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <vs-divider class="my-4" />
-
             <div class="w-full pos-payment-row">
               <div
                 class="pos-payment-input-wrap"
@@ -397,15 +337,55 @@
                   type="filled"
                   size="small"
                   class="kalan-btn pos-btn-warning"
-                  :disabled="
-                    !payment.method ||
-                    genelToplamTutar <= 0 ||
-                    kalanOdemeTutar <= 0
-                  "
+                  :disabled="genelToplamTutar <= 0 || kalanOdemeTutar <= 0"
                   @click="kalanTutariInputaYaz()"
                 >
                   Kalan
                 </vs-button>
+              </div>
+            </div>
+
+            <div class="mt-2">
+              <div class="vx-row">
+                <div class="vx-col w-full mb-2">
+                  <div class="pos-mixed-info">
+                    Tutar girip ödeme türüne basın. Kalan tutar 0 olunca sipariş
+                    tamamlanabilir.
+                  </div>
+                </div>
+
+                <div class="vx-col w-4/12">
+                  <vs-button
+                    class="w-full responsive-btn pos-btn-success"
+                    type="filled"
+                    :disabled="genelToplamTutar <= 0 || kalanOdemeTutar <= 0"
+                    @click="odemeEkle('cash')"
+                  >
+                    Nakit
+                  </vs-button>
+                </div>
+
+                <div class="vx-col w-4/12">
+                  <vs-button
+                    class="w-full responsive-btn pos-btn-primary"
+                    type="filled"
+                    :disabled="genelToplamTutar <= 0 || kalanOdemeTutar <= 0"
+                    @click="odemeEkle('card')"
+                  >
+                    Kart
+                  </vs-button>
+                </div>
+
+                <div class="vx-col w-4/12">
+                  <vs-button
+                    class="w-full responsive-btn pos-btn-info"
+                    type="filled"
+                    :disabled="genelToplamTutar <= 0 || kalanOdemeTutar <= 0"
+                    @click="odemeEkle('transfer')"
+                  >
+                    Havale
+                  </vs-button>
+                </div>
               </div>
             </div>
 
@@ -426,75 +406,6 @@
                 <strong>
                   {{ formatMoney(kalanOdemeTutar) }} {{ paraBirmi }}
                 </strong>
-              </div>
-            </div>
-
-            <div
-              v-if="payment.method && payment.method !== 'mixed'"
-              class="mt-2 w-full"
-            >
-              <vs-button
-                v-if="payment.method === 'card'"
-                type="filled"
-                class="w-full responsive-btn pos-btn-primary"
-                :disabled="genelToplamTutar <= 0 || singlePaymentConfirmed"
-                @click="tekKartOdemeYap()"
-              >
-                Ödemeye Yönlendir
-              </vs-button>
-
-              <vs-button
-                v-else
-                type="filled"
-                class="w-full responsive-btn pos-btn-success"
-                :disabled="genelToplamTutar <= 0 || singlePaymentConfirmed"
-                @click="tekOdemeEkle(payment.method)"
-              >
-                Ödemeyi Ekle
-              </vs-button>
-            </div>
-
-            <div v-if="payment.method === 'mixed'" class="mt-2">
-              <div class="vx-row">
-                <div class="vx-col w-full mb-2">
-                  <div class="pos-mixed-info">
-                    Parçalı ödeme ekleyin. Kalan tutar 0 olunca sipariş
-                    tamamlanabilir.
-                  </div>
-                </div>
-
-                <div class="vx-col w-4/12">
-                  <vs-button
-                    class="w-full responsive-btn pos-btn-success"
-                    type="filled"
-                    :disabled="kalanOdemeTutar <= 0"
-                    @click="cokluOdemeEkle('cash')"
-                  >
-                    Nakit
-                  </vs-button>
-                </div>
-
-                <div class="vx-col w-4/12">
-                  <vs-button
-                    class="w-full responsive-btn pos-btn-primary"
-                    type="filled"
-                    :disabled="kalanOdemeTutar <= 0"
-                    @click="cokluOdemeEkle('card')"
-                  >
-                    Kart
-                  </vs-button>
-                </div>
-
-                <div class="vx-col w-4/12">
-                  <vs-button
-                    class="w-full responsive-btn pos-btn-info"
-                    type="filled"
-                    :disabled="kalanOdemeTutar <= 0"
-                    @click="cokluOdemeEkle('transfer')"
-                  >
-                    Havale
-                  </vs-button>
-                </div>
               </div>
             </div>
           </div>
@@ -534,82 +445,6 @@
                     class="pos-btn-danger-line"
                     @click="odemeGecmisiSatirSil(index)"
                   />
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <vs-divider class="my-4" />
-
-          <!-- keypad -->
-          <div class="pos-section-block">
-            <div class="pos-section-title">Hızlı Tuş Takımı</div>
-
-            <div class="vx-row w-full">
-              <div class="vx-col w-full mt-3">
-                <div class="keypad-wrap">
-                  <div>
-                    <div class="keypad-grid">
-                      <div v-for="n in 9" :key="n">
-                        <vs-button
-                          class="w-full keypad-btn pos-btn-keypad"
-                          type="filled"
-                          @click="keypadButtonPress(String(n))"
-                        >
-                          {{ n }}
-                        </vs-button>
-                      </div>
-
-                      <div>
-                        <vs-button
-                          class="w-full keypad-btn pos-btn-keypad"
-                          type="filled"
-                          @click="keypadButtonPress(',')"
-                          :disabled="activeInput === 'barcode'"
-                        >
-                          ,
-                        </vs-button>
-                      </div>
-
-                      <div>
-                        <vs-button
-                          class="w-full keypad-btn pos-btn-keypad"
-                          type="filled"
-                          @click="keypadButtonPress('0')"
-                        >
-                          0
-                        </vs-button>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="keypad-actions">
-                    <div class="pos-keypad-side">
-                      <vs-button
-                        class="w-full side-key-btn pos-btn-danger"
-                        type="filled"
-                        @click="keypadTemizle()"
-                      >
-                        Sil
-                      </vs-button>
-
-                      <vs-button
-                        class="w-full side-key-btn pos-btn-dark"
-                        type="filled"
-                        @click="keypadSil()"
-                      >
-                        C
-                      </vs-button>
-
-                      <vs-button
-                        class="w-full enter-btn pos-btn-success"
-                        type="filled"
-                        @click="keypadEnter()"
-                      >
-                        Enter
-                      </vs-button>
-                    </div>
-                  </div>
                 </div>
               </div>
             </div>
@@ -786,86 +621,84 @@
 
           <div class="pos-product-list">
             <div
-              class="pos-product-item"
+              class="pos-product-row card-click"
               v-for="p in filteredStokList"
               :key="p.KOD"
+              @click="sepeteUrunEkle(p)"
             >
-              <vx-card
-                class="mb-0 card-click pos-product-card"
-                @click.native="sepeteUrunEkle(p)"
-              >
-                <div class="pos-product-card-top">
-                  <div
-                    class="pos-product-stock-pill"
-                    :class="
-                      Number(p.STOKMIKTAR || 0) > 0
-                        ? 'is-in-stock'
-                        : 'is-out-stock'
-                    "
-                  >
-                    {{ Number(p.STOKMIKTAR || 0) > 0 ? "Stokta" : "Tükendi" }}
-                  </div>
+              <div
+                class="pos-product-line"
+                :class="p.KALANSTOK > 0 ? 'is-in-stock' : 'is-out-stock'"
+              ></div>
 
-                  <div class="pos-product-code">
-                    {{ p.KOD }}
-                  </div>
+              <div class="pos-product-thumb-wrap">
+                <img
+                  :src="p.IMAGEURL"
+                  :alt="p.AD"
+                  @error="
+                    (e) =>
+                      (e.target.src =
+                        'https://link.d7ksuper.com/linkal/noimage.png')
+                  "
+                  class="pos-product-thumb"
+                />
+              </div>
+
+              <div class="pos-product-main">
+                <div class="pos-product-code-row">
+                  <span class="pos-product-code">{{ p.KOD }}</span>
+                  <span
+                    class="pos-product-stock-dot"
+                    :class="p.KALANSTOK > 0 ? 'is-in-stock' : 'is-out-stock'"
+                  ></span>
                 </div>
-
-                <div class="pos-product-image-wrap">
-                  <img
-                    :src="p.IMAGEURL"
-                    :alt="p.AD"
-                    @error="
-                      (e) =>
-                        (e.target.src =
-                          'https://link.d7ksuper.com/linkal/noimage.png')
-                    "
-                    class="pos-product-image"
-                  />
+                <div class="pos-product-name pos-product-name-row">
+                  {{ p.AD }}
                 </div>
+              </div>
 
-                <div class="pos-product-content">
-                  <div class="pos-product-name">
-                    {{ p.AD }}
-                  </div>
-
-                  <div class="pos-product-meta-grid">
-                    <div class="pos-product-meta-box">
-                      <div class="pos-mini-label">Birim Fiyat</div>
-                      <div class="pos-price-text">
-                        {{ formatMoney(p.SATISFIYAT) }}
-                        {{ p.SATISPARABIRIMI || paraBirmi }}
-                      </div>
-                    </div>
-
-                    <div class="pos-product-meta-box">
-                      <div class="pos-mini-label">Stok</div>
-                      <div class="pos-stock-text">
-                        {{ p.STOKMIKTAR > 0 ? p.STOKMIKTAR : "0" }}
-                        {{ p.BIRIM }}
-                      </div>
-                    </div>
-                  </div>
+              <div class="pos-product-info-col pos-product-price-col">
+                <div class="pos-product-info-label">Birim Fiyat</div>
+                <div class="pos-product-info-value pos-price-text">
+                  {{ formatMoney(p.SATISFIYAT) }}
+                  {{ p.SATISPARABIRIMI || paraBirmi }}
                 </div>
+              </div>
 
-                <div class="pos-add-cart-bar">
-                  <div class="flex items-center">
-                    <vs-icon
-                      class="mr-2"
-                      icon-pack="feather"
-                      icon="icon-shopping-cart"
-                      style="color: white"
-                    />
-                    <span>Sepete Ekle</span>
-                  </div>
-
-                  <vs-icon
-                    icon-pack="feather"
-                    icon="icon-plus"
-                    style="color: white"
-                  />
+              <div class="pos-product-info-col pos-product-stock-col">
+                <div class="pos-product-info-label">Stok Miktarı</div>
+                <div
+                  class="pos-product-info-value"
+                  :class="
+                    p.KALANSTOK > 0 ? 'pos-stock-text' : 'pos-out-stock-text'
+                  "
+                >
+                  {{ p.KALANSTOK }} {{ p.BIRIM }}
                 </div>
-              </vx-card>
+              </div>
+
+              <div class="pos-product-info-col pos-product-status-col">
+                <div class="pos-product-info-label">Stok Durumu</div>
+                <div
+                  class="pos-product-status-badge"
+                  :class="p.KALANSTOK > 0 ? 'is-in-stock' : 'is-out-stock'"
+                >
+                  {{ p.KALANSTOK > 0 ? "Stokta" : "Tükendi" }}
+                </div>
+              </div>
+
+              <div class="pos-product-action-col">
+                <vs-button
+                  type="filled"
+                  class="pos-btn-primary pos-product-add-btn"
+                  icon-pack="feather"
+                  icon="icon-shopping-cart"
+                  :disabled="p.KALANSTOK <= 0"
+                  @click.stop="sepeteUrunEkle(p)"
+                >
+                  Sepete Ekle
+                </vs-button>
+              </div>
             </div>
           </div>
         </vx-card>
@@ -1303,15 +1136,11 @@ import {
   DxPager,
   DxPaging,
   DxMasterDetail,
-  DxSummary,
-  DxTotalItem,
 } from "devextreme-vue/data-grid";
-import vSelect from "vue-select";
 
 export default {
   name: "MagazaSatis2",
   components: {
-    vSelect,
     DxDataGrid,
     DxColumn,
     DxEditing,
@@ -1326,8 +1155,6 @@ export default {
     DxPager,
     DxPaging,
     DxMasterDetail,
-    DxSummary,
-    DxTotalItem,
   },
 
   data() {
@@ -1349,11 +1176,7 @@ export default {
       depoList: [],
       kasaList: [],
       payment: {
-        method: "cash",
-        cashValue: "",
-        cardValue: "",
-        mixedValue: "",
-        transferValue: "",
+        amountText: "",
       },
 
       stokList: [],
@@ -1364,7 +1187,6 @@ export default {
       },
       selectedStokList: [],
       paymentHistory: [],
-      singlePaymentConfirmed: false,
 
       showCariPopup: false,
       showDiscountCouponPopup: false,
@@ -1436,16 +1258,8 @@ export default {
   },
 
   computed: {
-    currentPaymentKey() {
-      if (this.payment.method === "cash") return "cashValue";
-      if (this.payment.method === "card") return "cardValue";
-      if (this.payment.method === "mixed") return "mixedValue";
-      if (this.payment.method === "transfer") return "transferValue";
-      return "cashValue";
-    },
-
     currentPaymentValue() {
-      return this.payment[this.currentPaymentKey] || "";
+      return this.payment.amountText || "";
     },
 
     filteredStokList() {
@@ -1454,7 +1268,7 @@ export default {
       let list = Array.isArray(this.stokList) ? [...this.stokList] : [];
 
       if (this.productQuickFilter === "stock") {
-        list = list.filter((x) => Number(x.STOKMIKTAR || 0) > 0);
+        list = list.filter((x) => Number(this.getAvailableStock(x) || 0) > 0);
       } else if (this.productQuickFilter === "favorite") {
         list = list.filter(
           (x) =>
@@ -1473,15 +1287,21 @@ export default {
         );
       }
 
-      if (!text) return list;
+      if (text) {
+        list = list.filter((x) => {
+          const ad = (x.AD || "").toLowerCase();
+          const serino = (x.SERINO || "").toLowerCase();
+          const kod = (x.KOD || "").toLowerCase();
+          return (
+            ad.includes(text) || serino.includes(text) || kod.includes(text)
+          );
+        });
+      }
 
-      return list.filter((x) => {
-        const ad = (x.AD || "").toLowerCase();
-        const serino = (x.SERINO || "").toLowerCase();
-        const kod = (x.KOD || "").toLowerCase();
-
-        return ad.includes(text) || serino.includes(text) || kod.includes(text);
-      });
+      return list.map((x) => ({
+        ...x,
+        KALANSTOK: this.getAvailableStock(x),
+      }));
     },
 
     filteredCariList() {
@@ -1508,19 +1328,13 @@ export default {
 
     siparisiTamamlaAktifMi() {
       if (this.genelToplamTutar <= 0) return false;
-
-      if (this.payment.method === "mixed") {
-        return this.roundMoney(this.kalanOdemeTutar) === 0;
-      }
-
-      return this.singlePaymentConfirmed && this.paymentHistory.length > 0;
+      return (
+        this.roundMoney(this.kalanOdemeTutar) === 0 &&
+        this.paymentHistory.length > 0
+      );
     },
 
     paymentInputPlaceholder() {
-      if (this.payment.method === "cash") return "Nakit tutarı";
-      if (this.payment.method === "card") return "Kart tutarı";
-      if (this.payment.method === "mixed") return "Ödeme tutarı";
-      if (this.payment.method === "transfer") return "Havale/EFT tutarı";
       return "Tutar girin";
     },
 
@@ -1560,12 +1374,6 @@ export default {
     aktifInputDegistir(value) {
       this.activeInput = value;
     },
-
-    selectPaymentMethod(method) {
-      this.payment.method = method;
-      this.activeInput = "payment";
-    },
-
     openCariPopup() {
       this.showCariPopup = true;
       this.cariSearchText = "";
@@ -1629,18 +1437,41 @@ export default {
       return this.formatMoney(value).replace(".", ",");
     },
 
-    tumOdemeInputlariniTemizle() {
-      this.payment.cashValue = "";
-      this.payment.cardValue = "";
-      this.payment.mixedValue = "";
-      this.payment.transferValue = "";
+    getCartQtyByProductCode(productCode) {
+      return this.selectedStokList
+        .filter((x) => x.KOD === productCode)
+        .reduce((sum, item) => sum + Number(item.YENIMIKTAR || 0), 0);
+    },
+
+    getAvailableStock(stockItem) {
+      const originalStock = Number(
+        stockItem.ORIGINALSTOK != null
+          ? stockItem.ORIGINALSTOK
+          : stockItem.STOKMIKTAR || 0
+      );
+      const cartQty = this.getCartQtyByProductCode(stockItem.KOD);
+      return Math.max(this.roundMoney(originalStock - cartQty), 0);
+    },
+
+    getHedefOdemeTuru() {
+      if (
+        !Array.isArray(this.paymentHistory) ||
+        this.paymentHistory.length === 0
+      ) {
+        return "";
+      }
+
+      if (this.paymentHistory.length === 1) {
+        const firstMethod = (this.paymentHistory[0].method || "").toLowerCase();
+        return firstMethod.includes("nakit") ? "N" : "D";
+      }
+
+      return "D";
     },
 
     resetPaymentArea() {
-      this.payment.method = "";
-      this.tumOdemeInputlariniTemizle();
+      this.payment.amountText = "";
       this.paymentHistory = [];
-      this.singlePaymentConfirmed = false;
       this.activeInput = "barcode";
     },
 
@@ -1675,14 +1506,7 @@ export default {
     },
 
     kalanTutariInputaYaz() {
-      if (!this.payment.method) return;
-
-      const amount =
-        this.payment.method === "mixed"
-          ? this.kalanOdemeTutar
-          : this.genelToplamTutar;
-
-      this.payment[this.currentPaymentKey] = this.formatInputMoney(amount);
+      this.payment.amountText = this.formatInputMoney(this.kalanOdemeTutar);
       this.aktifInputDegistir("payment");
     },
 
@@ -1698,243 +1522,69 @@ export default {
           value.substring(firstCommaIndex + 1).replace(/,/g, "");
       }
 
-      this.payment[this.currentPaymentKey] = value;
+      this.payment.amountText = value;
     },
+    async barkodEnter() {
+      const barkod = (this.barcodeText || "").trim();
 
-    keypadButtonPress(val) {
-      if (this.activeInput === "barcode") {
-        this.barcodeText = (this.barcodeText || "") + val;
+      if (!barkod) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Lütfen barkod giriniz.",
+          color: "warning",
+          position: "top-center",
+        });
         return;
       }
 
-      if (this.activeInput === "payment") {
-        let currentVal = this.payment[this.currentPaymentKey] || "";
+      const kriterler = {
+        queryKey: "MagazaSatis2BarkodCikis",
+        metin1: barkod,
+        metin2: this.depoList[0] ? this.depoList[0].AMBARKODU || "" : "",
+      };
 
-        if (val === ",") {
-          if (!currentVal) {
-            this.payment[this.currentPaymentKey] = "0,";
-            return;
-          }
+      try {
+        const response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          kriterler
+        );
 
-          if (currentVal.includes(",")) return;
-        }
+        const satirlar = JSON.parse(response.data.data.dataJson || "[]");
 
-        this.payment[this.currentPaymentKey] = currentVal + val;
-      }
-    },
-
-    keypadTemizle() {
-      if (this.activeInput === "barcode") {
-        this.barcodeText = "";
-        this.barcodeStatusText = "Hazır";
-        return;
-      }
-
-      if (this.activeInput === "payment") {
-        this.payment[this.currentPaymentKey] = "";
-      }
-    },
-
-    keypadSil() {
-      if (this.activeInput === "barcode") {
-        this.barcodeText = (this.barcodeText || "").slice(0, -1);
-        return;
-      }
-
-      if (this.activeInput === "payment") {
-        this.payment[this.currentPaymentKey] = (
-          this.payment[this.currentPaymentKey] || ""
-        ).slice(0, -1);
-      }
-    },
-
-    async keypadEnter() {
-      if (this.activeInput === "barcode") {
-        const barkod = (this.barcodeText || "").trim();
-
-        if (!barkod) {
+        if (!Array.isArray(satirlar) || satirlar.length === 0) {
+          this.barcodeStatusText = "Bulunamadı";
           this.$vs.notify({
             title: "Uyarı",
-            text: "Lütfen barkod giriniz.",
+            text: "Barkoda ait ürün bulunamadı.",
             color: "warning",
             position: "top-center",
           });
           return;
         }
 
-        const kriterler = {
-          queryKey: "MagazaSatis2BarkodCikis",
-          metin1: barkod,
-          metin2: this.depoList[0] ? this.depoList[0].AMBARKODU || "" : "",
-        };
+        satirlar.forEach((stok) => {
+          this.sepeteUrunEkle(stok, true);
+        });
 
-        try {
-          const response = await this.$http.post(
-            "v1/Dynamic/GetQueryReplaceData",
-            kriterler
-          );
-
-          const satirlar = JSON.parse(response.data.data.dataJson || "[]");
-
-          if (!Array.isArray(satirlar) || satirlar.length === 0) {
-            this.barcodeStatusText = "Bulunamadı";
-            this.$vs.notify({
-              title: "Uyarı",
-              text: "Barkoda ait ürün bulunamadı.",
-              color: "warning",
-              position: "top-center",
-            });
-            return;
-          }
-
-          satirlar.forEach((stok) => {
-            this.sepeteUrunEkle(stok, true);
-          });
-
-          this.barcodeText = "";
-          this.barcodeStatusText = "Eklendi";
-        } catch (error) {
-          this.barcodeStatusText = "Bulunamadı";
-          this.$vs.notify({
-            title: "Hata",
-            text: "Ürün bilgisi alınamadı.",
-            color: "danger",
-            position: "top-center",
-          });
-        }
-
-        return;
-      }
-
-      if (this.activeInput === "payment") {
-        if (this.payment.method === "card") {
-          this.tekKartOdemeYap();
-          return;
-        }
-
-        if (
-          this.payment.method === "cash" ||
-          this.payment.method === "transfer"
-        ) {
-          this.tekOdemeEkle(this.payment.method);
-          return;
-        }
-
-        if (this.payment.method === "mixed") {
-          this.$vs.notify({
-            title: "Bilgi",
-            text: "Çoklu ödemede tutarı girdikten sonra alttaki yönteme basarak ekleyin.",
-            color: "primary",
-            position: "top-center",
-          });
-        }
+        this.barcodeText = "";
+        this.barcodeStatusText = "Eklendi";
+      } catch (error) {
+        this.barcodeStatusText = "Bulunamadı";
+        this.$vs.notify({
+          title: "Hata",
+          text: "Ürün bilgisi alınamadı.",
+          color: "danger",
+          position: "top-center",
+        });
       }
     },
-
-    tekOdemeEkle(method) {
-      if (!method || method === "mixed" || method === "card") return;
-
-      const amount = this.normalizeMoney(this.payment[this.currentPaymentKey]);
+    odemeEkle(method) {
+      const amount = this.normalizeMoney(this.payment.amountText);
 
       if (!amount || amount <= 0) {
         this.$vs.notify({
           title: "Hata",
           text: "Geçerli bir tutar giriniz.",
-          color: "danger",
-          position: "top-center",
-        });
-        return;
-      }
-
-      if (this.roundMoney(amount) !== this.roundMoney(this.genelToplamTutar)) {
-        this.$vs.notify({
-          title: "Uyarı",
-          text: "Tek ödemede tutar genel toplam kadar olmalıdır.",
-          color: "warning",
-          position: "top-center",
-        });
-        return;
-      }
-
-      const methodLabel = method === "cash" ? "Nakit" : "Havale/EFT";
-
-      this.paymentHistory = [
-        {
-          method: methodLabel,
-          amount: this.roundMoney(amount),
-        },
-      ];
-
-      this.singlePaymentConfirmed = true;
-
-      this.$vs.notify({
-        title: "Başarılı",
-        text: `${methodLabel} ödemesi eklendi.`,
-        color: "success",
-        position: "top-center",
-      });
-    },
-
-    async tekKartOdemeYap() {
-      if (this.payment.method !== "card") return;
-
-      const amount = this.normalizeMoney(this.payment.cardValue);
-
-      if (!amount || amount <= 0) {
-        this.$vs.notify({
-          title: "Hata",
-          text: "Geçerli bir kart tutarı giriniz.",
-          color: "danger",
-          position: "top-center",
-        });
-        return;
-      }
-
-      if (this.roundMoney(amount) !== this.roundMoney(this.genelToplamTutar)) {
-        this.$vs.notify({
-          title: "Uyarı",
-          text: "Tek kart ödemede tutar genel toplam kadar olmalıdır.",
-          color: "warning",
-          position: "top-center",
-        });
-        return;
-      }
-
-      try {
-        this.paymentHistory = [
-          {
-            method: "Kart",
-            amount: this.roundMoney(amount),
-          },
-        ];
-
-        this.singlePaymentConfirmed = true;
-
-        this.$vs.notify({
-          title: "Başarılı",
-          text: `Kart ödemesi alındı.`,
-          color: "success",
-          position: "top-center",
-        });
-      } catch (error) {
-        this.$vs.notify({
-          title: "POS Hatası",
-          text: error.message || "Kart ödemesi alınamadı.",
-          color: "danger",
-          position: "top-center",
-        });
-      }
-    },
-
-    async cokluOdemeEkle(method) {
-      if (this.payment.method !== "mixed") return;
-
-      const amount = this.normalizeMoney(this.payment.mixedValue);
-
-      if (!amount || amount <= 0) {
-        this.$vs.notify({
-          title: "Hata",
-          text: "Lütfen geçerli bir tutar girin!",
           color: "danger",
           position: "top-center",
         });
@@ -1963,7 +1613,7 @@ export default {
         amount: this.roundMoney(amount),
       });
 
-      this.payment.mixedValue = "";
+      this.payment.amountText = "";
 
       if (this.roundMoney(this.kalanOdemeTutar) === 0) {
         this.$vs.notify({
@@ -2006,7 +1656,7 @@ export default {
         return;
       }
 
-      if (!stockItem || Number(stockItem.STOKMIKTAR || 0) <= 0) {
+      if (!stockItem || Number(this.getAvailableStock(stockItem) || 0) <= 0) {
         this.$vs.notify({
           title: "Uyarı",
           text: "Ürün stokta yok.",
@@ -2022,7 +1672,9 @@ export default {
 
       if (existing) {
         const currentQty = Number(existing.YENIMIKTAR || 0);
-        const maxQty = Number(existing.STOKMIKTAR || 0);
+        const maxQty = Number(
+          existing.ORIGINALSTOK || existing.STOKMIKTAR || 0
+        );
 
         if (currentQty + 1 > maxQty) {
           this.$vs.notify({
@@ -2044,6 +1696,11 @@ export default {
       } else {
         const newItem = {
           ...stockItem,
+          ORIGINALSTOK: Number(
+            stockItem.ORIGINALSTOK != null
+              ? stockItem.ORIGINALSTOK
+              : stockItem.STOKMIKTAR || 0
+          ),
           YENIMIKTAR: 1,
           ID: this.selectedStokList.length + 1,
           TOPLAMTUTAR: 1 * Number(stockItem.SATISFIYAT || 0),
@@ -2067,7 +1724,7 @@ export default {
       if (!item) return;
 
       const mevcutMiktar = Number(item.YENIMIKTAR || 0);
-      const stokMiktar = Number(item.STOKMIKTAR || 0);
+      const stokMiktar = Number(item.ORIGINALSTOK || item.STOKMIKTAR || 0);
 
       if (mevcutMiktar >= stokMiktar) {
         this.$vs.notify({
@@ -2185,10 +1842,6 @@ export default {
 
     odemeGecmisiSatirSil(index) {
       this.paymentHistory.splice(index, 1);
-
-      if (this.payment.method !== "mixed") {
-        this.singlePaymentConfirmed = false;
-      }
 
       this.$vs.notify({
         title: "Bilgi",
@@ -2395,7 +2048,6 @@ export default {
         payment: JSON.parse(JSON.stringify(this.payment)),
         selectedStokList: JSON.parse(JSON.stringify(this.selectedStokList)),
         paymentHistory: JSON.parse(JSON.stringify(this.paymentHistory)),
-        singlePaymentConfirmed: this.singlePaymentConfirmed,
         appliedBenefits: JSON.parse(JSON.stringify(this.appliedBenefits)),
       };
 
@@ -2464,11 +2116,7 @@ export default {
       this.payment = JSON.parse(
         JSON.stringify(
           selectedOrder.payment || {
-            method: "cash",
-            cashValue: "",
-            cardValue: "",
-            mixedValue: "",
-            transferValue: "",
+            amountText: "",
           }
         )
       );
@@ -2480,8 +2128,6 @@ export default {
       this.paymentHistory = JSON.parse(
         JSON.stringify(selectedOrder.paymentHistory || [])
       );
-
-      this.singlePaymentConfirmed = !!selectedOrder.singlePaymentConfirmed;
 
       this.appliedBenefits = JSON.parse(
         JSON.stringify(selectedOrder.appliedBenefits || [])
@@ -2585,23 +2231,12 @@ export default {
         return;
       }
 
-      const odemeMethodu = this.payment.method || "";
-
-      let hedefOdemeTuru = "";
-      if (odemeMethodu === "cash") {
-        hedefOdemeTuru = "N";
-      } else if (
-        odemeMethodu === "card" ||
-        odemeMethodu === "transfer" ||
-        odemeMethodu === "mixed"
-      ) {
-        hedefOdemeTuru = "D";
-      }
+      const hedefOdemeTuru = this.getHedefOdemeTuru();
 
       if (!hedefOdemeTuru) {
         this.$vs.notify({
           title: "Uyarı",
-          text: "Lütfen geçerli bir ödeme türü seçiniz.",
+          text: "Lütfen en az bir ödeme satırı ekleyiniz.",
           color: "warning",
           position: "top-center",
         });
@@ -3180,54 +2815,6 @@ export default {
   white-space: nowrap;
 }
 
-.keypad-wrap {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 72px;
-  gap: 6px;
-  width: 100%;
-  align-items: stretch;
-}
-
-.keypad-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-}
-
-.keypad-actions {
-  min-width: 0;
-  height: 100%;
-}
-
-.pos-keypad-side {
-  display: grid;
-  grid-template-rows: 1fr 1fr 2fr;
-  gap: 6px;
-  height: 100%;
-}
-.keypad-btn {
-  height: 52px;
-  border-radius: 12px !important;
-  font-size: 18px;
-  font-weight: 700;
-  padding: 0 !important;
-}
-.side-key-btn {
-  height: 52px;
-  border-radius: 12px !important;
-  font-size: 14px;
-  font-weight: 700;
-  padding: 0 !important;
-}
-
-.enter-btn {
-  height: 110px;
-  border-radius: 12px !important;
-  font-size: 16px;
-  font-weight: 700;
-  padding: 0 !important;
-}
-
 /* SAĞ SÜTUN TASARIMI */
 .pos-product-header {
   display: flex;
@@ -3260,156 +2847,187 @@ export default {
 }
 
 .pos-product-list {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
+  flex-direction: column;
   gap: 10px;
   height: calc(90vh - 120px);
   overflow-y: auto;
   overflow-x: hidden;
   padding-right: 4px;
-  align-content: start;
 }
 
-.pos-product-item {
-  width: 100%;
-  min-width: 0;
-}
-
-.pos-product-card {
-  overflow: hidden;
-  border-radius: 14px;
+.pos-product-row {
+  display: grid;
+  grid-template-columns: 6px 64px minmax(220px, 1.7fr) minmax(120px, 0.9fr) minmax(
+      120px,
+      0.8fr
+    ) minmax(110px, 0.8fr) minmax(150px, 0.9fr);
+  grid-template-areas: "line thumb main price stock status action";
+  align-items: center;
+  gap: 12px;
   border: 1px solid #e5e7eb;
   background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border-radius: 14px;
+  padding: 10px 12px;
   box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
-  display: flex;
-  flex-direction: column;
+  min-width: 860px;
+}
+
+.pos-product-line {
+  grid-area: line;
+  width: 6px;
   height: 100%;
-}
-
-.pos-product-card-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  margin-bottom: 8px;
-}
-
-.pos-product-stock-pill {
-  min-width: 54px;
-  height: 22px;
-  padding: 0 8px;
+  min-height: 64px;
   border-radius: 999px;
-  font-size: 10px;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
-.pos-product-stock-pill.is-in-stock {
-  background: #dcfce7;
-  color: #166534;
-  border: 1px solid #bbf7d0;
+.pos-product-line.is-in-stock {
+  background: linear-gradient(180deg, #22c55e, #16a34a);
 }
 
-.pos-product-stock-pill.is-out-stock {
-  background: #fee2e2;
-  color: #991b1b;
-  border: 1px solid #fecaca;
+.pos-product-line.is-out-stock {
+  background: linear-gradient(180deg, #ef4444, #dc2626);
 }
 
-.pos-product-image-wrap {
-  width: 100%;
-  height: 110px;
-  border-radius: 12px;
+.pos-product-thumb-wrap {
+  grid-area: thumb;
+  width: 64px;
+  height: 64px;
+  border-radius: 14px;
   background: #fff;
   border: 1px solid #eef2f7;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 10px;
-  margin-bottom: 10px;
+  padding: 8px;
 }
 
-.pos-product-image {
+.pos-product-thumb {
   width: 100%;
   height: 100%;
   object-fit: contain;
 }
 
-.pos-product-content {
+.pos-product-main {
+  grid-area: main;
+  min-width: 0;
+}
+
+.pos-product-code-row {
   display: flex;
-  flex-direction: column;
-  flex: 1;
-  gap: 10px;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+  min-width: 0;
+}
+
+.pos-product-stock-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  display: inline-block;
+}
+
+.pos-product-stock-dot.is-in-stock {
+  background: #16a34a;
+  box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.12);
+}
+
+.pos-product-stock-dot.is-out-stock {
+  background: #dc2626;
+  box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.12);
+}
+
+.pos-product-name-row {
+  min-height: auto;
+  -webkit-line-clamp: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .pos-product-code {
-  color: #64748b;
-  font-size: 11px;
-  font-weight: 700;
-  word-break: break-word;
-  text-align: right;
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.pos-product-name {
-  color: #0f172a;
-  font-weight: 700;
-  font-size: 13px;
-  line-height: 1.3;
-  min-height: 34px;
-  word-break: break-word;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+.pos-product-price-col {
+  grid-area: price;
+}
+
+.pos-product-stock-col {
+  grid-area: stock;
+}
+
+.pos-product-status-col {
+  grid-area: status;
+}
+
+.pos-product-action-col {
+  grid-area: action;
+}
+
+.pos-product-info-col {
+  min-width: 0;
+}
+
+.pos-product-main,
+.pos-product-price-col,
+.pos-product-stock-col,
+.pos-product-status-col,
+.pos-product-action-col {
   overflow: hidden;
 }
 
-.pos-product-meta-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
-.pos-product-meta-box {
-  border: 1px solid #e2e8f0;
-  background: #ffffff;
-  border-radius: 10px;
-  padding: 8px;
-}
-
-.pos-mini-label {
+.pos-product-info-label {
   color: #64748b;
   font-size: 11px;
   margin-bottom: 4px;
+  font-weight: 600;
 }
 
-.pos-price-text {
-  color: #ea580c;
+.pos-product-info-value {
+  color: #0f172a;
+  font-size: 13px;
   font-weight: 700;
-  font-size: 12px;
-  line-height: 1.25;
   word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
-.pos-stock-text {
-  color: #16a34a;
-  font-weight: 700;
-  font-size: 12px;
-  line-height: 1.25;
-  word-break: break-word;
-}
-
-.pos-add-cart-bar {
-  background: linear-gradient(135deg, #2563eb, #1d4ed8);
-  padding: 8px 10px;
-  margin-top: 10px;
+.pos-product-status-badge {
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  display: flex;
-  color: white;
-  border-radius: 10px;
+  justify-content: center;
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: 999px;
   font-size: 12px;
+  font-weight: 700;
+}
+
+.pos-product-status-badge.is-in-stock {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+}
+
+.pos-product-status-badge.is-out-stock {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+.pos-product-add-btn {
+  width: 100%;
+  min-height: 40px;
+}
+
+.pos-out-stock-text {
+  color: #dc2626;
   font-weight: 700;
 }
 
@@ -3627,20 +3245,6 @@ export default {
   border-color: #166534 !important;
 }
 
-.pos-btn-keypad >>> button,
-.pos-btn-keypad {
-  background: #e2e8f0 !important;
-  border-color: #cbd5e1 !important;
-  color: #0f172a !important;
-  font-weight: 700;
-}
-
-.pos-btn-keypad:hover >>> button,
-.pos-btn-keypad:hover {
-  background: #cbd5e1 !important;
-  border-color: #94a3b8 !important;
-}
-
 .pos-btn-discount-mode {
   color: #ea580c !important;
   border-color: #fb923c !important;
@@ -3662,58 +3266,6 @@ export default {
 .pos-btn-discount-type-active >>> button {
   background: #16a34a !important;
   border-color: #16a34a !important;
-  color: #fff !important;
-}
-
-.pos-method-btn {
-  transition: all 0.2s ease;
-}
-
-.pos-method-cash {
-  color: #166534 !important;
-  border-color: #16a34a !important;
-}
-
-.pos-method-card {
-  color: #1d4ed8 !important;
-  border-color: #2563eb !important;
-}
-
-.pos-method-transfer {
-  color: #0f766e !important;
-  border-color: #0f766e !important;
-}
-
-.pos-method-mixed {
-  color: #475569 !important;
-  border-color: #64748b !important;
-}
-
-.pos-method-active.pos-method-cash,
-.pos-method-active.pos-method-cash >>> button {
-  background: #16a34a !important;
-  border-color: #16a34a !important;
-  color: #fff !important;
-}
-
-.pos-method-active.pos-method-card,
-.pos-method-active.pos-method-card >>> button {
-  background: #2563eb !important;
-  border-color: #2563eb !important;
-  color: #fff !important;
-}
-
-.pos-method-active.pos-method-transfer,
-.pos-method-active.pos-method-transfer >>> button {
-  background: #0f766e !important;
-  border-color: #0f766e !important;
-  color: #fff !important;
-}
-
-.pos-method-active.pos-method-mixed,
-.pos-method-active.pos-method-mixed >>> button {
-  background: #475569 !important;
-  border-color: #475569 !important;
   color: #fff !important;
 }
 
@@ -3760,36 +3312,6 @@ export default {
   font-size: 0.7rem;
 }
 
-.screen-sm .keypad-wrap {
-  grid-template-columns: minmax(0, 1fr) 58px;
-  gap: 4px;
-}
-
-.screen-sm .keypad-grid {
-  gap: 4px;
-}
-
-.screen-sm .keypad-btn {
-  height: 34px;
-  font-size: 0.7rem;
-  font-weight: 600;
-  padding: 0 !important;
-}
-
-.screen-sm .side-key-btn {
-  height: 34px;
-  font-size: 0.7rem;
-  font-weight: 600;
-  padding: 0 !important;
-}
-
-.screen-sm .enter-btn {
-  height: 72px;
-  font-size: 0.7rem;
-  font-weight: 700;
-  padding: 0 !important;
-}
-
 .screen-sm .pos-input-icon {
   width: 32px;
   min-width: 32px;
@@ -3822,8 +3344,72 @@ export default {
 }
 
 .screen-sm .pos-product-list {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
+  overflow-x: auto;
+  overflow-y: auto;
+}
+
+.screen-sm .pos-product-row {
+  grid-template-columns: 5px 48px minmax(220px, 1.7fr) minmax(110px, 0.9fr) minmax(
+      110px,
+      0.8fr
+    ) minmax(100px, 0.8fr) minmax(130px, 0.9fr);
+  grid-template-areas: "line thumb main price stock status action";
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  min-width: 760px;
+}
+
+.screen-sm .pos-product-main {
+  grid-area: main;
+}
+
+.screen-sm .pos-product-price-col {
+  grid-area: price;
+}
+
+.screen-sm .pos-product-stock-col {
+  grid-area: stock;
+}
+
+.screen-sm .pos-product-status-col {
+  grid-area: status;
+}
+
+.screen-sm .pos-product-action-col {
+  grid-area: action;
+}
+
+.screen-sm .pos-product-thumb-wrap {
+  width: 48px;
+  height: 48px;
+  padding: 6px;
+}
+
+.screen-sm .pos-product-info-label,
+.screen-sm .pos-product-info-value,
+.screen-sm .pos-product-code,
+.screen-sm .pos-product-name-row,
+.screen-sm .pos-product-status-badge {
+  font-size: 0.68rem;
+}
+
+.screen-sm .pos-product-price-col,
+.screen-sm .pos-product-stock-col,
+.screen-sm .pos-product-status-col {
+  min-width: 0;
+}
+
+.screen-sm .pos-product-info-value,
+.screen-sm .pos-product-info-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.screen-sm .pos-product-add-btn {
+  width: 100%;
 }
 
 .screen-sm .pos-product-image-wrap {
@@ -3868,12 +3454,32 @@ export default {
 }
 
 .screen-md .pos-product-list {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
+}
+
+.screen-md .pos-product-row {
+  grid-template-columns: 6px 56px minmax(0, 1fr) minmax(110px, 120px) minmax(
+      110px,
+      120px
+    );
+  grid-template-areas:
+    "line thumb main price stock"
+    "line thumb main status action";
+  align-items: start;
+  gap: 10px;
+}
+
+.screen-md .pos-product-main {
+  padding-right: 4px;
 }
 
 .screen-md .pos-product-image-wrap {
   height: 110px;
+}
+
+.screen-sm .pos-product-add-btn,
+.screen-md .pos-product-add-btn {
+  min-height: 36px;
 }
 
 .screen-xl {
@@ -3908,10 +3514,21 @@ export default {
 }
 
 .screen-xl .pos-product-list {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  gap: 12px;
   height: calc(100vh - 120px);
   padding-right: 4px;
+}
+
+.screen-xl .pos-product-row {
+  grid-template-columns: 6px 72px minmax(0, 1.8fr) minmax(140px, 0.9fr) minmax(
+      140px,
+      0.8fr
+    ) minmax(120px, 0.8fr) minmax(170px, 0.9fr);
+}
+
+.screen-xl .pos-product-thumb-wrap {
+  width: 72px;
+  height: 72px;
 }
 
 .screen-xl .pos-product-image-wrap {
