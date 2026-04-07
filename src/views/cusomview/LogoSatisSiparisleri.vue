@@ -1,246 +1,261 @@
 <template>
   <div>
     <div class="vx-row">
-      <!-- 1 -->
-      <div class="vx-col w-full lg:w-2/12">
-        <div class="vx-row mb-3">
-          <div class="vx-col mt-1 w-full lg:w-3/12">
-            <span>Evrak No</span>
-          </div>
-          <vs-input
-            class="vx-col w-full lg:w-9/12"
-            size="medium"
-            disabled
-            v-model="secilenEvrakNo"
-            style="color: red !important"
-          />
-        </div>
+      <!-- SOL ALAN -->
+      <div class="vx-col w-full lg:w-9/12">
+        <div class="vx-row">
+          <!-- 1 -->
+          <div class="vx-col w-full lg:w-3/12">
+            <div class="vx-row mb-3">
+              <div class="vx-col mt-1 w-full lg:w-3/12">
+                <span>Evrak No</span>
+              </div>
+              <vs-input
+                class="vx-col w-full lg:w-9/12"
+                size="medium"
+                disabled
+                v-model="secilenEvrakNo"
+                style="color: red !important"
+              />
+            </div>
 
-        <div class="vx-row mb-3">
-          <div class="vx-col mt-1 w-full lg:w-3/12">
-            <span>Tarih</span>
-          </div>
-          <div class="vx-col w-full lg:w-9/12">
-            <vs-input
-              class="w-full"
-              type="date"
-              size="medium"
-              v-model="secilenTarih"
-            />
-          </div>
-        </div>
+            <div class="vx-row mb-3">
+              <div class="vx-col mt-1 w-full lg:w-3/12">
+                <span>Tarih</span>
+              </div>
+              <div class="vx-col w-full lg:w-9/12">
+                <vs-input
+                  class="w-full"
+                  type="date"
+                  size="medium"
+                  v-model="secilenTarih"
+                />
+              </div>
+            </div>
 
-        <div class="vx-row mb-3">
-          <div class="vx-col mt-1 w-full lg:w-3/12">
-            <span>Saat</span>
-          </div>
-          <div class="vx-col w-full lg:w-9/12">
-            <vs-input
-              class="w-full"
-              size="medium"
-              disabled
-              v-model="secilenSaat"
-              style="color: red !important"
-            />
-          </div>
-        </div>
+            <div class="vx-row mb-3">
+              <div class="vx-col mt-1 w-full lg:w-3/12">
+                <span>Saat</span>
+              </div>
+              <div class="vx-col w-full lg:w-9/12">
+                <vs-input
+                  class="w-full"
+                  size="medium"
+                  disabled
+                  v-model="secilenSaat"
+                  style="color: red !important"
+                />
+              </div>
+            </div>
 
-        <div class="vx-row mb-3">
-          <div class="vx-col mt-1 w-full lg:w-3/12">
-            <span>Belge No</span>
+            <div class="vx-row mb-3">
+              <div class="vx-col mt-1 w-full lg:w-3/12">
+                <span>Belge No</span>
+              </div>
+              <div class="vx-col w-full lg:w-9/12">
+                <vs-input
+                  class="w-full"
+                  size="medium"
+                  v-model="secilenBelgeNo"
+                />
+              </div>
+            </div>
           </div>
-          <div class="vx-col w-full lg:w-9/12">
-            <vs-input class="w-full" size="medium" v-model="secilenBelgeNo" />
+
+          <!-- 2 -->
+          <div class="vx-col w-full lg:w-3/12">
+            <div class="vx-row mb-3">
+              <div class="vx-col mt-1 w-full lg:w-3/12">
+                <span class="field-label text-danger">Cari Kod</span>
+              </div>
+              <div class="vx-col w-full lg:w-9/12">
+                <v-select
+                  label="AD"
+                  :filterable="false"
+                  :options="musteriler"
+                  v-model="secilenMusteri"
+                  :getOptionLabel="(musteri) => musteri.AD"
+                  @search="musterionSearch"
+                  @input="cariSecimCikis"
+                >
+                  <template slot="no-options">Tedarikçi ara..</template>
+
+                  <template slot="option" slot-scope="option">
+                    <div class="d-center">
+                      {{ option.AD }} - {{ option.KOD }}
+                    </div>
+                  </template>
+
+                  <template slot="selected-option" slot-scope="option">
+                    <div class="selected d-center">{{ option.AD }}</div>
+                  </template>
+                </v-select>
+              </div>
+            </div>
+
+            <div class="vx-row mb-3">
+              <div class="vx-col mt-1 w-full lg:w-3/12">
+                <span class="field-label text-danger">Cari Ad</span>
+              </div>
+              <div class="vx-col w-full lg:w-9/12">
+                <vs-input
+                  class="w-full"
+                  size="medium"
+                  disabled
+                  v-model="secilenMusteri.AD"
+                  style="color: red !important"
+                />
+              </div>
+            </div>
+
+            <div class="vx-row mb-3">
+              <div class="vx-col mt-1 w-full lg:w-3/12">
+                <span class="field-label text-danger">Ödeme</span>
+              </div>
+              <div class="vx-col w-full lg:w-9/12">
+                <vs-select class="w-full" autocomplete v-model="secilenOdeme">
+                  <vs-select-item
+                    v-for="(item, index) in odemeler"
+                    :key="index"
+                    :value="item"
+                    :text="item.AD"
+                  />
+                </vs-select>
+              </div>
+            </div>
+
+            <div class="vx-row mb-3">
+              <div class="vx-col mt-1 w-full lg:w-3/12">
+                <span class="field-label text-danger">Ticari İş Grubu</span>
+              </div>
+              <div class="vx-col w-full lg:w-9/12">
+                <vs-select
+                  class="w-full"
+                  autocomplete
+                  v-model="secilenTicariGrup"
+                >
+                  <vs-select-item
+                    v-for="(item, index) in ticariGruplar"
+                    :key="index"
+                    :value="item"
+                    :text="item.AD"
+                  />
+                </vs-select>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3 -->
+          <div class="vx-col w-full lg:w-3/12">
+            <div class="vx-row mb-3">
+              <div class="vx-col mt-1 w-full lg:w-3/12">
+                <span class="field-label text-danger">Işyeri</span>
+              </div>
+              <div class="vx-col w-full lg:w-9/12">
+                <vs-select class="w-full" autocomplete v-model="secilenIsyeri">
+                  <vs-select-item
+                    v-for="(item, index) in isyerilist"
+                    :key="index"
+                    :value="item"
+                    :text="item.KOD + ' - ' + item.AD"
+                  />
+                </vs-select>
+              </div>
+            </div>
+
+            <div class="vx-row mb-3">
+              <div class="vx-col mt-1 w-full lg:w-3/12">
+                <span class="field-label text-danger">Bölüm</span>
+              </div>
+              <div class="vx-col w-full lg:w-9/12">
+                <vs-select class="w-full" autocomplete v-model="secilenBolum">
+                  <vs-select-item
+                    v-for="(item, index) in bolumlist"
+                    :key="index"
+                    :value="item"
+                    :text="item.KOD + ' - ' + item.AD"
+                  />
+                </vs-select>
+              </div>
+            </div>
+
+            <div class="vx-row mb-3">
+              <div class="vx-col mt-1 w-full lg:w-3/12">
+                <span class="field-label text-danger">Fabrika</span>
+              </div>
+              <div class="vx-col w-full lg:w-9/12">
+                <vs-select class="w-full" autocomplete v-model="secilenFabrika">
+                  <vs-select-item
+                    v-for="(item, index) in fabrikaList"
+                    :key="index"
+                    :value="item"
+                    :text="item.KOD + ' - ' + item.AD"
+                  />
+                </vs-select>
+              </div>
+            </div>
+
+            <div class="vx-row mb-3">
+              <div class="vx-col mt-1 w-full lg:w-3/12">
+                <span class="field-label text-danger">Ambar</span>
+              </div>
+              <div class="vx-col w-full lg:w-9/12">
+                <vs-select class="w-full" autocomplete v-model="secilenDepo">
+                  <vs-select-item
+                    v-for="(item, index) in depolar"
+                    :key="index"
+                    :value="item"
+                    :text="item.KOD + ' - ' + item.AD"
+                  />
+                </vs-select>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 -->
+          <div class="vx-col w-full lg:w-3/12">
+            <div class="vx-row mb-3">
+              <div class="vx-col mt-1 w-full lg:w-3/12">
+                <span class="field-label text-danger">Satış Elemanı</span>
+              </div>
+              <div class="vx-col w-full lg:w-9/12">
+                <vs-select
+                  class="w-full"
+                  autocomplete
+                  v-model="secilenSatisElemani"
+                >
+                  <vs-select-item
+                    v-for="(item, index) in satisElemanlari"
+                    :key="index"
+                    :value="item"
+                    :text="item.AD"
+                  />
+                </vs-select>
+              </div>
+            </div>
+
+            <div class="vx-row mb-3">
+              <div class="vx-col mt-1 w-full lg:w-3/12">
+                <span>Özel Kod</span>
+              </div>
+              <div class="vx-col w-full lg:w-9/12">
+                <vs-select class="w-full" autocomplete v-model="secilenOzelKod">
+                  <vs-select-item
+                    v-for="(item, index) in ozelKodlar"
+                    :key="index"
+                    :value="item"
+                    :text="item.AD"
+                  />
+                </vs-select>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- 2 -->
-      <div class="vx-col w-full lg:w-2/12">
-        <div class="vx-row mb-3">
-          <div class="vx-col mt-1 w-full lg:w-3/12">
-            <span class="field-label text-danger">Cari Kod</span>
-          </div>
-          <div class="vx-col w-full lg:w-9/12">
-            <v-select
-              label="AD"
-              :filterable="false"
-              :options="musteriler"
-              v-model="secilenMusteri"
-              :getOptionLabel="(musteri) => musteri.AD"
-              @search="musterionSearch"
-              @input="cariSecimCikis"
-            >
-              <template slot="no-options">Tedarikçi ara..</template>
-
-              <template slot="option" slot-scope="option">
-                <div class="d-center">{{ option.AD }} - {{ option.KOD }}</div>
-              </template>
-
-              <template slot="selected-option" slot-scope="option">
-                <div class="selected d-center">{{ option.AD }}</div>
-              </template>
-            </v-select>
-          </div>
-        </div>
-
-        <div class="vx-row mb-3">
-          <div class="vx-col mt-1 w-full lg:w-3/12">
-            <span class="field-label text-danger">Cari Ad</span>
-          </div>
-          <div class="vx-col w-full lg:w-9/12">
-            <vs-input
-              class="w-full"
-              size="medium"
-              disabled
-              v-model="secilenMusteri.AD"
-              style="color: red !important"
-            />
-          </div>
-        </div>
-
-        <div class="vx-row mb-3">
-          <div class="vx-col mt-1 w-full lg:w-3/12">
-            <span class="field-label text-danger">Ödeme</span>
-          </div>
-          <div class="vx-col w-full lg:w-9/12">
-            <vs-select class="w-full" autocomplete v-model="secilenOdeme">
-              <vs-select-item
-                v-for="(item, index) in odemeler"
-                :key="index"
-                :value="item"
-                :text="item.AD"
-              />
-            </vs-select>
-          </div>
-        </div>
-
-        <div class="vx-row mb-3">
-          <div class="vx-col mt-1 w-full lg:w-3/12">
-            <span class="field-label text-danger">Ticari İş Grubu</span>
-          </div>
-          <div class="vx-col w-full lg:w-9/12">
-            <vs-select class="w-full" autocomplete v-model="secilenTicariGrup">
-              <vs-select-item
-                v-for="(item, index) in ticariGruplar"
-                :key="index"
-                :value="item"
-                :text="item.AD"
-              />
-            </vs-select>
-          </div>
-        </div>
-      </div>
-
-      <!-- 3 -->
-      <div class="vx-col w-full lg:w-2/12">
-        <div class="vx-row mb-3">
-          <div class="vx-col mt-1 w-full lg:w-3/12">
-            <span class="field-label text-danger">Işyeri</span>
-          </div>
-          <div class="vx-col w-full lg:w-9/12">
-            <vs-select class="w-full" autocomplete v-model="secilenIsyeri">
-              <vs-select-item
-                v-for="(item, index) in isyerilist"
-                :key="index"
-                :value="item"
-                :text="item.KOD + ' - ' + item.AD"
-              />
-            </vs-select>
-          </div>
-        </div>
-
-        <div class="vx-row mb-3">
-          <div class="vx-col mt-1 w-full lg:w-3/12">
-            <span class="field-label text-danger">Bölüm</span>
-          </div>
-          <div class="vx-col w-full lg:w-9/12">
-            <vs-select class="w-full" autocomplete v-model="secilenBolum">
-              <vs-select-item
-                v-for="(item, index) in bolumlist"
-                :key="index"
-                :value="item"
-                :text="item.KOD + ' - ' + item.AD"
-              />
-            </vs-select>
-          </div>
-        </div>
-
-        <div class="vx-row mb-3">
-          <div class="vx-col mt-1 w-full lg:w-3/12">
-            <span class="field-label text-danger">Fabrika</span>
-          </div>
-          <div class="vx-col w-full lg:w-9/12">
-            <vs-select class="w-full" autocomplete v-model="secilenFabrika">
-              <vs-select-item
-                v-for="(item, index) in fabrikaList"
-                :key="index"
-                :value="item"
-                :text="item.KOD + ' - ' + item.AD"
-              />
-            </vs-select>
-          </div>
-        </div>
-
-        <div class="vx-row mb-3">
-          <div class="vx-col mt-1 w-full lg:w-3/12">
-            <span class="field-label text-danger">Ambar</span>
-          </div>
-          <div class="vx-col w-full lg:w-9/12">
-            <vs-select class="w-full" autocomplete v-model="secilenDepo">
-              <vs-select-item
-                v-for="(item, index) in depolar"
-                :key="index"
-                :value="item"
-                :text="item.KOD + ' - ' + item.AD"
-              />
-            </vs-select>
-          </div>
-        </div>
-      </div>
-
-      <!-- 4 -->
-      <div class="vx-col w-full lg:w-2/12">
-        <div class="vx-row mb-3">
-          <div class="vx-col mt-1 w-full lg:w-3/12">
-            <span class="field-label text-danger">Satış Elemanı</span>
-          </div>
-          <div class="vx-col w-full lg:w-9/12">
-            <vs-select
-              class="w-full"
-              autocomplete
-              v-model="secilenSatisElemani"
-            >
-              <vs-select-item
-                v-for="(item, index) in satisElemanlari"
-                :key="index"
-                :value="item"
-                :text="item.AD"
-              />
-            </vs-select>
-          </div>
-        </div>
-
-        <div class="vx-row mb-3">
-          <div class="vx-col mt-1 w-full lg:w-3/12">
-            <span>Özel Kod</span>
-          </div>
-          <div class="vx-col w-full lg:w-9/12">
-            <vs-select class="w-full" autocomplete v-model="secilenOzelKod">
-              <vs-select-item
-                v-for="(item, index) in ozelKodlar"
-                :key="index"
-                :value="item"
-                :text="item.AD"
-              />
-            </vs-select>
-          </div>
-        </div>
-      </div>
-
-      <!-- 5 (Butonlar) -->
+      <!-- SAĞ ALAN / BUTONLAR -->
       <div
-        class="vx-col w-full lg:w-4/12 flex flex-col justify-start mt-4 lg:mt-0"
+        class="vx-col w-full lg:w-3/12 flex flex-col justify-start mt-4 lg:mt-0"
       >
         <div class="vx-row">
           <div class="vx-col w-6/12 mb-2">
@@ -281,7 +296,7 @@
 
           <div class="vx-col w-6/12 mb-2">
             <vs-button
-              color="primary"
+              color="success"
               class="w-full flex items-center justify-center"
               @click="satirEkle"
             >
@@ -317,7 +332,7 @@
 
           <div class="vx-col w-6/12 mb-2">
             <vs-button
-              color="dark"
+              color="danger"
               class="w-full flex items-center justify-center"
               @click="temizle"
             >
@@ -760,7 +775,12 @@
             <DxFilterBuilderPopup :position="filterBuilderPopupPosition" />
             <DxHeaderFilter :visible="true" />
             <DxColumnFixing :enabled="true" />
-
+            <DxColumn
+              :width="160"
+              data-field="EVRAKNO"
+              caption="Evrak No"
+              :allow-editing="false"
+            />
             <DxColumn
               :width="80"
               data-field="TARIH"

@@ -1,7 +1,7 @@
 <template>
   <div style="margin-top: 15px">
     <div class="vx-row mb-3">
-      <div class="vx-col w-full lg:w-8/12">
+      <div class="vx-col w-full lg:w-9/12">
         <div class="vx-row items-end">
           <div class="vx-col w-full lg:w-4/12">
             <div class="field-label">Talep No</div>
@@ -160,7 +160,7 @@
       </div>
 
       <div
-        class="vx-col w-full lg:w-4/12 flex flex-col justify-center mt-4 lg:mt-0"
+        class="vx-col w-full lg:w-3/12 flex flex-col justify-center mt-4 lg:mt-0"
       >
         <div class="vx-row">
           <div class="vx-col w-6/12 mb-2">
@@ -177,6 +177,41 @@
                   svgClasses="w-6 h-6"
                 />
                 <span>Talep Seç</span>
+              </div>
+            </vs-button>
+          </div>
+          <div class="vx-col w-6/12 mb-2">
+            <vs-button
+              color="success"
+              class="w-full flex items-center justify-center"
+              @click="Kaydet"
+            >
+              <div class="flex items-center justify-center w-full">
+                <feather-icon
+                  icon="SaveIcon"
+                  size="12"
+                  class="mr-2"
+                  svgClasses="w-6 h-6"
+                />
+                <span>Kaydet</span>
+              </div>
+            </vs-button>
+          </div>
+
+          <div class="vx-col w-6/12">
+            <vs-button
+              color="success"
+              class="w-full flex items-center justify-center"
+              @click="SatirEkle"
+            >
+              <div class="flex items-center justify-center w-full">
+                <feather-icon
+                  icon="PlusIcon"
+                  size="12"
+                  class="mr-2"
+                  svgClasses="w-6 h-6"
+                />
+                <span>Satır Ekle</span>
               </div>
             </vs-button>
           </div>
@@ -198,64 +233,26 @@
               </div>
             </vs-button>
           </div>
-
           <div class="vx-col w-6/12 mb-2">
             <vs-button
-              color="success"
+              color="danger"
               class="w-full flex items-center justify-center"
-              @click="YeniTalep"
+              @click="EkraniTemizle"
             >
               <div class="flex items-center justify-center w-full">
                 <feather-icon
-                  icon="PlusCircleIcon"
+                  icon="XCircleIcon"
                   size="12"
                   class="mr-2"
                   svgClasses="w-6 h-6"
                 />
-                <span>Yeni Talep</span>
-              </div>
-            </vs-button>
-          </div>
-
-          <div class="vx-col w-6/12 mb-2">
-            <vs-button
-              color="success"
-              class="w-full flex items-center justify-center"
-              @click="Kaydet"
-            >
-              <div class="flex items-center justify-center w-full">
-                <feather-icon
-                  icon="SaveIcon"
-                  size="12"
-                  class="mr-2"
-                  svgClasses="w-6 h-6"
-                />
-                <span>Kaydet</span>
-              </div>
-            </vs-button>
-          </div>
-
-          <div class="vx-col w-6/12">
-            <vs-button
-              color="primary"
-              class="w-full flex items-center justify-center"
-              @click="SatirEkle"
-            >
-              <div class="flex items-center justify-center w-full">
-                <feather-icon
-                  icon="PlusIcon"
-                  size="12"
-                  class="mr-2"
-                  svgClasses="w-6 h-6"
-                />
-                <span>Satır Ekle</span>
+                <span>Temizle</span>
               </div>
             </vs-button>
           </div>
         </div>
       </div>
     </div>
-
     <div class="vx-row">
       <div class="vx-col w-full">
         <DxDataGrid
@@ -614,7 +611,7 @@ export default {
     };
   },
   methods: {
-    async YeniTalep() {
+    async EkraniTemizle() {
       this.talepSource = new DataSource({
         store: new ArrayStore({
           data: null,
@@ -1165,7 +1162,7 @@ export default {
                 position: "top-center",
               });
 
-              await this.YeniTalep();
+              await this.EkraniTemizle();
             } else {
               this.$vs.notify({
                 title: "Hata",
