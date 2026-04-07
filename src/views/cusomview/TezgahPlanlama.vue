@@ -33,7 +33,11 @@
             </vs-button>
           </div>
           <div class="vx-col w-full lg:w-2/12">
-            <vs-button class="w-full mt-6" color="danger" @click="ListeKaydet()">
+            <vs-button
+              class="w-full mt-6"
+              color="danger"
+              @click="ListeKaydet()"
+            >
               {{ $t("tezgahPlanlama.buttons.save") }}
             </vs-button>
           </div>
@@ -237,7 +241,7 @@
         </div>
         <div class="vx-row mt-3" style="height: 65vh">
           <div class="vx-col w-full">
-      <b-table
+            <b-table
               ref="detayTable"
               :items="detayRows"
               :fields="localizedDetayFields"
@@ -251,14 +255,14 @@
               table-class="vr-cols"
             >
               <template #cell(ACTIONS)="{ item }">
-        <vs-button
-          type="filled"
-          color="primary"
-          size="small"
-          @click.stop="islemTiklandi(item)"
-        >
-          {{ $t("tezgahPlanlama.buttons.change") }}
-        </vs-button>
+                <vs-button
+                  type="filled"
+                  color="primary"
+                  size="small"
+                  @click.stop="islemTiklandi(item)"
+                >
+                  {{ $t("tezgahPlanlama.buttons.change") }}
+                </vs-button>
               </template>
             </b-table>
           </div>
@@ -300,7 +304,10 @@
         </div>
         <div class="vx-row mt-3">
           <div class="vx-col w-full">
-            <div style="height: 60vh; overflow: auto; min-height: 200px">
+            <div
+              class="excel-preview-scroll"
+              style="height: 60vh; overflow: auto; min-height: 200px"
+            >
               <table class="table table-sm vr-cols" style="width: 100%">
                 <thead>
                   <tr>
@@ -348,9 +355,7 @@
       <div v-if="selectedActionRow">
         <div class="vx-row mt-2">
           <div class="vx-col w-full lg:w-4/12">
-            <strong>{{
-              $t("tezgahPlanlama.popup.fields.evrakNo")
-            }}</strong>
+            <strong>{{ $t("tezgahPlanlama.popup.fields.evrakNo") }}</strong>
           </div>
           <div class="vx-col w-full lg:w-8/12">
             {{ selectedActionRow.EVRAKNO }}
@@ -358,9 +363,7 @@
         </div>
         <div class="vx-row mt-2">
           <div class="vx-col w-full lg:w-4/12">
-            <strong>{{
-              $t("tezgahPlanlama.popup.fields.mpsMik")
-            }}</strong>
+            <strong>{{ $t("tezgahPlanlama.popup.fields.mpsMik") }}</strong>
           </div>
           <div class="vx-col w-full lg:w-8/12">
             {{ selectedActionRow.MPSMIK }}
@@ -368,9 +371,7 @@
         </div>
         <div class="vx-row mt-2">
           <div class="vx-col w-full lg:w-4/12">
-            <strong>{{
-              $t("tezgahPlanlama.popup.fields.urtMik")
-            }}</strong>
+            <strong>{{ $t("tezgahPlanlama.popup.fields.urtMik") }}</strong>
           </div>
           <div class="vx-col w-full lg:w-8/12">
             {{ selectedActionRow.URTMIK }}
@@ -378,17 +379,13 @@
         </div>
         <div class="vx-row mt-2">
           <div class="vx-col w-full lg:w-4/12">
-            <strong>{{
-              $t("tezgahPlanlama.popup.fields.bak")
-            }}</strong>
+            <strong>{{ $t("tezgahPlanlama.popup.fields.bak") }}</strong>
           </div>
           <div class="vx-col w-full lg:w-8/12">{{ selectedActionRow.BAK }}</div>
         </div>
         <div class="vx-row mt-2">
           <div class="vx-col w-full lg:w-4/12">
-            <strong>{{
-              $t("tezgahPlanlama.popup.fields.oran")
-            }}</strong>
+            <strong>{{ $t("tezgahPlanlama.popup.fields.oran") }}</strong>
           </div>
           <div class="vx-col w-full lg:w-8/12">
             {{ selectedActionRow.ORAN }}
@@ -396,9 +393,7 @@
         </div>
         <div class="vx-row mt-4">
           <div class="vx-col w-full lg:w-4/12">
-            <strong>{{
-              $t("tezgahPlanlama.labels.newQuantity")
-            }}</strong>
+            <strong>{{ $t("tezgahPlanlama.labels.newQuantity") }}</strong>
           </div>
           <div class="vx-col w-full lg:w-4/12">
             <vs-input type="number" class="w-full" v-model="yeniMiktar" />
@@ -411,9 +406,7 @@
         </div>
         <div class="vx-row mt-5">
           <div class="vx-col w-full lg:w-8/12">
-            <strong>{{
-              $t("tezgahPlanlama.labels.newNote")
-            }}</strong>
+            <strong>{{ $t("tezgahPlanlama.labels.newNote") }}</strong>
             <vs-textarea class="w-full" v-model="yeniNot" />
           </div>
           <div class="vx-col w-full lg:w-4/12">
@@ -590,19 +583,6 @@ export default {
       if (!this.excelTableData || !this.excelTableData.length) return [];
       return Object.keys(this.excelTableData[0]);
     },
-    excelTableModel() {
-      return (this.excelTableData || []).map(function (row) {
-        return {
-          PartCode: row.A != null ? row.A : row.PartCode,
-          Quantity:
-            row.B != null
-              ? String(row.B)
-              : row.Quantity != null
-              ? String(row.Quantity)
-              : "",
-        };
-      });
-    },
     localizedDetayFields() {
       return (this.detayFields || []).map((field) => ({
         ...field,
@@ -669,9 +649,7 @@ export default {
         this.$vs.notify({
           title: this.$t("tezgahPlanlama.messages.errorTitle"),
           text:
-            (err.response &&
-              err.response.data &&
-              err.response.data.message) ||
+            (err.response && err.response.data && err.response.data.message) ||
             err.message ||
             this.$t("tezgahPlanlama.messages.apiGeneralError"),
           color: "danger",
@@ -685,7 +663,9 @@ export default {
       }
     },
     async isEmriOlusturOnay() {
-      if (!this.excelTableModel.length) {
+      // Debug: tabloya yüklenen ham excel verisi
+
+      if (!this.excelTableData.length) {
         this.$vs.notify({
           title: this.$t("tezgahPlanlama.messages.errorTitle"),
           text: this.$t("tezgahPlanlama.messages.excelNoData"),
@@ -694,18 +674,17 @@ export default {
         });
         return;
       }
-      if (
-        this.excelTableModel.some(function (row) {
-          return !row.PartCode || !row.Quantity;
-        })
-      ) {
-        this.$vs.notify({
-          title: this.$t("tezgahPlanlama.messages.errorTitle"),
-          text: this.$t("tezgahPlanlama.messages.excelEmptyRows"),
-          color: "danger",
-          position: "top-center",
-        });
-        return;
+      var reqItems = [];
+      for (var i = 0; i < this.excelTableData.length; i++) {
+        var row = this.excelTableData[i];
+        var reqItem = {
+          PartCode: row.kod,
+          Quantity: row.miktar,
+          Shift: row.vardiya,
+          WorkStation: row.tezgah,
+          Date: moment(row.tarih).format("YYYY/MM/DD"),
+        };
+        reqItems.push(reqItem);
       }
 
       var language = localStorage.getItem("locale");
@@ -718,8 +697,9 @@ export default {
         cancelText: this.$t("tezgahPlanlama.dialogs.cancel"),
         accept: async () => {
           this.$vs.loading();
+
           var jsonList = {
-            list: this.excelTableModel,
+            list: reqItems,
           };
           var jsonmodel = {
             JSONMODEL: JSON.stringify(jsonList),
@@ -790,9 +770,7 @@ export default {
         type: "confirm",
         color: "warning",
         title: this.$t("tezgahPlanlama.messages.confirmTitle"),
-        text: this.$t(
-          "tezgahPlanlama.messages.listSaveConfirmText"
-        ),
+        text: this.$t("tezgahPlanlama.messages.listSaveConfirmText"),
         acceptText: this.$t("tezgahPlanlama.dialogs.accept"),
         cancelText: this.$t("tezgahPlanlama.dialogs.cancel"),
         accept: async () => {
@@ -825,9 +803,7 @@ export default {
                   var cevap = satirlar[0];
                   if (cevap.SONUC == 0) {
                     this.$vs.notify({
-                      title: this.$t(
-                        "tezgahPlanlama.messages.errorTitle"
-                      ),
+                      title: this.$t("tezgahPlanlama.messages.errorTitle"),
                       text: cevap.ACIKLAMA,
                       color: "danger",
                       position: "top-center",
@@ -835,12 +811,8 @@ export default {
                     return;
                   } else if (cevap.SONUC == 1) {
                     this.$vs.notify({
-                      title: this.$t(
-                        "tezgahPlanlama.messages.successTitle"
-                      ),
-                      text: this.$t(
-                        "tezgahPlanlama.messages.listSaveSuccess"
-                      ),
+                      title: this.$t("tezgahPlanlama.messages.successTitle"),
+                      text: this.$t("tezgahPlanlama.messages.listSaveSuccess"),
                       color: "success",
                       position: "top-center",
                     });
@@ -857,12 +829,8 @@ export default {
                     await this.listele();
                   } else {
                     this.$vs.notify({
-                      title: this.$t(
-                        "tezgahPlanlama.messages.errorTitle"
-                      ),
-                      text: this.$t(
-                        "tezgahPlanlama.messages.unexpectedError"
-                      ),
+                      title: this.$t("tezgahPlanlama.messages.errorTitle"),
+                      text: this.$t("tezgahPlanlama.messages.unexpectedError"),
                       color: "danger",
                       position: "top-center",
                     });
@@ -952,12 +920,8 @@ export default {
                   original.ACK = this.yeniNot;
                 }
                 this.$vs.notify({
-                  title: this.$t(
-                    "tezgahPlanlama.messages.successTitle"
-                  ),
-                  text: this.$t(
-                    "tezgahPlanlama.messages.noteUpdateSuccess"
-                  ),
+                  title: this.$t("tezgahPlanlama.messages.successTitle"),
+                  text: this.$t("tezgahPlanlama.messages.noteUpdateSuccess"),
                   color: "success",
                   position: "top-center",
                 });
@@ -995,9 +959,7 @@ export default {
         type: "confirm",
         color: "warning",
         title: this.$t("tezgahPlanlama.messages.confirmTitle"),
-        text: this.$t(
-          "tezgahPlanlama.messages.quantityUpdateConfirm"
-        ),
+        text: this.$t("tezgahPlanlama.messages.quantityUpdateConfirm"),
         acceptText: this.$t("tezgahPlanlama.dialogs.accept"),
         cancelText: this.$t("tezgahPlanlama.dialogs.cancel"),
         accept: async () => {
@@ -1029,9 +991,7 @@ export default {
                       original.BAK = newBak;
                     }
                     this.$vs.notify({
-                      title: this.$t(
-                        "tezgahPlanlama.messages.successTitle"
-                      ),
+                      title: this.$t("tezgahPlanlama.messages.successTitle"),
                       text: this.$t(
                         "tezgahPlanlama.messages.quantityUpdateSuccess"
                       ),
@@ -1041,9 +1001,7 @@ export default {
                     this.miktarPopup = false;
                   } else {
                     this.$vs.notify({
-                      title: this.$t(
-                        "tezgahPlanlama.messages.errorTitle"
-                      ),
+                      title: this.$t("tezgahPlanlama.messages.errorTitle"),
                       text: cevap.ACIKLAMA,
                       color: "danger",
                       position: "top-center",
@@ -1167,15 +1125,9 @@ export default {
                     type: "confirm",
                     color: "warning",
                     title: this.$t("tezgahPlanlama.messages.transferTitle"),
-                    text: this.$t(
-                      "tezgahPlanlama.messages.rowTransferConfirm"
-                    ),
-                    acceptText: this.$t(
-                      "tezgahPlanlama.dialogs.accept"
-                    ),
-                    cancelText: this.$t(
-                      "tezgahPlanlama.dialogs.cancel"
-                    ),
+                    text: this.$t("tezgahPlanlama.messages.rowTransferConfirm"),
+                    acceptText: this.$t("tezgahPlanlama.dialogs.accept"),
+                    cancelText: this.$t("tezgahPlanlama.dialogs.cancel"),
                     accept: async () => {
                       // Ana liste: mainRows üzerinde çalış
                       var mainRows = Array.isArray(this.mainRows)
@@ -1443,10 +1395,7 @@ export default {
   created() {
     if (this.$i18n && tezgahPlanlamaMessages) {
       Object.keys(tezgahPlanlamaMessages).forEach((locale) => {
-        this.$i18n.mergeLocaleMessage(
-          locale,
-          tezgahPlanlamaMessages[locale]
-        );
+        this.$i18n.mergeLocaleMessage(locale, tezgahPlanlamaMessages[locale]);
       });
     }
     this.tezgahListesiGetir();
@@ -1482,5 +1431,11 @@ export default {
 .vr-cols tbody td {
   padding-top: 10px !important;
   padding-bottom: 10px !important;
+}
+
+.excel-preview-scroll thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
 }
 </style>
