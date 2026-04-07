@@ -2,163 +2,205 @@
   <div class="mt-3">
     <div class="vx-row mb-3">
       <div class="vx-col w-full lg:w-9/12">
-        <div class="vx-row items-end">
+        <div class="vx-row">
+          <!-- 1. SÜTUN -->
           <div class="vx-col w-full lg:w-4/12">
-            <div class="field-label">Talep No</div>
-            <vs-input disabled class="w-full" v-model="talepNo" />
+            <div class="vx-row mb-3 items-center">
+              <div class="vx-col w-full lg:w-3/12">
+                <div class="field-label">Talep No</div>
+              </div>
+              <div class="vx-col w-full lg:w-9/12">
+                <vs-input disabled class="w-full" v-model="talepNo" />
+              </div>
+            </div>
+
+            <div class="vx-row mb-3 items-center">
+              <div class="vx-col w-full lg:w-3/12">
+                <span class="field-label text-danger">İşyeri</span>
+              </div>
+              <div class="vx-col w-full lg:w-9/12">
+                <v-select
+                  :getOptionLabel="(x) => x.AD"
+                  :options="isyeriList"
+                  v-model="selectedIsyeri"
+                  autocomplete
+                  class="selectExample w-full"
+                  width="100%"
+                >
+                  <template slot="no-options">İşyeri ara..</template>
+                  <template slot="option" slot-scope="option">
+                    <div class="d-center m-0">
+                      {{ option["KOD"] + " - " + option["AD"] }}
+                    </div>
+                  </template>
+                  <template slot="selected-option" slot-scope="option">
+                    <div class="selected d-center m-0">
+                      {{ option["KOD"] + " - " + option["AD"] }}
+                    </div>
+                  </template>
+                </v-select>
+              </div>
+            </div>
+
+            <div class="vx-row mb-3 items-center">
+              <div class="vx-col w-full lg:w-3/12">
+                <span class="field-label text-danger">Bölüm</span>
+              </div>
+              <div class="vx-col w-full lg:w-9/12">
+                <v-select
+                  :getOptionLabel="(x) => x.AD"
+                  :options="bolumList"
+                  v-model="selectedBolum"
+                  autocomplete
+                  class="selectExample w-full"
+                  width="100%"
+                >
+                  <template slot="no-options">Bölüm ara..</template>
+                  <template slot="option" slot-scope="option">
+                    <div class="d-center m-0">
+                      {{ option["KOD"] + " - " + option["AD"] }}
+                    </div>
+                  </template>
+                  <template slot="selected-option" slot-scope="option">
+                    <div class="selected d-center m-0">
+                      {{ option["KOD"] + " - " + option["AD"] }}
+                    </div>
+                  </template>
+                </v-select>
+              </div>
+            </div>
           </div>
 
+          <!-- 2. SÜTUN -->
           <div class="vx-col w-full lg:w-4/12">
-            <span class="field-label text-danger">İşyeri</span>
-            <v-select
-              :getOptionLabel="(x) => x.AD"
-              :options="isyeriList"
-              v-model="selectedIsyeri"
-              autocomplete
-              class="selectExample w-full"
-              width="100%"
-            >
-              <template slot="no-options">İşyeri ara..</template>
-              <template slot="option" slot-scope="option">
-                <div class="d-center m-0">
-                  {{ option["KOD"] + " - " + option["AD"] }}
-                </div>
-              </template>
-              <template slot="selected-option" slot-scope="option">
-                <div class="selected d-center m-0">
-                  {{ option["KOD"] + " - " + option["AD"] }}
-                </div>
-              </template>
-            </v-select>
+            <div class="vx-row mb-3 items-center">
+              <div class="vx-col w-full lg:w-3/12">
+                <span class="field-label text-danger">Fabrika</span>
+              </div>
+              <div class="vx-col w-full lg:w-9/12">
+                <v-select
+                  :getOptionLabel="(x) => x.AD"
+                  :options="fabrikaList"
+                  v-model="selectedFabrika"
+                  autocomplete
+                  class="selectExample w-full"
+                  width="100%"
+                >
+                  <template slot="no-options">Fabrika ara..</template>
+                  <template slot="option" slot-scope="option">
+                    <div class="d-center m-0">
+                      {{ option["KOD"] + " - " + option["AD"] }}
+                    </div>
+                  </template>
+                  <template slot="selected-option" slot-scope="option">
+                    <div class="selected d-center m-0">
+                      {{ option["KOD"] + " - " + option["AD"] }}
+                    </div>
+                  </template>
+                </v-select>
+              </div>
+            </div>
+
+            <div class="vx-row mb-3 items-center">
+              <div class="vx-col w-full lg:w-3/12">
+                <span class="field-label text-danger">Ambar</span>
+              </div>
+              <div class="vx-col w-full lg:w-9/12">
+                <v-select
+                  :getOptionLabel="(x) => x.AD"
+                  :options="ambarList"
+                  v-model="selectedAmbar"
+                  autocomplete
+                  class="selectExample w-full"
+                  width="100%"
+                >
+                  <template slot="no-options">Ambar ara..</template>
+                  <template slot="option" slot-scope="option">
+                    <div class="d-center m-0">
+                      {{ option["KOD"] + " - " + option["AD"] }}
+                    </div>
+                  </template>
+                  <template slot="selected-option" slot-scope="option">
+                    <div class="selected d-center m-0">
+                      {{ option["KOD"] + " - " + option["AD"] }}
+                    </div>
+                  </template>
+                </v-select>
+              </div>
+            </div>
+
+            <div class="vx-row mb-3 items-center">
+              <div class="vx-col w-full lg:w-3/12">
+                <div class="field-label">Özel Kod</div>
+              </div>
+              <div class="vx-col w-full lg:w-9/12">
+                <v-select
+                  :getOptionLabel="(x) => x.AD"
+                  :options="ozelKodList"
+                  v-model="selectedOzelKod"
+                  autocomplete
+                  class="selectExample w-full"
+                  width="100%"
+                >
+                  <template slot="no-options">Özel kod ara..</template>
+                  <template slot="option" slot-scope="option">
+                    <div class="d-center m-0">
+                      {{ option["KOD"] + " - " + option["AD"] }}
+                    </div>
+                  </template>
+                  <template slot="selected-option" slot-scope="option">
+                    <div class="selected d-center m-0">
+                      {{ option["KOD"] + " - " + option["AD"] }}
+                    </div>
+                  </template>
+                </v-select>
+              </div>
+            </div>
           </div>
 
+          <!-- 3. SÜTUN -->
           <div class="vx-col w-full lg:w-4/12">
-            <span class="field-label text-danger">Bölüm</span>
-            <v-select
-              :getOptionLabel="(x) => x.AD"
-              :options="bolumList"
-              v-model="selectedBolum"
-              autocomplete
-              class="selectExample w-full"
-              width="100%"
-            >
-              <template slot="no-options">Bölüm ara..</template>
-              <template slot="option" slot-scope="option">
-                <div class="d-center m-0">
-                  {{ option["KOD"] + " - " + option["AD"] }}
-                </div>
-              </template>
-              <template slot="selected-option" slot-scope="option">
-                <div class="selected d-center m-0">
-                  {{ option["KOD"] + " - " + option["AD"] }}
-                </div>
-              </template>
-            </v-select>
-          </div>
+            <div class="vx-row mb-3 items-center">
+              <div class="vx-col w-full lg:w-3/12">
+                <span class="field-label text-danger">Personel</span>
+              </div>
+              <div class="vx-col w-full lg:w-9/12">
+                <v-select
+                  :getOptionLabel="(x) => x.AD"
+                  :options="personelList"
+                  v-model="selectedPersonel"
+                  autocomplete
+                  class="selectExample w-full"
+                  width="100%"
+                >
+                  <template slot="no-options">Personel ara..</template>
+                  <template slot="option" slot-scope="option">
+                    <div class="d-center m-0">
+                      {{ option["KOD"] + " - " + option["AD"] }}
+                    </div>
+                  </template>
+                  <template slot="selected-option" slot-scope="option">
+                    <div class="selected d-center m-0">
+                      {{ option["KOD"] + " - " + option["AD"] }}
+                    </div>
+                  </template>
+                </v-select>
+              </div>
+            </div>
 
-          <div class="vx-col w-full lg:w-4/12 mt-2">
-            <span class="field-label text-danger">Fabrika</span>
-            <v-select
-              :getOptionLabel="(x) => x.AD"
-              :options="fabrikaList"
-              v-model="selectedFabrika"
-              autocomplete
-              class="selectExample w-full"
-              width="100%"
-            >
-              <template slot="no-options">Fabrika ara..</template>
-              <template slot="option" slot-scope="option">
-                <div class="d-center m-0">
-                  {{ option["KOD"] + " - " + option["AD"] }}
-                </div>
-              </template>
-              <template slot="selected-option" slot-scope="option">
-                <div class="selected d-center m-0">
-                  {{ option["KOD"] + " - " + option["AD"] }}
-                </div>
-              </template>
-            </v-select>
-          </div>
-
-          <div class="vx-col w-full lg:w-4/12 mt-2">
-            <span class="field-label text-danger">Ambar</span>
-            <v-select
-              :getOptionLabel="(x) => x.AD"
-              :options="ambarList"
-              v-model="selectedAmbar"
-              autocomplete
-              class="selectExample w-full"
-              width="100%"
-            >
-              <template slot="no-options">Ambar ara..</template>
-              <template slot="option" slot-scope="option">
-                <div class="d-center m-0">
-                  {{ option["KOD"] + " - " + option["AD"] }}
-                </div>
-              </template>
-              <template slot="selected-option" slot-scope="option">
-                <div class="selected d-center m-0">
-                  {{ option["KOD"] + " - " + option["AD"] }}
-                </div>
-              </template>
-            </v-select>
-          </div>
-
-          <div class="vx-col w-full lg:w-4/12 mt-2">
-            <div class="field-label">Özel Kod</div>
-            <v-select
-              :getOptionLabel="(x) => x.AD"
-              :options="ozelKodList"
-              v-model="selectedOzelKod"
-              autocomplete
-              class="selectExample w-full"
-              width="100%"
-            >
-              <template slot="no-options">Özel kod ara..</template>
-              <template slot="option" slot-scope="option">
-                <div class="d-center m-0">
-                  {{ option["KOD"] + " - " + option["AD"] }}
-                </div>
-              </template>
-              <template slot="selected-option" slot-scope="option">
-                <div class="selected d-center m-0">
-                  {{ option["KOD"] + " - " + option["AD"] }}
-                </div>
-              </template>
-            </v-select>
-          </div>
-
-          <div class="vx-col w-full lg:w-4/12 mt-2">
-            <span class="field-label text-danger">Personel</span>
-            <v-select
-              :getOptionLabel="(x) => x.AD"
-              :options="personelList"
-              v-model="selectedPersonel"
-              autocomplete
-              class="selectExample w-full"
-              width="100%"
-            >
-              <template slot="no-options">Personel ara..</template>
-              <template slot="option" slot-scope="option">
-                <div class="d-center m-0">
-                  {{ option["KOD"] + " - " + option["AD"] }}
-                </div>
-              </template>
-              <template slot="selected-option" slot-scope="option">
-                <div class="selected d-center m-0">
-                  {{ option["KOD"] + " - " + option["AD"] }}
-                </div>
-              </template>
-            </v-select>
-          </div>
-
-          <div class="vx-col w-full lg:w-8/12">
-            <div class="field-label">Açıklama</div>
-            <vs-input class="w-full" v-model="aciklama" />
+            <div class="vx-row mb-3 items-center">
+              <div class="vx-col w-full lg:w-3/12">
+                <div class="field-label">Açıklama</div>
+              </div>
+              <div class="vx-col w-full lg:w-9/12">
+                <vs-input class="w-full" v-model="aciklama" />
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
+      <!-- SAĞ TARAF BUTONLAR AYNI -->
       <div
         class="vx-col w-full lg:w-3/12 flex flex-col justify-center mt-4 lg:mt-0"
       >
