@@ -1,5 +1,5 @@
 <template>
-  <div style="margin-top: 15px">
+  <div class="mt-3">
     <div class="vx-row mb-3">
       <div class="vx-col w-full lg:w-9/12">
         <div class="vx-row items-end">

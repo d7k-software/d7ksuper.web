@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="mt-3">
     <div class="vx-row">
       <!-- SOL ALAN -->
       <div class="vx-col w-full lg:w-9/12">
