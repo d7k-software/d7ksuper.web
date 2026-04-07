@@ -1,6 +1,9 @@
 <template>
   <div>
-    <b-tabs v-model="activeTabIndex">
+    <b-tabs
+      v-model="activeTabIndex"
+      :nav-class="hideTabHeaders ? 'd-none' : ''"
+    >
       <b-tab :title="$t('uts4.tabs.production')" active @click="backButton">
         <div
           class="vx-row"
@@ -37,9 +40,9 @@
                     </vx-input-group>
                   </div>
                   <div class="vx-col w-full lg:w-3/12">
-                    <div class="vx-row">
+                    <div class="vx-row mt-3">
                       <div class="vx-col w-full lg:w-6/12">
-                        <div class="vx-row">
+                        <!--  <div class="vx-row mt-5">
                           <div class="vx-col w-full">
                             <vs-button
                               class="w-full"
@@ -53,16 +56,16 @@
                         </div>
                         <div class="vx-row">
                           <div class="vx-col w-full">
-                            <vs-button
+                           <vs-button
                               class="w-full mt-6"
                               color="warning"
                               @click="operatorSec()"
                               style="padding: 3px"
                             >
                               {{ $t("uts4.buttons.findOperator") }}
-                            </vs-button>
+                            </vs-button> 
                           </div>
-                        </div>
+                        </div>-->
                       </div>
                       <div class="vx-col w-full lg:w-6/12">
                         <vs-button
@@ -262,7 +265,7 @@
                     </DxDataGrid>
                   </div>
                 </div>
-                <div class="vx-row mt-3">
+                <!-- <div class="vx-row mt-3">
                   <div class="vx-col w-full lg:w-6/12">
                     <div class="vx-row mt-2">
                       <div class="vx-col w-full">
@@ -348,8 +351,8 @@
                       />
                     </DxDataGrid>
                   </div>
-                </div>
-                <div class="vx-row mt-2" style="height: 120px !important">
+                </div> -->
+                <!-- <div class="vx-row mt-2" style="height: 120px !important">
                   <div
                     class="vx-col w-full lg:w-3/12"
                     v-for="(resim, index) in images"
@@ -405,8 +408,8 @@
                       </div>
                     </div>
                   </div>
-                </div>
-                <div class="vx-row">
+                </div> -->
+                <div class="vx-row mt-4">
                   <div class="vx-col w-full">
                     <DxDataGrid
                       :data-source="detaySource"
@@ -498,6 +501,154 @@
                     </DxDataGrid>
                   </div>
                 </div>
+                <div class="vx-row mt-4">
+                  <div class="vx-col">
+                    <DxDataGrid
+                      :data-source="jobSource"
+                      :no-data-text="$t('uts4.tables.noData')"
+                      :show-borders="true"
+                      :remote-operations="false"
+                      :column-min-width="50"
+                      :show-row-lines="true"
+                      :word-wrap-enabled="false"
+                      :row-alternation-enabled="false"
+                      :allow-column-reordering="false"
+                      :allow-column-resizing="false"
+                      :column-auto-width="true"
+                      column-resizing-mode="widget"
+                      height="30vh"
+                    >
+                      <DxEditing
+                        :allow-updating="false"
+                        :allow-adding="false"
+                        mode="cell"
+                        :allow-deleting="false"
+                        :use-icons="true"
+                      />
+
+                      <DxPaging :enabled="true" />
+                      <DxPager
+                        :show-page-size-selector="true"
+                        :allowed-page-sizes="pageSizes"
+                        :show-info="true"
+                      />
+                      <DxExport
+                        :enabled="false"
+                        :allow-export-selected-data="false"
+                      />
+
+                      <DxColumn
+                        data-field="SATIRNO"
+                        :caption="$t('uts4.tables.jobs.rowNo')"
+                        :allow-editing="false"
+                        :visible="true"
+                        :allow-sorting="false"
+                      />
+                      <DxColumn
+                        data-field="MPSNO"
+                        :caption="$t('uts4.tables.jobs.workOrderNo')"
+                        :allow-editing="false"
+                        :visible="true"
+                        :allow-sorting="false"
+                      />
+                      <DxColumn
+                        :fixed="true"
+                        :caption="$t('uts4.tables.jobs.status')"
+                        cellTemplate="StatuTemplate"
+                      ></DxColumn>
+
+                      <template #StatuTemplate="{ data }">
+                        <div class="flex flex-wrap">
+                          <b-badge
+                            pill
+                            variant="danger"
+                            v-if="data.data.DURUM == 0"
+                          >
+                            {{ $t("uts4.statuses.notRunning") }}
+                          </b-badge>
+                          <b-badge
+                            pill
+                            variant="success"
+                            v-if="data.data.DURUM == 1"
+                          >
+                            {{ $t("uts4.statuses.running") }}
+                          </b-badge>
+                        </div>
+                      </template>
+                      <DxColumn
+                        data-field="KOD"
+                        :caption="$t('uts4.tables.jobs.code')"
+                        :allow-editing="false"
+                        :allow-sorting="false"
+                        :visible="true"
+                      />
+
+                      <DxColumn
+                        data-field="MKOD"
+                        :caption="$t('uts4.tables.jobs.customerCode')"
+                        :allow-editing="false"
+                        :allow-sorting="false"
+                        :visible="true"
+                      />
+                      <DxColumn
+                        data-field="AD"
+                        :caption="$t('uts4.tables.jobs.name')"
+                        :allow-editing="false"
+                        :allow-sorting="false"
+                        :visible="true"
+                      />
+
+                      <DxColumn
+                        data-field="MPSMIK"
+                        :caption="$t('uts4.tables.jobs.mpsQty')"
+                        data-type="number"
+                        :allow-editing="false"
+                        :allow-sorting="false"
+                        :visible="true"
+                      />
+
+                      <DxColumn
+                        data-field="URTMIK"
+                        :caption="$t('uts4.tables.jobs.prodQty')"
+                        data-type="number"
+                        :allow-editing="false"
+                        :allow-sorting="false"
+                        :visible="true"
+                      />
+                      <DxColumn
+                        data-field="BAK"
+                        :caption="$t('uts4.tables.jobs.balance')"
+                        data-type="number"
+                        :allow-editing="false"
+                        :allow-sorting="false"
+                        :visible="true"
+                      />
+
+                      <DxColumn
+                        :width="90"
+                        :fixed="true"
+                        :caption="$t('uts4.tables.jobs.actions')"
+                        fixedPosition="right"
+                        cellTemplate="KartTemplate"
+                      ></DxColumn>
+
+                      <template #KartTemplate="{ data }">
+                        <div class="flex flex-wrap">
+                          <vs-button
+                            :disabled="requestModel.DURUM != ''"
+                            class="w-full"
+                            style="padding: 2px"
+                            size="sm"
+                            color="success"
+                            @click="selectJob(data.data)"
+                          >
+                            {{ $t("uts4.buttons.select") }}
+                          </vs-button>
+                        </div>
+                      </template>
+                    </DxDataGrid>
+                  </div>
+                </div>
               </div>
               <div class="vx-col w-full lg:w-2/12">
                 <div class="vx-row">
@@ -549,14 +700,14 @@
                 </div>
                 <div class="vx-row mt-3">
                   <div class="vx-col w-full">
-                    <vs-button
+                    <!-- <vs-button
                       style="height: 60px"
                       color="black"
                       class="w-full"
                       @click="uretimFireRapor()"
                     >
                       {{ $t("uts4.buttons.productionScrapReport") }}
-                    </vs-button>
+                    </vs-button> -->
                   </div>
                 </div>
                 <div class="vx-row mt-3">
@@ -573,14 +724,14 @@
                 </div>
                 <div class="vx-row mt-3">
                   <div class="vx-col w-full">
-                    <vs-button
+                    <!-- <vs-button
                       style="height: 60px"
                       color="dark"
                       class="w-full"
                       @click="kalitePage()"
                     >
                       {{ $t("uts4.buttons.qualityDataEntry") }}
-                    </vs-button>
+                    </vs-button> -->
                   </div>
                 </div>
                 <div class="vx-row mt-3">
@@ -597,14 +748,14 @@
                 </div>
                 <div class="vx-row mt-3">
                   <div class="vx-col w-full">
-                    <vs-button
+                    <!-- <vs-button
                       style="height: 60px"
                       color="blue"
                       class="w-full"
                       @click="() => (digerPopup = true)"
                     >
                       {{ $t("uts4.buttons.others") }}
-                    </vs-button>
+                    </vs-button> -->
                   </div>
                 </div>
               </div>
@@ -2082,25 +2233,21 @@ export default {
       },
       //
       activeTabIndex: 0,
-      //
+      hideTabHeaders: false,
       allJobBarcode: "",
       jobsPopup: false,
-      notes: "",
       images: [],
       kalipAdres: "",
       kalipAd: "",
       tabIndex: 0,
       operatorPop: false,
       operatorPopVardiya: false,
-      //
       durusTipleri: [],
       durusPop: false,
       durusAciklama: "",
       durusSatir: null,
-      //
       vardiyaSatir: null,
 
-      //
       form1Modal: false,
       mpsNos: "",
       form1Barcode: "",
@@ -2206,15 +2353,50 @@ export default {
         this.$i18n.mergeLocaleMessage(locale, uts4Messages[locale]);
       });
     }
+
     this.duruslariGetir();
     this.user = JSON.parse(localStorage.getItem("UserData"));
   },
   methods: {
+    async personelAuto() {
+      this.kriterler1 = {
+        queryKey: "Uts4GetGeneralOperator",
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      var sorguSonucu = JSON.parse(response.data.data.dataJson);
+      if (sorguSonucu.length > 0) {
+        var personel = sorguSonucu[0];
+        return personel;
+      } else {
+        return null;
+      }
+    },
+    async vardiyaAuto() {
+      this.kriterler1 = {
+        queryKey: "Uts4GetVardiya",
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      var sorguSonucu = JSON.parse(response.data.data.dataJson);
+      if (sorguSonucu.length > 0) {
+        var vardiya = sorguSonucu[0];
+        return vardiya;
+      } else {
+        return null;
+      }
+    },
+
     async getHataGoster() {
       this.ikazPopup = true;
     },
     async getHataGetir(tur) {
       var satirlar = this.dataSource.store()._array;
+
       this.$vs.loading();
       this.ikazHataMsg = "";
       this.kriterler1 = {
@@ -2574,11 +2756,10 @@ export default {
     // İş Emri Seçme
     async getJobs() {
       if (this.requestModel.TEZGAHKOD == "") {
-        this.$vs.notify({
-          title: this.$t("uts4.messages.warningTitle"),
-          text: this.$t("uts4.messages.machineInfoCannotBeEmpty"),
-          color: "warning",
-          position: "top-center",
+        this.jobSource = new DataSource({
+          store: new ArrayStore({
+            data: null,
+          }),
         });
         return;
       }
@@ -2588,11 +2769,7 @@ export default {
           data: null,
         }),
       });
-      this.jobSource = new DataSource({
-        store: new ArrayStore({
-          data: null,
-        }),
-      });
+
       this.allJobBarcode = "";
       this.kriterler1 = {
         metin1: this.requestModel.TEZGAHKOD,
@@ -2608,8 +2785,8 @@ export default {
               data: satirlar,
             }),
           });
-          this.tabIndex = 0;
-          this.jobsPopup = true;
+          //this.tabIndex = 0;
+          //this.jobsPopup = true;
           this.jobSource.reload();
         })
         .catch((error) => {
@@ -2672,23 +2849,37 @@ export default {
         });
         return;
       }
+
       if (this.requestModel.PERSKOD == "") {
-        this.$vs.notify({
-          title: this.$t("uts4.messages.errorTitle"),
-          text: this.$t("uts4.messages.personnelInfoCannotBeEmpty"),
-          color: "danger",
-          position: "top-center",
-        });
-        return;
+        var personel = await this.personelAuto();
+
+        if (personel != null) {
+          this.requestModel.PERSKOD = personel.PERSKOD;
+          this.requestModel.PERSAD = personel.PERSAD;
+        } else {
+          this.$vs.notify({
+            title: this.$t("uts4.messages.errorTitle"),
+            text: this.$t("uts4.messages.personnelInfoCannotBeEmpty"),
+            color: "danger",
+            position: "top-center",
+          });
+          return;
+        }
       }
+
       if (this.requestModel.VARD == "") {
-        this.$vs.notify({
-          title: this.$t("uts4.messages.errorTitle"),
-          text: this.$t("uts4.messages.shiftInfoCannotBeEmpty"),
-          color: "danger",
-          position: "top-center",
-        });
-        return;
+        var vardiya = await this.vardiyaAuto();
+        if (vardiya != null) {
+          this.requestModel.VARD = vardiya.VARDIYA;
+        } else {
+          this.$vs.notify({
+            title: this.$t("uts4.messages.errorTitle"),
+            text: this.$t("uts4.messages.shiftInfoCannotBeEmpty"),
+            color: "danger",
+            position: "top-center",
+          });
+          return;
+        }
       }
 
       if (this.requestModel.DURUM == "VS" || this.requestModel.DURUM == "DB") {
@@ -2795,17 +2986,17 @@ export default {
               .then(async (response) => {
                 this.$vs.loading.close();
                 if (response.status == 200) {
-                  this.$vs.dialog({
-                    type: "confirm",
-                    color: "warning",
-                    title: this.$t("uts4.dialogs.workOrderList"),
-                    text: this.$t("uts4.dialogs.removeFromJobListConfirm"),
-                    acceptText: this.$t("uts4.dialogs.remove"),
-                    cancelText: this.$t("uts4.dialogs.no"),
-                    accept: async () => {
-                      this.isListesindenCikar(listeTezgah, listeMps);
-                    },
-                  });
+                  // this.$vs.dialog({
+                  //   type: "confirm",
+                  //   color: "warning",
+                  //   title: this.$t("uts4.dialogs.workOrderList"),
+                  //   text: this.$t("uts4.dialogs.removeFromJobListConfirm"),
+                  //   acceptText: this.$t("uts4.dialogs.remove"),
+                  //   cancelText: this.$t("uts4.dialogs.no"),
+                  //   accept: async () => {
+                  //     this.isListesindenCikar(listeTezgah, listeMps);
+                  //   },
+                  // });
                   // bu ve is listesi çıkar donuse bakmayacakk..
                   if (
                     listeTezgah.substring(0, 3) === "CNC" ||
@@ -2815,6 +3006,7 @@ export default {
                   }
 
                   await this.ekranTemizle();
+                  await this.getJobs();
                 }
               })
               .catch((error) => {
@@ -2963,6 +3155,7 @@ export default {
                     }
                     this.getForStatus(this.requestModel.DURUM);
                     this.altMalzemeGetir();
+                    this.getJobs();
                     this.$vs.loading.close();
                     var tur = 1;
                     this.getHataGetir(tur);
@@ -3706,22 +3899,34 @@ export default {
       }
 
       if (this.requestModel.PERSKOD == "") {
-        this.$vs.notify({
-          title: this.$t("uts4.messages.errorTitle"),
-          text: this.$t("uts4.messages.personnelInfoCannotBeEmpty"),
-          color: "danger",
-          position: "top-center",
-        });
-        return;
+        var personel = await this.personelAuto();
+        if (personel != null) {
+          this.requestModel.PERSKOD = personel.PERSKOD;
+          this.requestModel.PERSAD = personel.PERSAD;
+        } else {
+          this.$vs.notify({
+            title: this.$t("uts4.messages.errorTitle"),
+            text: this.$t("uts4.messages.personnelInfoCannotBeEmpty"),
+            color: "danger",
+            position: "top-center",
+          });
+          return;
+        }
       }
+
       if (this.requestModel.VARD == "") {
-        this.$vs.notify({
-          title: this.$t("uts4.messages.errorTitle"),
-          text: this.$t("uts4.messages.shiftInfoCannotBeEmpty"),
-          color: "danger",
-          position: "top-center",
-        });
-        return;
+        var vardiya = await this.vardiyaAuto();
+        if (vardiya != null) {
+          this.requestModel.VARD = vardiya.VARDIYA;
+        } else {
+          this.$vs.notify({
+            title: this.$t("uts4.messages.errorTitle"),
+            text: this.$t("uts4.messages.shiftInfoCannotBeEmpty"),
+            color: "danger",
+            position: "top-center",
+          });
+          return;
+        }
       }
       this.requestModel.OPRTSAYI = 1;
 
@@ -4238,8 +4443,8 @@ export default {
               }
             } else {
               var durumID = satirlar[0].SON_DURUM_ID;
-              console.log(item);
-              console.log(durumID);
+              //console.log(item);
+              //console.log(durumID);
               if (durumID == item.DURUSID) {
                 if (statu == "DURUSBASLA") {
                   this.durusAciklama = "";
@@ -4322,8 +4527,9 @@ export default {
           if (tezgahDurumu.length > 0) {
             var tezgahAktifJob = await this.getRunWork(this.barcodeCode);
             var tezgahSatirlar = await this.getWorkRows(this.barcodeCode);
-            await this.ekranTemizle();
 
+            await this.ekranTemizle();
+            await this.getJobs();
             if (tezgahAktifJob.length > 0) {
               this.requestModel = {
                 SAYAC: tezgahAktifJob[0].GROUPID,
@@ -4340,6 +4546,7 @@ export default {
                 ALTID: tezgahAktifJob[0].ALTID,
                 VRDID: tezgahAktifJob[0].VRDID,
               };
+
               if (tezgahSatirlar.length > 0) {
                 tezgahSatirlar.forEach((or) => {
                   or.BAKIYE = or.TOPLAM - or.TOPURT + or.TOPFIRE;
@@ -4384,6 +4591,7 @@ export default {
             this.requestModel.TEZGAHKOD = tezgahBilgileri[0].KOD;
             this.requestModel.TEZGAHAD = tezgahBilgileri[0].AD;
           }
+          await this.getJobs();
         }
 
         // Burada bir üretim oluştururken satır ekleme mevcut aksi halde satır eklemeye durum herhangi bir şekilde dolu ise izin vermem
@@ -4805,6 +5013,11 @@ export default {
     },
     //
     async ekranTemizle() {
+      this.jobSource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+        }),
+      });
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
@@ -4816,6 +5029,7 @@ export default {
           data: null,
         }),
       });
+
       this.barcodeCode = "";
       this.requestModel = {
         SAYAC: "",
@@ -4905,10 +5119,13 @@ export default {
 };
 </script>
 
-<style>
+<style scoped>
 .disabled-tab {
   pointer-events: none !important;
 
   cursor: not-allowed;
+}
+::v-deep .nav-tabs {
+  display: none;
 }
 </style>
