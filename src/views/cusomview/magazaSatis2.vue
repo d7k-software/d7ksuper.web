@@ -24,12 +24,13 @@
                 </div>
 
                 <vs-input
-                  v-model="barcodeText"
+                  :value="barcodeText"
                   placeholder="Barkod okutun veya yazın... (Enter)"
-                  class="w-full pos-text-input"
+                  class="w-full pos-text-input keyboard-input"
                   autocomplete="nope"
-                  @focus="aktifInputDegistir('barcode')"
-                  @click.native="aktifInputDegistir('barcode')"
+                  @focus.native="openKeyboardFor('barcode')"
+                  @click.native.stop="openKeyboardFor('barcode')"
+                  @input="onNativeInputChange('barcode', $event)"
                   @keyup.enter.native="barkodEnter"
                 />
 
@@ -324,11 +325,11 @@
               >
                 <vs-input
                   :value="currentPaymentValue"
-                  class="w-full pos-text-input"
+                  class="w-full pos-text-input keyboard-input"
                   :placeholder="paymentInputPlaceholder"
-                  @focus="aktifInputDegistir('payment')"
-                  @click.native="aktifInputDegistir('payment')"
-                  @input="odemeInputTextChange"
+                  @focus.native="openKeyboardFor('payment')"
+                  @click.native.stop="openKeyboardFor('payment')"
+                  @input="onNativeInputChange('payment', $event)"
                 />
               </div>
 
@@ -567,12 +568,15 @@
             <div class="vx-row w-full">
               <div class="vx-col w-full">
                 <vs-input
-                  v-model="stokSearchText"
+                  :value="stokSearchText"
                   placeholder="Ürün ara..."
-                  class="w-full pos-text-input"
+                  class="w-full pos-text-input keyboard-input"
                   icon-pack="feather"
                   icon="icon-search"
                   icon-no-border
+                  @focus.native="openKeyboardFor('stokSearchText')"
+                  @click.native.stop="openKeyboardFor('stokSearchText')"
+                  @input="onNativeInputChange('stokSearchText', $event)"
                 />
               </div>
             </div>
@@ -710,12 +714,15 @@
       <div class="vx-row">
         <div class="vx-col w-full mb-3">
           <vs-input
-            v-model="cariSearchText"
-            class="w-full"
+            :value="cariSearchText"
+            class="w-full keyboard-input"
             placeholder="Cari ara... (en az 4 karakter)"
             icon-pack="feather"
             icon="icon-search"
             icon-no-border
+            @focus.native="openKeyboardFor('cariSearchText')"
+            @click.native.stop="openKeyboardFor('cariSearchText')"
+            @input="onNativeInputChange('cariSearchText', $event)"
           />
         </div>
 
@@ -835,22 +842,28 @@
 
           <div class="mt-4">
             <vs-input
-              v-model="discountPopup.value"
-              class="w-full"
+              :value="discountPopup.value"
+              class="w-full keyboard-input"
               :placeholder="
                 discountPopup.discountType === 'percent'
                   ? 'İndirim yüzdesi girin'
                   : 'İndirim tutarı girin'
               "
+              @focus.native="openKeyboardFor('discountValue')"
+              @click.native.stop="openKeyboardFor('discountValue')"
+              @input="onNativeInputChange('discountValue', $event)"
             />
           </div>
         </div>
 
         <div class="vx-col w-full mt-4" v-if="discountPopup.mode === 'coupon'">
           <vs-input
-            v-model="discountPopup.couponCode"
-            class="w-full"
+            :value="discountPopup.couponCode"
+            class="w-full keyboard-input"
             placeholder="Kupon kodunu girin"
+            @focus.native="openKeyboardFor('couponCode')"
+            @click.native.stop="openKeyboardFor('couponCode')"
+            @input="onNativeInputChange('couponCode', $event)"
           />
           <div class="mt-2" style="font-size: 12px; color: #64748b">
             Test kuponu: KUPON10TEST
@@ -1117,6 +1130,46 @@
         <DxPaging :page-size="20" />
       </DxDataGrid>
     </vs-popup>
+
+    <!-- SANAL KLAVYE -->
+    <div
+      v-show="keyboardVisible"
+      class="virtual-keyboard-wrapper keyboard-root"
+      @click.stop
+    >
+      <div class="virtual-keyboard-card" @click.stop>
+        <div class="virtual-keyboard-header">
+          <div class="virtual-keyboard-title">
+            {{ keyboardTitle }}
+          </div>
+
+          <div class="virtual-keyboard-actions">
+            <vs-button
+              v-if="keyboardMode === 'full'"
+              size="small"
+              type="line"
+              class="pos-btn-neutral-line"
+              @click="toggleKeyboardLayout"
+            >
+              {{
+                keyboardLayoutName === "default" ? "Büyük Harf" : "Küçük Harf"
+              }}
+            </vs-button>
+
+            <vs-button
+              size="small"
+              type="filled"
+              class="pos-btn-danger"
+              @click="closeKeyboard"
+            >
+              Kapat
+            </vs-button>
+          </div>
+        </div>
+
+        <div ref="simpleKeyboard" class="simple-keyboard-host"></div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -1137,6 +1190,8 @@ import {
   DxPaging,
   DxMasterDetail,
 } from "devextreme-vue/data-grid";
+import Keyboard from "simple-keyboard";
+import "simple-keyboard/build/css/index.css";
 
 export default {
   name: "MagazaSatis2",
@@ -1215,6 +1270,33 @@ export default {
       productQuickFilter: "all",
       barcodeStatusText: "Hazır",
       lastScannedProduct: null,
+
+      keyboard: null,
+      keyboardVisible: false,
+      keyboardInputKey: "",
+      keyboardMode: "full",
+      keyboardLayoutName: "default",
+      keyboardLayouts: {
+        full: {
+          default: [
+            "1 2 3 4 5 6 7 8 9 0",
+            "q w e r t y u ı o p ğ ü",
+            "a s d f g h j k l ş i",
+            "{shift} z x c v b n m ö ç , . {bksp}",
+            "{space} {enter}",
+          ],
+          shift: [
+            "1 2 3 4 5 6 7 8 9 0",
+            "Q W E R T Y U I O P Ğ Ü",
+            "A S D F G H J K L Ş İ",
+            "{shift} Z X C V B N M Ö Ç ; : {bksp}",
+            "{space} {enter}",
+          ],
+        },
+        numeric: {
+          default: ["1 2 3", "4 5 6", "7 8 9", ", 0 {bksp}", "{enter}"],
+        },
+      },
     };
   },
 
@@ -1227,14 +1309,25 @@ export default {
   mounted() {
     this.updateScreenClass();
     window.addEventListener("resize", this.updateScreenClass);
+    document.addEventListener("click", this.handleOutsideKeyboardClick, true);
   },
 
   beforeDestroy() {
     window.removeEventListener("resize", this.updateScreenClass);
+    document.removeEventListener(
+      "click",
+      this.handleOutsideKeyboardClick,
+      true
+    );
 
     if (this.cariSearchTimeout) {
       clearTimeout(this.cariSearchTimeout);
       this.cariSearchTimeout = null;
+    }
+
+    if (this.keyboard && typeof this.keyboard.destroy === "function") {
+      this.keyboard.destroy();
+      this.keyboard = null;
     }
   },
 
@@ -1252,6 +1345,17 @@ export default {
         if (this.cariSearchTimeout) {
           clearTimeout(this.cariSearchTimeout);
           this.cariSearchTimeout = null;
+        }
+      }
+    },
+
+    showDiscountCouponPopup(val) {
+      if (!val) {
+        if (
+          this.keyboardInputKey === "discountValue" ||
+          this.keyboardInputKey === "couponCode"
+        ) {
+          this.closeKeyboard();
         }
       }
     },
@@ -1355,6 +1459,19 @@ export default {
       if (this.barcodeStatusText === "Eklendi") return "is-success";
       return "is-ready";
     },
+
+    keyboardTitle() {
+      const map = {
+        barcode: "Barkod Girişi",
+        payment: "Ödeme Tutarı",
+        stokSearchText: "Ürün Arama",
+        cariSearchText: "Cari Arama",
+        discountValue: "İndirim Tutarı",
+        couponCode: "Kupon Kodu",
+      };
+
+      return map[this.keyboardInputKey] || "Klavye";
+    },
   },
 
   methods: {
@@ -1374,6 +1491,215 @@ export default {
     aktifInputDegistir(value) {
       this.activeInput = value;
     },
+
+    handleOutsideKeyboardClick(e) {
+      if (!this.keyboardVisible) return;
+
+      const target = e.target;
+      if (!target) return;
+
+      const clickedInsideKeyboard =
+        target.closest && target.closest(".keyboard-root");
+      const clickedKeyboardInput =
+        target.closest && target.closest(".keyboard-input");
+      const clickedSimpleKeyboardButton =
+        target.closest && target.closest(".hg-button");
+
+      if (
+        clickedInsideKeyboard ||
+        clickedKeyboardInput ||
+        clickedSimpleKeyboardButton
+      ) {
+        return;
+      }
+
+      this.closeKeyboard();
+    },
+
+    getKeyboardModeByInput(inputKey) {
+      const numericInputs = ["payment", "discountValue"];
+      return numericInputs.includes(inputKey) ? "numeric" : "full";
+    },
+
+    getInputValueByKey(inputKey) {
+      if (inputKey === "barcode") return this.barcodeText || "";
+      if (inputKey === "payment") return this.payment.amountText || "";
+      if (inputKey === "stokSearchText") return this.stokSearchText || "";
+      if (inputKey === "cariSearchText") return this.cariSearchText || "";
+      if (inputKey === "discountValue") return this.discountPopup.value || "";
+      if (inputKey === "couponCode") return this.discountPopup.couponCode || "";
+      return "";
+    },
+
+    setInputValueByKey(inputKey, value) {
+      if (inputKey === "barcode") {
+        this.barcodeText = value;
+        return;
+      }
+
+      if (inputKey === "payment") {
+        this.odemeInputTextChange(value);
+        return;
+      }
+
+      if (inputKey === "stokSearchText") {
+        this.stokSearchText = value;
+        return;
+      }
+
+      if (inputKey === "cariSearchText") {
+        this.cariSearchText = value;
+        return;
+      }
+
+      if (inputKey === "discountValue") {
+        this.discountPopup.value = this.numericInputNormalize(value);
+        return;
+      }
+
+      if (inputKey === "couponCode") {
+        this.discountPopup.couponCode = value;
+      }
+    },
+
+    numericInputNormalize(value) {
+      let text = value == null ? "" : String(value);
+      text = text.replace(/[^0-9,]/g, "");
+
+      const commaCount = (text.match(/,/g) || []).length;
+      if (commaCount > 1) {
+        const firstCommaIndex = text.indexOf(",");
+        text =
+          text.substring(0, firstCommaIndex + 1) +
+          text.substring(firstCommaIndex + 1).replace(/,/g, "");
+      }
+
+      return text;
+    },
+
+    onNativeInputChange(inputKey, val) {
+      let value = val == null ? "" : String(val);
+
+      if (this.getKeyboardModeByInput(inputKey) === "numeric") {
+        value = this.numericInputNormalize(value);
+      }
+
+      this.setInputValueByKey(inputKey, value);
+
+      if (this.keyboard) {
+        this.keyboard.setInput(this.getInputValueByKey(inputKey));
+      }
+    },
+
+    openKeyboardFor(inputKey) {
+      this.keyboardInputKey = inputKey;
+      this.keyboardMode = this.getKeyboardModeByInput(inputKey);
+      this.keyboardLayoutName = "default";
+      this.keyboardVisible = true;
+
+      if (inputKey === "barcode") {
+        this.aktifInputDegistir("barcode");
+      } else if (inputKey === "payment") {
+        this.aktifInputDegistir("payment");
+      }
+
+      this.initKeyboard();
+    },
+
+    closeKeyboard() {
+      this.keyboardVisible = false;
+      this.keyboardInputKey = "";
+      this.keyboardMode = "full";
+      this.keyboardLayoutName = "default";
+
+      if (this.keyboard && typeof this.keyboard.destroy === "function") {
+        this.keyboard.destroy();
+      }
+
+      this.keyboard = null;
+    },
+
+    toggleKeyboardLayout() {
+      if (this.keyboardMode !== "full" || !this.keyboard) return;
+
+      this.keyboardLayoutName =
+        this.keyboardLayoutName === "default" ? "shift" : "default";
+
+      this.keyboard.setOptions({
+        layoutName: this.keyboardLayoutName,
+      });
+    },
+
+    initKeyboard() {
+      const currentLayout =
+        this.keyboardMode === "numeric"
+          ? this.keyboardLayouts.numeric
+          : this.keyboardLayouts.full;
+
+      if (this.keyboard && typeof this.keyboard.destroy === "function") {
+        this.keyboard.destroy();
+        this.keyboard = null;
+      }
+
+      this.$nextTick(() => {
+        if (!this.$refs.simpleKeyboard) return;
+
+        this.keyboard = new Keyboard(this.$refs.simpleKeyboard, {
+          layout: currentLayout,
+          layoutName: this.keyboardLayoutName,
+          display: {
+            "{bksp}": "Sil",
+            "{enter}": "Tamam",
+            "{shift}": "⇧",
+            "{space}": "Boşluk",
+          },
+          buttonTheme: [
+            {
+              class: "hg-special-btn",
+              buttons: "{bksp} {enter} {shift}",
+            },
+          ],
+          onChange: this.onKeyboardChange,
+          onKeyPress: this.onKeyboardKeyPress,
+        });
+
+        this.keyboard.setInput(this.getInputValueByKey(this.keyboardInputKey));
+      });
+    },
+
+    onKeyboardChange(input) {
+      if (!this.keyboardInputKey) return;
+
+      const value =
+        this.keyboardMode === "numeric"
+          ? this.numericInputNormalize(input)
+          : input;
+
+      this.setInputValueByKey(this.keyboardInputKey, value);
+
+      if (
+        this.keyboard &&
+        this.keyboard.getInput() !==
+          this.getInputValueByKey(this.keyboardInputKey)
+      ) {
+        this.keyboard.setInput(this.getInputValueByKey(this.keyboardInputKey));
+      }
+    },
+
+    onKeyboardKeyPress(button) {
+      if (button === "{enter}") {
+        if (this.keyboardInputKey === "barcode") {
+          this.barkodEnter();
+        } else {
+          this.closeKeyboard();
+        }
+      }
+
+      if (button === "{shift}" && this.keyboardMode === "full") {
+        this.toggleKeyboardLayout();
+      }
+    },
+
     openCariPopup() {
       this.showCariPopup = true;
       this.cariSearchText = "";
@@ -1416,6 +1742,7 @@ export default {
       this.showCariPopup = false;
       this.cariSearchText = "";
       this.cariList = [];
+      this.closeKeyboard();
     },
 
     roundMoney(value) {
@@ -1503,27 +1830,18 @@ export default {
       this.barcodeStatusText = "Hazır";
       this.resetPaymentArea();
       this.resetDiscountPopup();
+      this.closeKeyboard();
     },
 
     kalanTutariInputaYaz() {
       this.payment.amountText = this.formatInputMoney(this.kalanOdemeTutar);
-      this.aktifInputDegistir("payment");
+      this.openKeyboardFor("payment");
     },
 
     odemeInputTextChange(val) {
-      let value = val == null ? "" : String(val);
-      value = value.replace(/[^0-9,]/g, "");
-
-      const commaCount = (value.match(/,/g) || []).length;
-      if (commaCount > 1) {
-        const firstCommaIndex = value.indexOf(",");
-        value =
-          value.substring(0, firstCommaIndex + 1) +
-          value.substring(firstCommaIndex + 1).replace(/,/g, "");
-      }
-
-      this.payment.amountText = value;
+      this.payment.amountText = this.numericInputNormalize(val);
     },
+
     async barkodEnter() {
       const barkod = (this.barcodeText || "").trim();
 
@@ -1568,6 +1886,10 @@ export default {
 
         this.barcodeText = "";
         this.barcodeStatusText = "Eklendi";
+
+        if (this.keyboard) {
+          this.keyboard.setInput("");
+        }
       } catch (error) {
         this.barcodeStatusText = "Bulunamadı";
         this.$vs.notify({
@@ -1578,6 +1900,7 @@ export default {
         });
       }
     },
+
     odemeEkle(method) {
       const amount = this.normalizeMoney(this.payment.amountText);
 
@@ -1614,6 +1937,10 @@ export default {
       });
 
       this.payment.amountText = "";
+
+      if (this.keyboard && this.keyboardInputKey === "payment") {
+        this.keyboard.setInput("");
+      }
 
       if (this.roundMoney(this.kalanOdemeTutar) === 0) {
         this.$vs.notify({
@@ -1933,6 +2260,7 @@ export default {
         this.hesaplaTutarlar();
         this.showDiscountCouponPopup = false;
         this.resetDiscountPopup();
+        this.closeKeyboard();
 
         this.$vs.notify({
           title: "Başarılı",
@@ -1996,6 +2324,7 @@ export default {
         this.hesaplaTutarlar();
         this.showDiscountCouponPopup = false;
         this.resetDiscountPopup();
+        this.closeKeyboard();
 
         this.$vs.notify({
           title: "Başarılı",
@@ -2135,6 +2464,7 @@ export default {
 
       this.listeyiSirala();
       this.showHoldOrdersPopup = false;
+      this.closeKeyboard();
 
       this.$vs.notify({
         title: "Başarılı",
@@ -2463,6 +2793,7 @@ export default {
   },
 };
 </script>
+
 <style scoped>
 .pos-page {
   width: 100%;
@@ -2815,7 +3146,7 @@ export default {
   white-space: nowrap;
 }
 
-/* SAĞ SÜTUN TASARIMI */
+/* SAĞ SÜTUN */
 .pos-product-header {
   display: flex;
   flex-direction: column;
@@ -3559,5 +3890,79 @@ export default {
 
 .past-order-summary-row + .past-order-summary-row {
   border-top: 1px solid #f1f5f9;
+}
+
+/* SANAL KLAVYE */
+.virtual-keyboard-wrapper {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9999;
+  display: flex;
+  justify-content: center;
+  padding: 12px;
+  background: rgba(15, 23, 42, 0.2);
+}
+
+.virtual-keyboard-card {
+  width: min(980px, calc(100vw - 24px));
+  background: #ffffff;
+  border-radius: 16px 16px 0 0;
+  box-shadow: 0 -10px 30px rgba(15, 23, 42, 0.18);
+  padding: 12px;
+}
+
+.virtual-keyboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.virtual-keyboard-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.virtual-keyboard-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.simple-keyboard-host {
+  width: 100%;
+}
+
+.simple-keyboard-host >>> .hg-theme-default {
+  background: #f8fafc;
+  border-radius: 14px;
+  padding: 10px;
+}
+
+.simple-keyboard-host >>> .hg-button {
+  height: 52px;
+  font-size: 16px;
+  border-radius: 10px;
+  box-shadow: none;
+}
+
+.simple-keyboard-host >>> .hg-special-btn {
+  background: #e2e8f0 !important;
+  color: #0f172a !important;
+}
+
+.screen-sm .virtual-keyboard-card {
+  width: calc(100vw - 10px);
+  padding: 8px;
+}
+
+.screen-sm .simple-keyboard-host >>> .hg-button {
+  height: 42px;
+  font-size: 13px;
 }
 </style>
