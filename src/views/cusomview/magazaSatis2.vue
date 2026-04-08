@@ -2858,10 +2858,9 @@ export default {
 
 .pos-product-row {
   display: grid;
-  grid-template-columns: 6px 64px minmax(220px, 1.7fr) minmax(120px, 0.9fr) minmax(
-      120px,
-      0.8fr
-    ) minmax(110px, 0.8fr) minmax(150px, 0.9fr);
+  grid-template-columns:
+    6px 64px minmax(220px, 1.7fr) minmax(120px, 0.9fr) minmax(120px, 0.8fr)
+    minmax(110px, 0.8fr) minmax(150px, 0.9fr);
   grid-template-areas: "line thumb main price stock status action";
   align-items: center;
   gap: 12px;
@@ -3350,10 +3349,9 @@ export default {
 }
 
 .screen-sm .pos-product-row {
-  grid-template-columns: 5px 48px minmax(220px, 1.7fr) minmax(110px, 0.9fr) minmax(
-      110px,
-      0.8fr
-    ) minmax(100px, 0.8fr) minmax(130px, 0.9fr);
+  grid-template-columns:
+    5px 48px minmax(220px, 1.7fr) minmax(110px, 0.9fr) minmax(110px, 0.8fr)
+    minmax(100px, 0.8fr) minmax(130px, 0.9fr);
   grid-template-areas: "line thumb main price stock status action";
   align-items: center;
   gap: 8px;
@@ -3520,10 +3518,9 @@ export default {
 }
 
 .screen-xl .pos-product-row {
-  grid-template-columns: 6px 72px minmax(0, 1.8fr) minmax(140px, 0.9fr) minmax(
-      140px,
-      0.8fr
-    ) minmax(120px, 0.8fr) minmax(170px, 0.9fr);
+  grid-template-columns:
+    6px 72px minmax(0, 1.8fr) minmax(140px, 0.9fr) minmax(140px, 0.8fr)
+    minmax(120px, 0.8fr) minmax(170px, 0.9fr);
 }
 
 .screen-xl .pos-product-thumb-wrap {

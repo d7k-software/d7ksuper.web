@@ -1557,7 +1557,8 @@ export default {
           KDVTUTAR: 0,
           KDVORANI: 20,
           TALEPNO: satirlar[i].TALEPNO,
-          TALEPLOGICALREF: satirlar[i].SATIRLOGICALREF,
+          TALEPLOGICALREF: this.seciliTalep.LOGICALREF,
+          TALEPSATIRLOGICALREF: satirlar[i].SATIRLOGICALREF,
           TALEPMIKTAR: satirlar[i].TALEPMIKTAR,
           ID: satirlar[i].SATIRLOGICALREF || i + 1,
         };
@@ -1912,6 +1913,11 @@ export default {
         MacroName: "D7KSUP007",
         JsonParams: jsonconvert,
         MacroKey: "LogoSatinalmaSiparisiOlustur",
+        Queries: [
+          {
+            Key: "LogoSatinAlmaTalepUpdate",
+          },
+        ],
       };
 
       await this.$http
