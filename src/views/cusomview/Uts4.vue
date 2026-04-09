@@ -576,6 +576,13 @@
                         </div>
                       </template>
                       <DxColumn
+                        data-field="VARDIYA"
+                        :caption="$t('uts4.tables.jobs.vardiya')"
+                        :allow-editing="false"
+                        :allow-sorting="false"
+                        :visible="true"
+                      />
+                      <DxColumn
                         data-field="KOD"
                         :caption="$t('uts4.tables.jobs.code')"
                         :allow-editing="false"
