@@ -2975,8 +2975,6 @@ export default {
         return;
       }
 
-      // iş emri bitirebilme durumuna göre if koyulacak ??
-
       var tezgahAktifJob = await this.getRunWork(this.requestModel.TEZGAHKOD);
       if (tezgahAktifJob.length > 0) {
         this.$vs.dialog({
