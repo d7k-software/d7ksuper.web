@@ -538,13 +538,6 @@
                       />
 
                       <DxColumn
-                        data-field="SATIRNO"
-                        :caption="$t('uts4.tables.jobs.rowNo')"
-                        :allow-editing="false"
-                        :visible="true"
-                        :allow-sorting="false"
-                      />
-                      <DxColumn
                         data-field="MPSNO"
                         :caption="$t('uts4.tables.jobs.workOrderNo')"
                         :allow-editing="false"
@@ -575,6 +568,21 @@
                           </b-badge>
                         </div>
                       </template>
+
+                      <DxColumn
+                        data-field="TARIH"
+                        :caption="'TARİH'"
+                        :allow-editing="false"
+                        :allow-sorting="false"
+                        :visible="true"
+                      />
+                      <DxColumn
+                        data-field="VARDIYA"
+                        :caption="$t('uts4.tables.jobs.vardiya')"
+                        :allow-editing="false"
+                        :allow-sorting="false"
+                        :visible="true"
+                      />
                       <DxColumn
                         data-field="KOD"
                         :caption="$t('uts4.tables.jobs.code')"
@@ -583,13 +591,6 @@
                         :visible="true"
                       />
 
-                      <DxColumn
-                        data-field="MKOD"
-                        :caption="$t('uts4.tables.jobs.customerCode')"
-                        :allow-editing="false"
-                        :allow-sorting="false"
-                        :visible="true"
-                      />
                       <DxColumn
                         data-field="AD"
                         :caption="$t('uts4.tables.jobs.name')"
@@ -756,6 +757,44 @@
                     >
                       {{ $t("uts4.buttons.others") }}
                     </vs-button> -->
+                  </div>
+                </div>
+                <div class="vx-row mt-3">
+                  <div class="vx-col w-full"></div>
+                </div>
+                <div class="vx-row mt-3">
+                  <div class="vx-col w-full">
+                    <div class="vx-row">
+                      <div class="vx-col w-full">
+                        <vs-input
+                          class="w-full"
+                          type="date"
+                          label="Baş Tarih"
+                          v-model="uts2BasTarih"
+                        />
+                      </div>
+                      <div class="vx-col w-full mt-2">
+                        <vs-input
+                          class="w-full"
+                          type="date"
+                          label="Bitiş Tarih"
+                          v-model="uts2BitTarih"
+                        />
+                      </div>
+                      <div
+                        class="vx-col w-full mt-3"
+                        style="display: flex; justify-content: flex-end"
+                      >
+                        <vs-button
+                          color="primary"
+                          type="filled"
+                          icon="icon-refresh-cw"
+                          icon-pack="feather"
+                          style="min-width: 48px"
+                          @click="getJobs()"
+                        />
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -2345,6 +2384,9 @@ export default {
       otobakimBilgi: null,
       //
       tahsisMakine: null,
+      // Uts2IsListesi filtre tarihleri (input: YYYY-MM-DD, sorgu: YYYY/MM/DD)
+      uts2BasTarih: "",
+      uts2BitTarih: "",
     };
   },
   created() {
@@ -2356,8 +2398,25 @@ export default {
 
     this.duruslariGetir();
     this.user = JSON.parse(localStorage.getItem("UserData"));
+
+    const today = this.getTodayIsoDate();
+    this.uts2BasTarih = today;
+    this.uts2BitTarih = today;
+    this.$nextTick(() => this.getJobs());
   },
   methods: {
+    getTodayIsoDate() {
+      const d = new Date();
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const dd = String(d.getDate()).padStart(2, "0");
+      return `${yyyy}-${mm}-${dd}`;
+    },
+    toYyyyMmDdSlash(isoDate) {
+      // input: YYYY-MM-DD  -> output: YYYY/MM/DD
+      if (!isoDate) return "";
+      return isoDate.replaceAll("-", "/");
+    },
     async personelAuto() {
       this.kriterler1 = {
         queryKey: "Uts4GetGeneralOperator",
@@ -2773,6 +2832,8 @@ export default {
       this.allJobBarcode = "";
       this.kriterler1 = {
         metin1: this.requestModel.TEZGAHKOD,
+        metin2: this.toYyyyMmDdSlash(this.uts2BasTarih),
+        metin3: this.toYyyyMmDdSlash(this.uts2BitTarih),
         queryKey: "Uts2IsListesi",
       };
       this.$http

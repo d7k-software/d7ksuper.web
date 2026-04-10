@@ -72,36 +72,40 @@
               />
             </div>
           </div>
-          <div class="vx-col sm:w-2/12 w-full" style="margin-left: 0px">
-            <div class="vx-col w-full">
-              <span>Başlangıç Tarihi</span>
-            </div>
+          <div class="vx-col sm:w-3/12 w-full" style="margin-left: 0px">
+            <div class="vx-row">
+              <div class="vx-col sm:w-6/12 w-full" style="margin-left: 0px">
+                <div class="vx-col w-full">
+                  <span>Başlangıç Tarihi</span>
+                </div>
+                <div class="vx-col w-full">
+                  <DxDateBox
+                    :value="now"
+                    type="date"
+                    v-model="tarih1"
+                    style="width: 100% !important"
+                    :format="kriterDateFormat"
+                  />
+                </div>
+              </div>
+              <div class="vx-col sm:w-6/12 w-full" style="margin-left: 0px">
+                <div class="vx-col w-full">
+                  <span>Bitiş Tarihi</span>
+                </div>
 
-            <div class="vx-col w-full">
-              <DxDateBox
-                :value="now"
-                type="date"
-                v-model="tarih1"
-                style="width: 85% !important"
-                :format="kriterDateFormat"
-              />
+                <div class="vx-col w-full">
+                  <DxDateBox
+                    :value="now"
+                    type="date"
+                    v-model="tarih2"
+                    style="width: 100% !important"
+                    :format="kriterDateFormat"
+                  />
+                </div>
+              </div>
             </div>
           </div>
-          <div class="vx-col sm:w-2/12 w-full" style="margin-left: 0px">
-            <div class="vx-col w-full">
-              <span>Bitiş Tarihi</span>
-            </div>
 
-            <div class="vx-col w-full">
-              <DxDateBox
-                :value="now"
-                type="date"
-                v-model="tarih2"
-                style="width: 85% !important"
-                :format="kriterDateFormat"
-              />
-            </div>
-          </div>
           <div
             class="vx-col sm:w-1/12 w-full"
             style="float: right; margin-top: 20px"
@@ -117,6 +121,14 @@
             <vs-button class="w-full" color="success" @click="temizle()"
               >Temizle</vs-button
             >
+          </div>
+          <div
+            class="vx-col sm:w-1/12 w-full"
+            style="float: right; margin-top: 20px"
+          >
+            <vs-button class="w-full" color="dark" @click="excelAktar()">
+              Qr Excel
+            </vs-button>
           </div>
         </div>
       </div>
@@ -210,6 +222,54 @@ import "vue2-datepicker/index.css";
 import DateBox from "devextreme/ui/date_box";
 import notify from "devextreme/ui/notify";
 import moment from "moment";
+import ExcelJS from "exceljs";
+import saveAs from "file-saver";
+
+const QR_GENERATOR_API = "https://qrgenerator.d7ksuper.com/api/qr";
+
+const EXCEL_COLUMN_ORDER = [
+  "AMBCODE",
+  "MODULNAME",
+  "EVRAKTIPI",
+  "TARIH",
+  "SAAT",
+  "EVRAKNO",
+  "KOD",
+  "AD",
+  "LOTNO",
+  "SERINO",
+  "SF_MIKTAR",
+  "SF_UNIT",
+  "OR_TUTAR",
+  "PUNIT",
+  "TL_FIYAT",
+  "TL_TUTAR",
+  "TL_NONMIKTARTUTAR",
+  "Durum",
+];
+
+const EXCEL_CAPTIONS = {
+  AMBCODE: "Depo",
+  MODULNAME: "Modül",
+  EVRAKTIPI: "Evrak Tipi",
+  TARIH: "Tarih",
+  SAAT: "Saat",
+  EVRAKNO: "EvrakNo",
+  KOD: "Stok Kodu",
+  __QR__: "Stok Kodu QR",
+  AD: "Stok Adı",
+  LOTNO: "Lot No",
+  SERINO: "Seri No",
+  SF_MIKTAR: "Miktar",
+  SF_UNIT: "Birim",
+  OR_TUTAR: "Tutar",
+  PUNIT: "Para Birimi",
+  TL_FIYAT: "Birim Maliyet",
+  TL_TUTAR: "Maliyet",
+  TL_NONMIKTARTUTAR: "Gider",
+  Durum: "Durum",
+};
+
 export default {
   props: ["comp"],
   components: {
@@ -355,6 +415,132 @@ export default {
       );
       this.dataSource = JSON.parse(response.data.data.dataJson);
       this.$vs.loading.close();
+    },
+    buildExcelColumnKeys(sampleRow) {
+      const keys = Object.keys(sampleRow || {});
+      const ordered = [];
+      for (const k of EXCEL_COLUMN_ORDER) {
+        if (keys.includes(k)) ordered.push(k);
+      }
+      for (const k of keys) {
+        if (!ordered.includes(k)) ordered.push(k);
+      }
+      const withQr = [];
+      for (const k of ordered) {
+        withQr.push(k);
+        if (k === "KOD") withQr.push("__QR__");
+      }
+      return withQr;
+    },
+    formatExcelDate(val) {
+      if (val === null || val === undefined || val === "") return "";
+      const m = moment(val);
+      return m.isValid() ? m.format("DD.MM.YYYY") : String(val);
+    },
+    formatExcelCell(field, val) {
+      if (field === "TARIH") return this.formatExcelDate(val);
+      if (field !== "__QR__" && /MIKTAR/i.test(field)) {
+        const n = Number(val);
+        if (Number.isNaN(n)) return val;
+        return Math.abs(n);
+      }
+      return val;
+    },
+    async fetchQrImageBuffer(stokKodu) {
+      const text = String(stokKodu || "").trim();
+      if (!text) return null;
+      const genRes = await fetch(QR_GENERATOR_API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ width: 320, height: 320, text }),
+      });
+      if (!genRes.ok) throw new Error("QR oluşturulamadı");
+      const genJson = await genRes.json();
+      if (!genJson || !genJson.imageUrl) throw new Error("QR yanıtı geçersiz");
+      const imgRes = await fetch(genJson.imageUrl);
+      if (!imgRes.ok) throw new Error("QR görseli indirilemedi");
+      return imgRes.arrayBuffer();
+    },
+    async excelAktar() {
+      const rows = this.dataSource;
+      if (!rows || !Array.isArray(rows) || rows.length === 0) {
+        notify("Önce listeleme yapın.", "warning", 2500);
+        return;
+      }
+      this.$vs.loading();
+      try {
+        const colKeys = this.buildExcelColumnKeys(rows[0]);
+        const qrColIndex = colKeys.indexOf("__QR__");
+        const qrCache = new Map();
+
+        const uniqueKodlar = [
+          ...new Set(
+            rows
+              .map((r) => String(r.KOD || "").trim())
+              .filter((k) => k.length > 0)
+          ),
+        ];
+        for (const kod of uniqueKodlar) {
+          if (qrCache.has(kod)) continue;
+          try {
+            const buf = await this.fetchQrImageBuffer(kod);
+            qrCache.set(kod, buf);
+          } catch (e) {
+            qrCache.set(kod, null);
+          }
+        }
+
+        const wb = new ExcelJS.Workbook();
+        const ws = wb.addWorksheet("Stok Hareket", {
+          views: [{ state: "frozen", ySplit: 1 }],
+        });
+
+        const headerRow = ws.addRow(colKeys.map((k) => EXCEL_CAPTIONS[k] || k));
+        headerRow.font = { bold: true };
+
+        const imageOpts = { width: 70, height: 70 };
+        rows.forEach((row, idx) => {
+          const excelRowIndex = idx + 2;
+          const line = colKeys.map((field) => {
+            if (field === "__QR__") return "";
+            return this.formatExcelCell(field, row[field]);
+          });
+          const r = ws.addRow(line);
+          r.height = 48;
+          if (qrColIndex >= 0) {
+            const kod = String(row.KOD || "").trim();
+            const buf = kod ? qrCache.get(kod) : null;
+            if (buf && buf.byteLength) {
+              const imageId = wb.addImage({
+                buffer: buf,
+                extension: "png",
+              });
+              ws.addImage(imageId, {
+                tl: { col: qrColIndex, row: excelRowIndex - 1 },
+                ext: imageOpts,
+              });
+            }
+          }
+        });
+
+        ws.columns = colKeys.map((k) => ({
+          width: k === "__QR__" ? 12 : 14,
+        }));
+
+        const buf = await wb.xlsx.writeBuffer();
+        const fname = `StokHareket_${moment().format("YYYYMMDD_HHmm")}.xlsx`;
+        saveAs(
+          new Blob([buf], {
+            type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          }),
+          fname
+        );
+        notify("Excel indirildi.", "success", 2000);
+      } catch (e) {
+        notify("Excel oluşturulurken hata: " + (e.message || e), "error", 4000);
+      } finally {
+        this.$vs.loading.close();
+      }
     },
   },
   created() {},

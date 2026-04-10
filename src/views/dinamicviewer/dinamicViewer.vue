@@ -1166,6 +1166,10 @@ export default {
       import(
         /*webpackChunkName:"AlacakYaslandirmaWeb"*/ "../cusomview/AlacakYaslandirmaWeb.vue"
       ),
+    "ana-uretim-cizelgesi": () =>
+      import(
+        /*webpackChunkName:"AnaUretimCizelgesi"*/ "../cusomview/AnaUretimCizelgesi.vue"
+      ),
     "stok-20-list": () =>
       import(/*webpackChunkName:"Stok20List"*/ "../cusomview/Stok20List.vue"),
     "stok-kullanilabilirlik-raporu": () =>
@@ -1707,6 +1711,7 @@ export default {
           FiyatListesi: { name: "fiyat-listesi", props: ["comp"] },
           MPSIsEmri: { name: "mps-is-emri", props: ["comp"] },
           MPSIsEmriListesi: { name: "mps-is-emri-listesi", props: ["comp"] },
+          AnaUretimCizelgesi: { name: "ana-uretim-cizelgesi", props: ["comp"] },
 
           FiyatListesiSatirlari: {
             name: "fiyat-listesi-satirlari",
