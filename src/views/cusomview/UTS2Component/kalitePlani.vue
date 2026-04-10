@@ -836,6 +836,13 @@ export default {
                   color: "success",
                   position: "top-center",
                 });
+                if (
+                  resp[0].TOMAIL != "" &&
+                  resp[0].ICERIK != "" &&
+                  resp[0].BASLIK != ""
+                ) {
+                  this.sendMail(resp[0].TOMAIL, resp[0].BASLIK, resp[0].ICERIK);
+                }
                 this.$emit("some-event");
               }
             }
@@ -849,6 +856,21 @@ export default {
             color: "danger",
             position: "top-center",
           });
+        });
+    },
+    async sendMail(toMail, baslik, body) {
+      this.kriterler1 = {
+        metin1: toMail,
+        metin2: "",
+        metin3: "",
+        metin4: baslik,
+        metin5: body,
+        queryKey: "Uts2MailGonder",
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((res) => {
+          console.log(res);
         });
     },
   },
