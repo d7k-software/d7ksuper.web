@@ -11,6 +11,8 @@
 </template>
 
 <script>
+import LogoCariKartTanimlari from "../cusomview/LogoCariKartTanimlari.vue";
+
 export default {
   components: {
     // local adminden d7k ya taşınan sayfalar..
@@ -1142,6 +1144,10 @@ export default {
       import(/*webpackChunkName:"MagazaSatis"*/ "../cusomview/magazaSatis"),
     magazaSatis2: () =>
       import(/*webpackChunkName:"MagazaSatis2"*/ "../cusomview/magazaSatis2"),
+    LogoCariKartTanimlari: () =>
+      import(
+        /*webpackChunkName:"LogoCariKartTanimlari"*/ "../cusomview/LogoCariKartTanimlari.vue"
+      ),
     "magaza-GecmisSiparisler": () =>
       import(
         /*webpackChunkName:"MagazaGecmisSiparisler"*/ "../cusomview/magazaGecmisSiparisler"
@@ -1551,6 +1557,11 @@ export default {
           AvansFormuLogo: { name: "avans-formu-logo", props: ["comp"] },
           MagazaSatis: { name: "magazaSatis", props: ["comp"] },
           MagazaSatis2: { name: "magazaSatis2", props: ["comp"] },
+          LogoCariKartTanimlari: {
+            name: "logoCariKartTanimlari",
+            props: ["comp"],
+          },
+
           MagazaGecmisSiparisler: {
             name: "magaza-GecmisSiparisler",
             props: ["comp"],
