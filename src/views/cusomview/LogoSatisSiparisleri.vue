@@ -1262,7 +1262,7 @@ export default {
     },
 
     async kaydet() {
-      if (!this.siparisSatirList.length) {
+      if (!this.siparisSatirList.store()._array.length) {
         this.$vs.notify({
           title: "Hata",
           text: "Devam etmek için satır eklemesi yapınız.",
@@ -1461,7 +1461,7 @@ export default {
     },
 
     async Sil() {
-      if (!this.secilenEvrakNo) {
+      if (!this.secilenEvrakNo && !this.secilenLogRef) {
         this.$vs.notify({
           title: "Hata",
           text: "Silinecek evrak seçilmedi.",
@@ -1476,60 +1476,71 @@ export default {
         color: "danger",
         title: "Sipariş Sil",
         text:
-          this.secilenEvrakNo +
+          (this.secilenEvrakNo || "") +
           " numaralı siparişi silmek istediğinizden emin misiniz?",
         acceptText: "Sil",
         cancelText: "Vazgeç",
         accept: async () => {
           const kriterler = {
-            ModulName: "",
-            DocNo: this.secilenEvrakNo,
+            EvrakTuru: "LogoSatisSiparisleri",
+            DocNo: this.secilenEvrakNo || "",
+            LogicalRef: this.secilenLogRef || 0,
           };
 
           const request = {
             FunctionName: "d7kRun",
             MacroName: "D7KSUP007",
             JsonParams: JSON.stringify(kriterler),
-            MacroKey: "EvrakSil",
+            MacroKey: "LogoEvrakSil",
           };
 
           this.$vs.loading();
 
-          try {
-            const response0 = await this.$http.post(
-              "Com/RunMacroWithAuth",
-              request
-            );
-            const response = JSON.parse(response0.data.data);
+          await this.$http
+            .post("Com/RunMacroWithAuth", request)
+            .then(async (response0) => {
+              console.log("Silme işlemi response:", response0);
 
-            this.$vs.loading.close();
+              const response = JSON.parse(response0.data.data);
 
-            if (response.result === true) {
-              this.$vs.notify({
-                title: "Başarılı",
-                text: "Evrak başarıyla silindi.",
-                color: "success",
-                position: "top-center",
-              });
+              if (response.result == true) {
+                this.$vs.notify({
+                  title: "Başarılı",
+                  text: "Evrak başarıyla silindi.",
+                  color: "success",
+                  position: "top-center",
+                });
 
-              await this.temizle();
-            } else {
+                await this.temizle();
+                this.$vs.loading.close();
+              } else {
+                this.$vs.loading.close();
+                this.$vs.notify({
+                  title: "Hata",
+                  text:
+                    "Silme işlemi başarısız. " +
+                    (response.message || "Lütfen tekrar deneyiniz."),
+                  color: "danger",
+                  position: "top-center",
+                });
+              }
+            })
+            .catch((error) => {
+              this.$vs.loading.close();
               this.$vs.notify({
                 title: "Hata",
-                text: response.message || "Silme işlemi başarısız.",
+                text:
+                  "Silme işlemi sırasında hata oluştu. " +
+                  ((error &&
+                    error.response &&
+                    error.response.data &&
+                    error.response.data.message) ||
+                    error.message ||
+                    ""),
                 color: "danger",
                 position: "top-center",
               });
-            }
-          } catch (error) {
-            this.$vs.loading.close();
-            this.$vs.notify({
-              title: "Hata",
-              text: "Silme işlemi sırasında hata oluştu.",
-              color: "danger",
-              position: "top-center",
             });
-          }
         },
       });
     },
@@ -1558,9 +1569,16 @@ export default {
       this.secilenToplamNetdoviz = 0;
       this.secilenToplamKdvdoviz = 0;
 
-      this.secilenFabrika = this.fabrikaList[0] || emptySecim();
-      this.secilenIsyeri = this.isyerilist[0] || emptySecim();
-      this.secilenBolum = this.bolumlist[0] || emptySecim();
+      this.secilenFabrika =
+        this.fabrikaList.length == 1 ? this.fabrikaList[0] : emptySecim();
+      this.secilenIsyeri =
+        this.fabrikaBolumIsyerleri.length == 1
+          ? this.fabrikaBolumIsyerleri[0]
+          : emptySecim();
+      this.secilenBolum =
+        this.fabrikaBolumIsyerleri.length == 1
+          ? this.fabrikaBolumIsyerleri[0]
+          : emptySecim();
       this.secilenDoviz = this.islemDovizleri[0] || null;
       this.secilisatirTuru = 0;
       this.evrakRadio = "1";
@@ -1728,7 +1746,6 @@ export default {
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", kriterler)
         .then((response) => {
-          console.log(response);
           this.ozelKodlar = JSON.parse(response.data.data.dataJson);
         });
     },

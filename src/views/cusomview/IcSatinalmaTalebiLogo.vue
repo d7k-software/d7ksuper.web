@@ -671,10 +671,12 @@ export default {
       this.talepNo = "";
       this.aciklama = "";
       this.talepStatus = "0";
-      this.selectedIsyeri = "";
-      this.selectedBolum = "";
-      this.selectedFabrika = "";
-      this.selectedAmbar = "";
+      this.selectedIsyeri =
+        this.isyeriList.length == 1 ? this.isyeriList[0] : "";
+      this.selectedBolum = this.bolumList.length == 1 ? this.bolumList[0] : "";
+      this.selectedFabrika =
+        this.fabrikaList.length == 1 ? this.fabrikaList[0] : "";
+      this.selectedAmbar = this.ambarList.length == 1 ? this.ambarList[0] : "";
       this.selectedOzelKod = "";
       this.selectedPersonel = "";
       this.seciliTalep = "";
@@ -1153,7 +1155,10 @@ export default {
         });
     },
     async Sil() {
-      if (!this.seciliTalep || !this.seciliTalep.FICHENO) {
+      if (
+        !this.seciliTalep ||
+        (!this.seciliTalep.FICHENO && !this.seciliTalep.LOGICALREF)
+      ) {
         this.$vs.notify({
           title: "Hata",
           text: "Silinecek evrak seçilmedi.",
@@ -1168,60 +1173,75 @@ export default {
         color: "danger",
         title: "Talep Sil",
         text:
-          this.seciliTalep.FICHENO +
+          (this.seciliTalep.FICHENO || "") +
           " numaralı talebi silmek istediğinizden emin misiniz?",
         acceptText: "Sil",
         cancelText: "Vazgeç",
         accept: async () => {
           const kriterler = {
-            ModulName: "",
-            DocNo: this.seciliTalep.FICHENO,
+            EvrakTuru: "IcSatinAlmaTalebiLogo",
+            DocNo: this.seciliTalep.FICHENO || "",
+            LogicalRef: this.seciliTalep.LOGICALREF || 0,
           };
 
           const request = {
             FunctionName: "d7kRun",
             MacroName: "D7KSUP007",
             JsonParams: JSON.stringify(kriterler),
-            MacroKey: "EvrakSil",
+            MacroKey: "LogoEvrakSil",
           };
 
           this.$vs.loading();
 
-          try {
-            const response0 = await this.$http.post(
-              "Com/RunMacroWithAuth",
-              request
-            );
-            const response = JSON.parse(response0.data.data);
+          await this.$http
+            .post("Com/RunMacroWithAuth", request)
+            .then(async (response0) => {
+              console.log("Silme işlemi response:", response0);
 
-            this.$vs.loading.close();
+              const response = JSON.parse(response0.data.data);
 
-            if (response.result === true) {
-              this.$vs.notify({
-                title: "Başarılı",
-                text: "Evrak silindi.",
-                color: "success",
-                position: "top-center",
-              });
+              if (response.result == true) {
+                this.$vs.notify({
+                  title: "Başarılı",
+                  text: "Talep başarıyla silindi.",
+                  color: "success",
+                  position: "top-center",
+                });
 
-              await this.EkraniTemizle();
-            } else {
+                if (this.talepleriGetir) {
+                  await this.talepleriGetir();
+                }
+
+                await this.EkraniTemizle();
+                this.$vs.loading.close();
+              } else {
+                this.$vs.loading.close();
+                this.$vs.notify({
+                  title: "Hata",
+                  text:
+                    "Silme işlemi başarısız. " +
+                    (response.message || "Lütfen tekrar deneyiniz."),
+                  color: "danger",
+                  position: "top-center",
+                });
+              }
+            })
+            .catch((error) => {
+              this.$vs.loading.close();
               this.$vs.notify({
                 title: "Hata",
-                text: response.message || "Evrak silinemedi.",
+                text:
+                  "Silme işlemi sırasında hata oluştu. " +
+                  ((error &&
+                    error.response &&
+                    error.response.data &&
+                    error.response.data.message) ||
+                    error.message ||
+                    ""),
                 color: "danger",
                 position: "top-center",
               });
-            }
-          } catch (error) {
-            this.$vs.loading.close();
-            this.$vs.notify({
-              title: "Hata",
-              text: error.message || "Silme işlemi sırasında hata oluştu.",
-              color: "danger",
-              position: "top-center",
             });
-          }
         },
       });
     },

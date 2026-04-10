@@ -1957,7 +1957,7 @@ export default {
     },
 
     async Sil() {
-      if (!this.secilenEvrakNo) {
+      if (!this.secilenEvrakNo && !this.secilenLogRef) {
         this.$vs.notify({
           title: "Hata",
           text: "Silinecek evrak seçilmedi.",
@@ -1972,60 +1972,72 @@ export default {
         color: "danger",
         title: "Evrak Sil",
         text:
-          this.secilenEvrakNo +
+          (this.secilenEvrakNo || "") +
           " numaralı evrağı silmek istediğinizden emin misiniz?",
         acceptText: "Sil",
         cancelText: "Vazgeç",
         accept: async () => {
           const kriterler = {
-            ModulName: "",
-            DocNo: this.secilenEvrakNo,
+            EvrakTuru: "LogoSatinAlmaSiparis",
+            DocNo: this.secilenEvrakNo || "",
+            LogicalRef: this.secilenLogRef || 0,
           };
 
           const request = {
             FunctionName: "d7kRun",
             MacroName: "D7KSUP007",
             JsonParams: JSON.stringify(kriterler),
-            MacroKey: "EvrakSil",
+            MacroKey: "LogoEvrakSil",
           };
 
           this.$vs.loading();
 
-          try {
-            const response0 = await this.$http.post(
-              "Com/RunMacroWithAuth",
-              request
-            );
-            const response = JSON.parse(response0.data.data);
+          await this.$http
+            .post("Com/RunMacroWithAuth", request)
+            .then(async (response0) => {
+              console.log("Silme işlemi response:", response0);
 
-            this.$vs.loading.close();
+              const response = JSON.parse(response0.data.data);
 
-            if (response.result === true) {
-              this.$vs.notify({
-                title: "Başarılı",
-                text: "Evrak silindi.",
-                color: "success",
-                position: "top-center",
-              });
-              await this.ekraniTemizle();
-              await this.siparisleriGetir();
-            } else {
+              if (response.result == true) {
+                this.$vs.notify({
+                  title: "Başarılı",
+                  text: "Evrak başarıyla silindi.",
+                  color: "success",
+                  position: "top-center",
+                });
+
+                await this.ekraniTemizle();
+                await this.siparisleriGetir();
+                this.$vs.loading.close();
+              } else {
+                this.$vs.loading.close();
+                this.$vs.notify({
+                  title: "Hata",
+                  text:
+                    "Silme işlemi başarısız. " +
+                    (response.message || "Lütfen tekrar deneyiniz."),
+                  color: "danger",
+                  position: "top-center",
+                });
+              }
+            })
+            .catch((error) => {
+              this.$vs.loading.close();
               this.$vs.notify({
                 title: "Hata",
-                text: response.message || "Evrak silinemedi.",
+                text:
+                  "Silme işlemi sırasında hata oluştu. " +
+                  ((error &&
+                    error.response &&
+                    error.response.data &&
+                    error.response.data.message) ||
+                    error.message ||
+                    ""),
                 color: "danger",
                 position: "top-center",
               });
-            }
-          } catch (error) {
-            this.$vs.loading.close();
-            this.$vs.notify({
-              title: "Hata",
-              text: error.message || "Silme işlemi sırasında hata oluştu.",
-              color: "danger",
-              position: "top-center",
             });
-          }
         },
       });
     },
@@ -2045,12 +2057,24 @@ export default {
         KOD: "",
         ODEMEREF: 0,
       };
+      this.secilenFabrika =
+        this.fabrikaBolumIsyerleri.length == 1
+          ? this.fabrikaBolumIsyerleri[0]
+          : emptySecim();
+      this.secilenIsyeri =
+        this.fabrikaBolumIsyerleri.length == 1
+          ? this.fabrikaBolumIsyerleri[0]
+          : emptySecim();
+      this.secilenBolum =
+        this.fabrikaBolumIsyerleri.length == 1
+          ? this.fabrikaBolumIsyerleri[0]
+          : emptySecim();
+      this.secilenDepo = this.ambarList.length == 1 ? this.ambarList[0] : "";
 
       this.secilenOdeme = null;
       this.secilenTeslimatSekli = null;
       this.secilenSatisElemani = null;
       this.secilenTicariGrup = null;
-      this.secilenDepo = null;
       this.secilenTarih = new Date().toISOString().substr(0, 10);
       this.secilenYuklemeTarihi = new Date().toISOString().substr(0, 10);
       this.secilenEvrakNo = "";

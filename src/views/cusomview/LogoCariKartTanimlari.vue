@@ -943,63 +943,64 @@ export default {
         cancelText: "Vazgeç",
         accept: async () => {
           const kriterler = {
-            ModulName: "",
+            EvrakTuru: "LogoCariKartTanimlari",
             DocNo: this.form.KOD || "",
-            LOGICALREF: this.form.LOGICALREF || 0,
+            LogicalRef: this.form.LOGICALREF || 0,
           };
 
           const request = {
             FunctionName: "d7kRun",
             MacroName: "D7KSUP007",
             JsonParams: JSON.stringify(kriterler),
-            MacroKey: "LogoCariKartSil",
+            MacroKey: "LogoEvrakSil",
           };
 
           this.$vs.loading();
 
-          try {
-            const response0 = await this.$http.post(
-              "Com/RunMacroWithAuth",
-              request
-            );
-            const response = JSON.parse(response0.data.data);
+          await this.$http
+            .post("Com/RunMacroWithAuth", request)
+            .then(async (response0) => {
+              const response = JSON.parse(response0.data.data);
 
-            this.$vs.loading.close();
+              if (response.result == true) {
+                this.$vs.notify({
+                  title: "Başarılı",
+                  text: "Cari kart başarıyla silindi.",
+                  color: "success",
+                  position: "top-center",
+                });
 
-            if (response.result === true) {
-              this.$vs.notify({
-                title: "Başarılı",
-                text: "Cari kart başarıyla silindi.",
-                color: "success",
-                position: "top-center",
-              });
-
-              await this.cariKartlariGetir();
-              await this.Temizle();
-            } else {
+                await this.cariKartlariGetir();
+                await this.Temizle();
+                this.$vs.loading.close();
+              } else {
+                this.$vs.loading.close();
+                this.$vs.notify({
+                  title: "Hata",
+                  text:
+                    "Silme işlemi başarısız. " +
+                    (response.message || "Lütfen tekrar deneyiniz."),
+                  color: "danger",
+                  position: "top-center",
+                });
+              }
+            })
+            .catch((error) => {
+              this.$vs.loading.close();
               this.$vs.notify({
                 title: "Hata",
-                text: response.message || "Silme işlemi başarısız.",
+                text:
+                  "Silme işlemi sırasında hata oluştu. " +
+                  ((error &&
+                    error.response &&
+                    error.response.data &&
+                    error.response.data.message) ||
+                    error.message ||
+                    ""),
                 color: "danger",
                 position: "top-center",
               });
-            }
-          } catch (error) {
-            this.$vs.loading.close();
-            this.$vs.notify({
-              title: "Hata",
-              text:
-                "Silme işlemi sırasında hata oluştu. " +
-                ((error &&
-                  error.response &&
-                  error.response.data &&
-                  error.response.data.message) ||
-                  error.message ||
-                  ""),
-              color: "danger",
-              position: "top-center",
             });
-          }
         },
       });
     },

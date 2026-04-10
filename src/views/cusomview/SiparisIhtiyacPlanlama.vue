@@ -50,12 +50,8 @@
               class="vx-col w-1/2 sm:w-6/12 md:w-6/12 lg:w-6/12"
               style="text-align: center"
             >
-              <label class="font-semibold block text-primary">
-                
-              </label>
-              <span class="text-lg font-bold text-success">
-               
-              </span>
+              <label class="font-semibold block text-primary"> </label>
+              <span class="text-lg font-bold text-success"> </span>
             </div>
 
             <!-- LİSTELE & İÇ SATIN ALMA -->
@@ -172,9 +168,35 @@
               :format="{ type: 'fixedPoint', precision: 0 }"
             />
             <dx-column
+              v-if="kalanGozuksun"
+              caption="Kalan İhtiyaç"
+              alignment="right"
+              data-type="number"
+              :calculate-cell-value="
+                (row) =>
+                  (row.TOPLAM_IHTIYAC || 0) -
+                  (row.SERBEST_STOK_MIKTARI || 0) -
+                  (row.SATINALMA_TALEBI_MIKTARI || 0) -
+                  (row.SATINALMA_SIPARISI_MIKTARI || 0)
+              "
+              :format="{ type: 'fixedPoint', precision: 2 }"
+              :cell-template="
+                (container, options) => {
+                  const val = options.value || 0;
+                  const color = val > 0 ? 'red' : 'green';
+
+                  container.innerHTML = `
+                   <span style='color:${color}; font-weight:600;'>
+                    ${val.toLocaleString('tr-TR', { minimumFractionDigits: 2 })}
+                  </span>
+                 `;
+                }
+              "
+            />
+            <dx-column
               data-field="SF_SF_UNIT"
               caption="Birim"
-              alignment="right" 
+              alignment="right"
             />
 
             <dx-summary>
@@ -292,7 +314,6 @@
               v-model="talepForm.talepTarihi"
             />
           </div>
-         
         </div>
 
         <div class="vx-row mt-2">
@@ -308,12 +329,7 @@
                   <a
                     href="#"
                     @click.prevent="
-                      popupAc(
-                        'GRUP KODLARI 1',
-                        'GECOUST',
-                        'S47GK1',
-                        talepCinsi
-                      )
+                      popupAc('GRUP KODLARI 1', 'GECOUST', 'S47GK1', talepCinsi)
                     "
                     class="flex items-center text-sm"
                   >
@@ -428,28 +444,21 @@
         </div>
 
         <div class="vx-row mt-2">
-          
           <div class="vx-col w-full lg:w-6/12">
             <span style="font-size: 12px; margin-left: 3px">Not </span>
-            <vs-input
-             
-              class="w-full"
-              v-model="STOK47E.SIPLEILGILINOTLAR_1"
-            />
+            <vs-input class="w-full" v-model="STOK47E.SIPLEILGILINOTLAR_1" />
           </div>
           <div class="vx-col sm:w-6/12 w-full">
-        
             <div class="w-full">
               <span style="font-size: 12px; margin-left: 3px">Not 2</span>
               <vs-input
-                v-model="STOK47E.SIPLEILGILINOTLAR_2" 
+                v-model="STOK47E.SIPLEILGILINOTLAR_2"
                 class="w-full"
                 autocomplete="off"
               />
             </div>
           </div>
         </div>
- 
 
         <!-- Satırlar: IcSatinAlmaTalebi detay yapısına uygun DevExtreme grid -->
         <div class="vx-row mt-4">
@@ -474,11 +483,7 @@
                 :allow-deleting="false"
                 mode="cell"
               />
-              <dx-column
-                :width="70"
-                caption="A/K"
-                data-field="ACIKKAPALI"
-              />
+              <dx-column :width="70" caption="A/K" data-field="ACIKKAPALI" />
               <dx-column
                 :width="180"
                 data-field="KOD"
@@ -491,11 +496,7 @@
                 caption="Stok Adı"
                 :allow-editing="false"
               />
-              <dx-column
-                :width="280"
-                data-field="NOTE0"
-                caption="Açıklama"
-              />
+              <dx-column :width="280" data-field="NOTE0" caption="Açıklama" />
               <dx-column
                 :width="260"
                 data-field="NONSTOK_AD"
@@ -509,11 +510,7 @@
                 format="#,##0.###"
                 data-type="number"
               />
-              <dx-column
-                :width="80"
-                data-field="SF_SF_UNIT"
-                caption="Birim"
-              />
+              <dx-column :width="80" data-field="SF_SF_UNIT" caption="Birim" />
               <dx-column
                 :width="140"
                 data-field="RTALEPEDILENTESTARIH"
@@ -526,11 +523,7 @@
                 data-field="SATISSIPNO"
                 caption="Satış Sipariş No"
               />
-              <dx-column
-                data-field="PROJENO"
-                caption="Proje"
-                :width="200"
-              >
+              <dx-column data-field="PROJENO" caption="Proje" :width="200">
                 <dx-lookup
                   :data-source="projeler"
                   value-expr="EVRAKNO"
@@ -605,6 +598,8 @@ export default {
       stokKodu: "",
       miktar: 0,
       loading: false,
+      kalanGozuksun: false,
+
       rows: [], // Grid datası
       dipToplam: 0, // Toplam ihtiyaç
       selectedItems: [],
@@ -640,6 +635,9 @@ export default {
       projeler: [],
     };
   },
+  async created() {
+    this.kalanGozuksunMu();
+  },
   methods: {
     icTalepOnayla() {
       this.$vs.dialog({
@@ -663,8 +661,9 @@ export default {
         const serbestStok = Number(x.SERBEST_STOK_MIKTARI) || 0;
         const toplamIhtiyac = Number(x.TOPLAM_IHTIYAC) || 0;
         // Eğer serbest stok toplam ihtiyacı karşılıyorsa 0, yetmiyorsa eksik miktarı yaz
-        const hesaplananMiktar = serbestStok >= toplamIhtiyac ? 0 : toplamIhtiyac - serbestStok;
-        
+        const hesaplananMiktar =
+          serbestStok >= toplamIhtiyac ? 0 : toplamIhtiyac - serbestStok;
+
         return {
           EVRAKNO: "",
           KOD: x.KOD,
@@ -816,18 +815,29 @@ export default {
         }
       }
 
-      const req = this.icTalepSatirlari.map((or) => ({
-        ACIKKAPALI: this.talepForm.acikkapali,
-        ID: 0,
-        KOD: or.KOD,
-        KOD_STOK00_AD: or.KOD_STOK00_AD,
-        SF_MIKTAR: or.SF_MIKTAR,
-        RTALEPEDILENTESTARIH: this.formatDate(this.talepForm.talepTarihi),
-        SATISSIPNO: or.SATISSIPNO,
-        SF_SF_UNIT: or.SF_SF_UNIT || "",
-        NOTE0: or.NOTE0 || "",
-        NONSTOK_AD: or.NONSTOK_AD || "",
-      }));
+      const req = this.icTalepSatirlari
+        .map((or) => {
+          const kalanIhtiyac =
+            (or.TOPLAM_IHTIYAC || 0) -
+            (or.SERBEST_STOK_MIKTARI || 0) -
+            (or.SATINALMA_TALEBI_MIKTARI || 0) -
+            (or.SATINALMA_SIPARISI_MIKTARI || 0);
+
+          return {
+            ACIKKAPALI: this.talepForm.acikkapali,
+            ID: 0,
+            KOD: or.KOD,
+            KOD_STOK00_AD: or.KOD_STOK00_AD,
+            SF_MIKTAR: or.SF_MIKTAR,
+            RTALEPEDILENTESTARIH: this.formatDate(this.talepForm.talepTarihi),
+            SATISSIPNO: or.SATISSIPNO,
+            SF_SF_UNIT: or.SF_SF_UNIT || "",
+            NOTE0: or.NOTE0 || "",
+            NONSTOK_AD: or.NONSTOK_AD || "",
+            ...(this.kalanGozuksun ? { KALAN_IHTIYAC: kalanIhtiyac } : {}),
+          };
+        })
+        .filter((x) => !this.kalanGozuksun || (x.KALAN_IHTIYAC || 0) > 0);
 
       const jsonmodel = {
         EVRAKNO: this.STOK47E.EVRAKNO,
@@ -852,10 +862,7 @@ export default {
       };
 
       try {
-        const response = await this.$http.post(
-          "Com/RunMacroWithAuth",
-          request
-        );
+        const response = await this.$http.post("Com/RunMacroWithAuth", request);
         this.$vs.loading.close();
         if (response.status === 200 && response.data.succeeded) {
           this.$vs.notify({
@@ -915,8 +922,7 @@ export default {
         this.$vs.notify({
           color: "danger",
           title: "Uyarı",
-          text:
-            "Ya Sipariş No girin ya da Stok Kodu + Miktar girin. Aynı anda kullanılamaz.",
+          text: "Ya Sipariş No girin ya da Stok Kodu + Miktar girin. Aynı anda kullanılamaz.",
           position: "top-center",
         });
         return { ok: false };
@@ -980,9 +986,7 @@ export default {
         this.dataSource = null;
         const siparisNo = String(this.siparisNo || "").trim();
         const stokKodu = String(this.stokKodu || "").trim();
-        const miktarStr = String(
-          this.miktar != null ? this.miktar : ""
-        ).trim();
+        const miktarStr = String(this.miktar != null ? this.miktar : "").trim();
 
         this.kriterler1 = {
           metin1: siparisNo,
@@ -1011,6 +1015,26 @@ export default {
         this.loading = false;
         this.$vs.loading.close();
       }
+    },
+    async kalanGozuksunMu() {
+      var userData = JSON.parse(localStorage.getItem("UserData"));
+      var customerIdCode = userData.companies[0].customerId;
+      this.$http
+        .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
+        .then((cevapYetkisi) => {
+          var yetkiKontrol = cevapYetkisi.data.data;
+          yetkiKontrol.forEach((or) => {
+            if (or.key == "KalanMiktarGozuksun") {
+              if (or.value.includes("Evet")) {
+                this.kalanGozuksun = true;
+              } else {
+                this.kalanGozuksun = false;
+              }
+            } else {
+              this.kalanGozuksun = false;
+            }
+          });
+        });
     },
   },
 };
