@@ -4524,18 +4524,18 @@ export default {
         return;
       }
 
-      var extruderHammaddeKontrol = await this.extruderHammaddeKontrol();
-      if (!extruderHammaddeKontrol) {
-        this.$vs.notify({
-          title: "Uyarı",
-          text: "Hammadde Bilgisi Bulunamadı..!",
-          color: "warning",
-          position: "top-center",
-          time: 4000,
-        });
-        this.extruderHammaddeGirisiMethod();
-        return;
-      }
+      // var extruderHammaddeKontrol = await this.extruderHammaddeKontrol();
+      // if (!extruderHammaddeKontrol) {
+      //   this.$vs.notify({
+      //     title: "Uyarı",
+      //     text: "Hammadde Bilgisi Bulunamadı..!",
+      //     color: "warning",
+      //     position: "top-center",
+      //     time: 4000,
+      //   });
+      //   this.extruderHammaddeGirisiMethod();
+      //   return;
+      // }
 
       // Eğer otonom kontrol başarısız ise (otBakimKnt == 0), işlemi durdur
 

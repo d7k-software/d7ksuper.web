@@ -1182,6 +1182,10 @@ export default {
       import(
         /*webpackChunkName:"YeniUygunsuzluk"*/ "../cusomview/YeniUygunsuzluk.vue"
       ),
+    "ext-is-emri-olustur": () =>
+      import(
+        /*webpackChunkName:"ExtIsEmriOlustur"*/ "../cusomview/ExtIsEmriOlustur.vue"
+      ),
   },
   props: {
     type: {
@@ -1729,6 +1733,10 @@ export default {
           },
           UretimRevizyonListesi: {
             name: "uretim-revizyon-listesi",
+            props: ["comp"],
+          },
+          ExtIsEmriOlustur: {
+            name: "ext-is-emri-olustur",
             props: ["comp"],
           },
           LogoStandartMaliyet: {

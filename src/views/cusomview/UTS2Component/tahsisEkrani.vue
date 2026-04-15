@@ -30,11 +30,11 @@
             caption="Tezgah"
             :allow-editing="false"
           />
-          <DxColumn
+          <!-- <DxColumn
             data-field="MPSNO"
             caption="MPS No"
             :allow-editing="false"
-          />
+          /> -->
           <DxColumn
             data-field="HATAKOD"
             caption="Hata Kod"
@@ -53,9 +53,8 @@
           />
           <DxColumn data-field="TARIH" caption="Tarih" :allow-editing="false" />
           <DxColumn data-field="VEREN" caption="Veren" :allow-editing="false" />
-          <DxColumn data-field="ALAN" caption="Alan" :allow-editing="false" />
-
-          <!-- İşlem Butonu (Bitir) -->
+          <!-- <DxColumn data-field="ALAN" caption="Alan" :allow-editing="false" />
+ 
           <DxColumn
             :width="120"
             caption="İşlem"
@@ -75,13 +74,14 @@
               Bitir
             </vs-button>
           </template>
+          -->
         </DxDataGrid>
       </div>
     </div>
     <!-- Üst Kontroller: Çalışan İş, Kod Seç, Başlat/Bitir -->
     <div class="vx-row mt-4">
       <!-- 1: Çalışan İşi Seç -->
-      <div class="vx-col w-full lg:w-4/12">
+      <!-- <div class="vx-col w-full lg:w-4/12">
         <label for="">Çalışan İşi Seç</label>
         <vx-input-group
           class="mb-base"
@@ -103,7 +103,7 @@
             style="background-color: #fff; color: #000"
           />
         </vx-input-group>
-      </div>
+      </div> -->
 
       <!-- 2: Kod Seç (Uts2BomKodBul - popup ile) -->
       <div class="vx-col w-full lg:w-6/12">
@@ -137,11 +137,9 @@
           type="filled"
           @click="tahsisBaslat"
         >
-          Başlat
+          Kaydet
         </vs-button>
       </div>
-
-      
     </div>
     <!-- Veri Giriş Alanları -->
     <div class="vx-row mt-4">
@@ -162,9 +160,7 @@
         >
           <template slot="prepend">
             <div class="prepend-text" @click="openTezgahPopup">
-              <a class="flex items-center text-sm">
-                Seç
-              </a>
+              <a class="flex items-center text-sm"> Seç </a>
             </div>
           </template>
           <vs-input
@@ -198,9 +194,7 @@
         >
           <template slot="prepend">
             <div class="prepend-text" @click="openOperatorPopup('veren')">
-              <a class="flex items-center text-sm">
-                Seç
-              </a>
+              <a class="flex items-center text-sm"> Seç </a>
             </div>
           </template>
           <vs-input
@@ -213,9 +207,7 @@
           />
         </vx-input-group>
       </div>
-      <div class="vx-col w-full lg:w-3/12 mb-3">
-      
-      </div>
+      <div class="vx-col w-full lg:w-3/12 mb-3"></div>
       <div class="vx-col w-full lg:w-2/12 mb-3">
         <label for="">Miktar</label>
         <vs-input v-model="tahsisForm.miktar" type="number" class="w-full" />
@@ -225,7 +217,11 @@
         <vs-input v-model="tahsisForm.hataKod" disabled class="w-full" />
       </div>
       <div class="vx-col w-full lg:w-2/12 mb-3 mt-2">
-        <vs-button color="danger" class="w-full mt-5" @click="hataKodlariGetir()">
+        <vs-button
+          color="danger"
+          class="w-full mt-5"
+          @click="hataKodlariGetir()"
+        >
           Hata Seç
         </vs-button>
       </div>
@@ -244,9 +240,7 @@
             <strong>Kod:</strong> {{ selectedTashihRow.KOD }} -
             {{ selectedTashihRow.AD }}
           </p>
-          <p>
-            <strong>Tezgah:</strong> {{ selectedTashihRow.TEZGAH }}
-          </p>
+          <p><strong>Tezgah:</strong> {{ selectedTashihRow.TEZGAH }}</p>
         </div>
         <div class="vx-col w-full mb-4">
           <label for="">İşlem Süresi (saat)</label>
@@ -257,28 +251,26 @@
             placeholder="Saat cinsinden süre giriniz"
           />
         </div>
-        <div class="vx-col w-full mb-4">  
+        <div class="vx-col w-full mb-4">
           <label for="">Alan Operatör</label>
-        <vx-input-group
-          class="mb-base"
-          prependClasses="border border-solid border-grey border-r-0"
-        >
-          <template slot="prepend">
-            <div class="prepend-text" @click="openOperatorPopup('alan')">
-              <a class="flex items-center text-sm">
-                Seç
-              </a>
-            </div>
-          </template>
-          <vs-input
-            placeholder="Alan operatör seçiniz"
-            v-model="selectedAlanOperatorText"
-            icon-no-border
-            class="w-full"
-            disabled
-            style="background-color: #fff; color: #000"
-          />
-        </vx-input-group>
+          <vx-input-group
+            class="mb-base"
+            prependClasses="border border-solid border-grey border-r-0"
+          >
+            <template slot="prepend">
+              <div class="prepend-text" @click="openOperatorPopup('alan')">
+                <a class="flex items-center text-sm"> Seç </a>
+              </div>
+            </template>
+            <vs-input
+              placeholder="Alan operatör seçiniz"
+              v-model="selectedAlanOperatorText"
+              icon-no-border
+              class="w-full"
+              disabled
+              style="background-color: #fff; color: #000"
+            />
+          </vx-input-group>
         </div>
 
         <div class="vx-col w-full flex justify-end mt-4">
@@ -421,11 +413,7 @@
     </vs-popup>
 
     <!-- Kod Arama Popup -->
-    <vs-popup
-      title="Kod Seç"
-      :active.sync="kodPopup"
-      :width="'70%'"
-    >
+    <vs-popup title="Kod Seç" :active.sync="kodPopup" :width="'70%'">
       <DxDataGrid
         :data-source="kodOptions"
         :show-borders="true"
@@ -467,11 +455,7 @@
       </DxDataGrid>
     </vs-popup>
     <!-- Tezgah Seçim Popup -->
-    <vs-popup
-      title="Tezgah Seç"
-      :active.sync="tezgahPopup"
-      :width="'50%'"
-    >
+    <vs-popup title="Tezgah Seç" :active.sync="tezgahPopup" :width="'50%'">
       <DxDataGrid
         :data-source="tezgahOptions"
         :show-borders="true"
@@ -623,12 +607,12 @@ export default {
     async fetchUts2TashihList() {
       this.kriterler1 = {
         queryKey: "Uts2TashihList",
-        };
-        this.$vs.loading();
+      };
+      this.$vs.loading();
       this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-          .then((response) => {
-            this.$vs.loading.close();
+        .then((response) => {
+          this.$vs.loading.close();
           const satirlar = JSON.parse(response.data.data.dataJson || "[]");
           console.log("Uts2TashihList satirlar:", satirlar);
           this.tahsisListe = satirlar;
@@ -801,7 +785,9 @@ export default {
           this.$vs.loading.close && this.$vs.loading.close();
           this.$vs.notify({
             title: "Hata",
-            text: error.response ? error.response.data : "Kod listesi alınırken bir hata oluştu",
+            text: error.response
+              ? error.response.data
+              : "Kod listesi alınırken bir hata oluştu",
             color: "danger",
             position: "top-center",
           });
@@ -860,7 +846,7 @@ export default {
       this.kriterler1 = {
         metin1: this.selectedTashihRow.TAHSISID.toString(), // @KRITER1 -> @tahsisId
         metin2: sure.toString(), // @KRITER2 -> @islemSure (dk)
-        metin3: this.tahsisForm.alanOperator, // @KRITER3 -> @alanOperator  
+        metin3: this.tahsisForm.alanOperator, // @KRITER3 -> @alanOperator
         queryKey: "Uts2TashihBitir",
       };
 
@@ -905,8 +891,7 @@ export default {
         return;
       }
 
-    
-      if(this.tahsisForm.hataKod==null || this.tahsisForm.hataKod=="") {
+      if (this.tahsisForm.hataKod == null || this.tahsisForm.hataKod == "") {
         this.$vs.notify({
           title: "Uyarı",
           text: "Hata Kodu seçiniz.",
@@ -936,7 +921,7 @@ export default {
         return;
       }
 
-      if (!this.tahsisForm.verenOperator ) {
+      if (!this.tahsisForm.verenOperator) {
         this.$vs.notify({
           title: "Uyarı",
           text: "Veren  operatör seçiniz.",
@@ -944,19 +929,19 @@ export default {
           position: "top-center",
         });
         return;
-        }
+      }
       // başlatmak istediğinize emin misiniz?
       this.$vs.dialog({
         title: "Uyarı",
-        text: "Başlatmak istediğinize emin misiniz?",
+        text: "Kaydetmek istediğinize emin misiniz?",
         color: "warning",
         acceptText: "Evet",
         cancelText: "Vazgeç",
         accept: async () => {
           // başlat
           // Uts2TashihBaslat sorgusuna istek
-        this.$vs.loading();
-        this.kriterler1 = {
+          this.$vs.loading();
+          this.kriterler1 = {
             metin1: this.tahsisForm.tezgah, // @KRITER1 -> @tzg
             metin2: this.tahsisForm.altid.toString(), // @KRITER2 -> @altId
             metin3: this.tahsisForm.vrdid.toString(), // @KRITER3 -> @vrdId
@@ -964,39 +949,37 @@ export default {
             metin5: this.tahsisForm.kod, // @KRITER5 -> @kod
             metin6: this.tahsisForm.hataKod || "", // @KRITER6 -> @hataKod
             metin7: this.tahsisForm.miktar.toString(), // @KRITER7 -> @miktar
-            metin8: this.tahsisForm.verenOperator, // @KRITER8 -> @veren 
+            metin8: this.tahsisForm.verenOperator, // @KRITER8 -> @veren
             queryKey: "Uts2TashihBaslat",
-        };
+          };
 
-        this.$http
+          this.$http
             .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
             .then((response) => {
-            this.$vs.loading.close();
-            if (response.status === 200) {
+              this.$vs.loading.close();
+              if (response.status === 200) {
                 this.$vs.notify({
-                title: "Başarılı",
-                text: "Tashih başlatıldı.",
-                color: "success",
-                position: "top-center",
+                  title: "Başarılı",
+                  text: "Tashih başlatıldı.",
+                  color: "success",
+                  position: "top-center",
                 });
                 // Listeyi yenile ve formu temizle
                 this.fetchUts2TashihList();
                 this.clearForm();
-            }
+              }
             })
             .catch((error) => {
-            this.$vs.loading.close && this.$vs.loading.close();
-            this.$vs.notify({
+              this.$vs.loading.close && this.$vs.loading.close();
+              this.$vs.notify({
                 title: "Hata",
                 text: error.response ? error.response.data : "Bir hata oluştu",
                 color: "danger",
                 position: "top-center",
+              });
             });
-            });
-            },
-        });
-
-      
+        },
+      });
     },
     tahsisGenelBitir() {
       console.log("Genel Bitir tıklandı", {
