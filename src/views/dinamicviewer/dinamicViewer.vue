@@ -215,7 +215,10 @@ export default {
       import(
         /*webpackChunkName:"IcSatinalmaSiparisiListesi"*/ "../cusomview/IcSatinalmaSiparisiListesi.vue"
       ),
-
+    "malzeme-ihtiyac-planlama": () =>
+      import(
+        /*webpackChunkName:"MalzemeIhtiyacPlanlama"*/ "../cusomview/MalzemeIhtiyacPlanlama.vue"
+      ),
     "siparis-maliyet-analizi": () =>
       import(
         /*webpackChunkName:"SiparisMaliyetAnalizi"*/ "../cusomview/SiparisMaliyetAnalizi.vue"
@@ -1868,6 +1871,10 @@ export default {
           },
           IcSatinalmaSiparisiListesi: {
             name: "ic-satinalma-talebi-listesi",
+            props: ["comp"],
+          },
+          MalzemeIhtiyacPlanlama: {
+            name: "malzeme-ihtiyac-planlama",
             props: ["comp"],
           },
           SiparisMaliyetAnalizi: {
