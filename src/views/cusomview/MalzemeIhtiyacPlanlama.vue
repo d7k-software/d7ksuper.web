@@ -256,32 +256,6 @@
 
                 <div style="margin-bottom: 12px">
                   <div style="margin-bottom: 6px; font-weight: 600">
-                    İş Emri No
-                  </div>
-                  <div class="vx-row">
-                    <div class="vx-col w-1/2">
-                      <div style="padding-right: 5px">
-                        <vs-input
-                          v-model="form.isEmriEvrakNoBaslangic"
-                          placeholder="Başlangıç"
-                          style="width: 100%"
-                        />
-                      </div>
-                    </div>
-                    <div class="vx-col w-1/2">
-                      <div style="padding-left: 5px">
-                        <vs-input
-                          v-model="form.isEmriEvrakNoBitis"
-                          placeholder="Bitiş"
-                          style="width: 100%"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div style="margin-bottom: 0">
-                  <div style="margin-bottom: 6px; font-weight: 600">
                     Sipariş No
                   </div>
                   <div class="vx-row">
@@ -299,6 +273,32 @@
                         <vs-input
                           v-model="form.isEmriSiparisNoBitis"
                           placeholder="Bitiş"
+                          style="width: 100%"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div style="margin-bottom: 0">
+                  <div style="margin-bottom: 6px; font-weight: 600">
+                    Üretim Emri Tarihi
+                  </div>
+                  <div class="vx-row">
+                    <div class="vx-col w-1/2">
+                      <div style="padding-right: 5px">
+                        <vs-input
+                          v-model="form.isEmriUretimTarihiBaslangic"
+                          type="date"
+                          style="width: 100%"
+                        />
+                      </div>
+                    </div>
+                    <div class="vx-col w-1/2">
+                      <div style="padding-left: 5px">
+                        <vs-input
+                          v-model="form.isEmriUretimTarihiBitis"
+                          type="date"
                           style="width: 100%"
                         />
                       </div>
@@ -355,32 +355,6 @@
                         <vs-input
                           v-model="form.isEmriAnaUrunKoduBitis"
                           placeholder="Bitiş"
-                          style="width: 100%"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div style="margin-bottom: 0">
-                  <div style="margin-bottom: 6px; font-weight: 600">
-                    Üretim Emri Tarihi
-                  </div>
-                  <div class="vx-row">
-                    <div class="vx-col w-1/2">
-                      <div style="padding-right: 5px">
-                        <vs-input
-                          v-model="form.isEmriUretimTarihiBaslangic"
-                          type="date"
-                          style="width: 100%"
-                        />
-                      </div>
-                    </div>
-                    <div class="vx-col w-1/2">
-                      <div style="padding-left: 5px">
-                        <vs-input
-                          v-model="form.isEmriUretimTarihiBitis"
-                          type="date"
                           style="width: 100%"
                         />
                       </div>
@@ -483,8 +457,12 @@
               <DxFilterPanel :visible="true" />
               <DxFilterRow :visible="true" />
               <DxColumnFixing :enabled="true" />
-              <DxPaging :enabled="false" />
               <DxSelection mode="multiple" :allowSelectAll="true" :width="40" />
+              <DxPager
+                :allowed-page-sizes="pageSizes"
+                :show-page-size-selector="true"
+              />
+              <DxPaging :enabled="true" :page-size="100" />
 
               <DxColumn caption="ID" data-field="ID" :visible="false" />
               <DxColumn
@@ -610,30 +588,6 @@
                 :width="80"
                 alignment="center"
               />
-
-              <DxSummary>
-                <DxTotalItem
-                  column="SF_MIKTAR"
-                  value-format="#,##0.###"
-                  summary-type="sum"
-                  display-format="{0}"
-                  alignment="right"
-                />
-                <DxTotalItem
-                  column="KP_MIKTAR"
-                  value-format="#,##0.###"
-                  summary-type="sum"
-                  display-format="{0}"
-                  alignment="right"
-                />
-                <DxTotalItem
-                  column="KALAN_MIKTAR"
-                  value-format="#,##0.###"
-                  summary-type="sum"
-                  display-format="{0}"
-                  alignment="right"
-                />
-              </DxSummary>
             </DxDataGrid>
           </div>
         </div>
@@ -670,8 +624,12 @@
               <DxFilterPanel :visible="true" />
               <DxFilterRow :visible="true" />
               <DxColumnFixing :enabled="true" />
-              <DxPaging :enabled="false" />
               <DxSelection mode="multiple" :allowSelectAll="true" :width="40" />
+              <DxPager
+                :allowed-page-sizes="pageSizes"
+                :show-page-size-selector="true"
+              />
+              <DxPaging :enabled="true" :page-size="100" />
 
               <DxColumn caption="ID" data-field="ID" :visible="false" />
               <DxColumn
@@ -798,30 +756,6 @@
                 :width="90"
                 alignment="center"
               />
-
-              <DxSummary>
-                <DxTotalItem
-                  column="UE_PLN_MIKTAR"
-                  value-format="#,##0.###"
-                  summary-type="sum"
-                  display-format="{0}"
-                  alignment="right"
-                />
-                <DxTotalItem
-                  column="URETIM_MIKTARI"
-                  value-format="#,##0.###"
-                  summary-type="sum"
-                  display-format="{0}"
-                  alignment="right"
-                />
-                <DxTotalItem
-                  column="BAKIYE_MIKTAR"
-                  value-format="#,##0.###"
-                  summary-type="sum"
-                  display-format="{0}"
-                  alignment="right"
-                />
-              </DxSummary>
             </DxDataGrid>
           </div>
         </div>
@@ -833,169 +767,194 @@
         <div
           style="
             margin-bottom: 20px;
-            padding: 12px;
             border: 1px solid #ececec;
             border-radius: 8px;
+            overflow: hidden;
           "
         >
-          <div style="font-weight: 700; font-size: 16px; margin-bottom: 14px">
-            Öneri Kriterleri
+          <div
+            @click="toggleOneriKriterleri"
+            style="
+              padding: 14px 16px;
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+              cursor: pointer;
+              background: #fafafa;
+              user-select: none;
+            "
+          >
+            <div style="font-weight: 700; font-size: 16px">
+              Öneri Kriterleri
+            </div>
+
+            <div
+              style="
+                font-size: 20px;
+                font-weight: 700;
+                color: #666;
+                line-height: 1;
+              "
+            >
+              {{ oneriKriterleriExpanded ? "−" : "+" }}
+            </div>
           </div>
 
-          <div class="vx-row">
-            <!-- 2/12 -->
-            <div class="vx-col w-full lg:w-2/12">
-              <div
-                style="
-                  min-height: 190px;
-                  border: 1px solid #f0f0f0;
-                  border-radius: 8px;
-                  padding: 14px;
-                  margin-right: 4px;
-                "
-              >
-                <div style="font-weight: 600; margin-bottom: 12px">
-                  Güvenli Stok
-                </div>
-
-                <div style="display: flex; flex-direction: column; gap: 10px">
-                  <vs-checkbox v-model="form.oneriGuvenliStokDikkateAlinsin">
-                    Güvenli Stoğu Dikkate Alınacak
-                  </vs-checkbox>
-                </div>
-              </div>
-            </div>
-
-            <!-- 3/12 -->
-            <div class="vx-col w-full lg:w-3/12">
-              <div
-                style="
-                  min-height: 190px;
-                  border: 1px solid #f0f0f0;
-                  border-radius: 8px;
-                  padding: 14px;
-                  margin-left: 4px;
-                  margin-right: 4px;
-                "
-              >
-                <div style="font-weight: 600; margin-bottom: 12px">
-                  Kaynaklar
-                </div>
-
-                <div style="display: flex; flex-direction: column; gap: 10px">
-                  <vs-checkbox
-                    v-model="form.oneriSatinalmaTalepleriDikkateAlinsin"
-                  >
-                    Satın Alma Talepleri Dikkate Alınacak mı
-                  </vs-checkbox>
-
-                  <vs-checkbox
-                    v-model="form.oneriSatinalmaSiparisleriDikkateAlinsin"
-                  >
-                    Satın Alma Siparişleri Dikkate Alınacak mı
-                  </vs-checkbox>
-
-                  <vs-checkbox
-                    v-model="form.oneriIsEmriIhtiyaclariDikkateAlinsin"
-                  >
-                    İş Emri İhtiyaçlari Dikkate Alınacak mı
-                  </vs-checkbox>
-
-                  <vs-checkbox v-model="form.oneriStoklarDikkateAlinsin">
-                    Stoklar Dikkate Alınacak mı
-                  </vs-checkbox>
-                </div>
-              </div>
-            </div>
-
-            <!-- 3/12 -->
-            <div class="vx-col w-full lg:w-3/12">
-              <div
-                style="
-                  min-height: 190px;
-                  border: 1px solid #f0f0f0;
-                  border-radius: 8px;
-                  padding: 14px;
-                  margin-left: 4px;
-                  margin-right: 4px;
-                "
-              >
-                <div style="font-weight: 600; margin-bottom: 12px">
-                  Sipariş Kuralları
-                </div>
-
-                <div style="display: flex; flex-direction: column; gap: 10px">
-                  <vs-checkbox
-                    v-model="form.oneriMinimumSiparisMiktariDikkateAlinsin"
-                  >
-                    Minimum Sipariş Miktarı Dikkate Alınacak mı
-                  </vs-checkbox>
-
-                  <vs-checkbox v-model="form.oneriPartiBuyukluguDikkateAlinsin">
-                    Parti Büyüklüğü Dikkate Alınacak mı
-                  </vs-checkbox>
-                </div>
-              </div>
-            </div>
-
-            <!-- 2/12 -->
-            <div class="vx-col w-full lg:w-2/12">
-              <div
-                style="
-                  min-height: 190px;
-                  border: 1px solid #f0f0f0;
-                  border-radius: 8px;
-                  padding: 14px;
-                  margin-left: 4px;
-                  margin-right: 4px;
-                "
-              >
-                <div style="font-weight: 600; margin-bottom: 12px">Filtre</div>
-
-                <div style="display: flex; flex-direction: column; gap: 12px">
-                  <vs-radio v-model="form.oneriGosterimTipi" vs-value="ozet">
-                    Özet
-                  </vs-radio>
-
-                  <vs-radio v-model="form.oneriGosterimTipi" vs-value="detay">
-                    Detay
-                  </vs-radio>
-
-                  <vs-checkbox v-model="form.oneriSadeceIhtiyacVerenler">
-                    Sadece İhtiyaç Verenler Gelsin
-                  </vs-checkbox>
-                </div>
-              </div>
-            </div>
-
-            <!-- 2/12 -->
-            <div class="vx-col w-full lg:w-2/12">
-              <div
-                style="
-                  min-height: 190px;
-                  display: flex;
-                  flex-direction: column;
-                  justify-content: center;
-                  padding-left: 8px;
-                "
-              >
-                <vs-button
-                  color="success"
-                  type="filled"
-                  style="min-width: 180px; margin-bottom: 10px"
-                  @click="OneriHesapla"
+          <div v-show="oneriKriterleriExpanded" style="padding: 12px">
+            <div class="vx-row">
+              <div class="vx-col w-full lg:w-2/12">
+                <div
+                  style="
+                    min-height: 190px;
+                    border: 1px solid #f0f0f0;
+                    border-radius: 8px;
+                    padding: 14px;
+                    margin-right: 4px;
+                  "
                 >
-                  Öneri Hesapla
-                </vs-button>
+                  <div style="font-weight: 600; margin-bottom: 12px">
+                    Güvenli Stok
+                  </div>
 
-                <vs-button
-                  color="warning"
-                  type="border"
-                  style="min-width: 180px"
-                  @click="OneriKriterTemizle"
+                  <div style="display: flex; flex-direction: column; gap: 10px">
+                    <vs-checkbox v-model="form.oneriGuvenliStokDikkateAlinsin">
+                      Güvenli Stoğu Dikkate Alınacak
+                    </vs-checkbox>
+                  </div>
+                </div>
+              </div>
+
+              <div class="vx-col w-full lg:w-3/12">
+                <div
+                  style="
+                    min-height: 190px;
+                    border: 1px solid #f0f0f0;
+                    border-radius: 8px;
+                    padding: 14px;
+                    margin-left: 4px;
+                    margin-right: 4px;
+                  "
                 >
-                  Öneri Kriter Temizle
-                </vs-button>
+                  <div style="font-weight: 600; margin-bottom: 12px">
+                    Kaynaklar
+                  </div>
+
+                  <div style="display: flex; flex-direction: column; gap: 10px">
+                    <vs-checkbox
+                      v-model="form.oneriSatinalmaTalepleriDikkateAlinsin"
+                    >
+                      Satın Alma Talepleri Dikkate Alınacak mı
+                    </vs-checkbox>
+
+                    <vs-checkbox
+                      v-model="form.oneriSatinalmaSiparisleriDikkateAlinsin"
+                    >
+                      Satın Alma Siparişleri Dikkate Alınacak mı
+                    </vs-checkbox>
+
+                    <vs-checkbox
+                      v-model="form.oneriIsEmriIhtiyaclariDikkateAlinsin"
+                    >
+                      İş Emri İhtiyaçlari Dikkate Alınacak mı
+                    </vs-checkbox>
+
+                    <vs-checkbox v-model="form.oneriStoklarDikkateAlinsin">
+                      Stoklar Dikkate Alınacak mı
+                    </vs-checkbox>
+                  </div>
+                </div>
+              </div>
+
+              <div class="vx-col w-full lg:w-3/12">
+                <div
+                  style="
+                    min-height: 190px;
+                    border: 1px solid #f0f0f0;
+                    border-radius: 8px;
+                    padding: 14px;
+                    margin-left: 4px;
+                    margin-right: 4px;
+                  "
+                >
+                  <div style="font-weight: 600; margin-bottom: 12px">
+                    Sipariş Kuralları
+                  </div>
+
+                  <div style="display: flex; flex-direction: column; gap: 10px">
+                    <vs-checkbox
+                      v-model="form.oneriMinimumSiparisMiktariDikkateAlinsin"
+                    >
+                      Minimum Sipariş Miktarı Dikkate Alınacak mı
+                    </vs-checkbox>
+
+                    <vs-checkbox
+                      v-model="form.oneriPartiBuyukluguDikkateAlinsin"
+                    >
+                      Parti Büyüklüğü Dikkate Alınacak mı
+                    </vs-checkbox>
+                  </div>
+                </div>
+              </div>
+
+              <div class="vx-col w-full lg:w-2/12">
+                <div
+                  style="
+                    min-height: 190px;
+                    border: 1px solid #f0f0f0;
+                    border-radius: 8px;
+                    padding: 14px;
+                    margin-left: 4px;
+                    margin-right: 4px;
+                  "
+                >
+                  <div style="font-weight: 600; margin-bottom: 12px">
+                    Filtre
+                  </div>
+
+                  <div style="display: flex; flex-direction: column; gap: 12px">
+                    <vs-radio v-model="form.oneriGosterimTipi" vs-value="ozet">
+                      Özet
+                    </vs-radio>
+
+                    <vs-radio v-model="form.oneriGosterimTipi" vs-value="detay">
+                      Detay
+                    </vs-radio>
+
+                    <vs-checkbox v-model="form.oneriSadeceIhtiyacVerenler">
+                      Sadece İhtiyaç Verenler Gelsin
+                    </vs-checkbox>
+                  </div>
+                </div>
+              </div>
+
+              <div class="vx-col w-full lg:w-2/12">
+                <div
+                  style="
+                    min-height: 190px;
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: center;
+                    padding-left: 8px;
+                  "
+                >
+                  <vs-button
+                    color="success"
+                    type="filled"
+                    style="min-width: 180px; margin-bottom: 10px"
+                    @click="OneriHesapla"
+                  >
+                    Öneri Hesapla
+                  </vs-button>
+
+                  <vs-button
+                    color="warning"
+                    type="border"
+                    style="min-width: 180px"
+                    @click="OneriKriterTemizle"
+                  >
+                    Öneri Kriter Temizle
+                  </vs-button>
+                </div>
               </div>
             </div>
           </div>
@@ -1046,7 +1005,11 @@
             <DxFilterPanel :visible="true" />
             <DxFilterRow :visible="true" />
             <DxColumnFixing :enabled="true" />
-            <DxPaging :enabled="false" />
+            <DxPager
+              :allowed-page-sizes="pageSizes"
+              :show-page-size-selector="true"
+            />
+            <DxPaging :enabled="true" :page-size="100" />
 
             <DxColumn
               caption="Stok Kodu"
@@ -1065,7 +1028,7 @@
               data-field="GUVENLISTOK"
               data-type="number"
               format="#,##0.###"
-              :width="120"
+              :width="105"
               alignment="right"
             />
             <DxColumn
@@ -1073,11 +1036,10 @@
               data-field="STOK"
               data-type="number"
               format="#,##0.###"
-              :width="120"
+              :width="105"
               alignment="right"
             />
 
-            <!-- 1. AY -->
             <DxColumn
               :caption="ayBasliklari[0]"
               alignment="center"
@@ -1089,7 +1051,7 @@
                   data-field="SSP_A01"
                   data-type="number"
                   format="#,##0.###"
-                  :width="110"
+                  :width="95"
                   css-class="ay-group-blue"
                 />
                 <DxColumn
@@ -1097,7 +1059,7 @@
                   data-field="MPS_IHT_A01"
                   data-type="number"
                   format="#,##0.###"
-                  :width="110"
+                  :width="95"
                   css-class="ay-group-blue"
                 />
                 <DxColumn
@@ -1105,7 +1067,7 @@
                   data-field="TLP_A01"
                   data-type="number"
                   format="#,##0.###"
-                  :width="110"
+                  :width="95"
                   css-class="ay-group-blue"
                 />
                 <DxColumn
@@ -1113,7 +1075,7 @@
                   data-field="SAS_A01"
                   data-type="number"
                   format="#,##0.###"
-                  :width="110"
+                  :width="95"
                   css-class="ay-group-blue"
                 />
                 <DxColumn
@@ -1121,7 +1083,7 @@
                   data-field="IEM_A01"
                   data-type="number"
                   format="#,##0.###"
-                  :width="110"
+                  :width="95"
                   css-class="ay-group-blue"
                 />
               </template>
@@ -1130,7 +1092,7 @@
                 data-field="IHTIYAC_A01"
                 data-type="number"
                 format="#,##0.###"
-                :width="125"
+                :width="110"
                 css-class="ay-group-blue"
               />
               <DxColumn
@@ -1138,7 +1100,7 @@
                 data-field="MEVCUT_A01"
                 data-type="number"
                 format="#,##0.###"
-                :width="125"
+                :width="110"
                 css-class="ay-group-blue"
               />
               <DxColumn
@@ -1146,12 +1108,11 @@
                 data-field="KALAN_A01"
                 data-type="number"
                 format="#,##0.###"
-                :width="110"
+                :width="95"
                 css-class="ay-group-blue"
               />
             </DxColumn>
 
-            <!-- 2. AY -->
             <DxColumn :caption="ayBasliklari[1]" alignment="center">
               <template v-if="gridGosterimTipi === 'detay'">
                 <DxColumn
@@ -1159,35 +1120,35 @@
                   data-field="SSP_A02"
                   data-type="number"
                   format="#,##0.###"
-                  :width="110"
+                  :width="95"
                 />
                 <DxColumn
                   caption="MPS İhtiyaç"
                   data-field="MPS_IHT_A02"
                   data-type="number"
                   format="#,##0.###"
-                  :width="110"
+                  :width="95"
                 />
                 <DxColumn
                   caption="Sat. Talep"
                   data-field="TLP_A02"
                   data-type="number"
                   format="#,##0.###"
-                  :width="110"
+                  :width="95"
                 />
                 <DxColumn
                   caption="Sat. Sip."
                   data-field="SAS_A02"
                   data-type="number"
                   format="#,##0.###"
-                  :width="110"
+                  :width="95"
                 />
                 <DxColumn
                   caption="İş Emri"
                   data-field="IEM_A02"
                   data-type="number"
                   format="#,##0.###"
-                  :width="110"
+                  :width="95"
                 />
               </template>
               <DxColumn
@@ -1195,25 +1156,24 @@
                 data-field="IHTIYAC_A02"
                 data-type="number"
                 format="#,##0.###"
-                :width="125"
+                :width="110"
               />
               <DxColumn
                 caption="Mevcut Miktar"
                 data-field="MEVCUT_A02"
                 data-type="number"
                 format="#,##0.###"
-                :width="125"
+                :width="110"
               />
               <DxColumn
                 caption="Kalan"
                 data-field="KALAN_A02"
                 data-type="number"
                 format="#,##0.###"
-                :width="110"
+                :width="95"
               />
             </DxColumn>
 
-            <!-- 3. AY -->
             <DxColumn
               :caption="ayBasliklari[2]"
               alignment="center"
@@ -1225,7 +1185,7 @@
                   data-field="SSP_A03"
                   data-type="number"
                   format="#,##0.###"
-                  :width="110"
+                  :width="95"
                   css-class="ay-group-blue"
                 />
                 <DxColumn
@@ -1233,7 +1193,7 @@
                   data-field="MPS_IHT_A03"
                   data-type="number"
                   format="#,##0.###"
-                  :width="110"
+                  :width="95"
                   css-class="ay-group-blue"
                 />
                 <DxColumn
@@ -1241,7 +1201,7 @@
                   data-field="TLP_A03"
                   data-type="number"
                   format="#,##0.###"
-                  :width="110"
+                  :width="95"
                   css-class="ay-group-blue"
                 />
                 <DxColumn
@@ -1249,7 +1209,7 @@
                   data-field="SAS_A03"
                   data-type="number"
                   format="#,##0.###"
-                  :width="110"
+                  :width="95"
                   css-class="ay-group-blue"
                 />
                 <DxColumn
@@ -1257,7 +1217,7 @@
                   data-field="IEM_A03"
                   data-type="number"
                   format="#,##0.###"
-                  :width="110"
+                  :width="95"
                   css-class="ay-group-blue"
                 />
               </template>
@@ -1266,7 +1226,7 @@
                 data-field="IHTIYAC_A03"
                 data-type="number"
                 format="#,##0.###"
-                :width="125"
+                :width="110"
                 css-class="ay-group-blue"
               />
               <DxColumn
@@ -1274,7 +1234,7 @@
                 data-field="MEVCUT_A03"
                 data-type="number"
                 format="#,##0.###"
-                :width="125"
+                :width="110"
                 css-class="ay-group-blue"
               />
               <DxColumn
@@ -1282,12 +1242,11 @@
                 data-field="KALAN_A03"
                 data-type="number"
                 format="#,##0.###"
-                :width="110"
+                :width="95"
                 css-class="ay-group-blue"
               />
             </DxColumn>
 
-            <!-- 4. AY -->
             <DxColumn :caption="ayBasliklari[3]" alignment="center">
               <template v-if="gridGosterimTipi === 'detay'">
                 <DxColumn
@@ -1295,35 +1254,35 @@
                   data-field="SSP_A04"
                   data-type="number"
                   format="#,##0.###"
-                  :width="110"
+                  :width="95"
                 />
                 <DxColumn
                   caption="MPS İhtiyaç"
                   data-field="MPS_IHT_A04"
                   data-type="number"
                   format="#,##0.###"
-                  :width="110"
+                  :width="95"
                 />
                 <DxColumn
                   caption="Sat. Talep"
                   data-field="TLP_A04"
                   data-type="number"
                   format="#,##0.###"
-                  :width="110"
+                  :width="95"
                 />
                 <DxColumn
                   caption="Sat. Sip."
                   data-field="SAS_A04"
                   data-type="number"
                   format="#,##0.###"
-                  :width="110"
+                  :width="95"
                 />
                 <DxColumn
                   caption="İş Emri"
                   data-field="IEM_A04"
                   data-type="number"
                   format="#,##0.###"
-                  :width="110"
+                  :width="95"
                 />
               </template>
               <DxColumn
@@ -1331,25 +1290,24 @@
                 data-field="IHTIYAC_A04"
                 data-type="number"
                 format="#,##0.###"
-                :width="125"
+                :width="110"
               />
               <DxColumn
                 caption="Mevcut Miktar"
                 data-field="MEVCUT_A04"
                 data-type="number"
                 format="#,##0.###"
-                :width="125"
+                :width="110"
               />
               <DxColumn
                 caption="Kalan"
                 data-field="KALAN_A04"
                 data-type="number"
                 format="#,##0.###"
-                :width="110"
+                :width="95"
               />
             </DxColumn>
 
-            <!-- 5. AY -->
             <DxColumn
               :caption="ayBasliklari[4]"
               alignment="center"
@@ -1361,7 +1319,7 @@
                   data-field="SSP_A05"
                   data-type="number"
                   format="#,##0.###"
-                  :width="110"
+                  :width="95"
                   css-class="ay-group-blue"
                 />
                 <DxColumn
@@ -1369,7 +1327,7 @@
                   data-field="MPS_IHT_A05"
                   data-type="number"
                   format="#,##0.###"
-                  :width="110"
+                  :width="95"
                   css-class="ay-group-blue"
                 />
                 <DxColumn
@@ -1377,7 +1335,7 @@
                   data-field="TLP_A05"
                   data-type="number"
                   format="#,##0.###"
-                  :width="110"
+                  :width="95"
                   css-class="ay-group-blue"
                 />
                 <DxColumn
@@ -1385,7 +1343,7 @@
                   data-field="SAS_A05"
                   data-type="number"
                   format="#,##0.###"
-                  :width="110"
+                  :width="95"
                   css-class="ay-group-blue"
                 />
                 <DxColumn
@@ -1393,7 +1351,7 @@
                   data-field="IEM_A05"
                   data-type="number"
                   format="#,##0.###"
-                  :width="110"
+                  :width="95"
                   css-class="ay-group-blue"
                 />
               </template>
@@ -1402,7 +1360,7 @@
                 data-field="IHTIYAC_A05"
                 data-type="number"
                 format="#,##0.###"
-                :width="125"
+                :width="110"
                 css-class="ay-group-blue"
               />
               <DxColumn
@@ -1410,7 +1368,7 @@
                 data-field="MEVCUT_A05"
                 data-type="number"
                 format="#,##0.###"
-                :width="125"
+                :width="110"
                 css-class="ay-group-blue"
               />
               <DxColumn
@@ -1418,12 +1376,11 @@
                 data-field="KALAN_A05"
                 data-type="number"
                 format="#,##0.###"
-                :width="110"
+                :width="95"
                 css-class="ay-group-blue"
               />
             </DxColumn>
 
-            <!-- 6. AY -->
             <DxColumn :caption="ayBasliklari[5]" alignment="center">
               <template v-if="gridGosterimTipi === 'detay'">
                 <DxColumn
@@ -1431,35 +1388,35 @@
                   data-field="SSP_A06"
                   data-type="number"
                   format="#,##0.###"
-                  :width="110"
+                  :width="95"
                 />
                 <DxColumn
                   caption="MPS İhtiyaç"
                   data-field="MPS_IHT_A06"
                   data-type="number"
                   format="#,##0.###"
-                  :width="110"
+                  :width="95"
                 />
                 <DxColumn
                   caption="Sat. Talep"
                   data-field="TLP_A06"
                   data-type="number"
                   format="#,##0.###"
-                  :width="110"
+                  :width="95"
                 />
                 <DxColumn
                   caption="Sat. Sip."
                   data-field="SAS_A06"
                   data-type="number"
                   format="#,##0.###"
-                  :width="110"
+                  :width="95"
                 />
                 <DxColumn
                   caption="İş Emri"
                   data-field="IEM_A06"
                   data-type="number"
                   format="#,##0.###"
-                  :width="110"
+                  :width="95"
                 />
               </template>
               <DxColumn
@@ -1467,88 +1424,57 @@
                 data-field="IHTIYAC_A06"
                 data-type="number"
                 format="#,##0.###"
-                :width="125"
+                :width="110"
               />
               <DxColumn
                 caption="Mevcut Miktar"
                 data-field="MEVCUT_A06"
                 data-type="number"
                 format="#,##0.###"
-                :width="125"
+                :width="110"
               />
               <DxColumn
                 caption="Kalan"
                 data-field="KALAN_A06"
                 data-type="number"
                 format="#,##0.###"
-                :width="110"
+                :width="95"
               />
             </DxColumn>
 
-            <DxColumn caption="Genel Toplamlar" alignment="center">
+            <DxColumn
+              caption="Genel Toplamlar"
+              alignment="center"
+              css-class="toplam-grey"
+            >
               <DxColumn
                 caption="Toplam İhtiyaç"
                 data-field="TOPLAM_IHTIYAC"
                 data-type="number"
                 format="#,##0.###"
-                :width="135"
+                :width="115"
                 alignment="right"
+                css-class="toplam-grey"
               />
               <DxColumn
                 caption="Toplam Mevcut"
                 data-field="TOPLAM_MEVCUT"
                 data-type="number"
                 format="#,##0.###"
-                :width="135"
+                :width="115"
                 alignment="right"
+                css-class="toplam-grey"
               />
               <DxColumn
                 caption="Toplam Kalan"
                 data-field="TOPLAM_KALAN"
                 data-type="number"
                 format="#,##0.###"
-                :width="135"
+                :width="115"
                 alignment="right"
+                css-class="toplam-grey"
               />
             </DxColumn>
-
-            <DxSummary>
-              <DxTotalItem
-                column="GUVENLISTOK"
-                value-format="#,##0.###"
-                summary-type="sum"
-                display-format="{0}"
-                alignment="right"
-              />
-              <DxTotalItem
-                column="STOK"
-                value-format="#,##0.###"
-                summary-type="sum"
-                display-format="{0}"
-                alignment="right"
-              />
-              <DxTotalItem
-                column="TOPLAM_IHTIYAC"
-                value-format="#,##0.###"
-                summary-type="sum"
-                display-format="{0}"
-                alignment="right"
-              />
-              <DxTotalItem
-                column="TOPLAM_MEVCUT"
-                value-format="#,##0.###"
-                summary-type="sum"
-                display-format="{0}"
-                alignment="right"
-              />
-              <DxTotalItem
-                column="TOPLAM_KALAN"
-                value-format="#,##0.###"
-                summary-type="sum"
-                display-format="{0}"
-                alignment="right"
-              />
-            </DxSummary>
           </DxDataGrid>
         </div>
       </div>
@@ -1559,13 +1485,12 @@
 <script>
 import {
   DxDataGrid,
-  DxSummary,
-  DxTotalItem,
   DxSelection,
   DxFilterRow,
   DxColumnFixing,
   DxFilterPanel,
   DxPaging,
+  DxPager,
   DxEditing,
   DxColumn,
 } from "devextreme-vue/data-grid";
@@ -1577,13 +1502,12 @@ import "moment/locale/tr";
 export default {
   components: {
     DxDataGrid,
-    DxSummary,
-    DxTotalItem,
     DxSelection,
     DxFilterRow,
     DxColumnFixing,
     DxFilterPanel,
     DxPaging,
+    DxPager,
     DxEditing,
     DxColumn,
   },
@@ -1612,7 +1536,7 @@ export default {
         liste.push(
           `${baslangic.format("DD.MM.YYYY")} - ${bitis.format(
             "DD.MM.YYYY"
-          )} ${ayAdi}`
+          )}\n${ayAdi}`
         );
       }
 
@@ -1622,11 +1546,14 @@ export default {
 
   data() {
     return {
+      pageSizes: [20, 50, 100, "all"],
+
       activeTab: 0,
       selectedSiparisRows: [],
       selectedIsEmriRows: [],
       selectedSiparisKeys: [],
       selectedIsEmriKeys: [],
+      oneriKriterleriExpanded: true,
 
       siparisDataSource: new DataSource({
         store: new ArrayStore({
@@ -1665,8 +1592,6 @@ export default {
         siparislerSayfasiTemizlensin: false,
 
         isEmriDurum: "A",
-        isEmriEvrakNoBaslangic: "",
-        isEmriEvrakNoBitis: "",
         isEmriUretimEmriNoBaslangic: "",
         isEmriUretimEmriNoBitis: "",
         isEmriSiparisNoBaslangic: "",
@@ -1695,6 +1620,10 @@ export default {
   },
 
   methods: {
+    toggleOneriKriterleri() {
+      this.oneriKriterleriExpanded = !this.oneriKriterleriExpanded;
+    },
+
     bosSiparisDataSourceOlustur() {
       this.siparisDataSource = new DataSource({
         store: new ArrayStore({
@@ -1744,8 +1673,6 @@ export default {
 
     IsEmriKriterTemizle() {
       this.form.isEmriDurum = "A";
-      this.form.isEmriEvrakNoBaslangic = "";
-      this.form.isEmriEvrakNoBitis = "";
       this.form.isEmriUretimEmriNoBaslangic = "";
       this.form.isEmriUretimEmriNoBitis = "";
       this.form.isEmriSiparisNoBaslangic = "";
@@ -1774,6 +1701,7 @@ export default {
       this.form.oneriGosterimTipi = "ozet";
       this.form.oneriSadeceIhtiyacVerenler = false;
       this.gridGosterimTipi = "ozet";
+      this.oneriKriterleriExpanded = true;
       this.bosOneriDataSourceOlustur();
     },
 
@@ -1936,18 +1864,16 @@ export default {
       const kriterler = {
         queryKey: "MalzemeIhtiyacPlanlamaIsEmirleri",
         metin1: this.form.isEmriDurum || "A",
-        metin2: this.form.isEmriEvrakNoBaslangic || "",
-        metin3: this.form.isEmriEvrakNoBitis || "",
-        metin4: this.form.isEmriUretimEmriNoBaslangic || "",
-        metin5: this.form.isEmriUretimEmriNoBitis || "",
-        metin6: this.form.isEmriSiparisNoBaslangic || "",
-        metin7: this.form.isEmriSiparisNoBitis || "",
-        metin8: this.form.isEmriCariKoduBaslangic || "",
-        metin9: this.form.isEmriCariKoduBitis || "",
-        metin10: this.form.isEmriAnaUrunKoduBaslangic || "",
-        metin11: this.form.isEmriAnaUrunKoduBitis || "",
-        metin12: this.tarihDegeriHazirla(this.form.isEmriUretimTarihiBaslangic),
-        metin13: this.tarihDegeriHazirla(this.form.isEmriUretimTarihiBitis),
+        metin2: this.form.isEmriUretimEmriNoBaslangic || "",
+        metin3: this.form.isEmriUretimEmriNoBitis || "",
+        metin4: this.form.isEmriSiparisNoBaslangic || "",
+        metin5: this.form.isEmriSiparisNoBitis || "",
+        metin6: this.form.isEmriCariKoduBaslangic || "",
+        metin7: this.form.isEmriCariKoduBitis || "",
+        metin8: this.form.isEmriAnaUrunKoduBaslangic || "",
+        metin9: this.form.isEmriAnaUrunKoduBitis || "",
+        metin10: this.tarihDegeriHazirla(this.form.isEmriUretimTarihiBaslangic),
+        metin11: this.tarihDegeriHazirla(this.form.isEmriUretimTarihiBitis),
       };
 
       try {
@@ -2157,6 +2083,8 @@ export default {
             }),
           });
 
+          this.oneriKriterleriExpanded = false;
+
           this.$vs.notify({
             title: "Başarılı",
             text: "Öneri hesaplama tamamlandı.",
@@ -2198,6 +2126,23 @@ export default {
       const dataField = e.column.dataField || "";
       const caption = e.column.caption || "";
 
+      if (e.rowType === "header") {
+        if (
+          typeof caption === "string" &&
+          caption.indexOf("\n") > -1 &&
+          e.cellElement
+        ) {
+          e.cellElement.style.whiteSpace = "pre-line";
+          e.cellElement.style.lineHeight = "18px";
+          e.cellElement.style.paddingTop = "8px";
+          e.cellElement.style.paddingBottom = "8px";
+          e.cellElement.style.textAlign = "center";
+          e.cellElement.style.fontWeight = "700";
+        }
+
+        return;
+      }
+
       if (e.rowType === "data") {
         const ayMatch = dataField.match(/_A(\d{2})$/);
 
@@ -2206,6 +2151,14 @@ export default {
           if (ayNo % 2 === 1) {
             e.cellElement.style.backgroundColor = "#eef7ff";
           }
+        }
+
+        if (
+          dataField === "TOPLAM_IHTIYAC" ||
+          dataField === "TOPLAM_MEVCUT" ||
+          dataField === "TOPLAM_KALAN"
+        ) {
+          e.cellElement.style.backgroundColor = "#f3f4f6";
         }
 
         if (
@@ -2221,22 +2174,9 @@ export default {
           if (value < 0) {
             e.cellElement.style.color = "#ff4d4f";
           } else if (value > 0) {
-            e.cellElement.style.color = "#28a745";
+            e.cellElement.style.color = "#52c41a";
           } else {
-            e.cellElement.style.color = "#1976d2";
-          }
-        }
-      }
-
-      if (e.rowType === "header") {
-        if (typeof caption === "string") {
-          const ayBaslikMi = this.ayBasliklari.includes(caption);
-
-          if (ayBaslikMi) {
-            const ayIndex = this.ayBasliklari.indexOf(caption) + 1;
-            if (ayIndex % 2 === 1) {
-              e.cellElement.style.backgroundColor = "#dff1ff";
-            }
+            e.cellElement.style.color = "#1890ff";
           }
         }
       }
@@ -2245,13 +2185,27 @@ export default {
 };
 </script>
 
-<style>
-.ColumnsAutomatic {
-  color: #db4747;
-  background-color: aliceblue;
+<style scoped>
+::v-deep .ay-group-blue {
+  background-color: #eef7ff !important;
 }
 
-.ay-group-blue {
-  background-color: #eef7ff;
+::v-deep .toplam-grey {
+  background-color: #f3f4f6 !important;
+}
+
+::v-deep .dx-datagrid-headers .dx-header-row td {
+  vertical-align: middle;
+}
+
+::v-deep .dx-datagrid-headers .dx-header-row td .dx-datagrid-text-content {
+  white-space: pre-line !important;
+  line-height: 18px !important;
+  text-align: center;
+}
+
+::v-deep .dx-datagrid-headers .dx-header-row td {
+  padding-top: 8px !important;
+  padding-bottom: 8px !important;
 }
 </style>
