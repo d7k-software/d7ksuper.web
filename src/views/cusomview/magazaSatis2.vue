@@ -3,7 +3,7 @@
     <div class="pos-layout">
       <!-- SOL ALAN -->
       <div class="pos-col pos-left">
-        <vx-card class="mb-base h-full w-full pos-main-card">
+        <vx-card class="mb-base h-full w-full pos-main-card pos-left-card">
           <div class="w-full h-full pos-left-grid">
             <!-- Barkod -->
             <div class="pos-barcode-section">
@@ -87,116 +87,120 @@
 
             <!-- Sepet -->
             <div class="pos-cart-area">
-              <vs-table :data="selectedStokList">
-                <template slot="thead">
-                  <vs-th style="text-align: left">#</vs-th>
-                  <vs-th style="text-align: left">Ürün</vs-th>
-                  <vs-th style="text-align: left">Miktar</vs-th>
-                  <vs-th style="text-align: left">Birim Fiyat</vs-th>
-                  <vs-th style="text-align: left">Stok</vs-th>
-                  <vs-th style="text-align: left">Toplam</vs-th>
-                  <vs-th style="text-align: left; width: 100px">İşlemler</vs-th>
-                </template>
-
-                <template slot-scope="{ data }">
-                  <vs-tr :key="indextr" v-for="(tr, indextr) in data">
-                    <vs-td
-                      :data="data[indextr].ID"
-                      style="text-align: left; vertical-align: middle"
+              <div class="pos-cart-table-wrap">
+                <vs-table :data="selectedStokList">
+                  <template slot="thead">
+                    <vs-th style="text-align: left">#</vs-th>
+                    <vs-th style="text-align: left">Ürün</vs-th>
+                    <vs-th style="text-align: left">Miktar</vs-th>
+                    <vs-th style="text-align: left">Birim Fiyat</vs-th>
+                    <vs-th style="text-align: left">Stok</vs-th>
+                    <vs-th style="text-align: left">Toplam</vs-th>
+                    <vs-th style="text-align: left; width: 100px"
+                      >İşlemler</vs-th
                     >
-                      {{ data[indextr].ID }}
-                    </vs-td>
+                  </template>
 
-                    <vs-td
-                      :data="data[indextr].AD"
-                      style="text-align: left; vertical-align: middle"
-                    >
-                      <div class="flex items-center">
-                        <vs-avatar
-                          :src="data[indextr].IMAGEURL"
-                          size="32px"
-                          class="mr-3"
-                        />
-                        <div class="flex flex-col">
-                          <span class="pos-cart-item-code">
-                            {{ data[indextr].KOD }}
-                          </span>
-                          <span class="font-bold pos-cart-item-name">
-                            {{ data[indextr].AD }}
-                          </span>
+                  <template slot-scope="{ data }">
+                    <vs-tr :key="indextr" v-for="(tr, indextr) in data">
+                      <vs-td
+                        :data="data[indextr].ID"
+                        style="text-align: left; vertical-align: middle"
+                      >
+                        {{ data[indextr].ID }}
+                      </vs-td>
+
+                      <vs-td
+                        :data="data[indextr].AD"
+                        style="text-align: left; vertical-align: middle"
+                      >
+                        <div class="flex items-center">
+                          <vs-avatar
+                            :src="data[indextr].IMAGEURL"
+                            size="32px"
+                            class="mr-3"
+                          />
+                          <div class="flex flex-col">
+                            <span class="pos-cart-item-code">
+                              {{ data[indextr].KOD }}
+                            </span>
+                            <span class="font-bold pos-cart-item-name">
+                              {{ data[indextr].AD }}
+                            </span>
+                          </div>
                         </div>
-                      </div>
-                    </vs-td>
+                      </vs-td>
 
-                    <vs-td :data="data[indextr].YENIMIKTAR">
-                      <div class="flex items-center">
-                        <vs-button
-                          type="filled"
-                          size="small"
-                          icon-pack="feather"
-                          icon="icon-minus"
-                          class="qty-btn pos-btn-danger"
-                          @click="miktarAzalt(indextr)"
-                        />
+                      <vs-td :data="data[indextr].YENIMIKTAR">
+                        <div class="flex items-center">
+                          <vs-button
+                            type="filled"
+                            size="small"
+                            icon-pack="feather"
+                            icon="icon-minus"
+                            class="qty-btn pos-btn-danger"
+                            @click="miktarAzalt(indextr)"
+                          />
 
-                        <div class="qty-text">
-                          {{ data[indextr].YENIMIKTAR }}
+                          <div class="qty-text">
+                            {{ data[indextr].YENIMIKTAR }}
+                          </div>
+
+                          <vs-button
+                            type="filled"
+                            size="small"
+                            icon-pack="feather"
+                            icon="icon-plus"
+                            class="qty-btn pos-btn-success"
+                            @click="miktarArtir(indextr)"
+                          />
                         </div>
+                      </vs-td>
 
-                        <vs-button
-                          type="filled"
-                          size="small"
-                          icon-pack="feather"
-                          icon="icon-plus"
-                          class="qty-btn pos-btn-success"
-                          @click="miktarArtir(indextr)"
-                        />
-                      </div>
-                    </vs-td>
+                      <vs-td
+                        :data="data[indextr].price"
+                        style="text-align: left; vertical-align: middle"
+                      >
+                        {{ formatMoney(data[indextr].SATISFIYAT) }}
+                        {{ data[indextr].SATISPARABIRIMI || paraBirmi }}
+                      </vs-td>
 
-                    <vs-td
-                      :data="data[indextr].price"
-                      style="text-align: left; vertical-align: middle"
-                    >
-                      {{ formatMoney(data[indextr].SATISFIYAT) }}
-                      {{ data[indextr].SATISPARABIRIMI || paraBirmi }}
-                    </vs-td>
-
-                    <vs-td
-                      :data="data[indextr].stockQty"
-                      style="text-align: left; vertical-align: middle"
-                    >
-                      <span class="pos-stock-badge">
-                        {{ data[indextr].STOKMIKTAR }}
-                        {{ data[indextr].BIRIM }}
-                      </span>
-                    </vs-td>
-
-                    <vs-td
-                      :data="data[indextr].total"
-                      style="text-align: left; vertical-align: middle"
-                    >
-                      <div class="flex flex-col">
-                        <span class="font-semibold pos-cart-total-text">
-                          {{ formatMoney(data[indextr].TOPLAMTUTAR) }}
-                          {{ data[indextr].SATISPARABIRIMI || paraBirmi }}
+                      <vs-td
+                        :data="data[indextr].stockQty"
+                        style="text-align: left; vertical-align: middle"
+                      >
+                        <span class="pos-stock-badge">
+                          {{ data[indextr].STOKMIKTAR }}
+                          {{ data[indextr].BIRIM }}
                         </span>
-                      </div>
-                    </vs-td>
+                      </vs-td>
 
-                    <vs-td>
-                      <vs-button
-                        type="filled"
-                        size="small"
-                        icon-pack="feather"
-                        icon="icon-trash"
-                        class="qty-btn pos-btn-danger"
-                        @click="satirSil(indextr)"
-                      />
-                    </vs-td>
-                  </vs-tr>
-                </template>
-              </vs-table>
+                      <vs-td
+                        :data="data[indextr].total"
+                        style="text-align: left; vertical-align: middle"
+                      >
+                        <div class="flex flex-col">
+                          <span class="font-semibold pos-cart-total-text">
+                            {{ formatMoney(data[indextr].TOPLAMTUTAR) }}
+                            {{ data[indextr].SATISPARABIRIMI || paraBirmi }}
+                          </span>
+                        </div>
+                      </vs-td>
+
+                      <vs-td>
+                        <vs-button
+                          type="filled"
+                          size="small"
+                          icon-pack="feather"
+                          icon="icon-trash"
+                          class="qty-btn pos-btn-danger"
+                          @click="satirSil(indextr)"
+                        />
+                      </vs-td>
+                    </vs-tr>
+                  </template>
+                </vs-table>
+              </div>
             </div>
 
             <!-- Tutar özeti -->
@@ -466,88 +470,25 @@
               Siparişi Tamamla
             </vs-button>
 
-            <div class="vx-row mt-3">
-              <div class="vx-col w-6/12">
-                <vs-button
-                  type="filled"
-                  class="w-full responsive-btn pos-btn-secondary"
-                  icon-pack="feather"
-                  icon="icon-pause-circle"
-                  :disabled="selectedStokList.length === 0"
-                  @click="siparisiBeklet()"
-                >
-                  Siparişi Beklet
-                </vs-button>
-              </div>
+            <div class="pos-secondary-actions-row mt-3">
+              <vs-button
+                type="filled"
+                class="responsive-btn pos-btn-danger pos-cancel-action-btn"
+                icon-pack="feather"
+                icon="icon-x"
+                @click="odemeIptal()"
+              >
+                İptal
+              </vs-button>
 
-              <div class="vx-col w-6/12">
-                <vs-button
-                  type="filled"
-                  class="w-full responsive-btn pos-btn-danger"
-                  icon-pack="feather"
-                  icon="icon-x"
-                  @click="odemeIptal()"
-                >
-                  İptal
-                </vs-button>
-              </div>
+              <vs-button
+                type="filled"
+                class="pos-more-actions-btn"
+                icon-pack="feather"
+                icon="icon-more-vertical"
+                @click="showQuickActionsPopup = true"
+              />
             </div>
-          </div>
-
-          <vs-divider class="my-4" />
-
-          <!-- Yardımcı işlemler -->
-          <div class="pos-side-actions">
-            <vs-button
-              type="filled"
-              class="w-full mt-3 responsive-btn pos-btn-info"
-              icon-pack="feather"
-              icon="icon-printer"
-              @click="odemeFisYazdir()"
-            >
-              Fiş Yazdır
-            </vs-button>
-
-            <vs-button
-              type="filled"
-              class="w-full mt-3 responsive-btn pos-btn-warning"
-              icon-pack="feather"
-              icon="icon-percent"
-              :disabled="selectedStokList.length === 0"
-              @click="showDiscountCouponPopup = true"
-            >
-              İndirim / Kupon Ekle
-            </vs-button>
-
-            <vs-button
-              type="filled"
-              class="w-full mt-3 responsive-btn pos-btn-neutral"
-              icon-pack="feather"
-              icon="icon-folder"
-              @click="bekleyenSiparisleriAc()"
-            >
-              Bekleyen Siparişler
-            </vs-button>
-
-            <vs-button
-              type="filled"
-              class="w-full mt-3 responsive-btn pos-btn-neutral"
-              icon-pack="feather"
-              icon="icon-clock"
-              @click="gecmisSiparisleriAc()"
-            >
-              Geçmiş Siparişler
-            </vs-button>
-
-            <vs-button
-              type="filled"
-              class="w-full mt-3 responsive-btn pos-btn-secondary"
-              icon-pack="feather"
-              icon="icon-refresh-ccw"
-              @click="odemeIade()"
-            >
-              İade Al
-            </vs-button>
           </div>
         </vx-card>
       </div>
@@ -1131,6 +1072,72 @@
       </DxDataGrid>
     </vs-popup>
 
+    <vs-popup title="Diğer İşlemler" :active.sync="showQuickActionsPopup">
+      <div class="pos-quick-actions-popup">
+        <vs-button
+          type="filled"
+          class="w-full responsive-btn pos-btn-secondary"
+          icon-pack="feather"
+          icon="icon-pause-circle"
+          :disabled="selectedStokList.length === 0"
+          @click="quickActionClick('hold')"
+        >
+          Siparişi Beklet
+        </vs-button>
+
+        <vs-button
+          type="filled"
+          class="w-full responsive-btn pos-btn-info"
+          icon-pack="feather"
+          icon="icon-printer"
+          @click="quickActionClick('print')"
+        >
+          Fiş Yazdır
+        </vs-button>
+
+        <vs-button
+          type="filled"
+          class="w-full responsive-btn pos-btn-warning"
+          icon-pack="feather"
+          icon="icon-percent"
+          :disabled="selectedStokList.length === 0"
+          @click="quickActionClick('discount')"
+        >
+          İndirim / Kupon Ekle
+        </vs-button>
+
+        <vs-button
+          type="filled"
+          class="w-full responsive-btn pos-btn-neutral"
+          icon-pack="feather"
+          icon="icon-folder"
+          @click="quickActionClick('heldOrders')"
+        >
+          Bekleyen Siparişler
+        </vs-button>
+
+        <vs-button
+          type="filled"
+          class="w-full responsive-btn pos-btn-neutral"
+          icon-pack="feather"
+          icon="icon-clock"
+          @click="quickActionClick('pastOrders')"
+        >
+          Geçmiş Siparişler
+        </vs-button>
+
+        <vs-button
+          type="filled"
+          class="w-full responsive-btn pos-btn-secondary"
+          icon-pack="feather"
+          icon="icon-refresh-ccw"
+          @click="quickActionClick('refund')"
+        >
+          İade Al
+        </vs-button>
+      </div>
+    </vs-popup>
+
     <!-- SANAL KLAVYE -->
     <div
       v-show="keyboardVisible"
@@ -1246,6 +1253,7 @@ export default {
       showCariPopup: false,
       showDiscountCouponPopup: false,
       showHoldOrdersPopup: false,
+      showQuickActionsPopup: false,
       heldOrders: [],
       appliedBenefits: [],
       showPastOrdersPopup: false,
@@ -1993,11 +2001,12 @@ export default {
         return;
       }
 
-      const existing = this.selectedStokList.find(function (x) {
-        return x.KOD === stockItem.KOD;
-      });
+      const existingIndex = this.selectedStokList.findIndex(
+        (x) => x.KOD === stockItem.KOD
+      );
 
-      if (existing) {
+      if (existingIndex > -1) {
+        const existing = this.selectedStokList[existingIndex];
         const currentQty = Number(existing.YENIMIKTAR || 0);
         const maxQty = Number(
           existing.ORIGINALSTOK || existing.STOKMIKTAR || 0
@@ -2017,6 +2026,9 @@ export default {
         existing.TOPLAMTUTAR =
           existing.YENIMIKTAR * Number(existing.SATISFIYAT || 0);
 
+        this.selectedStokList.splice(existingIndex, 1);
+        this.selectedStokList.unshift(existing);
+
         this.lastScannedProduct = {
           ...existing,
         };
@@ -2029,15 +2041,17 @@ export default {
               : stockItem.STOKMIKTAR || 0
           ),
           YENIMIKTAR: 1,
-          ID: this.selectedStokList.length + 1,
+          ID: 1,
           TOPLAMTUTAR: 1 * Number(stockItem.SATISFIYAT || 0),
         };
 
-        this.selectedStokList.push(newItem);
+        this.selectedStokList.unshift(newItem);
         this.lastScannedProduct = {
           ...newItem,
         };
       }
+
+      this.listeyiSirala();
 
       if (isBarcodeFlow) {
         this.barcodeStatusText = "Eklendi";
@@ -2332,6 +2346,39 @@ export default {
           color: "success",
           position: "top-center",
         });
+      }
+    },
+
+    quickActionClick(action) {
+      this.showQuickActionsPopup = false;
+
+      if (action === "hold") {
+        this.siparisiBeklet();
+        return;
+      }
+
+      if (action === "print") {
+        this.odemeFisYazdir();
+        return;
+      }
+
+      if (action === "discount") {
+        this.showDiscountCouponPopup = true;
+        return;
+      }
+
+      if (action === "heldOrders") {
+        this.bekleyenSiparisleriAc();
+        return;
+      }
+
+      if (action === "pastOrders") {
+        this.gecmisSiparisleriAc();
+        return;
+      }
+
+      if (action === "refund") {
+        this.odemeIade();
       }
     },
 
@@ -2810,6 +2857,8 @@ export default {
 
 .pos-col {
   min-width: 0;
+  height: 80vh;
+  min-height: 80vh;
 }
 
 .pos-left {
@@ -2829,14 +2878,26 @@ export default {
 
 .pos-main-card {
   height: 100%;
-  overflow-y: auto;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+.pos-left-card {
+  overflow: hidden;
+}
+
+.pos-left-card >>> .vx-card__collapsible-content,
+.pos-left-card >>> .vx-card__body,
+.pos-left-card >>> .vx-card-content {
+  height: 100%;
 }
 
 .pos-left-grid {
-  display: grid;
-  grid-template-rows: auto auto 1fr auto;
+  display: flex;
+  flex-direction: column;
   gap: 8px;
   height: 100%;
+  min-height: 0;
 }
 
 .pos-barcode-section {
@@ -2942,16 +3003,29 @@ export default {
 }
 
 .pos-cart-area {
-  overflow: auto;
+  flex: 1 1 auto;
   min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.pos-cart-table-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .pos-summary-area {
+  flex-shrink: 0;
+  margin-top: auto;
   border-top: 1px solid #ececec;
   padding-top: 8px;
   display: flex;
   flex-direction: column;
   justify-content: center;
+  background: #fff;
 }
 
 .pos-benefits {
@@ -3144,6 +3218,33 @@ export default {
 .pos-payment-history-amount {
   font-weight: 700;
   white-space: nowrap;
+}
+
+.pos-secondary-actions-row {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.pos-cancel-action-btn {
+  flex: 1 1 auto;
+}
+
+.pos-more-actions-btn {
+  flex: 0 0 46px;
+  width: 46px;
+  min-width: 46px;
+  height: 46px;
+  padding: 0 !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pos-quick-actions-popup {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 /* SAĞ SÜTUN */

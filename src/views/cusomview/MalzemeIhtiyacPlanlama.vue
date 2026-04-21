@@ -632,13 +632,7 @@
               <DxPaging :enabled="true" :page-size="100" />
 
               <DxColumn caption="ID" data-field="ID" :visible="false" />
-              <DxColumn
-                caption="Açık/Kapalı"
-                data-field="ACIKKAPALI"
-                data-type="string"
-                :width="100"
-                alignment="center"
-              />
+
               <DxColumn
                 caption="Evrak No"
                 data-field="EVRAKNO"
@@ -1887,7 +1881,6 @@ export default {
 
           satirlar = satirlar.map((item, index) => ({
             ID: index + 1,
-            ACIKKAPALI: item.ACIKKAPALI || "",
             EVRAKNO: item.EVRAKNO || "",
             SIPARIS_NO: item.SIPARIS_NO || "",
             CARI_KOD: item.CARI_KOD || "",
@@ -1905,7 +1898,7 @@ export default {
             BAKIYE_MIKTAR: Number(item.BAKIYE_MIKTAR || 0),
             BIRIM: item.BIRIM || "",
           }));
-
+          console.log("İş Emri Satırları:", satirlar);
           this.isEmriDataSource = new DataSource({
             store: new ArrayStore({
               data: satirlar,
