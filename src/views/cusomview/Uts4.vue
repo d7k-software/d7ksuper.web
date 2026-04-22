@@ -185,10 +185,10 @@
                         :caption="$t('uts4.tables.main.vrProd')"
                         data-type="number"
                         :allow-editing="false"
-                        :visible="true"
+                        :visible="false"
                       />
                       <DxColumn
-                        :width="75"
+                        :width="85"
                         data-field="TOPLAM"
                         :caption="$t('uts4.tables.main.total')"
                         data-type="number"
@@ -197,7 +197,7 @@
                       />
 
                       <DxColumn
-                        :width="75"
+                        :width="85"
                         data-field="TOPURT"
                         :caption="$t('uts4.tables.main.production')"
                         data-type="number"
@@ -210,10 +210,10 @@
                         :caption="$t('uts4.tables.main.scrap')"
                         data-type="number"
                         :allow-editing="false"
-                        :visible="true"
+                        :visible="false"
                       />
                       <DxColumn
-                        :width="75"
+                        :width="85"
                         data-field="BAKIYE"
                         :caption="$t('uts4.tables.main.balance')"
                         data-type="number"
@@ -221,13 +221,15 @@
                         :visible="true"
                       />
 
-                      <DxColumn
+                      <!-- <DxColumn
                         :width="120"
                         :fixed="true"
-                        :caption="$t('uts4.tables.main.actions')"
-                        fixedPosition="right"
-                        cellTemplate="KartTemplate"
-                      ></DxColumn>
+                            :caption="$t('uts4.tables.main.actions')"
+                            fixedPosition="right"
+                            cellTemplate="KartTemplate"
+                            :visible="false"
+                          ></DxColumn>
+                        -->
 
                       <template #KartTemplate="{ data }">
                         <div
@@ -634,7 +636,7 @@
                       ></DxColumn>
 
                       <template #KartTemplate="{ data }">
-                        <div class="flex flex-wrap">
+                        <div class="flex flex-wrap" v-if="data.data.BAK > 0">
                           <vs-button
                             :disabled="requestModel.DURUM != ''"
                             class="w-full"
@@ -675,7 +677,7 @@
                     </vs-button>
                   </div>
                 </div>
-                <div class="vx-row mt-3">
+                <!-- <div class="vx-row mt-3">
                   <div class="vx-col w-full">
                     <vs-button
                       style="height: 60px"
@@ -686,7 +688,7 @@
                       {{ $t("uts4.buttons.startFinishShift") }}
                     </vs-button>
                   </div>
-                </div>
+                </div> -->
                 <div class="vx-row mt-3">
                   <div class="vx-col w-full">
                     <vs-button

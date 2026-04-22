@@ -4,41 +4,77 @@
       <b-tabs>
         <b-tab :title="$t('uts4.tabTitle')">
           <div class="vx-row">
+            <div class="vx-col w-full mb-base">
+              <vx-card>
+                <div class="vx-row">
+                  <div class="vx-col w-full md:w-4/12 mb-4">
+                    <div class="mps-label">{{ $t("uts4.mps.evrakNo") }}</div>
+                    <div class="mps-value">{{ mps.EVRAKNO }}</div>
+                  </div>
+                  <div class="vx-col w-full md:w-8/12 mb-4">
+                    <div class="mps-label">{{ $t("uts4.mps.code") }}</div>
+                    <div class="mps-value break-words">{{ mps.KOD }}</div>
+                  </div>
+                  <div class="vx-col w-full mb-4">
+                    <div class="mps-label">{{ $t("uts4.mps.name") }}</div>
+                    <div class="mps-value break-words">{{ mps.AD }}</div>
+                  </div>
+                  <div class="vx-col w-full md:w-4/12">
+                    <div class="mps-label">{{ $t("uts4.mps.total") }}</div>
+                    <div class="mps-metric">{{ mps.TOPLAM }}</div>
+                  </div>
+                  <div class="vx-col w-full md:w-4/12">
+                    <div class="mps-label">
+                      {{ $t("uts4.mps.totalProduced") }}
+                    </div>
+                    <div class="mps-metric">{{ mps.TOPURT }}</div>
+                  </div>
+                  <div class="vx-col w-full md:w-4/12">
+                    <div class="mps-label">{{ $t("uts4.mps.balance") }}</div>
+                    <div class="mps-metric">{{ mps.BAKIYE }}</div>
+                  </div>
+                </div>
+              </vx-card>
+            </div>
+          </div>
+
+          <div class="vx-row">
             <!-- Sol Alan -->
-            <div class="vx-col w-full lg:w-6/12">
-              <div class="vx-row">
-                <div class="vx-col w-full lg:w-3/12">
-                  <small>{{ $t("uts4.labels.boxCount") }}</small>
-                  <vs-input
-                    :disabled="tezgahStatu"
-                    v-model="form.kutuSayisi"
-                    type="number"
-                    class="w-full"
-                  />
+            <div class="vx-col w-full lg:w-7/12 mb-base">
+              <vx-card>
+                <div class="easy-banner">
+                  {{ $t("uts4.messages.singlePalletPerApproval") }}
                 </div>
-                <div class="vx-col w-full lg:w-1/12 d-center mt-5">
-                  <h3 class="mt-3 ml-4">X</h3>
+
+                <div class="vx-row mt-4 align-center">
+                  <div class="vx-col w-full md:w-5/12">
+                    <div class="easy-label">
+                      {{ $t("uts4.labels.boxCount") }}
+                    </div>
+                    <vs-input
+                      v-model="form.kutuSayisi"
+                      type="number"
+                      class="w-full easy-input"
+                    />
+                  </div>
+
+                  <div
+                    class="vx-col w-full md:w-2/12 d-center mt-5 md:mt-7"
+                  ></div>
+
+                  <div class="vx-col w-full md:w-5/12">
+                    <div class="easy-label">
+                      {{ $t("uts4.labels.boxInnerQuantity") }}
+                    </div>
+                    <vs-input
+                      v-model="form.kutuIciMiktar"
+                      type="number"
+                      class="w-full easy-input"
+                    />
+                  </div>
                 </div>
-                <div class="vx-col w-full lg:w-3/12">
-                  <small>{{ $t("uts4.labels.boxInnerQuantity") }}</small>
-                  <vs-input
-                    v-model="form.kutuIciMiktar"
-                    type="number"
-                    class="w-full"
-                  />
-                </div>
-                <div class="vx-col w-full lg:w-2/12 d-center mt-5"></div>
-                <div class="vx-col w-full lg:w-3/12">
-                  <small>{{ $t("uts4.labels.rejectQuantity") }}</small>
-                  <vs-input
-                    v-model="form.retMiktar"
-                    type="number"
-                    class="w-full"
-                  />
-                </div>
-              </div>
-              <hr />
-              <div class="vx-row">
+
+                <!-- <div class="vx-row">
                 <div class="vx-col w-full lg:w-3/12 mt-5">
                   <vs-button
                     color="primary"
@@ -97,12 +133,26 @@
                     />
                   </vs-select>
                 </div>
-              </div>
+              </div> -->
+              </vx-card>
             </div>
 
             <!-- Sağ Alan -->
-            <div class="vx-col w-full lg:w-6/12">
-              <div class="vx-row">
+            <div class="vx-col w-full lg:w-5/12 mb-base">
+              <vx-card :title="$t('uts4.cards.actions')">
+                <div class="vx-row">
+                  <div class="vx-col w-full mb-3">
+                    <vs-button
+                      color="success"
+                      class="w-full easy-button"
+                      @click="onayla()"
+                    >
+                      {{ $t("uts4.buttons.approve") }}
+                    </vs-button>
+                  </div>
+                </div>
+              </vx-card>
+              <!-- <div class="vx-row">
                 <div class="vx-col w-full">
                   <div class="vx-row">
                     <h5 class="mt-1 ml-4" style="color: red">
@@ -131,8 +181,8 @@
                     </div>
                   </div>
                 </div>
-              </div>
-              <div class="vx-row">
+              </div> -->
+              <!-- <div class="vx-row">
                 <div class="vx-col w-full lg:w-6/12">
                   <small>{{ $t("uts4.labels.customer") }}</small>
 
@@ -170,12 +220,12 @@
                     />
                   </vs-select>
                 </div>
-              </div>
+              </div> -->
             </div>
           </div>
 
           <!-- Grid -->
-          <div class="vx-row mt-4">
+          <!-- <div class="vx-row mt-4">
             <div class="vx-col w-full">
               <DxDataGrid
                 :data-source="dataSource"
@@ -229,21 +279,9 @@
                 </template>
               </DxDataGrid>
             </div>
-          </div>
+          </div> -->
 
           <!-- Butonlar -->
-          <div class="vx-row mt-3">
-            <div class="vx-col w-full lg:w-3/12">
-              <vs-button color="success" class="w-full" @click="onayla()">
-                {{ $t("uts4.buttons.approve") }}
-              </vs-button>
-            </div>
-            <div class="vx-col w-full lg:w-3/12">
-              <vs-button color="danger" class="w-full" @click="cikis()">
-                {{ $t("uts4.buttons.exit") }}
-              </vs-button>
-            </div>
-          </div>
         </b-tab>
       </b-tabs>
     </div>
@@ -897,3 +935,75 @@ export default {
   },
 };
 </script>
+
+<style scoped>
+.mps-label {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  opacity: 0.9;
+  margin-bottom: 4px;
+}
+
+.mps-value {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.mps-metric {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  font-size: 20px;
+  font-weight: 800;
+  background: rgba(115, 103, 240, 0.12);
+  color: #7367f0;
+}
+
+.easy-label {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.easy-banner {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+  background: rgba(234, 84, 85, 0.12);
+  color: #ea5455;
+  border: 1px solid rgba(234, 84, 85, 0.25);
+}
+
+.easy-multiply {
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: 900;
+  background: rgba(0, 0, 0, 0.06);
+}
+
+/* Vuesax input wrapper varies by version; target inner input broadly */
+.easy-input input {
+  font-size: 18px !important;
+  min-height: 46px !important;
+  padding: 10px 12px !important;
+}
+
+.easy-button {
+  font-size: 18px !important;
+  font-weight: 800 !important;
+  padding: 12px 14px !important;
+}
+</style>
