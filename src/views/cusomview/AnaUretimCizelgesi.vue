@@ -195,7 +195,7 @@
                       :key="col"
                       style="min-width: 100px"
                     >
-                      {{ col }}
+                      {{ excelColumnCaption(col) }}
                     </th>
                     <th v-if="!excelTableData.length" style="min-width: 100px">
                       &nbsp;
@@ -416,6 +416,22 @@ export default {
     },
   },
   methods: {
+    excelColumnCaption(col) {
+      var raw = col == null ? "" : String(col);
+      var k = raw.trim().toLowerCase();
+
+      // Excel headers come from uploaded file keys (ex: kod, miktar...).
+      // Map known keys to i18n strings; otherwise fallback to raw key.
+      var map = {
+        kod: "tezgahPlanlama.excelColumns.kod",
+        miktar: "tezgahPlanlama.excelColumns.miktar",
+        vardiya: "tezgahPlanlama.excelColumns.vardiya",
+        tezgah: "tezgahPlanlama.excelColumns.tezgah",
+        tarih: "tezgahPlanlama.excelColumns.tarih",
+      };
+
+      return map[k] ? this.$t(map[k]) : raw;
+    },
     getMetricFromDataField(dataField) {
       if (!dataField) return "";
       var parts = String(dataField).split("__");

@@ -70,6 +70,13 @@ const tezgahPlanlamaMessages = {
           actions: "İşlemler",
         },
       },
+      excelColumns: {
+        kod: "Kod",
+        miktar: "Miktar",
+        vardiya: "Vardiya",
+        tezgah: "Tezgah",
+        tarih: "Tarih",
+      },
       popup: {
         updateTitle: "Güncelle",
         fields: {
@@ -188,6 +195,13 @@ const tezgahPlanlamaMessages = {
           balance: "Balance",
           actions: "Actions",
         },
+      },
+      excelColumns: {
+        kod: "Code",
+        miktar: "Quantity",
+        vardiya: "Shift",
+        tezgah: "Work Station",
+        tarih: "Date",
       },
       popup: {
         updateTitle: "Update",
@@ -308,6 +322,13 @@ const tezgahPlanlamaMessages = {
           balance: "Sold",
           actions: "Acțiuni",
         },
+      },
+      excelColumns: {
+        kod: "Cod",
+        miktar: "Cantitate",
+        vardiya: "Schimb",
+        tezgah: "Stație de lucru",
+        tarih: "Dată",
       },
       popup: {
         updateTitle: "Actualizare",
