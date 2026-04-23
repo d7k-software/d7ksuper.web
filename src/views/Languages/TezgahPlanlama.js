@@ -94,6 +94,7 @@ const tezgahPlanlamaMessages = {
         confirmTitle: "Onay",
         deleteConfirmTitle: "Silme Onayı",
         transferTitle: "Aktarım",
+        dateRequired: "Başlangıç ve bitiş tarihi zorunludur.",
         listSaveConfirmText:
           "İş Listesi Kaydetilecek Onaylıyor musunuz?",
         listSaveSuccess: "İş Listesi Kaydedildi.",
@@ -220,6 +221,7 @@ const tezgahPlanlamaMessages = {
         confirmTitle: "Confirm",
         deleteConfirmTitle: "Delete Confirmation",
         transferTitle: "Transfer",
+        dateRequired: "Start and end date are required.",
         listSaveConfirmText:
           "The job list will be saved. Do you confirm?",
         listSaveSuccess: "Job list has been saved.",
@@ -347,6 +349,7 @@ const tezgahPlanlamaMessages = {
         confirmTitle: "Confirmare",
         deleteConfirmTitle: "Confirmare ștergere",
         transferTitle: "Transfer",
+        dateRequired: "Data de început și data de sfârșit sunt obligatorii.",
         listSaveConfirmText:
           "Lista de lucrări va fi salvată. Confirmi?",
         listSaveSuccess:

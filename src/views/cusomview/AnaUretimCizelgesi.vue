@@ -357,8 +357,8 @@ export default {
       tezgahlar: [],
       requestModel: {
         tezgahKodu: null,
-        baslangicTarih: "",
-        bitisTarih: "",
+        baslangicTarih: new Date(),
+        bitisTarih: new Date(),
       },
       mpsRawRows: [],
       gridRows: [],
@@ -589,6 +589,15 @@ export default {
         });
     },
     async mpsMainListele() {
+      if (!this.requestModel.baslangicTarih || !this.requestModel.bitisTarih) {
+        this.$vs.notify({
+          title: this.$t("tezgahPlanlama.messages.errorTitle"),
+          text: this.$t("tezgahPlanlama.messages.dateRequired"),
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
       this.$vs.loading();
 
       this.kriterler1 = {
@@ -598,13 +607,9 @@ export default {
             ? null
             : this.requestModel.tezgahKodu,
         metin2:
-          this.requestModel.baslangicTarih == ""
-            ? null
-            : moment(this.requestModel.baslangicTarih).format("YYYY/MM/DD"),
+          moment(this.requestModel.baslangicTarih).format("YYYY/MM/DD"),
         metin3:
-          this.requestModel.bitisTarih == ""
-            ? null
-            : moment(this.requestModel.bitisTarih).format("YYYY/MM/DD"),
+          moment(this.requestModel.bitisTarih).format("YYYY/MM/DD"),
         queryKey: "MpsMainList",
       };
 
