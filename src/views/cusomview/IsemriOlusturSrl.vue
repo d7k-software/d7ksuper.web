@@ -3,7 +3,7 @@
     <div class="vx-col w-full">
       <div class="vx-row mt-1">
         <div class="vx-col w-full lg:w-4/12">
-          <small for="">Ürün Kodu</small>
+          <small for="">{{ $t("isemriOlusturSrl.labels.partCode") }}</small>
           <vx-input-group
             class="mb-base"
             prependClasses="border border-solid border-grey border-r-0"
@@ -16,7 +16,7 @@
               </div>
             </template>
             <vs-input
-              placeholder="Barkod"
+              :placeholder="$t('isemriOlusturSrl.placeholders.barcode')"
               v-model="barcode"
               icon-no-border
               class="w-full"
@@ -27,13 +27,13 @@
         <div class="vx-col w-full lg:w-6/12"></div>
         <div class="vx-col w-full lg:w-2/12">
           <vs-button @click="temizle" class="w-full mt-6" color="danger">
-            Temizle
+            {{ $t("isemriOlusturSrl.buttons.clear") }}
           </vs-button>
         </div>
       </div>
       <div class="vx-row mt-1">
         <div class="vx-col w-full lg:w-4/12">
-          <small for="">Tezgah</small>
+          <small for="">{{ $t("isemriOlusturSrl.labels.station") }}</small>
           <vs-select autocomplete class="w-full" v-model="tezgahSelected">
             <vs-select-item
               :key="index"
@@ -44,7 +44,7 @@
           </vs-select>
         </div>
         <div class="vx-col w-full lg:w-4/12">
-          <small for="">Tarih</small>
+          <small for="">{{ $t("isemriOlusturSrl.labels.date") }}</small>
           <datepicker
             v-model="tarih"
             :language="languages.tr"
@@ -53,7 +53,7 @@
           ></datepicker>
         </div>
         <div class="vx-col w-full lg:w-2/12">
-          <small for="">Vardiya</small>
+          <small for="">{{ $t("isemriOlusturSrl.labels.shift") }}</small>
           <vs-select autocomplete class="w-full" v-model="vardiyaSelected">
             <vs-select-item
               :key="index"
@@ -66,7 +66,7 @@
       </div>
       <div class="vx-row mt-5">
         <div class="vx-col w-full lg:w-4/12">
-          <small for="">Ürün Kodu</small>
+          <small for="">{{ $t("isemriOlusturSrl.labels.productCode") }}</small>
           <vs-input
             v-model="selectedKod"
             style="color: red"
@@ -75,7 +75,7 @@
           ></vs-input>
         </div>
         <div class="vx-col w-full lg:w-4/12">
-          <small for="">Ürün Adı</small>
+          <small for="">{{ $t("isemriOlusturSrl.labels.productName") }}</small>
           <vs-input
             v-model="selectedAd"
             style="color: red"
@@ -84,7 +84,7 @@
           ></vs-input>
         </div>
         <div class="vx-col w-full lg:w-2/12">
-          <small for="">Miktar</small>
+          <small for="">{{ $t("isemriOlusturSrl.labels.quantity") }}</small>
           <vs-input
             v-model="miktar"
             type="number"
@@ -94,12 +94,15 @@
         </div>
         <div class="vx-col w-full lg:w-2/12">
           <vs-button @click="makroSend" class="w-full mt-6" color="success">
-            İş Emri Oluştur
+            {{ $t("isemriOlusturSrl.buttons.createWorkOrder") }}
           </vs-button>
         </div>
       </div>
 
-      <vs-popup title="Ürünler" :active.sync="prodPopup">
+      <vs-popup
+        :title="$t('isemriOlusturSrl.popup.productsTitle')"
+        :active.sync="prodPopup"
+      >
         <div class="vx-row mt-2 mb-6">
           <div class="vx-col w-full">
             <DxDataGrid
@@ -142,20 +145,20 @@
               <DxColumn
                 :width="120"
                 data-field="KOD"
-                caption="Kod"
+                :caption="$t('isemriOlusturSrl.grid.code')"
                 :allow-editing="false"
                 :visible="true"
               />
               <DxColumn
                 data-field="AD"
-                caption="Ad"
+                :caption="$t('isemriOlusturSrl.grid.name')"
                 :allow-editing="false"
                 :visible="true"
               />
               <DxColumn
                 :width="120"
                 :fixed="true"
-                caption="İşlemler"
+                :caption="$t('isemriOlusturSrl.grid.actions')"
                 fixedPosition="right"
                 cellTemplate="KartTemplate"
               ></DxColumn>
@@ -168,7 +171,7 @@
                     size="sm"
                     color="danger"
                     @click="selectRow(data.data)"
-                    >Seç
+                    >{{ $t("isemriOlusturSrl.buttons.select") }}
                   </vs-button>
                 </div>
               </template>
@@ -221,6 +224,7 @@ import vSelect from "vue-select";
 import DxDateBox from "devextreme-vue/date-box";
 import * as lang from "vuejs-datepicker/src/locale";
 import Datepicker from "vuejs-datepicker";
+import isemriOlusturSrlMessages from "@/views/Languages/IsemriOlusturSrl.js";
 export default {
   props: {
     makine: {
@@ -299,6 +303,11 @@ export default {
     };
   },
   created() {
+    if (this.$i18n && isemriOlusturSrlMessages) {
+      Object.keys(isemriOlusturSrlMessages).forEach((locale) => {
+        this.$i18n.mergeLocaleMessage(locale, isemriOlusturSrlMessages[locale]);
+      });
+    }
     if (this.mps != null) {
       this.selectedKod = this.mps.KOD.trim();
       this.selectedAd = this.mps.AD;
@@ -379,8 +388,8 @@ export default {
     async makroSend() {
       if (this.miktar == 0 || this.miktar == "" || this.miktar == null) {
         this.$vs.notify({
-          title: "Hata",
-          text: "Miktar Boş veya 0 Olamaz...!",
+          title: this.$t("isemriOlusturSrl.messages.errorTitle"),
+          text: this.$t("isemriOlusturSrl.messages.quantityInvalid"),
           color: "danger",
           position: "top-center",
         });
@@ -392,8 +401,8 @@ export default {
         this.selectedKod == null
       ) {
         this.$vs.notify({
-          title: "Hata",
-          text: "Kod Seçimi Boş Olamaz...!",
+          title: this.$t("isemriOlusturSrl.messages.errorTitle"),
+          text: this.$t("isemriOlusturSrl.messages.codeRequired"),
           color: "danger",
           position: "top-center",
         });
@@ -406,8 +415,8 @@ export default {
         this.tezgahSelected == null
       ) {
         this.$vs.notify({
-          title: "Hata",
-          text: "Tezgah Seçimi Boş Olamaz...!",
+          title: this.$t("isemriOlusturSrl.messages.errorTitle"),
+          text: this.$t("isemriOlusturSrl.messages.stationRequired"),
           color: "danger",
           position: "top-center",
         });
@@ -419,8 +428,8 @@ export default {
         this.vardiyaSelected == null
       ) {
         this.$vs.notify({
-          title: "Hata",
-          text: "Vardiya Seçimi Boş Olamaz...!",
+          title: this.$t("isemriOlusturSrl.messages.errorTitle"),
+          text: this.$t("isemriOlusturSrl.messages.shiftRequired"),
           color: "danger",
           position: "top-center",
         });
@@ -428,8 +437,8 @@ export default {
       }
       if (this.tarih == null || this.tarih == "" || this.tarih == null) {
         this.$vs.notify({
-          title: "Hata",
-          text: "Tarih Seçimi Boş Olamaz...!",
+          title: this.$t("isemriOlusturSrl.messages.errorTitle"),
+          text: this.$t("isemriOlusturSrl.messages.dateRequired"),
           color: "danger",
           position: "top-center",
         });
@@ -439,10 +448,10 @@ export default {
       this.$vs.dialog({
         type: "confirm",
         color: "success",
-        title: "İş Emri",
-        text: "İş Emrini Oluşturmak istediğinize Eminmisiniz ?",
-        acceptText: "Evet",
-        cancelText: "Vazgeç",
+        title: this.$t("isemriOlusturSrl.dialogs.confirmTitle"),
+        text: this.$t("isemriOlusturSrl.dialogs.confirmText"),
+        acceptText: this.$t("isemriOlusturSrl.dialogs.acceptText"),
+        cancelText: this.$t("isemriOlusturSrl.dialogs.cancelText"),
         accept: async () => {
           this.popupDetail = false;
           var jsonmodel = {
@@ -481,15 +490,15 @@ export default {
 
                   if (satir.Result == 1) {
                     this.$vs.notify({
-                      title: this.$t("tezgahPlanlama.messages.successTitle"),
-                      text: this.$t("tezgahPlanlama.messages.jobCreateSuccess"),
+                      title: this.$t("isemriOlusturSrl.messages.successTitle"),
+                      text: this.$t("isemriOlusturSrl.messages.jobCreateSuccess"),
                       color: "success",
                       position: "top-center",
                     });
                     this.temizle();
                   } else {
                     this.$vs.notify({
-                      title: this.$t("tezgahPlanlama.messages.errorTitle"),
+                      title: this.$t("isemriOlusturSrl.messages.errorTitle"),
                       text: satir.ErrorMessage,
                       color: "danger",
                       position: "top-center",
@@ -501,8 +510,12 @@ export default {
             .catch((error) => {
               this.$vs.loading.close();
               this.$vs.notify({
-                title: this.$t("uts4.messages.errorTitle"),
-                text: error.response.data,
+                title: this.$t("isemriOlusturSrl.messages.errorTitle"),
+                text:
+                  (error.response &&
+                    error.response.data &&
+                    error.response.data.Message) ||
+                  this.$t("isemriOlusturSrl.messages.apiGeneralError"),
                 color: "danger",
                 position: "top-center",
               });
@@ -548,8 +561,12 @@ export default {
         .catch((error) => {
           this.$vs.loading.close();
           this.$vs.notify({
-            title: "Hata",
-            text: error.response.data,
+            title: this.$t("isemriOlusturSrl.messages.errorTitle"),
+            text:
+              (error.response &&
+                error.response.data &&
+                error.response.data.Message) ||
+              this.$t("isemriOlusturSrl.messages.apiGeneralError"),
             color: "danger",
             position: "top-center",
           });
@@ -584,8 +601,12 @@ export default {
         .catch((error) => {
           this.$vs.loading.close();
           this.$vs.notify({
-            title: "Hata",
-            text: error.response.data,
+            title: this.$t("isemriOlusturSrl.messages.errorTitle"),
+            text:
+              (error.response &&
+                error.response.data &&
+                error.response.data.Message) ||
+              this.$t("isemriOlusturSrl.messages.apiGeneralError"),
             color: "danger",
             position: "top-center",
           });

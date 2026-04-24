@@ -777,7 +777,7 @@
                         <vs-input
                           class="w-full"
                           type="date"
-                          label="Baş Tarih"
+                          :label="$t('uts4.labels.startDate')"
                           v-model="uts2BasTarih"
                         />
                       </div>
@@ -785,7 +785,7 @@
                         <vs-input
                           class="w-full"
                           type="date"
-                          label="Bitiş Tarih"
+                          :label="$t('uts4.labels.endDate')"
                           v-model="uts2BitTarih"
                         />
                       </div>
