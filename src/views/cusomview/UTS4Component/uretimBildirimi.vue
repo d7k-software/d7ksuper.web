@@ -7,29 +7,29 @@
             <div class="vx-col w-full mb-base">
               <vx-card>
                 <div class="vx-row">
-                  <div class="vx-col w-full md:w-4/12 mb-4">
+                  <div class="vx-col w-full md:w-3/12 mb-4">
                     <div class="mps-label">{{ $t("uts4.mps.evrakNo") }}</div>
                     <div class="mps-value">{{ mps.EVRAKNO }}</div>
                   </div>
-                  <div class="vx-col w-full md:w-8/12 mb-4">
+                  <div class="vx-col w-full md:w-3/12 mb-4">
                     <div class="mps-label">{{ $t("uts4.mps.code") }}</div>
                     <div class="mps-value break-words">{{ mps.KOD }}</div>
                   </div>
-                  <div class="vx-col w-full mb-4">
+                  <div class="vx-col w-full md:w-6/12 mb-4">
                     <div class="mps-label">{{ $t("uts4.mps.name") }}</div>
                     <div class="mps-value break-words">{{ mps.AD }}</div>
                   </div>
-                  <div class="vx-col w-full md:w-4/12">
+                  <div class="vx-col w-full md:w-3/12">
                     <div class="mps-label">{{ $t("uts4.mps.total") }}</div>
                     <div class="mps-metric">{{ mps.TOPLAM }}</div>
                   </div>
-                  <div class="vx-col w-full md:w-4/12">
+                  <div class="vx-col w-full md:w-3/12">
                     <div class="mps-label">
                       {{ $t("uts4.mps.totalProduced") }}
                     </div>
                     <div class="mps-metric">{{ mps.TOPURT }}</div>
                   </div>
-                  <div class="vx-col w-full md:w-4/12">
+                  <div class="vx-col w-full md:w-3/12">
                     <div class="mps-label">{{ $t("uts4.mps.balance") }}</div>
                     <div class="mps-metric">{{ mps.BAKIYE }}</div>
                   </div>
@@ -364,6 +364,7 @@ function etiketReplace(etiket, satir) {
     "@QMiktar": satir.SF_MIKTAR != null ? satir.SF_MIKTAR : "",
     "@FRMTARIH":
       satir.TARIH != null ? moment(satir.TARIH).format("DDMMYYYY") : "", //gunayyıl
+    "@ETKTUR": satir.ETK_TUR != null ? satir.ETK_TUR : "",
   };
 
   let result = template;

@@ -226,6 +226,140 @@
           </div>
         </div>
       </b-tab>
+      <b-tab :title="$t('tezgahPlanlama.tabs.workOrderClose')">
+        <div
+          class="vx-row mt-4 justify-center"
+          style="height: 60vh; overflow: auto"
+        >
+          <div class="vx-col w-full lg:w-6/12 xl:w-6/12">
+            <div
+              class="p-4"
+              style="border: 1px solid #e5e7eb; border-radius: 10px"
+            >
+              <div class="flex items-center py-2">
+                <div class="pr-4 flex-1 text-right">
+                  <strong>{{ $t("tezgahPlanlama.workOrderClose.labels.closeAll") }}</strong>
+                </div>
+                <div
+                  class="pl-4 flex-1"
+                  style="
+                    border-left: 1px solid #e5e7eb;
+                    display: flex;
+                    justify-content: flex-start;
+                  "
+                >
+                  <vs-checkbox v-model="isEmriKapaRequest.tum" />
+                </div>
+              </div>
+
+              <div class="flex items-center py-2">
+                <div class="pr-4 flex-1 text-right">
+                  <strong>{{
+                    $t("tezgahPlanlama.workOrderClose.labels.closePast")
+                  }}</strong>
+                </div>
+                <div
+                  class="pl-4 flex-1"
+                  style="
+                    border-left: 1px solid #e5e7eb;
+                    display: flex;
+                    justify-content: flex-start;
+                  "
+                >
+                  <vs-checkbox v-model="isEmriKapaRequest.gecmis" />
+                </div>
+              </div>
+
+              <div class="flex items-center py-2">
+                <div class="pr-4 flex-1 text-right">
+                  <strong>{{
+                    $t("tezgahPlanlama.workOrderClose.labels.closeFromDate")
+                  }}</strong>
+                </div>
+                <div class="pl-4 flex-1" style="border-left: 1px solid #e5e7eb">
+                  <Datepicker
+                    v-model="isEmriKapaRequest.baslangicTarih"
+                    :language="languages[$i18n.locale]"
+                    :format="format"
+                    :monday-first="true"
+                    class="w-full"
+                  />
+                </div>
+              </div>
+
+              <div class="flex items-center py-2">
+                <div class="pr-4 flex-1 text-right">
+                  <strong>{{
+                    $t("tezgahPlanlama.workOrderClose.labels.closeTodayShifts")
+                  }}</strong>
+                </div>
+                <div
+                  class="pl-4 flex-1 flex flex-wrap justify-start"
+                  style="border-left: 1px solid #e5e7eb"
+                >
+                  <vs-checkbox
+                    class="mr-2"
+                    v-model="isEmriKapaRequest.vardiyaS1"
+                    >S1</vs-checkbox
+                  >
+                  <vs-checkbox
+                    class="mr-2"
+                    v-model="isEmriKapaRequest.vardiyaS2"
+                    >S2</vs-checkbox
+                  >
+                  <vs-checkbox v-model="isEmriKapaRequest.vardiyaS3"
+                    >S3</vs-checkbox
+                  >
+                </div>
+              </div>
+
+              <div class="flex items-center py-2">
+                <div class="pr-4 flex-1 text-right">
+                  <strong>{{
+                    $t("tezgahPlanlama.workOrderClose.labels.closeSingle")
+                  }}</strong>
+                </div>
+                <div class="pl-4 flex-1" style="border-left: 1px solid #e5e7eb">
+                  <vs-select
+                    autocomplete
+                    class="w-full"
+                    v-model="isEmriKapaRequest.isEmriNo"
+                    :placeholder="
+                      $t('tezgahPlanlama.workOrderClose.placeholders.selectWorkOrder')
+                    "
+                  >
+                    <vs-select-item
+                      :key="index"
+                      :value="item.EVRAKNO"
+                      :text="item.EVRAKNO + ' - ' + item.KOD"
+                      v-for="(item, index) in acikIsEmriListesi"
+                    />
+                  </vs-select>
+                </div>
+              </div>
+
+              <div class="flex items-center pt-4">
+                <div class="pr-4 flex-1"></div>
+                <div
+                  class="pl-4 flex-1 flex justify-start"
+                  style="border-left: 1px solid #e5e7eb; gap: 10px"
+                >
+                  <vs-button color="warning" @click="onIsEmriKapaReset">
+                    {{ $t("tezgahPlanlama.buttons.clear") }}
+                  </vs-button>
+                  <vs-button
+                    class="w-full"
+                    color="primary"
+                    @click="onIsEmriKapaSubmit"
+                  >
+                    {{ $t("tezgahPlanlama.buttons.closeWorkOrders") }}
+                  </vs-button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </b-tab>
     </b-tabs>
     <vs-popup
       :title="$t('tezgahPlanlama.popup.updateTitle')"
@@ -360,6 +494,16 @@ export default {
         baslangicTarih: new Date(),
         bitisTarih: new Date(),
       },
+      isEmriKapaRequest: {
+        tum: false,
+        gecmis: false,
+        baslangicTarih: null,
+        vardiyaS1: false,
+        vardiyaS2: false,
+        vardiyaS3: false,
+        isEmriNo: null,
+        isEmriNoOptions: [],
+      },
       mpsRawRows: [],
       gridRows: [],
       selectedActionRow: null,
@@ -367,6 +511,7 @@ export default {
       yeniMiktar: null,
       yeniNot: "",
       excelTableData: [],
+      acikIsEmriListesi: [],
     };
   },
   computed: {
@@ -416,6 +561,151 @@ export default {
     },
   },
   methods: {
+    async AcikIsEmriListesiGetir() {
+      this.$vs.loading();
+
+      this.kriterler1 = {
+        queryKey: "AcikIsemriList",
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((response) => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            var satirlar = JSON.parse(response.data.data.dataJson);
+            this.acikIsEmriListesi = satirlar;
+          }
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: this.$t("tezgahPlanlama.messages.errorTitle"),
+            text:
+              (error.response &&
+                error.response.data &&
+                error.response.data.Message) ||
+              this.$t("tezgahPlanlama.messages.apiGeneralError"),
+            color: "red",
+            position: "top-center",
+          });
+        });
+    },
+    onIsEmriKapaSubmit() {
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: this.$t("tezgahPlanlama.workOrderClose.dialogs.confirmTitle"),
+        text: this.$t("tezgahPlanlama.workOrderClose.dialogs.confirmText"),
+        acceptText: this.$t("tezgahPlanlama.workOrderClose.dialogs.acceptText"),
+        cancelText: this.$t("tezgahPlanlama.workOrderClose.dialogs.cancelText"),
+        accept: async () => {
+          await this.isEmriKapaExecute();
+        },
+      });
+    },
+    async isEmriKapaExecute() {
+      this.$vs.loading();
+
+      var req = this.isEmriKapaRequest || {};
+      var tarih = req.baslangicTarih
+        ? moment(req.baslangicTarih).format("YYYY/MM/DD")
+        : null;
+      var isEmriNo =
+        req.isEmriNo == null || req.isEmriNo === ""
+          ? null
+          : String(req.isEmriNo);
+
+      this.kriterler1 = {
+        metin1: (req.tum ? 1 : 0).toString(),
+        metin2: (req.gecmis ? 1 : 0).toString(),
+        metin3: tarih,
+        metin4: (req.vardiyaS1 ? 1 : 0).toString(),
+        metin5: (req.vardiyaS2 ? 1 : 0).toString(),
+        metin6: (req.vardiyaS3 ? 1 : 0).toString(),
+        metin7: isEmriNo,
+        queryKey: "IsemriKapama",
+      };
+
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(async (response) => {
+          this.$vs.loading.close();
+          if (response && response.status == 200) {
+            var satirlar = [];
+            try {
+              satirlar = JSON.parse(
+                response && response.data && response.data.data
+                  ? response.data.data.dataJson
+                  : "[]"
+              );
+            } catch (e) {
+              satirlar = [];
+            }
+
+            if (Array.isArray(satirlar) && satirlar.length > 0 && satirlar[0]) {
+              var cevap = satirlar[0];
+              if (cevap.SONUC === 1 || cevap.SONUC === "1") {
+                this.$vs.notify({
+                  title: this.$t("tezgahPlanlama.messages.successTitle"),
+                  text: (
+                    cevap.ACIKLAMA || "İş emri kapama işlemi tamamlandı."
+                  ).toString(),
+                  color: "success",
+                  position: "top-center",
+                });
+              } else if (cevap.SONUC === 0 || cevap.SONUC === "0") {
+                this.$vs.notify({
+                  title: this.$t("tezgahPlanlama.messages.errorTitle"),
+                  text: (
+                    cevap.ACIKLAMA || "İş emri kapama işlemi başarısız."
+                  ).toString(),
+                  color: "danger",
+                  position: "top-center",
+                });
+              } else {
+                this.$vs.notify({
+                  title: this.$t("tezgahPlanlama.messages.successTitle"),
+                  text: "İş emri kapama isteği gönderildi.",
+                  color: "success",
+                  position: "top-center",
+                });
+              }
+            } else {
+              this.$vs.notify({
+                title: this.$t("tezgahPlanlama.messages.successTitle"),
+                text: "İş emri kapama isteği gönderildi.",
+                color: "success",
+                position: "top-center",
+              });
+            }
+
+            await this.AcikIsEmriListesiGetir();
+            this.onIsEmriKapaReset();
+          }
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: this.$t("tezgahPlanlama.messages.errorTitle"),
+            text:
+              (error.response &&
+                error.response.data &&
+                error.response.data.Message) ||
+              this.$t("tezgahPlanlama.messages.apiGeneralError"),
+            color: "red",
+            position: "top-center",
+          });
+        });
+    },
+    onIsEmriKapaReset() {
+      this.isEmriKapaRequest.tum = false;
+      this.isEmriKapaRequest.gecmis = false;
+      this.isEmriKapaRequest.baslangicTarih = null;
+      this.isEmriKapaRequest.vardiyaS1 = false;
+      this.isEmriKapaRequest.vardiyaS2 = false;
+      this.isEmriKapaRequest.vardiyaS3 = false;
+      this.isEmriKapaRequest.isEmriNo = null;
+    },
     excelColumnCaption(col) {
       var raw = col == null ? "" : String(col);
       var k = raw.trim().toLowerCase();
@@ -606,10 +896,8 @@ export default {
           this.requestModel.tezgahKodu == ""
             ? null
             : this.requestModel.tezgahKodu,
-        metin2:
-          moment(this.requestModel.baslangicTarih).format("YYYY/MM/DD"),
-        metin3:
-          moment(this.requestModel.bitisTarih).format("YYYY/MM/DD"),
+        metin2: moment(this.requestModel.baslangicTarih).format("YYYY/MM/DD"),
+        metin3: moment(this.requestModel.bitisTarih).format("YYYY/MM/DD"),
         queryKey: "MpsMainList",
       };
 
@@ -743,65 +1031,53 @@ export default {
           this.$vs.loading();
 
           var jsonList = {
-            list: reqItems,
+            List: reqItems,
           };
           var jsonmodel = {
             JSONMODEL: JSON.stringify(jsonList),
             LNG: language || "tr",
           };
-          var jsonconvert = JSON.stringify(jsonmodel);
-          var request = {
-            FunctionName: "d7kRun",
-            MacroName: "D7KSUP0071",
-            JsonParams: jsonconvert,
-            MacroKey: "TopluIsEmriOlustur",
+          this.kriterler1 = {
+            metin1: JSON.stringify(jsonList),
+            metin2: language || "tr",
+            queryKey: "IsemriOlusturSrl",
           };
-
-          await this.$http
-            .post("Com/RunMacroWithAuth", request)
-            .then((response0) => {
+          this.$http
+            .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+            .then(async (response) => {
               this.$vs.loading.close();
-              var response = JSON.parse(response0.data.data);
-              if (response.result === true) {
-                var messageHtml = (response.message || "")
-                  .replace(/<\/br>/gi, "<br/>")
-                  .replace(/<br\s*\/?>/gi, "<br/>");
-                this.$vs.dialog({
-                  title: this.$t("tezgahPlanlama.messages.successTitle"),
-                  text: messageHtml,
-                  color: "success",
-                  dangerouslyUseHTMLString: true,
-                  contentClass: "dialog-preline",
-                  acceptText: this.$t("tezgahPlanlama.dialogs.accept"),
-                  accept: () => {
+              if (response.status == 200) {
+                var satirlar = JSON.parse(response.data.data.dataJson);
+                if (satirlar.length > 0) {
+                  var satir = satirlar[0];
+                  console.log(satir);
+                  if (satir.Result == 1) {
+                    this.$vs.notify({
+                      title: this.$t("tezgahPlanlama.messages.successTitle"),
+                      text: this.$t("tezgahPlanlama.messages.jobCreateSuccess"),
+                      color: "success",
+                      position: "top-center",
+                    });
                     this.excelTableData = [];
                     if (this.$refs.excelFileInput) {
                       this.$refs.excelFileInput.value = "";
                     }
-                  },
-                });
-              } else {
-                this.$vs.dialog({
-                  title: this.$t("tezgahPlanlama.messages.errorTitle"),
-                  text:
-                    response.message ||
-                    this.$t("tezgahPlanlama.messages.apiGeneralError"),
-                  color: "danger",
-                  acceptText: this.$t("tezgahPlanlama.dialogs.accept"),
-                  time: 6000,
-                });
+                  } else {
+                    this.$vs.notify({
+                      title: this.$t("tezgahPlanlama.messages.errorTitle"),
+                      text: satir.ErrorMessage,
+                      color: "danger",
+                      position: "top-center",
+                    });
+                  }
+                }
               }
             })
-            .catch((err) => {
+            .catch((error) => {
               this.$vs.loading.close();
               this.$vs.notify({
-                title: this.$t("tezgahPlanlama.messages.errorTitle"),
-                text:
-                  (err.response &&
-                    err.response.data &&
-                    err.response.data.message) ||
-                  err.message ||
-                  this.$t("tezgahPlanlama.messages.apiGeneralError"),
+                title: this.$t("uts4.messages.errorTitle"),
+                text: error.response.data,
                 color: "danger",
                 position: "top-center",
               });
@@ -934,6 +1210,7 @@ export default {
         this.$i18n.mergeLocaleMessage(locale, tezgahPlanlamaMessages[locale]);
       });
     }
+    this.AcikIsEmriListesiGetir();
     this.tezgahListesiGetir();
   },
 };

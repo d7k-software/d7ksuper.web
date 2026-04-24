@@ -694,6 +694,7 @@ export default {
         "@QMiktar": satir.SF_MIKTAR != null ? satir.SF_MIKTAR : "",
         "@FRMTARIH":
           satir.TARIH != null ? moment(satir.TARIH).format("DDMMYYYY") : "", //gunayyıl
+        "@ETKTUR": satir.ETK_TUR != null ? satir.ETK_TUR : "",
       };
 
       let result = template;

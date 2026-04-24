@@ -154,6 +154,7 @@ function etiketReplace(etiket, satir) {
     "@QMiktar": satir.SF_MIKTAR != null ? satir.SF_MIKTAR : "",
     "@FRMTARIH":
       satir.TARIH != null ? moment(satir.TARIH).format("DDMMYYYY") : "", //gunayyıl
+    "@ETKTUR": satir.ETK_TUR != null ? satir.ETK_TUR : "",
   };
 
   let result = template;
@@ -603,7 +604,7 @@ export default {
             myWindow.document.open();
             myWindow.document.write(htmlContent);
             myWindow.focus();
-            return;
+
             setTimeout(function () {
               myWindow.print();
               myWindow.close();

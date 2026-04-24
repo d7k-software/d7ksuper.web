@@ -39,7 +39,7 @@
                       />
                     </vx-input-group>
                   </div>
-                  <div class="vx-col w-full lg:w-3/12">
+                  <div class="vx-col w-full lg:w-2/12">
                     <div class="vx-row mt-3">
                       <div class="vx-col w-full lg:w-6/12">
                         <!--  <div class="vx-row mt-5">
@@ -81,16 +81,21 @@
                     </div>
                   </div>
 
-                  <div class="vx-col w-full lg:w-2/12">
+                  <div class="vx-col w-full lg:w-3/12">
                     <small for="">{{ $t("uts4.labels.station") }}</small>
-                    <vs-input
-                      disabled
-                      style="color: red"
-                      :placeholder="$t('uts4.placeholders.station')"
-                      v-model="requestModel.TEZGAHKOD"
-                      icon-no-border
+                    <vs-select
+                      autocomplete
                       class="w-full"
-                    />
+                      v-model="requestModel.TEZGAHKOD"
+                      @input="onTezgahSelected"
+                    >
+                      <vs-select-item
+                        :key="index"
+                        :value="item.KOD"
+                        :text="item.KOD + ' - ' + item.AD"
+                        v-for="(item, index) in tezgahlar"
+                      />
+                    </vs-select>
                   </div>
                   <div class="vx-col w-full lg:w-1/12">
                     <small for="">{{ $t("uts4.labels.shift") }}</small>
@@ -167,7 +172,7 @@
                         :visible="true"
                       />
                       <DxColumn
-                        :width="120"
+                        :width="210"
                         data-field="KOD"
                         :caption="$t('uts4.tables.main.code')"
                         :allow-editing="false"
@@ -451,7 +456,7 @@
                       <DxGrouping :auto-expand-all="false" />
 
                       <DxColumn
-                        :width="135"
+                        :width="210"
                         data-field="R_KAYNAKKODU"
                         :caption="$t('uts4.tables.materialUsage.code')"
                         :allow-editing="false"
@@ -586,6 +591,7 @@
                         :visible="true"
                       />
                       <DxColumn
+                        :width="210"
                         data-field="KOD"
                         :caption="$t('uts4.tables.jobs.code')"
                         :allow-editing="false"
@@ -2389,6 +2395,7 @@ export default {
       // Uts2IsListesi filtre tarihleri (input: YYYY-MM-DD, sorgu: YYYY/MM/DD)
       uts2BasTarih: "",
       uts2BitTarih: "",
+      tezgahlar: [],
     };
   },
   created() {
@@ -2399,6 +2406,7 @@ export default {
     }
 
     this.duruslariGetir();
+    this.tezgahListesiGetir();
     this.user = JSON.parse(localStorage.getItem("UserData"));
 
     const today = this.getTodayIsoDate();
@@ -2407,6 +2415,40 @@ export default {
     this.$nextTick(() => this.getJobs());
   },
   methods: {
+    onTezgahSelected(value) {
+      // `listele()` barcodeCode üzerinden çalışıyor; select ile seçileni buraya taşıyoruz.
+      this.barcodeCode = value || this.requestModel.TEZGAHKOD || "";
+      return this.listele();
+    },
+    async tezgahListesiGetir() {
+      this.$vs.loading();
+
+      this.kriterler1 = {
+        queryKey: "TezgahListesiGetir",
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((response) => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            var satirlar = JSON.parse(response.data.data.dataJson);
+            this.tezgahlar = satirlar;
+          }
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: this.$t("tezgahPlanlama.messages.errorTitle"),
+            text:
+              (error.response &&
+                error.response.data &&
+                error.response.data.Message) ||
+              this.$t("tezgahPlanlama.messages.apiGeneralError"),
+            color: "red",
+            position: "top-center",
+          });
+        });
+    },
     getTodayIsoDate() {
       const d = new Date();
       const yyyy = d.getFullYear();
@@ -3066,7 +3108,7 @@ export default {
                     this.kalanMalzemeGeriAlOto(listeTezgah);
                   }
 
-                  await this.ekranTemizle();
+                  await this.ekranTemizle2();
                   await this.getJobs();
                 }
               })
@@ -5107,6 +5149,37 @@ export default {
         ALTID: 0,
         VRDID: 0,
       };
+      this.durusAciklama = "";
+      this.durusSatir = null;
+      this.vardiyaSatir = null;
+    },
+    async ekranTemizle2() {
+      this.dataSource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      });
+      this.detaySource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+        }),
+      });
+
+      this.barcodeCode = "";
+
+      this.requestModel.SAYAC = "";
+      this.requestModel.PERSKOD = "";
+      this.requestModel.PERSAD = "";
+      this.requestModel.VARD = "";
+      this.requestModel.VARDAD = "";
+      this.requestModel.OPRTSAYI = 0;
+      this.requestModel.MPSSAYI = 0;
+      this.requestModel.DURUM = "";
+      this.requestModel.STATU = "";
+      this.requestModel.ALTID = 0;
+      this.requestModel.VRDID = 0;
+
       this.durusAciklama = "";
       this.durusSatir = null;
       this.vardiyaSatir = null;
