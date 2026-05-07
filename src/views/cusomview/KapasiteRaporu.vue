@@ -219,8 +219,58 @@
                   </vs-button>
                 </div>
 
-                <!-- Her iki grafiği de kapsayan container (çıkta için) -->
-                <div ref="kapasiteChartContainer">
+                <!-- Export container: kriter özeti + grafikler -->
+                <div ref="kapasiteExportContainer">
+                  <div
+                    style="
+                      background: #ffffff;
+                      padding: 12px 15px;
+                      border: 1px solid #e0e0e0;
+                      border-radius: 4px;
+                      margin-bottom: 12px;
+                    "
+                  >
+                    <div
+                      style="
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: baseline;
+                        gap: 12px;
+                        flex-wrap: wrap;
+                      "
+                    >
+                      <h3 style="margin: 0; font-size: 15px; font-weight: 600">
+                        Çalıştırılan Kriterler
+                      </h3>
+                      <div style="font-size: 12px; color: #666">
+                        Oluşturma: {{ exportCreatedAtText }}
+                      </div>
+                    </div>
+
+                    <div
+                      style="
+                        margin-top: 10px;
+                        display: grid;
+                        grid-template-columns: repeat(3, minmax(0, 1fr));
+                        gap: 6px 14px;
+                        font-size: 12px;
+                        color: #333;
+                      "
+                    >
+                      <div><b>Sip. Tarih:</b> {{ siparisTarihAralikText }}</div>
+                      <div><b>Dönem:</b> {{ donemText }}</div>
+                      <div><b>Tezgah Grubu:</b> {{ seciliTezgahText || "-" }}</div>
+                      <div><b>Müşteri:</b> {{ selectedMusteri || "-" }}</div>
+                      <div><b>Tezgah Sayısı:</b> {{ tezgahSayisi }}</div>
+                      <div><b>Günlük Kapasite:</b> {{ gunlukKapasite }} saat</div>
+                      <div><b>OEE:</b> {{ oee }} %</div>
+                      <div style="grid-column: span 2">
+                        <b>Mamül Stokları:</b>
+                        {{ mamulStoklariniDikkateAl ? "Dikkate alındı" : "Dikkate alınmadı" }}
+                      </div>
+                    </div>
+                  </div>
+
                   <!-- Kapasite İhtiyaç Planı -->
                   <div
                     style="
@@ -601,6 +651,9 @@ export default {
     this.getMusteriler();
   },
   computed: {
+    exportCreatedAtText() {
+      return moment().format("DD.MM.YYYY HH:mm");
+    },
     seciliTezgahText() {
       const item = this.tezgahGruplari.find(
         (x) => x.KOD === this.selectedTezgahGrup
@@ -612,6 +665,19 @@ export default {
         return item.KOD;
       }
       return this.selectedTezgahGrup || "";
+    },
+    siparisTarihAralikText() {
+      const b = this.siparisTarihiBaslangic
+        ? moment(this.siparisTarihiBaslangic).format("DD.MM.YYYY")
+        : "";
+      const e = this.siparisTarihiBitis
+        ? moment(this.siparisTarihiBitis).format("DD.MM.YYYY")
+        : "";
+      if (!b && !e) return "-";
+      return `${b || "-"} - ${e || "-"}`;
+    },
+    donemText() {
+      return this.donem === "A" ? "Aylık" : "Haftalık";
     },
   },
   methods: {
@@ -1070,16 +1136,17 @@ export default {
     },
     async downloadChartImage() {
       this.$vs.loading();
-      const el = this.$refs.kapasiteChartContainer;
+      const el = this.$refs.kapasiteExportContainer;
       if (!el) return;
       try {
         const canvas = await html2canvas(el, {
           scale: 2,
           useCORS: true,
+          backgroundColor: "#ffffff",
         });
         const link = document.createElement("a");
         link.href = canvas.toDataURL("image/png");
-        link.download = "kapasite_ihtiyac_plani.png";
+        link.download = `kapasite_raporu_${moment().format("YYYYMMDD_HHmm")}.png`;
         link.click();
         this.$vs.loading.close();
       } catch (e) {
@@ -1095,22 +1162,36 @@ export default {
     },
     async downloadChartPdf() {
       this.$vs.loading();
-      const el = this.$refs.kapasiteChartContainer;
+      const el = this.$refs.kapasiteExportContainer;
       if (!el) return;
       try {
         const canvas = await html2canvas(el, {
           scale: 2,
           useCORS: true,
+          backgroundColor: "#ffffff",
         });
         const imgData = canvas.toDataURL("image/png");
         const pdf = new jsPDF("landscape", "mm", "a4");
         const pageWidth = pdf.internal.pageSize.getWidth();
         const pageHeight = pdf.internal.pageSize.getHeight();
+
+        // Görseli sayfaya sığdırırken çok uzunsa çok sayfaya böl
         const imgWidth = pageWidth;
         const imgHeight = (canvas.height * imgWidth) / canvas.width;
-        const posY = (pageHeight - imgHeight) / 2;
-        pdf.addImage(imgData, "PNG", 0, posY, imgWidth, imgHeight);
-        pdf.save("kapasite_ihtiyac_plani.pdf");
+        let heightLeft = imgHeight;
+        let position = 0;
+
+        pdf.addImage(imgData, "PNG", 0, position, imgWidth, imgHeight);
+        heightLeft -= pageHeight;
+
+        while (heightLeft > 0) {
+          position = heightLeft - imgHeight; // negatif offset ile alttan devam
+          pdf.addPage();
+          pdf.addImage(imgData, "PNG", 0, position, imgWidth, imgHeight);
+          heightLeft -= pageHeight;
+        }
+
+        pdf.save(`kapasite_raporu_${moment().format("YYYYMMDD_HHmm")}.pdf`);
         this.$vs.loading.close();
       } catch (e) {
         console.error("Grafik PDF indirilirken hata:", e);
