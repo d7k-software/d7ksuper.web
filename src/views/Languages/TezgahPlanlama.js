@@ -6,6 +6,7 @@ const tezgahPlanlamaMessages = {
         detail: "Detay",
         jobCreate: "İş Emri Oluştur",
         mpsMain: "Ana Üretim Çizelgesi",
+        workOrderClose: "İş Emri Kapama",
       },
       labels: {
         machines: "Tezgahlar",
@@ -38,6 +39,25 @@ const tezgahPlanlamaMessages = {
         delete: "Sil",
         jobExcelUpload: "İş Emri Excel Yükle",
         createJobs: "İş Emri Oluştur",
+        closeWorkOrders: "İş Emirleri Kapat",
+      },
+      workOrderClose: {
+        labels: {
+          closeAll: "Tüm iş emirlerini kapat",
+          closePast: "Geçmiş iş emirlerini kapat (dün ve öncesi)",
+          closeFromDate: "Bu tarihten itibaren tümünü kapat",
+          closeTodayShifts: "Bugünkü vardiyaları kapat",
+          closeSingle: "Bu iş emrini kapat",
+        },
+        placeholders: {
+          selectWorkOrder: "İş emri No seçiniz",
+        },
+        dialogs: {
+          confirmTitle: "Emin misiniz?",
+          confirmText: "İş Emirlerini kapatmak istediğinize emin misiniz?",
+          acceptText: "Evet, Kapat",
+          cancelText: "İptal",
+        },
       },
       statuses: {
         active: "Aktif",
@@ -70,6 +90,13 @@ const tezgahPlanlamaMessages = {
           actions: "İşlemler",
         },
       },
+      excelColumns: {
+        kod: "Kod",
+        miktar: "Miktar",
+        vardiya: "Vardiya",
+        tezgah: "Tezgah",
+        tarih: "Tarih",
+      },
       popup: {
         updateTitle: "Güncelle",
         fields: {
@@ -87,6 +114,7 @@ const tezgahPlanlamaMessages = {
         confirmTitle: "Onay",
         deleteConfirmTitle: "Silme Onayı",
         transferTitle: "Aktarım",
+        dateRequired: "Başlangıç ve bitiş tarihi zorunludur.",
         listSaveConfirmText:
           "İş Listesi Kaydetilecek Onaylıyor musunuz?",
         listSaveSuccess: "İş Listesi Kaydedildi.",
@@ -109,6 +137,7 @@ const tezgahPlanlamaMessages = {
         excelNoData: "Excel dosyasında hiçbir veri yok.",
         excelEmptyRows: "Excel dosyasında boş veri var.",
         jobCreateConfirm: "İş emri oluşturmak istediğinize emin misiniz?",
+        jobCreateSuccess: "İş emri oluşturuldu.",
         noExcelRows: "Veri yok",
         excelUploadSuccess: "Excel yüklendi.",
       },
@@ -125,6 +154,7 @@ const tezgahPlanlamaMessages = {
         detail: "Detail",
         jobCreate: "Create Work Orders",
         mpsMain: "Master Production Schedule",
+        workOrderClose: "Close Work Orders",
       },
       labels: {
         machines: "Machines",
@@ -157,6 +187,25 @@ const tezgahPlanlamaMessages = {
         delete: "Delete",
         jobExcelUpload: "Upload Work Order Excel",
         createJobs: "Create Work Orders",
+        closeWorkOrders: "Close Work Orders",
+      },
+      workOrderClose: {
+        labels: {
+          closeAll: "Close all work orders",
+          closePast: "Close past work orders (yesterday and earlier)",
+          closeFromDate: "Close all starting from this date",
+          closeTodayShifts: "Close today's shifts",
+          closeSingle: "Close this work order",
+        },
+        placeholders: {
+          selectWorkOrder: "Select a work order number",
+        },
+        dialogs: {
+          confirmTitle: "Are you sure?",
+          confirmText: "Are you sure you want to close the work orders?",
+          acceptText: "Yes, Close",
+          cancelText: "Cancel",
+        },
       },
       statuses: {
         active: "Active",
@@ -189,6 +238,13 @@ const tezgahPlanlamaMessages = {
           actions: "Actions",
         },
       },
+      excelColumns: {
+        kod: "Code",
+        miktar: "Quantity",
+        vardiya: "Shift",
+        tezgah: "Work Station",
+        tarih: "Date",
+      },
       popup: {
         updateTitle: "Update",
         fields: {
@@ -206,6 +262,7 @@ const tezgahPlanlamaMessages = {
         confirmTitle: "Confirm",
         deleteConfirmTitle: "Delete Confirmation",
         transferTitle: "Transfer",
+        dateRequired: "Start and end date are required.",
         listSaveConfirmText:
           "The job list will be saved. Do you confirm?",
         listSaveSuccess: "Job list has been saved.",
@@ -228,6 +285,7 @@ const tezgahPlanlamaMessages = {
         excelNoData: "There is no data in the Excel file.",
         excelEmptyRows: "There are empty rows in the Excel file.",
         jobCreateConfirm: "Are you sure you want to create work orders?",
+        jobCreateSuccess: "Work orders have been created.",
         noExcelRows: "No data",
         excelUploadSuccess: "Excel file has been loaded.",
       },
@@ -244,6 +302,7 @@ const tezgahPlanlamaMessages = {
         detail: "Detaliu",
         jobCreate: "Creează ordine de lucru",
         mpsMain: "Program principal producție",
+        workOrderClose: "Închidere ordine de lucru",
       },
       labels: {
         machines: "Mașini",
@@ -277,6 +336,25 @@ const tezgahPlanlamaMessages = {
         delete: "Șterge",
         jobExcelUpload: "Încarcă Excel ordine lucru",
         createJobs: "Creează ordine de lucru",
+        closeWorkOrders: "Închide ordinele de lucru",
+      },
+      workOrderClose: {
+        labels: {
+          closeAll: "Închide toate ordinele de lucru",
+          closePast: "Închide ordinele de lucru vechi (ieri și înainte)",
+          closeFromDate: "Închide toate începând cu această dată",
+          closeTodayShifts: "Închide schimburile de azi",
+          closeSingle: "Închide acest ordin de lucru",
+        },
+        placeholders: {
+          selectWorkOrder: "Selectează numărul ordinului de lucru",
+        },
+        dialogs: {
+          confirmTitle: "Ești sigur?",
+          confirmText: "Ești sigur că vrei să închizi ordinele de lucru?",
+          acceptText: "Da, Închide",
+          cancelText: "Renunță",
+        },
       },
       statuses: {
         active: "Activ",
@@ -309,6 +387,13 @@ const tezgahPlanlamaMessages = {
           actions: "Acțiuni",
         },
       },
+      excelColumns: {
+        kod: "Cod",
+        miktar: "Cantitate",
+        vardiya: "Schimb",
+        tezgah: "Stație de lucru",
+        tarih: "Dată",
+      },
       popup: {
         updateTitle: "Actualizare",
         fields: {
@@ -326,6 +411,7 @@ const tezgahPlanlamaMessages = {
         confirmTitle: "Confirmare",
         deleteConfirmTitle: "Confirmare ștergere",
         transferTitle: "Transfer",
+        dateRequired: "Data de început și data de sfârșit sunt obligatorii.",
         listSaveConfirmText:
           "Lista de lucrări va fi salvată. Confirmi?",
         listSaveSuccess:
@@ -356,6 +442,7 @@ const tezgahPlanlamaMessages = {
         excelEmptyRows: "Există rânduri goale în fișierul Excel.",
         jobCreateConfirm:
           "Ești sigur că vrei să creezi ordinele de lucru?",
+        jobCreateSuccess: "Ordinele de lucru au fost create.",
         noExcelRows: "Nu există date",
         excelUploadSuccess: "Fișierul Excel a fost încărcat.",
       },

@@ -346,6 +346,10 @@
   "teklifToplamaMaliyetlendirme": "D7K",
   "homeTitleName": "ANA SAYFA",
   "uts4": {
+    "labels": {
+      "startDate": "Baş Tarih",
+      "endDate": "Bitiş Tarih"
+    },
     "statuses": {
       "working": "Çalışıyor",
       "shiftFinished": "Vardiya sonu",

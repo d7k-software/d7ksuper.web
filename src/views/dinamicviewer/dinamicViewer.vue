@@ -1189,6 +1189,10 @@ export default {
       import(
         /*webpackChunkName:"ExtIsEmriOlustur"*/ "../cusomview/ExtIsEmriOlustur.vue"
       ),
+    "isemri-olustur-srl": () =>
+      import(
+        /*webpackChunkName:"IsemriOlusturSrl"*/ "../cusomview/IsemriOlusturSrl.vue"
+      ),
   },
   props: {
     type: {
@@ -2030,6 +2034,7 @@ export default {
             name: "yeni-uygunsuzluk",
             props: ["comp"],
           },
+          IsemriOlusturSrl: { name: "isemri-olustur-srl", props: ["comp"] },
         };
 
         // Check component map

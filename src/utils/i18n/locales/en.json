@@ -347,6 +347,10 @@
   "teklifToplamaMaliyetlendirme": "HOME",
   "homeTitleName": "HOME",
   "uts4": {
+    "labels": {
+      "startDate": "Start Date",
+      "endDate": "End Date"
+    },
     "statuses": {
       "working": "Running",
       "shiftFinished": "Shift ended",

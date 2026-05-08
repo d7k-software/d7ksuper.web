@@ -2,6 +2,19 @@ const uts4Messages = {
   tr: {
     uts4: {
       tabTitle: "Üretim Girişi",
+      cards: {
+        mpsSummary: "MPS Özeti",
+        productionEntry: "Üretim Girişi",
+        actions: "İşlemler",
+      },
+      mps: {
+        evrakNo: "EVRAKNO",
+        code: "KOD",
+        name: "AD",
+        total: "TOPLAM",
+        totalProduced: "TOPURT",
+        balance: "BAKIYE",
+      },
       labels: {
         boxCount: "Kutu Sayısı",
         boxInnerQuantity: "Kutu İçi Miktar",
@@ -36,6 +49,7 @@ const uts4Messages = {
       messages: {
         errorTitle: "Hata",
         successTitle: "Başarılı",
+        singlePalletPerApproval: "Her üretim onayında tek paletlik üretim yapınız!",
         missingQuantityText: "Miktar Zorunlu..!",
         missingErrorCodeText: "Hata Kodu Seçimi Zorunlu..!",
         ambMissingInfoTitle: "Eksik Bilgi",
@@ -60,6 +74,19 @@ const uts4Messages = {
   en: {
     uts4: {
       tabTitle: "Production Entry",
+      cards: {
+        mpsSummary: "MPS Summary",
+        productionEntry: "Production Entry",
+        actions: "Actions",
+      },
+      mps: {
+        evrakNo: "Document No",
+        code: "Code",
+        name: "Name",
+        total: "Total",
+        totalProduced: "Produced",
+        balance: "Balance",
+      },
       labels: {
         boxCount: "Box Count",
         boxInnerQuantity: "Quantity per Box",
@@ -94,6 +121,7 @@ const uts4Messages = {
       messages: {
         errorTitle: "Error",
         successTitle: "Success",
+        singlePalletPerApproval: "For each production approval, produce only one pallet.",
         missingQuantityText: "Quantity is required..!",
         missingErrorCodeText: "Selecting an error code is required..!",
         ambMissingInfoTitle: "Missing Information",
@@ -119,6 +147,19 @@ const uts4Messages = {
   ro: {
     uts4: {
       tabTitle: "Înregistrare producție",
+      cards: {
+        mpsSummary: "Sumar MPS",
+        productionEntry: "Introducere producție",
+        actions: "Acțiuni",
+      },
+      mps: {
+        evrakNo: "Nr. document",
+        code: "Cod",
+        name: "Denumire",
+        total: "Total",
+        totalProduced: "Produs",
+        balance: "Sold",
+      },
       labels: {
         boxCount: "Număr cutii",
         boxInnerQuantity: "Cantitate pe cutie",
@@ -153,6 +194,8 @@ const uts4Messages = {
       messages: {
         errorTitle: "Eroare",
         successTitle: "Succes",
+        singlePalletPerApproval:
+          "Pentru fiecare aprobare de producție, produceți un singur palet.",
         missingQuantityText: "Cantitatea este obligatorie..!",
         missingErrorCodeText:
           "Selectarea unui cod de eroare este obligatorie..!",

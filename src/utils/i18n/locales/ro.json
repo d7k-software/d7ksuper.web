@@ -347,6 +347,10 @@
   "teklifToplamaMaliyetlendirme": "ACASĂ",
   "homeTitleName": "ACASĂ",
   "uts4": {
+    "labels": {
+      "startDate": "Data început",
+      "endDate": "Data sfârșit"
+    },
     "statuses": {
       "working": "În funcțiune",
       "shiftFinished": "Schimb încheiat",
