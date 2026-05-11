@@ -1569,7 +1569,7 @@
                   <td>{{ getTarih(asama.ATAMA_TARIHI) }}</td>
                   <td>
                     <div v-if="getDocs(asama).length > 0">
-                      <div v-for="doc in getDocs(asama)">
+                      <div v-for="doc in getDocs(asama)" :key="doc.ID">
                         <div
                           class="p-2 flex flex-row items-center justify-between docDiv"
                         >
@@ -1584,9 +1584,7 @@
                               class="ml-2"
                               style="cursor: pointer"
                               icon="icon-eye"
-                              @click="
-                                openFileUpload(  doc, asama)
-                              "
+                              @click="openFileUpload(doc, asama)"
                             ></vs-button>
                           </div>
                         </div>
@@ -1686,6 +1684,7 @@
             <tr
               v-for="(row, index) in filteredAsamaRow"
               :class="getClassForStatus(row.ASAMA_DURUMU)"
+              :key="row.ID"
             >
               <td>
                 {{ row.TRNUM }}
@@ -1797,6 +1796,7 @@
                       "
                     >
                       <div
+                        :key="doc.ID"
                         v-for="doc in (dokumanlar[projectRowInfo[0].EVRAKNO]
                           ? dokumanlar[projectRowInfo[0].EVRAKNO]
                           : []
@@ -1818,7 +1818,7 @@
                               class="ml-2"
                               style="cursor: pointer"
                               icon="icon-eye"
-                              @click="openFileUpload( doc)"
+                              @click="openFileUpload(doc)"
                             ></vs-button>
                             <vs-button
                               size="small"
@@ -1860,7 +1860,8 @@
                     class="vs-con-loading__container"
                     @click="triggerFileInput(index)"
                     :disabled="uploadButton"
-                  >x</vs-button>
+                    >x</vs-button
+                  >
                   <input
                     type="file"
                     @change="handleFileChange($event, row.TRNUM)"
@@ -2636,7 +2637,10 @@
     </vs-popup>
     <vs-popup title="Dosya Görüntüle" :active.sync="fileUploadPopUp">
       <!-- Resim gösterimi -->
-      <div v-if="fileType == 'image'" class="d-flex w-full justify-center flex-col">
+      <div
+        v-if="fileType == 'image'"
+        class="d-flex w-full justify-center flex-col"
+      >
         <!-- Navigasyon butonları (birden fazla resim varsa) -->
         <div
           v-if="filteredImages && filteredImages.length > 1 && !asamaGoster"
@@ -2656,7 +2660,10 @@
           </button>
         </div>
         <!-- Resim -->
-        <div class="d-flex w-full justify-center items-center" style="min-height: 400px">
+        <div
+          class="d-flex w-full justify-center items-center"
+          style="min-height: 400px"
+        >
           <img
             :src="fileUrl"
             alt="Dosya Görüntüle"
@@ -2672,7 +2679,9 @@
           />
         </div>
         <div class="vx-col w-full text-center mt-2">
-          <small style="color: #666">Resme tıklayarak yakınlaştırabilirsiniz</small>
+          <small style="color: #666"
+            >Resme tıklayarak yakınlaştırabilirsiniz</small
+          >
         </div>
       </div>
       <!-- PDF gösterimi -->
@@ -2686,7 +2695,15 @@
       </div>
       <!-- Diğer dosya tipleri -->
       <div v-else class="d-flex w-full justify-center items-center">
-        <p>Dosya görüntülenemiyor. Yeni sekmede açmak için <a :href="fileUrl" target="_blank" style="color: blue; text-decoration: underline">tıklayın</a>.</p>
+        <p>
+          Dosya görüntülenemiyor. Yeni sekmede açmak için
+          <a
+            :href="fileUrl"
+            target="_blank"
+            style="color: blue; text-decoration: underline"
+            >tıklayın</a
+          >.
+        </p>
       </div>
     </vs-popup>
   </div>
@@ -2924,7 +2941,7 @@ export default {
   },
 
   async created() {
-    await this.$store.dispatch('d7kWorkListStore/fethWorkStatus')
+    await this.$store.dispatch("d7kWorkListStore/fethWorkStatus");
     this.listeYetkisi();
   },
   methods: {
@@ -2954,25 +2971,37 @@ export default {
       return `${h}s ${m}dk`;
     },
     testMail(evrakNo) {
+      this.$vs.loading();
+
       this.$store
         .dispatch("d7kWorkListStore/sendMail", { evrakNo: evrakNo, kontrol: 1 })
         .then((res) => {
           this.$store.dispatch("d7kWorkListStore/fetchAllFatura");
           this.$vs.notify(res);
+          console.log("res", res);
+          this.$vs.loading.close();
         })
         .catch((err) => {
-          // this.$vs.notify(err)
+          this.$vs.notify(err);
+          console.log("error", err);
+          this.$vs.loading.close();
         });
     },
     sendMail(evrakNo) {
+      this.$vs.loading();
+
       this.$store
         .dispatch("d7kWorkListStore/sendMail", { evrakNo: evrakNo, kontrol: 0 })
         .then((res) => {
           this.$store.dispatch("d7kWorkListStore/fetchAllFatura");
           this.$vs.notify(res);
+          console.log("res", res);
+          this.$vs.loading.close();
         })
         .catch((err) => {
-          // this.$vs.notify(err)
+          this.$vs.notify(err);
+          console.log("error", err);
+          this.$vs.loading.close();
         });
     },
     openMail() {
@@ -3110,12 +3139,16 @@ export default {
     surfImage(proccess) {
       if (proccess == "next") {
         const currentUrl = this.filePath || this.fileUrl;
-        this.fileIndex = this.filteredImages.findIndex(
-          (item) => {
-            const itemUrl = item.FULLFILENAME || item.reftexT04 || item.refTEXT04 || item.url || item.filePath || "";
-            return itemUrl.trim() === currentUrl.trim();
-          }
-        );
+        this.fileIndex = this.filteredImages.findIndex((item) => {
+          const itemUrl =
+            item.FULLFILENAME ||
+            item.reftexT04 ||
+            item.refTEXT04 ||
+            item.url ||
+            item.filePath ||
+            "";
+          return itemUrl.trim() === currentUrl.trim();
+        });
         if (
           this.fileIndex < this.filteredImages.length - 1 &&
           this.fileIndex >= 0
@@ -3337,16 +3370,16 @@ export default {
     },
     async openFileUpload(docs, asama = []) {
       // docs objesinden direkt URL'yi al (API'den gelen reftexT04 veya transform edilmiş FULLFILENAME)
-      const fileUrl = 
-        docs.FULLFILENAME || 
-        docs.reftexT04 || 
-        docs.refTEXT04 || 
-        docs.url || 
+      const fileUrl =
+        docs.FULLFILENAME ||
+        docs.reftexT04 ||
+        docs.refTEXT04 ||
+        docs.url ||
         docs.filePath;
-      
+
       console.log("openFileUpload - docs:", docs);
       console.log("openFileUpload - fileUrl:", fileUrl);
-      
+
       if (!fileUrl) {
         console.error("Dosya URL'si bulunamadı:", docs);
         this.$vs.notify({
@@ -3366,11 +3399,15 @@ export default {
 
       this.fileUrl = fileUrl;
       this.filePath = fileUrl;
-      
+
       console.log("openFileUpload - fileExtension:", fileExtension);
-      console.log("openFileUpload - fileType will be set to:", 
-        ["jpg", "jpeg", "png", "gif", "bmp", "webp"].includes(fileExtension) ? "image" : 
-        fileExtension === "pdf" ? "pdf" : "other"
+      console.log(
+        "openFileUpload - fileType will be set to:",
+        ["jpg", "jpeg", "png", "gif", "bmp", "webp"].includes(fileExtension)
+          ? "image"
+          : fileExtension === "pdf"
+          ? "pdf"
+          : "other"
       );
 
       // Birden fazla resim varsa filtrele (asama listesi için)
@@ -3378,22 +3415,48 @@ export default {
         const dokumanlar = this.asamaListDoc[asama.EVRAKNO].filter((doc) => {
           return doc.OR_TRNUM == asama.TRNUM;
         });
-        const imageExtensions = [".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp"];
+        const imageExtensions = [
+          ".png",
+          ".jpg",
+          ".jpeg",
+          ".gif",
+          ".bmp",
+          ".webp",
+        ];
         this.filteredImages = dokumanlar.filter((item) => {
-          const itemUrl = item.FULLFILENAME || item.reftexT04 || item.refTEXT04 || item.url || item.filePath || "";
+          const itemUrl =
+            item.FULLFILENAME ||
+            item.reftexT04 ||
+            item.refTEXT04 ||
+            item.url ||
+            item.filePath ||
+            "";
           return imageExtensions.some((ext) =>
             itemUrl.trim().toLowerCase().endsWith(ext)
           );
         });
       } else if (this.projectRowInfo[0]) {
-        const dokumanlar = this.dokumanlar[this.projectRowInfo[0].EVRAKNO].filter(
-          (doc) => {
-            return doc.OR_TRNUM == docs.OR_TRNUM;
-          }
-        );
-        const imageExtensions = [".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp"];
+        const dokumanlar = this.dokumanlar[
+          this.projectRowInfo[0].EVRAKNO
+        ].filter((doc) => {
+          return doc.OR_TRNUM == docs.OR_TRNUM;
+        });
+        const imageExtensions = [
+          ".png",
+          ".jpg",
+          ".jpeg",
+          ".gif",
+          ".bmp",
+          ".webp",
+        ];
         this.filteredImages = dokumanlar.filter((item) => {
-          const itemUrl = item.FULLFILENAME || item.reftexT04 || item.refTEXT04 || item.url || item.filePath || "";
+          const itemUrl =
+            item.FULLFILENAME ||
+            item.reftexT04 ||
+            item.refTEXT04 ||
+            item.url ||
+            item.filePath ||
+            "";
           return imageExtensions.some((ext) =>
             itemUrl.trim().toLowerCase().endsWith(ext)
           );
@@ -3401,7 +3464,9 @@ export default {
       }
 
       // Dosya tipine göre işlem yap
-      if (["jpg", "jpeg", "png", "gif", "bmp", "webp"].includes(fileExtension)) {
+      if (
+        ["jpg", "jpeg", "png", "gif", "bmp", "webp"].includes(fileExtension)
+      ) {
         this.fileType = "image";
         this.fileUploadPopUp = true;
       } else if (fileExtension === "pdf") {
@@ -3428,7 +3493,9 @@ export default {
         try {
           // Klasör ve dosya adı belirleme
           const folderPath = "ProjeDokumanlari"; // Proje dokümanları klasörü
-          const fileName = `${this.projectRowInfo[0].EVRAKNO}_${index}_${Date.now()}`;
+          const fileName = `${
+            this.projectRowInfo[0].EVRAKNO
+          }_${index}_${Date.now()}`;
 
           // FormData ile API'ye gönder
           const formData = new FormData();
@@ -3597,7 +3664,8 @@ export default {
         return trimmedItem;
       });
 
-      this.editedWork[0].CALISMA_TIPI = this.editedWork[0].CALISMA_TIPI_KOD.trim()
+      this.editedWork[0].CALISMA_TIPI =
+        this.editedWork[0].CALISMA_TIPI_KOD.trim();
       this.$store.commit("d7kWorkListStore/addProject", {
         ARTNO: this.editedWork[0].PROJE,
         PROJE_ADI_ASAMA_TANIMI:

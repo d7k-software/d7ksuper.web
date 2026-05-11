@@ -1757,6 +1757,7 @@ export default {
           await fetchAx
             .post("Com/RunMacroWithAuth", request)
             .then((response) => {
+              console.log("response :>> ", response);
               if (response.status == 200) {
                 if (response.data.succeeded == false) {
                   let error = {
