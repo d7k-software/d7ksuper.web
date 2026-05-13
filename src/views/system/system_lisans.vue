@@ -60,6 +60,7 @@
                   placeholder="Durum Filtresi"
                   class="w-full"
                   autocomplete
+                  @input="applyFilters()"
                 >
                   <vs-select-item value="" text="Tümü" />
                   <vs-select-item value="active" text="Aktif" />
@@ -74,6 +75,7 @@
                   placeholder="Platform"
                   class="w-full"
                   autocomplete
+                  @input="applyFilters()"
                 >
                   <vs-select-item value="" text="Tümü" />
                   <vs-select-item value="D7K" text="D7K" />
@@ -86,6 +88,7 @@
                   placeholder="Ödeme Durumu"
                   class="w-full"
                   autocomplete
+                  @input="applyFilters()"
                 >
                   <vs-select-item value="" text="Tümü" />
                   <vs-select-item value="paid" text="Ödendi" />
@@ -122,43 +125,74 @@
                   </tr>
                 </thead>
                 <tbody>
-                  <tr v-for="license in filteredLicenses" :key="license.id" :class="getRowClass(license)">
+                  <tr
+                    v-for="license in filteredLicenses"
+                    :key="license.id"
+                    :class="getRowClass(license)"
+                  >
                     <td>
                       <div class="flex items-center">
                         <img
-                          v-if="getPlatformLogo(license.platform)"
-                          :src="getPlatformLogo(license.platform)"
-                          :alt="getPlatformText(license.platform)"
-                          style="width:100px;height:25px;object-fit:contain;"
+                          v-if="getPlatformLogo(resolvePlatform(license))"
+                          :src="getPlatformLogo(resolvePlatform(license))"
+                          :alt="getPlatformText(resolvePlatform(license))"
+                          style="
+                            width: 100px;
+                            height: 25px;
+                            object-fit: contain;
+                          "
                         />
-                        
+                        <span v-else class="text-sm text-grey">{{
+                          resolvePlatform(license)
+                        }}</span>
                       </div>
                     </td>
                     <td>
                       <div class="flex items-center">
                         <div>
-                          <h6 class="mb-1 text-lg font-semibold">{{ (license.customer && license.customer.caption) || 'N/A' }}</h6>
-                          <p class="text-sm text-grey mb-0">{{ (license.customer && license.customer.description) || 'N/A' }}</p>
+                          <h6 class="mb-1 text-lg font-semibold">
+                            {{
+                              (license.customer && license.customer.caption) ||
+                              "N/A"
+                            }}
+                          </h6>
+                          <p class="text-sm text-grey mb-0">
+                            {{
+                              (license.customer &&
+                                license.customer.description) ||
+                              "N/A"
+                            }}
+                          </p>
                         </div>
                       </div>
                     </td>
                     <td>
-                      <span class="badge badge-primary">{{ (license.lisansPaket && license.lisansPaket.paketAdi) || 'N/A' }}</span>
+                      <span class="badge badge-primary">{{
+                        (license.lisansPaket && license.lisansPaket.paketAdi) ||
+                        "N/A"
+                      }}</span>
                     </td>
                     <td>{{ formatDate(license.baslangicTarihi) }}</td>
                     <td>{{ formatDate(license.bitisTarihi) }}</td>
                     <td>
                       <div>
-                        <strong>{{ formatPrice(license.netFiyat) }} {{ license.paraBirimi }}</strong>
-                        <br>
-                        <small class="text-grey">Orijinal: {{ formatPrice(license.orFiyat) }}</small>
+                        <strong
+                          >{{ formatPrice(license.netFiyat) }}
+                          {{ license.paraBirimi }}</strong
+                        >
+                        <br />
+                        <small class="text-grey"
+                          >Orijinal: {{ formatPrice(license.orFiyat) }}</small
+                        >
                       </div>
                     </td>
                     <td>
-                      <span class="badge badge-info">{{ license.kullaniciSayisi || 0 }} Kullanıcı</span>
+                      <span class="badge badge-info"
+                        >{{ license.kullaniciSayisi || 0 }} Kullanıcı</span
+                      >
                     </td>
                     <td>
-                      <span 
+                      <span
                         :class="getStatusClass(license)"
                         class="badge text-sm font-semibold"
                       >
@@ -166,11 +200,11 @@
                       </span>
                     </td>
                     <td>
-                      <span 
+                      <span
                         :class="license.arsiv ? 'badge-dark' : 'badge-success'"
                         class="badge text-sm font-semibold"
                       >
-                        {{ license.arsiv ? 'Evet' : 'Hayır' }}
+                        {{ license.arsiv ? "Evet" : "Hayır" }}
                       </span>
                     </td>
                     <td>
@@ -240,69 +274,95 @@
               <h4>📦 Lisans Paketi Seçin</h4>
               <p class="selector-subtitle">İhtiyacınıza uygun paketi seçin</p>
             </div>
-            
+
             <div class="package-cards-container-full">
-                <div 
-                  v-for="(pkg, index) in packages" 
-                  :key="pkg.id"
-                  class="package-card-full"
-                  :class="{ 
-                    'selected': requestLicense.lisansPaketId === pkg.id,
-                    'disabled': !pkg.satilabilir
-                  }"
-                  @click="selectPackage(pkg)"
-                >
-                
+              <div
+                v-for="(pkg, index) in packages"
+                :key="pkg.id"
+                class="package-card-full"
+                :class="{
+                  selected: requestLicense.lisansPaketId === pkg.id,
+                  disabled: !pkg.satilabilir,
+                }"
+                @click="selectPackage(pkg)"
+              >
                 <div class="package-icon">
-                  <div class="icon-wrapper" :class="'icon-' + (index % 4 + 1)">
+                  <div
+                    class="icon-wrapper"
+                    :class="'icon-' + ((index % 4) + 1)"
+                  >
                     <feather-icon :icon="getPackageIcon(index)" size="20" />
                   </div>
                 </div>
-                
+
                 <div class="package-name-wrapper">
                   <div class="package-name">{{ pkg.paketAdi }}</div>
-                  <vs-chip 
-                    :color="pkg.satilabilir ? 'success' : 'dark'" 
-                    size="small" 
+                  <vs-chip
+                    :color="pkg.satilabilir ? 'success' : 'dark'"
+                    size="small"
                     class="ml-2"
                   >
-                    <feather-icon icon="ShoppingCartIcon" size="12" class="mr-1"></feather-icon>
-                    {{ pkg.satilabilir ? 'Satılabilir' : 'Satılamaz' }}
+                    <feather-icon
+                      icon="ShoppingCartIcon"
+                      size="12"
+                      class="mr-1"
+                    ></feather-icon>
+                    {{ pkg.satilabilir ? "Satılabilir" : "Satılamaz" }}
                   </vs-chip>
                 </div>
-                
+
                 <div class="price-section">
                   <div class="main-price">
                     <span class="currency">{{ pkg.paraBirimi }}</span>
-                    <span class="amount">{{ formatPrice(pkg.aylikFiyat) }}</span>
+                    <span class="amount">{{
+                      formatPrice(pkg.aylikFiyat)
+                    }}</span>
                     <span class="period">/ay</span>
                   </div>
                   <div class="yearly-price">
-                    Yıllık: {{ formatPrice(pkg.yillikFiyat) }} {{ pkg.paraBirimi }}
+                    Yıllık: {{ formatPrice(pkg.yillikFiyat) }}
+                    {{ pkg.paraBirimi }}
                   </div>
                 </div>
-                
+
                 <div class="package-features">
                   <div class="feature-row">
                     <feather-icon icon="UsersIcon" size="14" />
                     <span>{{ pkg.kullaniciSayisi }} Kullanıcı</span>
                   </div>
                   <div class="feature-row">
-                    <feather-icon icon="HeadphonesIcon" size="14" :class="pkg.destekVarMi ? 'success-icon' : 'danger-icon'" />
-                    <span>Teknik Destek: {{ pkg.destekVarMi ? 'Var' : 'Yok' }}</span>
+                    <feather-icon
+                      icon="HeadphonesIcon"
+                      size="14"
+                      :class="pkg.destekVarMi ? 'success-icon' : 'danger-icon'"
+                    />
+                    <span
+                      >Teknik Destek:
+                      {{ pkg.destekVarMi ? "Var" : "Yok" }}</span
+                    >
                   </div>
                   <div class="feature-row">
-                    <feather-icon icon="ShieldIcon" size="14" :class="pkg.oturumSiniri ? 'warning-icon' : 'danger-icon'" />
-                    <span>Oturum Sınırı: {{ pkg.oturumSiniri ? 'Var' : 'Yok' }}</span>
+                    <feather-icon
+                      icon="ShieldIcon"
+                      size="14"
+                      :class="pkg.oturumSiniri ? 'warning-icon' : 'danger-icon'"
+                    />
+                    <span
+                      >Oturum Sınırı:
+                      {{ pkg.oturumSiniri ? "Var" : "Yok" }}</span
+                    >
                   </div>
                   <div class="feature-row">
                     <feather-icon icon="MailIcon" size="14" class="info-icon" />
-                    <span>{{ (pkg.user && pkg.user.email) || 'Yok' }}</span>
+                    <span>{{ (pkg.user && pkg.user.email) || "Yok" }}</span>
                   </div>
                 </div>
-                
+
                 <div class="select-indicator">
-                  <div class="check-circle" v-if="requestLicense.lisansPaketId === pkg.id">
+                  <div
+                    class="check-circle"
+                    v-if="requestLicense.lisansPaketId === pkg.id"
+                  >
                     <feather-icon icon="CheckIcon" size="14" />
                   </div>
                 </div>
@@ -315,7 +375,7 @@
       <!-- Müşteri Seçimi ve Tarihler -->
       <div class="vx-row mb-4">
         <div class="vx-col w-full lg:w-6/12 pr-3">
-          <label >Müşteri Seçin</label>
+          <label>Müşteri Seçin</label>
           <vs-select
             v-model="requestLicense.customerId"
             placeholder="Müşteri seçin..."
@@ -351,7 +411,6 @@
           />
         </div>
       </div>
-
 
       <div class="vx-row mb-4">
         <div class="vx-col w-full lg:w-4/12 pr-3">
@@ -429,11 +488,11 @@
             label="Taslak Kullanıcı"
             v-model="requestLicense.taslakUserId"
           >
-            <vs-select-item 
-              v-for="user in demoUsers" 
-              :key="user.id" 
-              :value="user.id" 
-              :text="`${user.email} - ID: ${user.id}`" 
+            <vs-select-item
+              v-for="user in demoUsers"
+              :key="user.id"
+              :value="user.id"
+              :text="`${user.email} - ID: ${user.id}`"
             />
           </vs-select>
         </div>
@@ -538,13 +597,30 @@
         <div class="vx-col w-full">
           <div class="bg-grey-light p-4 rounded-lg">
             <h4 class="text-lg font-semibold mb-1 text-primary">
-              Müşteri: {{ (selectedLicense && selectedLicense.customer && selectedLicense.customer.caption) || 'N/A' }}
+              Müşteri:
+              {{
+                (selectedLicense &&
+                  selectedLicense.customer &&
+                  selectedLicense.customer.caption) ||
+                "N/A"
+              }}
             </h4>
             <p class="text-sm text-grey mb-2">
-              {{ (selectedLicense && selectedLicense.customer && selectedLicense.customer.description) || '' }}
+              {{
+                (selectedLicense &&
+                  selectedLicense.customer &&
+                  selectedLicense.customer.description) ||
+                ""
+              }}
             </p>
             <h5 class="text-md font-semibold text-success">
-              Paket: {{ (selectedLicense && selectedLicense.lisansPaket && selectedLicense.lisansPaket.paketAdi) || 'N/A' }}
+              Paket:
+              {{
+                (selectedLicense &&
+                  selectedLicense.lisansPaket &&
+                  selectedLicense.lisansPaket.paketAdi) ||
+                "N/A"
+              }}
             </h5>
           </div>
         </div>
@@ -643,11 +719,11 @@
             v-model="selectedLicense.taslakUserId"
             v-if="selectedLicense"
           >
-            <vs-select-item 
-              v-for="user in demoUsers" 
-              :key="user.id" 
-              :value="user.id" 
-              :text="`${user.email} - ID: ${user.id}`" 
+            <vs-select-item
+              v-for="user in demoUsers"
+              :key="user.id"
+              :value="user.id"
+              :text="`${user.email} - ID: ${user.id}`"
             />
           </vs-select>
         </div>
@@ -665,19 +741,31 @@
       <div class="vx-row mb-6">
         <div class="vx-col w-full lg:w-3/12 pr-3">
           <label class="vs-label">Oturum Sınırı</label>
-          <vs-switch v-model="selectedLicense.oturumSiniri" v-if="selectedLicense" />
+          <vs-switch
+            v-model="selectedLicense.oturumSiniri"
+            v-if="selectedLicense"
+          />
         </div>
         <div class="vx-col w-full lg:w-3/12 pr-3">
           <label class="vs-label">Teknik Destek</label>
-          <vs-switch v-model="selectedLicense.destekVarMi" v-if="selectedLicense" />
+          <vs-switch
+            v-model="selectedLicense.destekVarMi"
+            v-if="selectedLicense"
+          />
         </div>
         <div class="vx-col w-full lg:w-3/12 pr-3">
           <label class="vs-label">Ödeme Durumu</label>
-          <vs-switch v-model="selectedLicense.odemeDurum" v-if="selectedLicense" />
+          <vs-switch
+            v-model="selectedLicense.odemeDurum"
+            v-if="selectedLicense"
+          />
         </div>
         <div class="vx-col w-full lg:w-3/12 pl-3">
           <label class="vs-label">Lisans Kontrolü</label>
-          <vs-switch v-model="selectedLicense.lisansKontrolVar" v-if="selectedLicense" />
+          <vs-switch
+            v-model="selectedLicense.lisansKontrolVar"
+            v-if="selectedLicense"
+          />
         </div>
       </div>
 
@@ -723,7 +811,10 @@
       <div class="vx-row mb-6">
         <div class="vx-col w-full lg:w-6/12 pr-3">
           <label class="vs-label">Lisans Durdur</label>
-          <vs-switch v-model="selectedLicense.lisansDurdur" v-if="selectedLicense" />
+          <vs-switch
+            v-model="selectedLicense.lisansDurdur"
+            v-if="selectedLicense"
+          />
         </div>
         <div class="vx-col w-full lg:w-6/12 pl-3">
           <label class="vs-label">Arşiv</label>
@@ -746,13 +837,10 @@
     </vs-popup>
 
     <!-- ÖNİZLEME POPUP -->
-    <vs-popup
-      title="Lisans Önizleme"
-      :active.sync="popupPreview"
-    >
+    <vs-popup title="Lisans Önizleme" :active.sync="popupPreview">
       <div class="p-4">
         <h4 class="text-lg font-semibold mb-4">Lisans Detayları</h4>
-        
+
         <div class="vx-row mb-3">
           <div class="vx-col w-6/12">
             <strong>Müşteri:</strong> {{ previewData.customerName }}
@@ -773,16 +861,20 @@
 
         <div class="vx-row mb-3">
           <div class="vx-col w-6/12">
-            <strong>Orijinal Fiyat:</strong> {{ formatPrice(previewData.orFiyat) }} {{ previewData.paraBirimi }}
+            <strong>Orijinal Fiyat:</strong>
+            {{ formatPrice(previewData.orFiyat) }} {{ previewData.paraBirimi }}
           </div>
           <div class="vx-col w-6/12">
-            <strong>İskonto:</strong> {{ formatPrice(previewData.iskontoTutar) }} {{ previewData.paraBirimi }}
+            <strong>İskonto:</strong>
+            {{ formatPrice(previewData.iskontoTutar) }}
+            {{ previewData.paraBirimi }}
           </div>
         </div>
 
         <div class="vx-row mb-3">
           <div class="vx-col w-6/12">
-            <strong>Net Fiyat:</strong> {{ formatPrice(previewData.netFiyat) }} {{ previewData.paraBirimi }}
+            <strong>Net Fiyat:</strong> {{ formatPrice(previewData.netFiyat) }}
+            {{ previewData.paraBirimi }}
           </div>
           <div class="vx-col w-6/12">
             <strong>Kullanıcı Sayısı:</strong> {{ previewData.kullaniciSayisi }}
@@ -791,19 +883,17 @@
 
         <div class="vx-row mb-3">
           <div class="vx-col w-6/12">
-            <strong>Oturum Sınırı:</strong> {{ previewData.oturumSiniri ? 'Var' : 'Yok' }}
+            <strong>Oturum Sınırı:</strong>
+            {{ previewData.oturumSiniri ? "Var" : "Yok" }}
           </div>
           <div class="vx-col w-6/12">
-            <strong>Teknik Destek:</strong> {{ previewData.destekVarMi ? 'Var' : 'Yok' }}
+            <strong>Teknik Destek:</strong>
+            {{ previewData.destekVarMi ? "Var" : "Yok" }}
           </div>
         </div>
 
         <div class="text-center mt-4">
-          <vs-button
-            color="success"
-            type="filled"
-            @click="confirmAddLicense()"
-          >
+          <vs-button color="success" type="filled" @click="confirmAddLicense()">
             Onayla ve Kaydet
           </vs-button>
         </div>
@@ -828,12 +918,12 @@ export default {
       statusFilter: "active",
       platformFilter: "",
       odemeDurumFilter: "",
-      
+
       // Popup states
       popupAdd: false,
       popupEdit: false,
       popupPreview: false,
-      
+
       // Form data
       requestLicense: {
         customerId: null,
@@ -855,20 +945,20 @@ export default {
         demoMu: false,
         platform: "",
         odemeKanali: "",
-        token: ""
+        token: "",
       },
-      
+
       selectedLicense: null,
-      previewData: {}
+      previewData: {},
     };
   },
-  
+
   metaInfo() {
     return {
       title: "Lisans Yönetimi",
     };
   },
-  
+
   methods: {
     formatPrice(price) {
       return new Intl.NumberFormat("tr-TR", {
@@ -876,38 +966,60 @@ export default {
         maximumFractionDigits: 2,
       }).format(price);
     },
+    /**
+     * API çoğu kayıtta `platform` göndermiyor; brandType ile türetilir (0 → D7K, 1 → Diji).
+     */
+    resolvePlatform(license) {
+      if (!license) return "D7K";
+      const raw = license.platform != null && String(license.platform).trim();
+      if (raw) {
+        const lower = raw.toLowerCase();
+        if (lower === "diji") return "Diji";
+        if (lower === "d7k") return "D7K";
+      }
+      const bt =
+        license.brandType != null && license.brandType !== ""
+          ? Number(license.brandType)
+          : license.customer != null &&
+            license.customer.brandType != null &&
+            license.customer.brandType !== ""
+          ? Number(license.customer.brandType)
+          : null;
+      if (bt === 1) return "Diji";
+      return "D7K";
+    },
     getPlatformText(platform) {
-      const value = (platform || '').toString();
-      if (!value) return 'N/A';
-      return value === 'Diji' || value === 'diji' ? 'Diji' : value;
+      const value = (platform || "").toString();
+      if (!value) return "N/A";
+      return value === "Diji" || value === "diji" ? "Diji" : value;
     },
     getPlatformLogo(platform) {
-      const value = (platform || '').toString().toLowerCase();
-      if (value === 'd7k') return 'https://link.d7ksuper.com/logo/d7k.png';
-      if (value === 'diji') return 'https://link.d7ksuper.com/logo/diji.png';
-      return '';
+      const value = (platform || "").toString().toLowerCase();
+      if (value === "d7k") return "https://link.d7ksuper.com/logo/d7k.png";
+      if (value === "diji") return "https://link.d7ksuper.com/logo/diji.png";
+      return "";
     },
-    
+
     formatDate(date) {
       return new Date(date).toLocaleDateString("tr-TR");
     },
-    
+
     getTaslakUserDisplay(license) {
       if (!license || !license.taslakUserId) {
         return "Taslak kullanıcı seçilmemiş";
       }
-      
+
       // demoUsers listesinden ID ile eşleştir
-      const user = this.demoUsers.find(u => u.id === license.taslakUserId);
-      
+      const user = this.demoUsers.find((u) => u.id === license.taslakUserId);
+
       if (user) {
         return user.email;
       }
-      
+
       // Bulunamazsa ID göster
       return `ID: ${license.taslakUserId}`;
     },
-    
+
     async getDemoUsers() {
       this.$vs.loading();
       var token = localStorage.getItem("UserToken");
@@ -937,7 +1049,9 @@ export default {
             this.$vs.loading.close();
             this.$vs.notify({
               title: "Hata",
-              text: error.response.data.Message || "Demo kullanıcılar alınırken hata oluştu",
+              text:
+                error.response.data.Message ||
+                "Demo kullanıcılar alınırken hata oluştu",
               color: "danger",
               position: "top-center",
             });
@@ -947,57 +1061,57 @@ export default {
         console.error("getDemoUsers error:", err);
       }
     },
-    
+
     getStatusClass(license) {
       const now = new Date();
       const endDate = new Date(license.bitisTarihi);
-      
+
       if (license.lisansDurdur) return "badge-dark"; // Durdurulmuş - siyah
       if (endDate < now) return "badge-warning";
-      
+
       // Aktif lisanslar için kalan gün sayısına göre renk
       const diffTime = endDate - now;
       const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-      
+
       if (diffDays <= 0) return "badge-warning";
       if (diffDays <= 7) return "badge-danger"; // Kritik - kırmızı
       if (diffDays <= 15) return "badge-warning"; // Yakın - sarı
       return "badge-success"; // Normal - yeşil
     },
-    
+
     getRowClass(license) {
       const now = new Date();
       const endDate = new Date(license.bitisTarihi);
-      
+
       if (license.lisansDurdur) return "table-danger"; // Durdurulmuş - kırmızı
       if (endDate < now) return "table-secondary"; // Süresi dolmuş - gri
-      
+
       // Aktif lisanslar için kalan gün sayısına göre renk
       const diffTime = endDate - now;
       const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-      
+
       if (diffDays <= 0) return "table-secondary"; // Süresi dolmuş - gri
       if (diffDays <= 7) return "table-warning"; // Kritik - turuncu
       return "table-light"; // Aktif - beyaz
     },
-    
+
     getStatusText(license) {
       const now = new Date();
       const endDate = new Date(license.bitisTarihi);
-      
+
       if (license.lisansDurdur) return "Durdurulmuş";
       if (endDate < now) return "Süresi Dolmuş";
-      
+
       // Aktif lisanslar için kalan gün sayısını hesapla
       const diffTime = endDate - now;
       const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-      
+
       if (diffDays <= 0) return "Süresi Dolmuş";
       if (diffDays <= 7) return `Aktif / ${diffDays} (Kritik)`;
       if (diffDays <= 15) return `Aktif / ${diffDays} (Yakın)`;
       return `Aktif / ${diffDays}`;
     },
-    
+
     async getData() {
       this.$vs.loading();
       var token = localStorage.getItem("UserToken");
@@ -1063,7 +1177,7 @@ export default {
         });
       }
     },
-    
+
     async addNew() {
       await this.getDemoUsers();
       this.requestLicense = {
@@ -1086,70 +1200,94 @@ export default {
         demoMu: false,
         platform: "",
         odemeKanali: "",
-        token: ""
+        token: "",
       };
       this.popupAdd = true;
     },
-    
+
     async editLicense(license) {
       await this.getDemoUsers();
       this.selectedLicense = { ...license };
-      
+
       // Tarih formatını düzenle (YYYY-MM-DD formatına çevir) - Moment.js ile
       if (this.selectedLicense.baslangicTarihi) {
-        this.selectedLicense.baslangicTarihi = moment(this.selectedLicense.baslangicTarihi).format('YYYY-MM-DD');
+        this.selectedLicense.baslangicTarihi = moment(
+          this.selectedLicense.baslangicTarihi
+        ).format("YYYY-MM-DD");
       }
-      
+
       if (this.selectedLicense.bitisTarihi) {
-        this.selectedLicense.bitisTarihi = moment(this.selectedLicense.bitisTarihi).format('YYYY-MM-DD');
+        this.selectedLicense.bitisTarihi = moment(
+          this.selectedLicense.bitisTarihi
+        ).format("YYYY-MM-DD");
       }
-      
+
       // Taslak User ID'yi number'a çevir
       if (this.selectedLicense.taslakUserId) {
-        this.selectedLicense.taslakUserId = parseInt(this.selectedLicense.taslakUserId);
-        
+        this.selectedLicense.taslakUserId = parseInt(
+          this.selectedLicense.taslakUserId
+        );
+
         // Eğer demoUsers listesinde bu kullanıcı yoksa, lisans verisindeki user'ı ekle
-        const existingUser = this.demoUsers.find(u => u.id === this.selectedLicense.taslakUserId);
+        const existingUser = this.demoUsers.find(
+          (u) => u.id === this.selectedLicense.taslakUserId
+        );
         if (!existingUser && this.selectedLicense.user) {
           this.demoUsers.push({
             id: this.selectedLicense.user.id,
             email: this.selectedLicense.user.email,
             firstName: this.selectedLicense.user.firstName,
-            lastName: this.selectedLicense.user.lastName
+            lastName: this.selectedLicense.user.lastName,
           });
         }
       }
-      
+
       // Yeni alanlarda boş değerleri varsayılanla doldur
-      if (typeof this.selectedLicense.demoMu === 'undefined' || this.selectedLicense.demoMu === null) {
+      if (
+        typeof this.selectedLicense.demoMu === "undefined" ||
+        this.selectedLicense.demoMu === null
+      ) {
         this.selectedLicense.demoMu = false;
       }
-      if (typeof this.selectedLicense.platform === 'undefined' || this.selectedLicense.platform === null) {
-        this.selectedLicense.platform = '';
+      if (
+        typeof this.selectedLicense.platform === "undefined" ||
+        this.selectedLicense.platform === null
+      ) {
+        this.selectedLicense.platform = "";
       }
-      if (typeof this.selectedLicense.odemeKanali === 'undefined' || this.selectedLicense.odemeKanali === null) {
-        this.selectedLicense.odemeKanali = '';
+      if (
+        typeof this.selectedLicense.odemeKanali === "undefined" ||
+        this.selectedLicense.odemeKanali === null
+      ) {
+        this.selectedLicense.odemeKanali = "";
       }
-      if (typeof this.selectedLicense.token === 'undefined' || this.selectedLicense.token === null) {
-        this.selectedLicense.token = '';
+      if (
+        typeof this.selectedLicense.token === "undefined" ||
+        this.selectedLicense.token === null
+      ) {
+        this.selectedLicense.token = "";
       }
-      if (typeof this.selectedLicense.arsiv === 'undefined' || this.selectedLicense.arsiv === null) {
+      if (
+        typeof this.selectedLicense.arsiv === "undefined" ||
+        this.selectedLicense.arsiv === null
+      ) {
         this.selectedLicense.arsiv = false;
       }
 
       this.popupEdit = true;
     },
-    
-    
+
     onCustomerChange() {
       // Müşteri seçildiğinde ek işlemler
     },
-    
+
     getSelectedCustomerName() {
-      const customer = this.customers.find(c => c.id === this.requestLicense.customerId);
-      return customer ? customer.caption + ' - ' + customer.description : '';
+      const customer = this.customers.find(
+        (c) => c.id === this.requestLicense.customerId
+      );
+      return customer ? customer.caption + " - " + customer.description : "";
     },
-    
+
     selectPackage(pkg) {
       if (!pkg.satilabilir) {
         this.$vs.notify({
@@ -1163,15 +1301,17 @@ export default {
       this.requestLicense.lisansPaketId = pkg.id;
       this.onPackageChange();
     },
-    
+
     getPackageIcon(index) {
-      const icons = ['PackageIcon', 'StarIcon', 'ZapIcon', 'AwardIcon'];
+      const icons = ["PackageIcon", "StarIcon", "ZapIcon", "AwardIcon"];
       return icons[index % icons.length];
     },
-    
+
     onPackageChange() {
       // Paket seçildiğinde fiyat bilgilerini otomatik doldur
-      const selectedPackage = this.packages.find(p => p.id === this.requestLicense.lisansPaketId);
+      const selectedPackage = this.packages.find(
+        (p) => p.id === this.requestLicense.lisansPaketId
+      );
       if (selectedPackage) {
         this.requestLicense.orFiyat = selectedPackage.aylikFiyat;
         this.requestLicense.paraBirimi = selectedPackage.paraBirimi;
@@ -1179,93 +1319,101 @@ export default {
         this.requestLicense.oturumSiniri = selectedPackage.oturumSiniri;
         this.requestLicense.destekVarMi = selectedPackage.destekVarMi;
         this.requestLicense.taslakUserId = selectedPackage.taslakUserId;
-        
+
         // Eğer demoUsers listesinde bu kullanıcı yoksa, paket verisindeki user'ı ekle
         if (selectedPackage.taslakUserId && selectedPackage.user) {
-          const existingUser = this.demoUsers.find(u => u.id === selectedPackage.taslakUserId);
+          const existingUser = this.demoUsers.find(
+            (u) => u.id === selectedPackage.taslakUserId
+          );
           if (!existingUser) {
             this.demoUsers.push({
               id: selectedPackage.user.id,
               email: selectedPackage.user.email,
               firstName: selectedPackage.user.firstName,
-              lastName: selectedPackage.user.lastName
+              lastName: selectedPackage.user.lastName,
             });
           }
         }
-        
+
         this.calculateNetPrice();
         this.setDefaultDates();
       }
     },
-    
+
     setDefaultDates() {
       const today = new Date();
-      const startDate = today.toISOString().split('T')[0];
-      
+      const startDate = today.toISOString().split("T")[0];
+
       let endDate;
-      if (this.requestLicense.odemePeriodu === 'Aylık') {
+      if (this.requestLicense.odemePeriodu === "Aylık") {
         // 1 ay ekle
         const endDateObj = new Date(today);
         endDateObj.setMonth(endDateObj.getMonth() + 1);
-        endDate = endDateObj.toISOString().split('T')[0];
-      } else if (this.requestLicense.odemePeriodu === 'Yıllık') {
+        endDate = endDateObj.toISOString().split("T")[0];
+      } else if (this.requestLicense.odemePeriodu === "Yıllık") {
         // 1 yıl ekle
         const endDateObj = new Date(today);
         endDateObj.setFullYear(endDateObj.getFullYear() + 1);
-        endDate = endDateObj.toISOString().split('T')[0];
+        endDate = endDateObj.toISOString().split("T")[0];
       } else {
         // Varsayılan olarak 1 ay
         const endDateObj = new Date(today);
         endDateObj.setMonth(endDateObj.getMonth() + 1);
-        endDate = endDateObj.toISOString().split('T')[0];
+        endDate = endDateObj.toISOString().split("T")[0];
       }
-      
+
       this.requestLicense.baslangicTarihi = startDate;
       this.requestLicense.bitisTarihi = endDate;
     },
-    
+
     onPaymentPeriodChange() {
       // Ödeme periyodu değiştiğinde bitiş tarihini güncelle
       if (this.requestLicense.baslangicTarihi) {
         const startDate = new Date(this.requestLicense.baslangicTarihi);
         let endDate;
-        
-        if (this.requestLicense.odemePeriodu === 'Aylık') {
+
+        if (this.requestLicense.odemePeriodu === "Aylık") {
           // 1 ay ekle
           const endDateObj = new Date(startDate);
           endDateObj.setMonth(endDateObj.getMonth() + 1);
-          endDate = endDateObj.toISOString().split('T')[0];
-        } else if (this.requestLicense.odemePeriodu === 'Yıllık') {
+          endDate = endDateObj.toISOString().split("T")[0];
+        } else if (this.requestLicense.odemePeriodu === "Yıllık") {
           // 1 yıl ekle
           const endDateObj = new Date(startDate);
           endDateObj.setFullYear(endDateObj.getFullYear() + 1);
-          endDate = endDateObj.toISOString().split('T')[0];
+          endDate = endDateObj.toISOString().split("T")[0];
         }
-        
+
         this.requestLicense.bitisTarihi = endDate;
       } else {
         // Başlangıç tarihi yoksa bugünden başla
         this.setDefaultDates();
       }
     },
-    
+
     calculateNetPrice() {
-      this.requestLicense.netFiyat = this.requestLicense.orFiyat - this.requestLicense.iskontoTutar;
+      this.requestLicense.netFiyat =
+        this.requestLicense.orFiyat - this.requestLicense.iskontoTutar;
     },
-    
+
     calculateNetPriceEdit() {
       if (this.selectedLicense) {
-        this.selectedLicense.netFiyat = this.selectedLicense.orFiyat - this.selectedLicense.iskontoTutar;
+        this.selectedLicense.netFiyat =
+          this.selectedLicense.orFiyat - this.selectedLicense.iskontoTutar;
       }
     },
-    
+
     previewLicense() {
-      const customer = this.customers.find(c => c.id === this.requestLicense.customerId);
-      const package_ = this.packages.find(p => p.id === this.requestLicense.lisansPaketId);
-      
+      const customer = this.customers.find(
+        (c) => c.id === this.requestLicense.customerId
+      );
+      const package_ = this.packages.find(
+        (p) => p.id === this.requestLicense.lisansPaketId
+      );
+
       this.previewData = {
-        customerName: (customer && customer.name) || 'N/A',
-        packageName: (package_ && package_.paketAdi) || 'N/A',
+        customerName: (customer && customer.name) || "N/A",
+        packageName: (package_ && package_.paketAdi) || "N/A",
         baslangicTarihi: this.requestLicense.baslangicTarihi,
         bitisTarihi: this.requestLicense.bitisTarihi,
         orFiyat: this.requestLicense.orFiyat,
@@ -1274,19 +1422,22 @@ export default {
         paraBirimi: this.requestLicense.paraBirimi,
         kullaniciSayisi: this.requestLicense.kullaniciSayisi,
         oturumSiniri: this.requestLicense.oturumSiniri,
-        destekVarMi: this.requestLicense.destekVarMi
+        destekVarMi: this.requestLicense.destekVarMi,
       };
-      
+
       this.popupPreview = true;
     },
-    
+
     async confirmAddLicense() {
       this.popupPreview = false;
       await this.addLicense();
     },
-    
+
     async addLicense() {
-      if (!this.requestLicense.customerId || !this.requestLicense.lisansPaketId) {
+      if (
+        !this.requestLicense.customerId ||
+        !this.requestLicense.lisansPaketId
+      ) {
         this.$vs.notify({
           title: "Uyarı",
           text: "Müşteri ve paket seçilmelidir",
@@ -1301,12 +1452,16 @@ export default {
 
       try {
         await axios
-          .post("https://adminapi.d7ksuper.com/api/LisansMap/CreateLisans", this.requestLicense, {
-            headers: {
-              Authorization: `Bearer ${token}`,
-              ApiKey: "2120C63E-E82C-42C6-B222-820601C50647",
-            },
-          })
+          .post(
+            "https://adminapi.d7ksuper.com/api/LisansMap/CreateLisans",
+            this.requestLicense,
+            {
+              headers: {
+                Authorization: `Bearer ${token}`,
+                ApiKey: "2120C63E-E82C-42C6-B222-820601C50647",
+              },
+            }
+          )
           .then((response) => {
             this.$vs.loading.close();
             if (response.data.succeeded) {
@@ -1339,16 +1494,20 @@ export default {
     },
     async copyLicense(license) {
       await this.getDemoUsers();
-      const customerId = license.customerId || (license.customer && license.customer.id) || null;
-      const lisansPaketId = license.lisansPaketId || (license.lisansPaket && license.lisansPaket.id) || null;
+      const customerId =
+        license.customerId || (license.customer && license.customer.id) || null;
+      const lisansPaketId =
+        license.lisansPaketId ||
+        (license.lisansPaket && license.lisansPaket.id) ||
+        null;
 
       // input type=date alanları için YYYY-MM-DD formatı
       const baslangic = license.baslangicTarihi
-        ? moment(license.baslangicTarihi).format('YYYY-MM-DD')
-        : '';
+        ? moment(license.baslangicTarihi).format("YYYY-MM-DD")
+        : "";
       const bitis = license.bitisTarihi
-        ? moment(license.bitisTarihi).format('YYYY-MM-DD')
-        : '';
+        ? moment(license.bitisTarihi).format("YYYY-MM-DD")
+        : "";
 
       this.requestLicense = {
         customerId: customerId,
@@ -1358,24 +1517,27 @@ export default {
         orFiyat: license.orFiyat || 0,
         iskontoTutar: license.iskontoTutar || 0,
         netFiyat: (license.orFiyat || 0) - (license.iskontoTutar || 0),
-        paraBirimi: license.paraBirimi || 'TL',
-        odemePeriodu: license.odemePeriodu || 'Aylık',
+        paraBirimi: license.paraBirimi || "TL",
+        odemePeriodu: license.odemePeriodu || "Aylık",
         kullaniciSayisi: license.kullaniciSayisi || 1,
         oturumSiniri: !!license.oturumSiniri,
         destekVarMi: !!license.destekVarMi,
         lisansDurdur: false,
         lisansKontrolVar: !!license.lisansKontrolVar,
-        taslakUserId: license.taslakUserId || (license.user && license.user.id) || null,
+        taslakUserId:
+          license.taslakUserId || (license.user && license.user.id) || null,
         odemeDurum: !!license.odemeDurum,
         demoMu: !!license.demoMu,
-        platform: license.platform || '',
-        odemeKanali: license.odemeKanali || '',
-        token: license.token || ''
+        platform: license.platform || "",
+        odemeKanali: license.odemeKanali || "",
+        token: license.token || "",
       };
 
       // Eğer seçili taslak kullanıcı listede yoksa ekle
       if (this.requestLicense.taslakUserId && license.user) {
-        const exists = this.demoUsers.find(u => u.id === this.requestLicense.taslakUserId);
+        const exists = this.demoUsers.find(
+          (u) => u.id === this.requestLicense.taslakUserId
+        );
         if (!exists) {
           this.demoUsers.push({
             id: license.user.id,
@@ -1389,7 +1551,7 @@ export default {
       // Create popup'unu aç
       this.popupAdd = true;
     },
-    
+
     async updateLicense() {
       if (!this.selectedLicense) {
         this.$vs.notify({
@@ -1407,7 +1569,9 @@ export default {
       // Tarih formatını düzenle
       const updateData = { ...this.selectedLicense };
       if (updateData.baslangicTarihi) {
-        updateData.baslangicTarihi = new Date(updateData.baslangicTarihi).toISOString();
+        updateData.baslangicTarihi = new Date(
+          updateData.baslangicTarihi
+        ).toISOString();
       }
       if (updateData.bitisTarihi) {
         updateData.bitisTarihi = new Date(updateData.bitisTarihi).toISOString();
@@ -1415,12 +1579,16 @@ export default {
 
       try {
         await axios
-          .put("https://adminapi.d7ksuper.com/api/LisansMap/UpdateLisans", updateData, {
-            headers: {
-              Authorization: `Bearer ${token}`,
-              ApiKey: "2120C63E-E82C-42C6-B222-820601C50647",
-            },
-          })
+          .put(
+            "https://adminapi.d7ksuper.com/api/LisansMap/UpdateLisans",
+            updateData,
+            {
+              headers: {
+                Authorization: `Bearer ${token}`,
+                ApiKey: "2120C63E-E82C-42C6-B222-820601C50647",
+              },
+            }
+          )
           .then((response) => {
             this.$vs.loading.close();
             if (response.data.succeeded) {
@@ -1451,11 +1619,13 @@ export default {
         });
       }
     },
-    
+
     async deleteLicense(license) {
-      const customerName = (license.customer && license.customer.caption) || 'N/A';
-      const packageName = (license.lisansPaket && license.lisansPaket.paketAdi) || 'N/A';
-      
+      const customerName =
+        (license.customer && license.customer.caption) || "N/A";
+      const packageName =
+        (license.lisansPaket && license.lisansPaket.paketAdi) || "N/A";
+
       this.$vs.dialog({
         type: "confirm",
         color: "danger",
@@ -1469,12 +1639,15 @@ export default {
 
           try {
             await axios
-              .delete(`https://adminapi.d7ksuper.com/api/LisansMap/DeleteLisans/${license.id}`, {
-                headers: {
-                  Authorization: `Bearer ${token}`,
-                  ApiKey: "2120C63E-E82C-42C6-B222-820601C50647",
-                },
-              })
+              .delete(
+                `https://adminapi.d7ksuper.com/api/LisansMap/DeleteLisans/${license.id}`,
+                {
+                  headers: {
+                    Authorization: `Bearer ${token}`,
+                    ApiKey: "2120C63E-E82C-42C6-B222-820601C50647",
+                  },
+                }
+              )
               .then((response) => {
                 this.$vs.loading.close();
                 if (response.data.succeeded) {
@@ -1506,41 +1679,49 @@ export default {
         },
       });
     },
-    
-    
+
     applyFilters() {
-      let filtered = [...this.licenses]; 
-      
+      let filtered = [...this.licenses];
+
       // Arşiv filtresi: Sadece 'archived' seçildiğinde arşivlenmiş kayıtları göster
       // Diğer durumlarda arşivlenmiş kayıtları gizle
-      if (this.statusFilter === 'archived') {
+      if (this.statusFilter === "archived") {
         // Sadece arşivlenmiş kayıtları göster
-        filtered = filtered.filter(license => license.arsiv);
+        filtered = filtered.filter((license) => license.arsiv);
       } else {
         // Arşivlenmiş kayıtları gizle
-        filtered = filtered.filter(license => !license.arsiv);
+        filtered = filtered.filter((license) => !license.arsiv);
       }
-      
+
       // Arama filtresi
       if (this.searchQuery) {
-        filtered = filtered.filter(license => 
-          (license.customer && license.customer.description && license.customer.caption.toLowerCase().includes(this.searchQuery.toLowerCase())) ||
-          (license.customer && license.customer.email && license.customer.email.toLowerCase().includes(this.searchQuery.toLowerCase()))
+        filtered = filtered.filter(
+          (license) =>
+            (license.customer &&
+              license.customer.description &&
+              license.customer.caption
+                .toLowerCase()
+                .includes(this.searchQuery.toLowerCase())) ||
+            (license.customer &&
+              license.customer.email &&
+              license.customer.email
+                .toLowerCase()
+                .includes(this.searchQuery.toLowerCase()))
         );
       }
-      
+
       // Durum filtresi (archived hariç)
-      if (this.statusFilter && this.statusFilter !== 'archived') {
+      if (this.statusFilter && this.statusFilter !== "archived") {
         const now = new Date();
-        filtered = filtered.filter(license => {
+        filtered = filtered.filter((license) => {
           const endDate = new Date(license.bitisTarihi);
-          
+
           switch (this.statusFilter) {
-            case 'active':
+            case "active":
               return !license.lisansDurdur && endDate >= now;
-            case 'expired':
+            case "expired":
               return endDate < now;
-            case 'stopped':
+            case "stopped":
               return license.lisansDurdur;
             default:
               return true;
@@ -1548,27 +1729,26 @@ export default {
         });
       }
 
-      // Platform filtresi
+      // Platform filtresi (API'de platform boş olabilir → resolvePlatform / brandType)
       if (this.platformFilter) {
-        filtered = filtered.filter(license => {
-          const value = (license.platform || '').toString();
-          return value === this.platformFilter;
-        });
+        filtered = filtered.filter(
+          (license) => this.resolvePlatform(license) === this.platformFilter
+        );
       }
 
       // Ödeme Durumu filtresi
       if (this.odemeDurumFilter) {
-        if (this.odemeDurumFilter === 'paid') {
-          filtered = filtered.filter(license => !!license.odemeDurum);
-        } else if (this.odemeDurumFilter === 'unpaid') {
-          filtered = filtered.filter(license => !license.odemeDurum);
+        if (this.odemeDurumFilter === "paid") {
+          filtered = filtered.filter((license) => !!license.odemeDurum);
+        } else if (this.odemeDurumFilter === "unpaid") {
+          filtered = filtered.filter((license) => !license.odemeDurum);
         }
       }
-      
+
       this.filteredLicenses = filtered;
-    }
+    },
   },
-  
+
   async mounted() {
     const uData = JSON.parse(localStorage.getItem("UserData"));
     switch (uData.email) {
@@ -1603,7 +1783,7 @@ export default {
 }
 
 .package-selector-container::before {
-  content: '';
+  content: "";
   position: absolute;
   top: 0;
   left: 0;
@@ -1625,11 +1805,11 @@ export default {
   font-size: 24px;
   font-weight: 700;
   margin: 0 0 8px 0;
-  text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
 }
 
 .selector-subtitle {
-  color: rgba(255,255,255,0.9);
+  color: rgba(255, 255, 255, 0.9);
   font-size: 14px;
   margin: 0;
   font-weight: 400;
@@ -1659,7 +1839,7 @@ export default {
   transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   position: relative;
   border: 2px solid transparent;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
   overflow: hidden;
 }
 
@@ -1671,7 +1851,7 @@ export default {
   transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   position: relative;
   border: 2px solid transparent;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -1681,7 +1861,7 @@ export default {
 }
 
 .package-card::before {
-  content: '';
+  content: "";
   position: absolute;
   top: 0;
   left: 0;
@@ -1694,7 +1874,7 @@ export default {
 
 .package-card:hover {
   transform: translateY(-8px) scale(1.02);
-  box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
   border-color: #667eea;
 }
 
@@ -1713,10 +1893,9 @@ export default {
   transform: scaleX(1);
 }
 
-
 /* Full Width Card Styles */
 .package-card-full::before {
-  content: '';
+  content: "";
   position: absolute;
   top: 0;
   left: 0;
@@ -1729,7 +1908,7 @@ export default {
 
 .package-card-full:hover {
   transform: translateY(-4px) scale(1.02);
-  box-shadow: 0 12px 24px rgba(0,0,0,0.12);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
   border-color: #667eea;
 }
 
@@ -1757,15 +1936,13 @@ export default {
 
 .package-card-full.disabled:hover {
   transform: none;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
   border-color: #e2e8f0;
 }
 
 .package-card-full.disabled:hover::before {
   transform: scaleX(0);
 }
-
-
 
 .package-icon {
   text-align: center;
@@ -1870,7 +2047,6 @@ export default {
   height: 32px;
 }
 
-
 .price-section {
   text-align: center;
   margin-bottom: 24px;
@@ -1968,9 +2144,15 @@ export default {
 }
 
 @keyframes pulse {
-  0% { transform: scale(1); }
-  50% { transform: scale(1.05); }
-  100% { transform: scale(1); }
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 /* Customer Selection Styles */
@@ -2007,34 +2189,34 @@ export default {
     grid-template-columns: 1fr;
     gap: 16px;
   }
-  
+
   .package-cards-container-full {
     grid-template-columns: repeat(2, 1fr);
     gap: 12px;
   }
-  
+
   .package-selector-container {
     padding: 20px;
     border-radius: 16px;
   }
-  
+
   .selector-header h4 {
     font-size: 20px;
   }
-  
+
   .package-card {
     padding: 20px;
   }
-  
+
   .package-card-full {
     padding: 12px;
     min-height: 180px;
   }
-  
+
   .package-card-full .package-name {
     font-size: 14px;
   }
-  
+
   .package-card-full .amount {
     font-size: 20px;
   }
@@ -2044,7 +2226,7 @@ export default {
   .package-cards-container-full {
     grid-template-columns: 1fr;
   }
-  
+
   .package-card-full {
     min-height: 160px;
   }
