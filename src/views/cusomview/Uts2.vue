@@ -178,6 +178,7 @@
                         data-field="VRDURT"
                         caption="Vr Urt"
                         data-type="number"
+                        format="#,##0"
                         :allow-editing="false"
                         :visible="true"
                       />
@@ -186,6 +187,7 @@
                         data-field="TOPLAM"
                         caption="Toplam"
                         data-type="number"
+                        format="#,##0"
                         :allow-editing="false"
                         :visible="true"
                       />
@@ -195,6 +197,7 @@
                         data-field="TOPURT"
                         caption="Üretim"
                         data-type="number"
+                        format="#,##0"
                         :allow-editing="false"
                         :visible="true"
                       />
@@ -203,6 +206,7 @@
                         data-field="TOPFIRE"
                         caption="Fire"
                         data-type="number"
+                        format="#,##0"
                         :allow-editing="false"
                         :visible="true"
                       />
@@ -211,6 +215,7 @@
                         data-field="BAKIYE"
                         caption="Bakiye"
                         data-type="number"
+                        format="#,##0"
                         :allow-editing="false"
                         :visible="true"
                       />
@@ -328,6 +333,7 @@
                         data-field="TOPURT"
                         caption="Top. Urt"
                         data-type="number"
+                        format="#,##0"
                         :allow-editing="false"
                         :visible="true"
                       />
@@ -336,6 +342,7 @@
                         data-field="FIRE"
                         caption="Fire"
                         data-type="number"
+                        format="#,##0"
                         :allow-editing="false"
                         :visible="true"
                       />
@@ -452,6 +459,7 @@
                         data-field="R_MIKTAR0"
                         caption="Kul. Miktar"
                         data-type="number"
+                        format="#,##0"
                         :allow-editing="false"
                         :visible="true"
                       />
@@ -460,6 +468,7 @@
                         data-field="STOK"
                         caption="Stok"
                         data-type="number"
+                        format="#,##0"
                         :allow-editing="false"
                         :visible="true"
                       />
@@ -759,7 +768,7 @@
                         <h4>Miktar:</h4>
                       </div>
                       <div class="vx-col lg:w-3/12">
-                        <h4>{{ form1LastRead.MIK }}</h4>
+                        <h4>{{ formatTamSayi(form1LastRead.MIK) }}</h4>
                       </div>
                     </div>
                     <div class="vx-row mb-1">
@@ -849,12 +858,12 @@
 
                 <div class="vx-row mb-2">
                   <div class="vx-col w-full">
-                    <h2>Okutulacak: {{ form1AltToplam }}</h2>
+                    <h2>Okutulacak: {{ formatTamSayi(form1AltToplam) }}</h2>
                   </div>
                 </div>
                 <div class="vx-row mb-2">
                   <div class="vx-col w-full">
-                    <h2>Okutulanlar: {{ form1AltToplamOnay }}</h2>
+                    <h2>Okutulanlar: {{ formatTamSayi(form1AltToplamOnay) }}</h2>
                   </div>
                 </div>
                 <div class="vx-row mt-2 mb-2">
@@ -923,6 +932,7 @@
                 <vs-input
                   label="Miktar"
                   type="number"
+                  step="1"
                   v-model="form2Miktar"
                   class="w-full"
                 />
@@ -1063,6 +1073,7 @@
                             data-field="VRDURT"
                             caption="Vr Urt"
                             data-type="number"
+                        format="#,##0"
                             :allow-editing="false"
                             :allow-sorting="false"
                             :visible="true"
@@ -1072,6 +1083,7 @@
                             data-field="MPSMIK"
                             caption="Mps Mik"
                             data-type="number"
+                        format="#,##0"
                             :allow-editing="false"
                             :allow-sorting="false"
                             :visible="true"
@@ -1082,6 +1094,7 @@
                             data-field="URTMIK"
                             caption="Urt Mik"
                             data-type="number"
+                        format="#,##0"
                             :allow-editing="false"
                             :allow-sorting="false"
                             :visible="true"
@@ -1091,6 +1104,7 @@
                             data-field="BAK"
                             caption="Bakiye"
                             data-type="number"
+                        format="#,##0"
                             :allow-editing="false"
                             :allow-sorting="false"
                             :visible="true"
@@ -1224,6 +1238,7 @@
                             data-field="TOPMPSMIK"
                             caption="Top Mps Mik"
                             data-type="number"
+                        format="#,##0"
                             :allow-editing="false"
                             :visible="true"
                             :allow-sorting="false"
@@ -1234,6 +1249,7 @@
                             data-field="TOPURTMIK"
                             caption="Top Urt Mik"
                             data-type="number"
+                        format="#,##0"
                             :allow-editing="false"
                             :visible="true"
                             :allow-sorting="false"
@@ -1243,6 +1259,7 @@
                             data-field="URT"
                             caption="Urt Mik"
                             data-type="number"
+                        format="#,##0"
                             :allow-editing="false"
                             :visible="true"
                             :allow-sorting="false"
@@ -1925,6 +1942,7 @@
           <vs-input
             class="w-full"
             type="number"
+            step="1"
             label="Yan Fire Miktar"
             v-model.number="extruderSendModel.YANFIREMIKTAR"
           />
@@ -2206,6 +2224,7 @@
               data-field="ORAN"
               caption="Oran"
               data-type="number"
+              format="#,##0"
               :allow-editing="false"
               :visible="true"
             />
@@ -2325,6 +2344,7 @@
               data-field="MPSMIK"
               caption="MPS Miktar"
               data-type="number"
+              format="#,##0"
               :allow-editing="false"
               :visible="true"
             />
@@ -2334,6 +2354,7 @@
               data-field="MIKTAR"
               caption="Kullanılan Miktar"
               data-type="number"
+              format="#,##0"
               :allow-editing="false"
               :visible="true"
             />
@@ -2832,6 +2853,86 @@ export default {
     this.user = JSON.parse(localStorage.getItem("UserData"));
   },
   methods: {
+    uts2TamSayi(val) {
+      if (val === null || val === undefined || val === "") return 0;
+      const n = Number(val);
+      return isNaN(n) ? 0 : Math.round(n);
+    },
+    formatTamSayi(val) {
+      if (val === null || val === undefined || val === "") return "";
+      const n = Number(val);
+      return isNaN(n) ? "" : Math.round(n);
+    },
+    uts2UretimSatiriniYuvarla(satir) {
+      if (!satir) return satir;
+      ["VRDURT", "TOPLAM", "TOPURT", "TOPFIRE"].forEach((k) => {
+        if (satir[k] != null && satir[k] !== "") {
+          satir[k] = this.uts2TamSayi(satir[k]);
+        }
+      });
+      if (
+        satir.TOPLAM != null &&
+        satir.TOPURT != null &&
+        satir.TOPFIRE != null
+      ) {
+        satir.BAKIYE = this.uts2TamSayi(
+          satir.TOPLAM - satir.TOPURT + satir.TOPFIRE
+        );
+      }
+      return satir;
+    },
+    uts2DetaySatiriniYuvarla(satir) {
+      if (!satir) return satir;
+      ["R_MIKTAR0", "STOK"].forEach((k) => {
+        if (satir[k] != null && satir[k] !== "") {
+          satir[k] = this.uts2TamSayi(satir[k]);
+        }
+      });
+      return satir;
+    },
+    uts2VardiyaSatiriniYuvarla(satir) {
+      if (!satir) return satir;
+      ["TOPURT", "FIRE"].forEach((k) => {
+        if (satir[k] != null && satir[k] !== "") {
+          satir[k] = this.uts2TamSayi(satir[k]);
+        }
+      });
+      return satir;
+    },
+    uts2IsEmriSatiriniYuvarla(satir) {
+      if (!satir) return satir;
+      ["VRDURT", "MPSMIK", "URTMIK", "BAK"].forEach((k) => {
+        if (satir[k] != null && satir[k] !== "") {
+          satir[k] = this.uts2TamSayi(satir[k]);
+        }
+      });
+      return satir;
+    },
+    uts2TumIsEmriSatiriniYuvarla(satir) {
+      if (!satir) return satir;
+      ["TOPMPSMIK", "TOPURTMIK", "URT"].forEach((k) => {
+        if (satir[k] != null && satir[k] !== "") {
+          satir[k] = this.uts2TamSayi(satir[k]);
+        }
+      });
+      return satir;
+    },
+    uts2MalzemeRevizyonSatiriniYuvarla(satir) {
+      if (!satir) return satir;
+      ["MPSMIK", "MIKTAR"].forEach((k) => {
+        if (satir[k] != null && satir[k] !== "") {
+          satir[k] = this.uts2TamSayi(satir[k]);
+        }
+      });
+      return satir;
+    },
+    uts2ExtruderOranSatiriniYuvarla(satir) {
+      if (!satir) return satir;
+      if (satir.ORAN != null && satir.ORAN !== "") {
+        satir.ORAN = this.uts2TamSayi(satir.ORAN);
+      }
+      return satir;
+    },
     // İş Emri Malzeme Revizyon
     async isEmriMalzemeRevizyonMethod() {
       this.digerPopup = false;
@@ -2885,6 +2986,9 @@ export default {
             if (response.status == 200) {
               var yeniList = JSON.parse(response.data.data.dataJson);
               if (yeniList.length > 0) {
+                yeniList.forEach((or) =>
+                  this.uts2MalzemeRevizyonSatiriniYuvarla(or)
+                );
                 this.isEmriMalzemeRevizyonSource = new DataSource({
                   store: new ArrayStore({
                     data: yeniList,
@@ -2915,14 +3019,20 @@ export default {
     async isEmriMalzemeRevizyonDegistir(data) {
       this.isEmriMalzemeRevizyonDegistirModel.KOD = data.KOD;
       this.isEmriMalzemeRevizyonDegistirModel.AD = data.AD;
-      this.isEmriMalzemeRevizyonDegistirModel.MIKTAR = data.MIKTAR;
+      this.isEmriMalzemeRevizyonDegistirModel.MIKTAR = this.uts2TamSayi(
+        data.MIKTAR
+      );
       this.isEmriMalzemeRevizyonDegistirModel.BR = data.BR;
       this.isEmriMalzemeRevizyonDegistirModel.ASAMA = data.ASAMA;
-      this.isEmriMalzemeRevizyonDegistirModel.MPSMIK = data.MPSMIK;
+      this.isEmriMalzemeRevizyonDegistirModel.MPSMIK = this.uts2TamSayi(
+        data.MPSMIK
+      );
 
       this.isEmriMalzemeRevizyonDegistirModel.YENI_KOD = "";
       this.isEmriMalzemeRevizyonDegistirModel.YENI_AD = "";
-      this.isEmriMalzemeRevizyonDegistirModel.YENI_MIKTAR = data.MIKTAR;
+      this.isEmriMalzemeRevizyonDegistirModel.YENI_MIKTAR = this.uts2TamSayi(
+        data.MIKTAR
+      );
       this.isEmriMalzemeRevizyonDegistirModel.YENI_BR = "";
       this.isEmriMalzemeRevizyonDegistirModel.YENI_ASAMA = "";
       this.isEmriMalzemeRevizyonDegistirModel.YENI_MPSMIK = 0;
@@ -3173,6 +3283,9 @@ export default {
             if (response.status == 200) {
               var yeniList = JSON.parse(response.data.data.dataJson);
               if (yeniList.length > 0) {
+                yeniList.forEach((or) =>
+                  this.uts2ExtruderOranSatiriniYuvarla(or)
+                );
                 this.extruderHammaddeSource = new DataSource({
                   store: new ArrayStore({
                     data: yeniList,
@@ -3236,6 +3349,7 @@ export default {
         });
         return;
       }
+      this.extruderHammaddeOran = this.uts2TamSayi(this.extruderHammaddeOran);
       this.extruderHammaddeSource.store().insert({
         KOD: this.extruderHammaddeSecim.KOD,
         AD: this.extruderHammaddeSecim.AD,
@@ -3494,6 +3608,16 @@ export default {
         return;
       }
 
+      this.fireGirisModel.GIYOTINOLCUSU = this.uts2TamSayi(
+        this.fireGirisModel.GIYOTINOLCUSU
+      );
+      this.fireGirisModel.BICAKSAYISI = this.uts2TamSayi(
+        this.fireGirisModel.BICAKSAYISI
+      );
+      this.fireGirisModel.KENARFIREUZUNLUGU = this.uts2TamSayi(
+        this.fireGirisModel.KENARFIREUZUNLUGU
+      );
+
       this.$vs.loading();
       this.kriterler1 = {
         metin1: this.fireGirisModel.MPSNO,
@@ -3636,6 +3760,9 @@ export default {
       this.extruderYanFireBildirPopup = true;
     },
     async extruderYanFireKaydet() {
+      this.extruderSendModel.YANFIREMIKTAR = this.uts2TamSayi(
+        this.extruderSendModel.YANFIREMIKTAR
+      );
       if (
         this.extruderSendModel.YANFIREMIKTAR === null ||
         this.extruderSendModel.YANFIREMIKTAR === undefined ||
@@ -3917,7 +4044,7 @@ export default {
             if (satirlar.length > 0) {
               var satir = satirlar[0];
               this.malzemeForm.asamaKod = satir.ASAMA;
-              this.malzemeForm.miktar = satir.MIKTAR;
+              this.malzemeForm.miktar = this.uts2TamSayi(satir.MIKTAR);
               this.malzemeForm.lotNo = satir.LOTNO;
               this.malzemeForm.malzKod = satir.KOD;
               this.malzemeForm.malzAd = satir.AD;
@@ -4077,6 +4204,7 @@ export default {
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then((response) => {
           var satirlar = JSON.parse(response.data.data.dataJson);
+          satirlar.forEach((or) => this.uts2IsEmriSatiriniYuvarla(or));
           this.$vs.loading.close();
           this.jobSource = new DataSource({
             store: new ArrayStore({
@@ -4113,6 +4241,7 @@ export default {
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then((response) => {
           var satirlar = JSON.parse(response.data.data.dataJson);
+          satirlar.forEach((or) => this.uts2TumIsEmriSatiriniYuvarla(or));
           this.$vs.loading.close();
           this.allJobSource = new DataSource({
             store: new ArrayStore({
@@ -4429,7 +4558,7 @@ export default {
                     };
                     if (tezgahSatirlar.length > 0) {
                       tezgahSatirlar.forEach((or) => {
-                        or.BAKIYE = or.TOPLAM - or.TOPURT + or.TOPFIRE;
+                        this.uts2UretimSatiriniYuvarla(or);
                         this.dataSource
                           .store()
                           .insert(or)
@@ -4911,7 +5040,7 @@ export default {
             );
             if (tezgahSatirlar.length > 0) {
               tezgahSatirlar.forEach((or) => {
-                or.BAKIYE = or.TOPLAM - or.TOPURT + or.TOPFIRE;
+                this.uts2UretimSatiriniYuvarla(or);
                 this.dataSource
                   .store()
                   .insert(or)
@@ -5028,6 +5157,7 @@ export default {
       this.form2SelectModal = true;
     },
     async form2Onayla() {
+      this.form2Miktar = this.uts2TamSayi(this.form2Miktar);
       if (this.form2Miktar == 0 || this.form2Miktar == null) {
         this.$vs.notify({
           title: "Hata",
@@ -5176,7 +5306,7 @@ export default {
             );
             if (tezgahSatirlar.length > 0) {
               tezgahSatirlar.forEach((or) => {
-                or.BAKIYE = or.TOPLAM - or.TOPURT + or.TOPFIRE;
+                this.uts2UretimSatiriniYuvarla(or);
                 this.dataSource
                   .store()
                   .insert(or)
@@ -5417,7 +5547,7 @@ export default {
                   };
                   if (tezgahSatirlar.length > 0) {
                     tezgahSatirlar.forEach((or) => {
-                      or.BAKIYE = or.TOPLAM - or.TOPURT + or.TOPFIRE;
+                      this.uts2UretimSatiriniYuvarla(or);
                       this.dataSource
                         .store()
                         .insert(or)
@@ -5551,7 +5681,7 @@ export default {
                   };
                   if (tezgahSatirlar.length > 0) {
                     tezgahSatirlar.forEach((or) => {
-                      or.BAKIYE = or.TOPLAM - or.TOPURT + or.TOPFIRE;
+                      this.uts2UretimSatiriniYuvarla(or);
                       this.dataSource
                         .store()
                         .insert(or)
@@ -5832,7 +5962,7 @@ export default {
                 );
                 if (tezgahSatirlar.length > 0) {
                   tezgahSatirlar.forEach((or) => {
-                    or.BAKIYE = or.TOPLAM - or.TOPURT + or.TOPFIRE;
+                    this.uts2UretimSatiriniYuvarla(or);
                     this.dataSource
                       .store()
                       .insert(or)
@@ -5909,7 +6039,7 @@ export default {
               };
               if (tezgahSatirlar.length > 0) {
                 tezgahSatirlar.forEach((or) => {
-                  or.BAKIYE = or.TOPLAM - or.TOPURT + or.TOPFIRE;
+                  this.uts2UretimSatiriniYuvarla(or);
                   this.dataSource
                     .store()
                     .insert(or)
@@ -6192,6 +6322,7 @@ export default {
           var satirlar = JSON.parse(response.data.data.dataJson);
 
           satirlar.forEach((or) => {
+            this.uts2VardiyaSatiriniYuvarla(or);
             this.vardiyaSource
               .store()
               .insert(or)
@@ -6234,6 +6365,7 @@ export default {
         .then((response) => {
           var satirlar = JSON.parse(response.data.data.dataJson);
           satirlar.forEach((or) => {
+            this.uts2DetaySatiriniYuvarla(or);
             this.detaySource
               .store()
               .insert(or)
@@ -6312,8 +6444,7 @@ export default {
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then((response) => {
           var satirlar = JSON.parse(response.data.data.dataJson);
-          satirlar[0].BAKIYE =
-            satirlar[0].TOPLAM - satirlar[0].TOPURT + satirlar[0].TOPFIRE;
+          this.uts2UretimSatiriniYuvarla(satirlar[0]);
 
           this.dataSource = new DataSource({
             store: new ArrayStore({
