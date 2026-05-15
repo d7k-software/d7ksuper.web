@@ -11,7 +11,8 @@
           icon-pack="feather"
           icon="icon-plus"
           @click="openAddPopup()"
-        >Yeni Etiket Ekle</vs-button>
+          >Yeni Etiket Ekle</vs-button
+        >
         <vs-button
           style="margin-left: 5px; float: right"
           color="warning"
@@ -19,7 +20,8 @@
           icon-pack="feather"
           icon="icon-refresh-ccw"
           @click="getData()"
-        >Listele</vs-button>
+          >Listele</vs-button
+        >
         <vx-card class="mt-base">
           <DxDataGrid
             :data-source="labels"
@@ -35,19 +37,44 @@
             <DxFilterPanel :visible="true" />
             <DxFilterBuilderPopup :position="filterBuilderPopupPosition" />
             <DxHeaderFilter :visible="true" />
-            <DxColumn data-field="id" caption="ID" :visible="false" sort-order="desc" />
+            <DxColumn
+              data-field="id"
+              caption="ID"
+              :visible="false"
+              sort-order="desc"
+            />
             <DxColumn data-field="key" caption="Key" :width="250" />
-            <DxColumn data-field="customer.caption" caption="Müşteri Adı" :width="160" />
-            <DxColumn data-field="company.caption" caption="Firma Adı" :width="160" />
-            <DxColumn data-field="user.email" caption="Kullanıcı" :width="250" />
-            <DxColumn data-field="bagliComponent" caption="Baglı Komponent" :width="250" />
+            <DxColumn
+              data-field="customer.caption"
+              caption="Müşteri Adı"
+              :width="160"
+            />
+            <DxColumn
+              data-field="company.caption"
+              caption="Firma Adı"
+              :width="160"
+            />
+            <DxColumn
+              data-field="user.email"
+              caption="Kullanıcı"
+              :width="250"
+            />
+            <DxColumn
+              data-field="bagliComponent"
+              caption="Baglı Komponent"
+              :width="250"
+            />
             <DxColumn data-field="labelData" caption="Etiket" />
 
             <DxColumn data-field="rowLabelData" caption="Etiket Satırı" />
             <DxColumn data-field="wrapCount" caption="Karakter Sayısı" />
             <DxColumn data-field="etiketBoyut" caption="Etiket Boyutu" />
 
-            <DxColumn caption="İşlem" cell-template="settingTemplate" :width="220" />
+            <DxColumn
+              caption="İşlem"
+              cell-template="settingTemplate"
+              :width="220"
+            />
             <template #settingTemplate="{ data }">
               <div class="flex flex-wrap">
                 <vx-tooltip text="Düzenle">
@@ -58,12 +85,7 @@
                     type="filled"
                     icon-pack="feather"
                     icon="icon-edit"
-                    @click="
-                      () => {
-                        popupActivo = true;
-                        selectedLabel = data.data;
-                      }
-                    "
+                    @click="openEditPopup(data.data)"
                   ></vs-button>
                 </vx-tooltip>
                 <vx-tooltip text="Kopyala">
@@ -119,16 +141,28 @@
             <DxGroupPanel :visible="true" />
             <DxSearchPanel :visible="true" :highlight-case-sensitive="true" />
             <DxGrouping :auto-expand-all="true" />
-            <DxPager :allowed-page-sizes="pageSizes" :show-page-size-selector="true" />
+            <DxPager
+              :allowed-page-sizes="pageSizes"
+              :show-page-size-selector="true"
+            />
             <DxPaging :page-size="100" />
           </DxDataGrid>
         </vx-card>
       </div>
     </div>
-    <vs-popup class="holamundo" title="Etiket Düzenle" height="auto" :active.sync="popupActivo">
+    <vs-popup
+      class="holamundo"
+      title="Etiket Düzenle"
+      height="auto"
+      :active.sync="popupActivo"
+    >
       <div class="vx-row mt-3">
         <div class="vx-col w-full">
-          <vs-input style="width: 100%" label="Key" v-model="selectedLabel.key" />
+          <vs-input
+            style="width: 100%"
+            label="Key"
+            v-model="selectedLabel.key"
+          />
         </div>
       </div>
       <div class="vx-row mt-3">
@@ -138,7 +172,10 @@
       </div>
       <div class="vx-row mt-3">
         <div class="vx-col w-full">
-          <vs-textarea label="Etiket Satırı" v-model="selectedLabel.rowLabelData" />
+          <vs-textarea
+            label="Etiket Satırı"
+            v-model="selectedLabel.rowLabelData"
+          />
         </div>
       </div>
       <div class="vx-row mt-3">
@@ -161,7 +198,12 @@
       </div>
       <div class="vx-row mt-3">
         <div class="vx-col w-full">
-          <vs-select autocomplete label="Firma" class="w-full" v-model="selectedLabel.companyId">
+          <vs-select
+            autocomplete
+            label="Firma"
+            class="w-full"
+            v-model="selectedLabel.companyId"
+          >
             <vs-select-item
               :value="company.id"
               :text="company.caption"
@@ -173,7 +215,12 @@
       </div>
       <div class="vx-row mt-3">
         <div class="vx-col w-full">
-          <vs-select autocomplete label="Kullanıcı" class="w-full" v-model="selectedLabel.userId">
+          <vs-select
+            autocomplete
+            label="Kullanıcı"
+            class="w-full"
+            v-model="selectedLabel.userId"
+          >
             <vs-select-item
               :value="user.id"
               :text="user.email"
@@ -231,14 +278,29 @@
       </div>
       <div class="vx-row mt-8">
         <div class="vx-col w-full">
-          <vs-button class="w-full" color="success" type="border" @click="updateLabel()">Güncelle</vs-button>
+          <vs-button
+            class="w-full"
+            color="success"
+            type="border"
+            @click="updateLabel()"
+            >Güncelle</vs-button
+          >
         </div>
       </div>
     </vs-popup>
-    <vs-popup class="holamundo" title="Yeni Etiket Ekle" height="auto" :active.sync="popupAdd">
+    <vs-popup
+      class="holamundo"
+      title="Yeni Etiket Ekle"
+      height="auto"
+      :active.sync="popupAdd"
+    >
       <div class="vx-row mt-3">
         <div class="vx-col w-full">
-          <vs-input style="width: 100%" label="Key" v-model="requestLabel.key" />
+          <vs-input
+            style="width: 100%"
+            label="Key"
+            v-model="requestLabel.key"
+          />
         </div>
       </div>
       <div class="vx-row mt-3">
@@ -248,7 +310,10 @@
       </div>
       <div class="vx-row mt-3">
         <div class="vx-col w-full">
-          <vs-textarea label="Etiket Satırı" v-model="requestLabel.rowLabelData" />
+          <vs-textarea
+            label="Etiket Satırı"
+            v-model="requestLabel.rowLabelData"
+          />
         </div>
       </div>
       <div class="vx-row mt-3">
@@ -288,7 +353,12 @@
       </div>
       <div class="vx-row mt-3">
         <div class="vx-col w-full">
-          <vs-select autocomplete label="Kullanıcı" class="w-full" v-model="requestLabel.userId">
+          <vs-select
+            autocomplete
+            label="Kullanıcı"
+            class="w-full"
+            v-model="requestLabel.userId"
+          >
             <vs-select-item
               :value="user.id"
               :text="user.email"
@@ -348,11 +418,12 @@
       <div class="vx-row mt-3">
         <div class="vx-col w-full">
           <vs-button
-            style="width: 100%; margin-top:30px"
+            style="width: 100%; margin-top: 30px"
             color="success"
             type="border"
             @click="addLabel()"
-          >Kaydet</vs-button>
+            >Kaydet</vs-button
+          >
         </div>
       </div>
     </vs-popup>
@@ -372,7 +443,7 @@ import {
   DxFilterRow,
   DxFilterPanel,
   DxFilterBuilderPopup,
-  DxScrolling
+  DxScrolling,
 } from "devextreme-vue/data-grid";
 import notify from "devextreme/ui/notify";
 import services from "../../adminServices";
@@ -397,35 +468,55 @@ export default {
         of: window,
         at: "top",
         my: "top",
-        offset: { y: 10 }
+        offset: { y: 10 },
       },
       requestLabel: {
         key: "",
-        customerId: 0,
+        customerId: null,
         labelData: "",
         bagliComponent: "",
         wrapCount: 0,
         rowLabelData: "",
         companyId: null,
         etikeyBoyut: null,
-        userId: null
+        userId: null,
       },
       popupActivo: false,
       popupAdd: false,
-      users: []
+      users: [],
     };
   },
   metaInfo() {
     return {
-      title: "Home"
+      title: "Home",
     };
   },
   methods: {
+    normalizePrinterLabelPayload(label) {
+      ["customerId", "companyId", "userId"].forEach((key) => {
+        if (label[key] === null || label[key] === "" || label[key] === 0) {
+          label[key] = null;
+        }
+      });
+      if (label.customerId === null) {
+        label.companyId = null;
+      }
+      return label;
+    },
+    async openEditPopup(label) {
+      this.selectedLabel = label;
+      this.popupActivo = true;
+      if (label.customerId) {
+        await this.getCompanysel(label.customerId);
+      } else {
+        this.selcompanies = [];
+      }
+    },
     async openAddPopup() {
       this.requestLabel.key = "";
       this.requestLabel.labelData = "";
       this.requestLabel.rowLabelData = "";
-      this.requestLabel.customerId = 0;
+      this.requestLabel.customerId = null;
       this.requestLabel.companyId = null;
       this.requestLabel.etiketBoyut = null;
       this.requestLabel.userId = null;
@@ -438,12 +529,19 @@ export default {
       this.requestLabel.key = data.key;
       this.requestLabel.labelData = data.labelData;
       this.requestLabel.rowLabelData = data.rowLabelData;
-      this.requestLabel.customerId = "";
-      this.requestLabel.companyId = null;
+      this.requestLabel.customerId =
+        data.customerId || (data.customer && data.customer.id) || null;
+      this.requestLabel.companyId =
+        data.companyId || (data.company && data.company.id) || null;
       this.requestLabel.etiketBoyut = data.etiketBoyut;
       this.requestLabel.userId = null;
       this.requestLabel.wrapCount = data.wrapCount;
       this.popupAdd = true;
+      if (this.requestLabel.customerId) {
+        await this.getCompany(this.requestLabel.customerId);
+      } else {
+        this.companies = [];
+      }
     },
     async getData() {
       this.labels = await services.get("Printer/GetPrinterLabel", this);
@@ -461,13 +559,7 @@ export default {
       this.kopms = await services.get("Component/GetComponents", this);
     },
     async addLabel() {
-      if (
-        this.requestLabel.customerId == null ||
-        this.requestLabel.customerId == ""
-      ) {
-        notify("Müşteri Seçimi Zorunlu", "error", 1500);
-        return;
-      }
+      this.normalizePrinterLabelPayload(this.requestLabel);
       this.requestLabel.wrapCount = parseInt(this.requestLabel.wrapCount);
 
       await services.post("Printer/AddPrinterLabel", this.requestLabel, this);
@@ -475,7 +567,7 @@ export default {
       this.requestLabel.key = "";
       this.requestLabel.labelData = "";
       this.requestLabel.rowLabelData = "";
-      this.requestLabel.customerId = "";
+      this.requestLabel.customerId = null;
       this.requestLabel.companyId = null;
       this.requestLabel.etiketBoyut = null;
       this.requestLabel.userId = null;
@@ -488,33 +580,29 @@ export default {
       this.selectedLabel = val.values;
     },
     async getCompany(customerId) {
-      if (customerId != 0) {
-        this.companies = [];
+      this.companies = [];
+      if (customerId == null || customerId === "" || customerId === 0) {
         this.requestLabel.companyId = null;
-
-        await services
-          .get(
-            "Company/GetCompaniesByCustomerId?customerId=" + customerId,
-            this
-          )
-          .then(response => {
-            this.companies = response;
-          });
+        return;
       }
+      this.requestLabel.companyId = null;
+      await services
+        .get("Company/GetCompaniesByCustomerId?customerId=" + customerId, this)
+        .then((response) => {
+          this.companies = response;
+        });
     },
     async getCompanysel(customerId) {
-      if (customerId != 0) {
-        this.selcompanies = [];
-
-        await services
-          .get(
-            "Company/GetCompaniesByCustomerId?customerId=" + customerId,
-            this
-          )
-          .then(response => {
-            this.selcompanies = response;
-          });
+      this.selcompanies = [];
+      if (customerId == null || customerId === "" || customerId === 0) {
+        this.selectedLabel.companyId = null;
+        return;
       }
+      await services
+        .get("Company/GetCompaniesByCustomerId?customerId=" + customerId, this)
+        .then((response) => {
+          this.selcompanies = response;
+        });
     },
     async updateLabel() {
       if (
@@ -524,6 +612,7 @@ export default {
         notify("Etiket Boyutu Zorunlu", "error", 1500);
         return;
       }
+      this.normalizePrinterLabelPayload(this.selectedLabel);
       this.selectedLabel.wrapCount = parseInt(this.selectedLabel.wrapCount);
 
       await services.post(
@@ -550,7 +639,7 @@ export default {
     async getUsers() {
       var response = await this.$http.get("v1/User/GetAllUsers", this);
       this.users = response.data.data;
-    }
+    },
   },
   components: {
     DxDataGrid,
@@ -565,7 +654,7 @@ export default {
     DxFilterPanel,
     DxFilterBuilderPopup,
     DxScrolling,
-    "v-select": vSelect
+    "v-select": vSelect,
   },
   mounted() {
     const uData = JSON.parse(localStorage.getItem("UserData"));
@@ -586,8 +675,8 @@ export default {
   },
   beforeDestroy() {
     if (!this.wasSidebarOpen) this.$store.commit("TOGGLE_REDUCE_BUTTON", false);
-  }
+  },
 };
 </script>
 
-<style lang="scss">
+<style lang="scss"></style>
