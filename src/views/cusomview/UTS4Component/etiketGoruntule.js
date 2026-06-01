@@ -40,6 +40,10 @@ const etiketGoruntuleMessages = {
         labelTemplateError:
           "Bilinmeyen hata oluştu.",
         labelPrintError: "Etiket yazdırma hatası",
+        labelOperationsNotAllowed:
+          "Etiket işlemleri için yetkiniz bulunmamaktadır.",
+        labelOperationsPermissionError:
+          "Etiket işlemleri yetki kontrolü yapılamadı.",
       },
     },
   },
@@ -86,6 +90,10 @@ const etiketGoruntuleMessages = {
         labelTemplateError:
           "An unknown error occurred.",
         labelPrintError: "Label printing error",
+        labelOperationsNotAllowed:
+          "You are not authorized for label operations.",
+        labelOperationsPermissionError:
+          "Label operations permission check failed.",
       },
     },
   },
@@ -132,6 +140,10 @@ const etiketGoruntuleMessages = {
         labelTemplateError:
           "A apărut o eroare necunoscută.",
         labelPrintError: "Eroare la tipărirea etichetei",
+        labelOperationsNotAllowed:
+          "Nu aveți drepturi pentru operațiunile cu etichete.",
+        labelOperationsPermissionError:
+          "Verificarea drepturilor pentru etichete a eșuat.",
       },
     },
   },

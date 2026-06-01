@@ -120,6 +120,7 @@
                     <th class="text-lg font-semibold">Fiyat</th>
                     <th class="text-lg font-semibold">Kullanıcı</th>
                     <th class="text-lg font-semibold">Durum</th>
+                    <th class="text-lg font-semibold">Ödeme</th>
                     <th class="text-lg font-semibold">Arşiv</th>
                     <th class="text-lg font-semibold">İşlemler</th>
                   </tr>
@@ -197,6 +198,14 @@
                         class="badge text-sm font-semibold"
                       >
                         {{ getStatusText(license) }}
+                      </span>
+                    </td>
+                    <td>
+                      <span
+                        :class="getOdemeDurumClass(license)"
+                        class="badge text-sm font-semibold"
+                      >
+                        {{ getOdemeDurumText(license) }}
                       </span>
                     </td>
                     <td>
@@ -1095,6 +1104,14 @@ export default {
       return "table-light"; // Aktif - beyaz
     },
 
+    getOdemeDurumClass(license) {
+      return license.odemeDurum ? "badge-success" : "badge-warning";
+    },
+
+    getOdemeDurumText(license) {
+      return license.odemeDurum ? "Ödendi" : "Ödenmedi";
+    },
+
     getStatusText(license) {
       const now = new Date();
       const endDate = new Date(license.bitisTarihi);
@@ -1526,7 +1543,7 @@ export default {
         lisansKontrolVar: !!license.lisansKontrolVar,
         taslakUserId:
           license.taslakUserId || (license.user && license.user.id) || null,
-        odemeDurum: !!license.odemeDurum,
+        odemeDurum: false,
         demoMu: !!license.demoMu,
         platform: license.platform || "",
         odemeKanali: license.odemeKanali || "",

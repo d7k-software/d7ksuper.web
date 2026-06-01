@@ -42,6 +42,10 @@ const tezgahPlanlamaMessages = {
         closeWorkOrders: "İş Emirleri Kapat",
       },
       workOrderClose: {
+        filters: {
+          pres: "Pres",
+          kaynak: "Kaynak",
+        },
         labels: {
           closeAll: "Tüm iş emirlerini kapat",
           closePast: "Geçmiş iş emirlerini kapat (dün ve öncesi)",
@@ -57,6 +61,9 @@ const tezgahPlanlamaMessages = {
           confirmText: "İş Emirlerini kapatmak istediğinize emin misiniz?",
           acceptText: "Evet, Kapat",
           cancelText: "İptal",
+        },
+        messages: {
+          sectionRequired: "Bölüm seçimi zorunludur.",
         },
       },
       statuses: {
@@ -190,6 +197,10 @@ const tezgahPlanlamaMessages = {
         closeWorkOrders: "Close Work Orders",
       },
       workOrderClose: {
+        filters: {
+          pres: "Stamping",
+          kaynak: "Welding",
+        },
         labels: {
           closeAll: "Close all work orders",
           closePast: "Close past work orders (yesterday and earlier)",
@@ -205,6 +216,9 @@ const tezgahPlanlamaMessages = {
           confirmText: "Are you sure you want to close the work orders?",
           acceptText: "Yes, Close",
           cancelText: "Cancel",
+        },
+        messages: {
+          sectionRequired: "Section selection is required.",
         },
       },
       statuses: {
@@ -339,6 +353,10 @@ const tezgahPlanlamaMessages = {
         closeWorkOrders: "Închide ordinele de lucru",
       },
       workOrderClose: {
+        filters: {
+          pres: "Ștanțare",
+          kaynak: "Sudură",
+        },
         labels: {
           closeAll: "Închide toate ordinele de lucru",
           closePast: "Închide ordinele de lucru vechi (ieri și înainte)",
@@ -354,6 +372,9 @@ const tezgahPlanlamaMessages = {
           confirmText: "Ești sigur că vrei să închizi ordinele de lucru?",
           acceptText: "Da, Închide",
           cancelText: "Renunță",
+        },
+        messages: {
+          sectionRequired: "Selectarea secțiunii este obligatorie.",
         },
       },
       statuses: {

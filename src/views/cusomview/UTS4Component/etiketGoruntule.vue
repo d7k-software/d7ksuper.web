@@ -9,7 +9,7 @@
             class="vx-col w-full lg:w-4/12"
           >
             <vs-button
-              :color="selectedIndex === index ? 'warning' : 'dark'"
+              :color="cardColor(index)"
               class="w-full flex items-center justify-center text-center mb-4"
               style="height: 170px"
               @click="selectJob(prod, index)"
@@ -35,33 +35,52 @@
     <div class="vx-row mt-4">
       <div class="vx-col w-full lg:w-2/12"></div>
 
-      <div class="vx-col w-full lg:w-2/12">
-        <vs-button
-          class="w-full flex items-center justify-center text-center mb-4"
-          style="height: 90px"
-          size="large"
-          color="success"
-          @click="selectButton('ETK')"
+      <template v-if="etiketIslemYetkili">
+        <div class="vx-col w-full lg:w-2/12">
+          <vs-button
+            class="w-full flex items-center justify-center text-center mb-4"
+            style="height: 90px"
+            size="large"
+            color="success"
+            @click="selectButton('ETK')"
+          >
+            {{ $t("etiketGoruntule.buttons.getLabel") }}
+          </vs-button>
+        </div>
+
+        <div class="vx-col w-full lg:w-1/12"></div>
+
+        <div class="vx-col w-full lg:w-2/12">
+          <vs-button
+            class="w-full flex items-center justify-center text-center mb-4"
+            style="height: 90px"
+            size="large"
+            color="danger"
+            @click="selectButton('IPT')"
+          >
+            {{ $t("etiketGoruntule.buttons.cancelProduction") }}
+          </vs-button>
+        </div>
+      </template>
+
+      <div
+        v-else
+        class="vx-col w-full lg:w-5/12 flex items-center justify-center text-center mb-4 px-4"
+        style="min-height: 90px"
+      >
+        <p
+          v-if="etiketIslemYetkiAciklama"
+          class="m-0"
+          style="color: #ea5455; font-weight: 600; line-height: 1.4"
         >
-          {{ $t("etiketGoruntule.buttons.getLabel") }}
-        </vs-button>
+          {{ etiketIslemYetkiAciklama }}
+        </p>
+        <p v-else-if="etiketYetkiYuklendi" class="m-0 text-grey">
+          {{ $t("etiketGoruntule.messages.labelOperationsNotAllowed") }}
+        </p>
       </div>
 
-      <div class="vx-col w-full lg:w-1/12"></div>
-
-      <div class="vx-col w-full lg:w-2/12">
-        <vs-button
-          class="w-full flex items-center justify-center text-center mb-4"
-          style="height: 90px"
-          size="large"
-          color="danger"
-          @click="selectButton('IPT')"
-        >
-          {{ $t("etiketGoruntule.buttons.cancelProduction") }}
-        </vs-button>
-      </div>
-
-      <div class="vx-col w-full lg:w-1/12"></div>
+      <div class="vx-col w-full lg:w-1/12" v-if="etiketIslemYetkili"></div>
 
       <div class="vx-col w-full lg:w-2/12">
         <vs-button
@@ -265,6 +284,9 @@ export default {
       selectedIndex: -1,
       selectedButton: null,
       format: "dd/MM/yyyy",
+      etiketIslemYetkili: false,
+      etiketIslemYetkiAciklama: "",
+      etiketYetkiYuklendi: false,
     };
   },
   created() {
@@ -273,9 +295,20 @@ export default {
         this.$i18n.mergeLocaleMessage(locale, etiketGoruntuleMessages[locale]);
       });
     }
+    this.etiketIslemleriYetkiKontrol();
     this.son9UretimGetir();
   },
   computed: {
+    /** Son (en yeni) üretim kartı — API sırasından bağımsız, en büyük ID */
+    highlightedEvrakId() {
+      if (!this.evrakList || !this.evrakList.length) return null;
+      var maxId = null;
+      for (var i = 0; i < this.evrakList.length; i++) {
+        var id = Number(this.evrakList[i].ID);
+        if (!isNaN(id) && (maxId === null || id > maxId)) maxId = id;
+      }
+      return maxId;
+    },
     cards() {
       return (this.etiketler || []).map((x) => ({
         ID: x.ID,
@@ -286,9 +319,55 @@ export default {
   },
 
   methods: {
+    getEtiketYetkiDil() {
+      return (
+        this.language ||
+        (this.$i18n && this.$i18n.locale) ||
+        localStorage.getItem("language") ||
+        "tr"
+      );
+    },
+    async etiketIslemleriYetkiKontrol() {
+      try {
+        const resp = await this.$http.post("v1/Dynamic/GetQueryReplaceData", {
+          queryKey: "Uts4EtiketIslemleriYetkiKontrol",
+          metin1: this.getEtiketYetkiDil(),
+        });
+        const rows = JSON.parse(resp.data.data.dataJson) || [];
+        const row = rows[0] || {};
+        const sonuc =
+          row.Sonuc != null ? row.Sonuc : row.SONUC != null ? row.SONUC : 0;
+        const aciklama = row.aciklama || row.ACIKLAMA || row.Aciklama || "";
+        this.etiketIslemYetkili = Number(sonuc) === 1;
+        this.etiketIslemYetkiAciklama = aciklama;
+      } catch (error) {
+        this.etiketIslemYetkili = false;
+        this.etiketIslemYetkiAciklama =
+          (error &&
+            error.response &&
+            error.response.data &&
+            error.response.data.Message) ||
+          this.$t("etiketGoruntule.messages.labelOperationsPermissionError");
+      } finally {
+        this.etiketYetkiYuklendi = true;
+      }
+    },
     limitText(t, len = 42) {
       const s = String(t || "");
       return s.length > len ? s.slice(0, len - 1) + "…" : s;
+    },
+    isLatestProduction(prod) {
+      return (
+        prod &&
+        this.highlightedEvrakId != null &&
+        Number(prod.ID) === this.highlightedEvrakId
+      );
+    },
+    cardColor(index) {
+      if (this.selectedIndex === index) return "warning";
+      var prod = this.evrakList[index];
+      if (this.isLatestProduction(prod)) return "primary";
+      return "dark";
     },
     async cikis() {
       this.$emit("some-event");
@@ -306,7 +385,8 @@ export default {
         );
         this.$vs.loading.close();
         if (resp.status === 200) {
-          const rows = JSON.parse(resp.data.data.dataJson) || [];
+          const rows = (JSON.parse(resp.data.data.dataJson) || []).slice();
+          rows.sort((a, b) => Number(b.ID) - Number(a.ID));
           this.etiketler = rows;
           this.evrakList = rows.map(parseMetinRow);
         }
@@ -333,6 +413,9 @@ export default {
     },
 
     selectButton(key) {
+      if (!this.etiketIslemYetkili) {
+        return;
+      }
       this.selectedButton = key;
       if (key === "ETK") {
         this.etiketAl();
@@ -414,11 +497,10 @@ export default {
         },
       });
     },
-    cikis() {
-      // TODO: Ekrandan çıkış / modal kapatma / route değişimi burada yapılacak.
-    },
-
     async etiketAl() {
+      if (!this.etiketIslemYetkili) {
+        return;
+      }
       var evrak = this.evrakList[this.selectedIndex];
 
       if (evrak.FIRE != null) {

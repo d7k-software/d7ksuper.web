@@ -674,12 +674,24 @@
                 <div class="vx-row mt-1">
                   <div class="vx-col w-full mt-1">
                     <vs-button
-                      style="height: 60px"
-                      color="#5AA3EF"
+                      style="height: 48px"
+                      color="success"
                       class="w-full"
-                      @click="isEmriBaslatBitir()"
+                      :disabled="isEmriBaslatDisabled"
+                      @click="isEmriBaslat()"
                     >
-                      {{ $t("uts4.buttons.startFinishWorkOrder") }}
+                      {{ $t("uts4.buttons.startWorkOrder") }}
+                    </vs-button>
+                  </div>
+                  <div class="vx-col w-full mt-1">
+                    <vs-button
+                      style="height: 48px"
+                      color="black"
+                      class="w-full"
+                      :disabled="isEmriBitirDisabled"
+                      @click="isEmriBitir()"
+                    >
+                      {{ $t("uts4.buttons.finishWorkOrder") }}
                     </vs-button>
                   </div>
                 </div>
@@ -830,7 +842,7 @@
                   icon="icon-print"
                   icon-pack="feather"
                   class="w-full mt-5"
-                  @click="isEmriBaslatBitir()"
+                  @click="isEmriBaslat()"
                 >
                   {{ $t("uts4.popups.continue") }}
                 </vs-button>
@@ -2414,6 +2426,50 @@ export default {
     this.uts2BitTarih = today;
     this.$nextTick(() => this.getJobs());
   },
+  computed: {
+    isEmriGridSatirSayisi() {
+      try {
+        const store = this.dataSource && this.dataSource.store();
+        const arr = store && store._array;
+        return arr ? arr.length : 0;
+      } catch (e) {
+        return 0;
+      }
+    },
+    isEmriAcikDurusVar() {
+      try {
+        const store = this.dataSource && this.dataSource.store();
+        const arr = store && store._array;
+        if (!arr) return false;
+        return arr.some((x) => x.SONDURUSRT === "DB");
+      } catch (e) {
+        return false;
+      }
+    },
+    isEmriCalisiyor() {
+      const d = this.requestModel.DURUM;
+      return d === "OB" || d === "VB" || d === "DS";
+    },
+    isEmriDurumEngelli() {
+      const d = this.requestModel.DURUM;
+      return d === "VS" || d === "DB";
+    },
+    isEmriBaslatDisabled() {
+      if (!this.requestModel.TEZGAHKOD) return true;
+      if (this.isEmriDurumEngelli) return true;
+      if (this.isEmriCalisiyor) return true;
+      if (this.isEmriAcikDurusVar) return true;
+      if (this.isEmriGridSatirSayisi === 0) return true;
+      return false;
+    },
+    isEmriBitirDisabled() {
+      if (!this.requestModel.TEZGAHKOD) return true;
+      if (this.isEmriDurumEngelli) return true;
+      if (!this.isEmriCalisiyor) return true;
+      if (this.isEmriAcikDurusVar) return true;
+      return false;
+    },
+  },
   methods: {
     onTezgahSelected(value) {
       // `listele()` barcodeCode üzerinden çalışıyor; select ile seçileni buraya taşıyoruz.
@@ -2944,7 +3000,7 @@ export default {
       this.jobsPopup = false;
     },
     // Aktivite Methodları
-    async isEmriBaslatBitir() {
+    async isEmriOrtakKontroller() {
       if (this.requestModel.TEZGAHKOD == "") {
         this.$vs.notify({
           title: this.$t("uts4.messages.errorTitle"),
@@ -2952,7 +3008,7 @@ export default {
           color: "danger",
           position: "top-center",
         });
-        return;
+        return null;
       }
 
       if (this.requestModel.PERSKOD == "") {
@@ -2968,7 +3024,7 @@ export default {
             color: "danger",
             position: "top-center",
           });
-          return;
+          return null;
         }
       }
 
@@ -2983,20 +3039,20 @@ export default {
             color: "danger",
             position: "top-center",
           });
-          return;
+          return null;
         }
       }
 
       if (this.requestModel.DURUM == "VS" || this.requestModel.DURUM == "DB") {
-        return;
+        return null;
       }
-      this.requestModel.OPRTSAYI = 1; // Plasten de gerek yok direk 1 olarak devam
+
+      this.requestModel.OPRTSAYI = 1;
       if (this.requestModel.OPRTSAYI == 0) {
-        // this.operatorPop = true; // Plasten de gerek yok direk 1 olarak devam
-        return;
-      } else {
-        this.operatorPop = false;
+        return null;
       }
+      this.operatorPop = false;
+
       if (this.requestModel.OPRTSAYI == "") {
         this.$vs.notify({
           title: this.$t("uts4.messages.errorTitle"),
@@ -3004,7 +3060,7 @@ export default {
           color: "danger",
           position: "top-center",
         });
-        return;
+        return null;
       }
 
       var satirlar = this.dataSource.store()._array;
@@ -3016,267 +3072,297 @@ export default {
           color: "danger",
           position: "top-center",
         });
+        return null;
+      }
+
+      return satirlar;
+    },
+    async isEmriBaslat() {
+      var satirlar = await this.isEmriOrtakKontroller();
+      if (!satirlar) {
+        return;
+      }
+
+      if (satirlar.length == 0) {
+        this.$vs.notify({
+          title: this.$t("uts4.messages.warningTitle"),
+          text: this.$t("uts4.messages.noWorkOrderSelectedToStart"),
+          color: "danger",
+          position: "top-center",
+        });
         return;
       }
 
       var tezgahAktifJob = await this.getRunWork(this.requestModel.TEZGAHKOD);
       if (tezgahAktifJob.length > 0) {
-        this.$vs.dialog({
-          type: "confirm",
-          color: "danger",
-          title: this.$t("uts4.dialogs.finishWorkOrder"),
-          text: this.$t("uts4.dialogs.finishWorkOrderConfirm"),
-          acceptText: this.$t("uts4.dialogs.finish"),
-          cancelText: this.$t("uts4.dialogs.cancelLabel"),
-          accept: async () => {
-            var listeTezgah = this.requestModel.TEZGAHKOD;
-            var listeMps = satirlar[0].EVRAKNO;
-            this.$vs.loading();
-            var req = {
-              queryKey: "Uts1IsEmriBitir",
-              args: [
-                {
-                  key: "@ALTID",
-                  value: this.requestModel.ALTID.toString(),
-                },
-                {
-                  key: "@VRDID",
-                  value: this.requestModel.VRDID.toString(),
-                },
-                {
-                  key: "@TEZGAH",
-                  value: this.requestModel.TEZGAHKOD,
-                },
-                {
-                  key: "@VARDIYAKOD",
-                  value: this.requestModel.VARD,
-                },
-                {
-                  key: "@OPERATORKOD",
-                  value: this.requestModel.PERSKOD,
-                },
-                {
-                  key: "@OPERATORSAYISI",
-                  value: this.requestModel.OPRTSAYI.toString(),
-                },
-                {
-                  key: "@MPSNO",
-                  value: satirlar[0].EVRAKNO,
-                },
-                {
-                  key: "@JOBNO",
-                  value: satirlar[0].JOBNO,
-                },
-                {
-                  key: "@ERPUSER",
-                  value: this.user.erpUserName,
-                },
-                {
-                  key: "@MPSSAYI",
-                  value: this.requestModel.MPSSAYI.toString(),
-                },
-                {
-                  key: "@GROUPID",
-                  value: this.requestModel.SAYAC
-                    ? this.requestModel.SAYAC.toString()
-                    : "0",
-                },
-              ],
-            };
-
-            this.$http
-              .post("v1/Dynamic/GetAllWithParams", req)
-              .then(async (response) => {
-                this.$vs.loading.close();
-                if (response.status == 200) {
-                  // this.$vs.dialog({
-                  //   type: "confirm",
-                  //   color: "warning",
-                  //   title: this.$t("uts4.dialogs.workOrderList"),
-                  //   text: this.$t("uts4.dialogs.removeFromJobListConfirm"),
-                  //   acceptText: this.$t("uts4.dialogs.remove"),
-                  //   cancelText: this.$t("uts4.dialogs.no"),
-                  //   accept: async () => {
-                  //     this.isListesindenCikar(listeTezgah, listeMps);
-                  //   },
-                  // });
-                  // bu ve is listesi çıkar donuse bakmayacakk..
-                  if (
-                    listeTezgah.substring(0, 3) === "CNC" ||
-                    listeTezgah.substring(0, 3) === "VAK"
-                  ) {
-                    this.kalanMalzemeGeriAlOto(listeTezgah);
-                  }
-
-                  await this.ekranTemizle2();
-                  await this.getJobs();
-                }
-              })
-              .catch((error) => {
-                this.$vs.loading.close();
-                this.$vs.notify({
-                  title: this.$t("uts4.messages.errorTitle"),
-                  text: error.response.data,
-                  color: "danger",
-                  position: "top-center",
-                });
-              });
-          },
+        this.$vs.notify({
+          title: this.$t("uts4.messages.warningTitle"),
+          text: this.$t("uts4.messages.cannotRunMultipleWorkOrders"),
+          color: "warning",
+          position: "top-center",
         });
-      } else {
-        var satirlar = this.dataSource.store()._array;
-        if (satirlar.length == 0) {
-          this.$vs.notify({
-            title: this.$t("uts4.messages.warningTitle"),
-            text: this.$t("uts4.messages.noWorkOrderSelectedToStart"),
-            color: "danger",
-            position: "top-center",
-          });
-          return;
-        }
-        this.$vs.dialog({
-          type: "confirm",
-          color: "success",
-          title: this.$t("uts4.dialogs.startWorkOrder"),
-          text: this.$t("uts4.dialogs.startWorkOrderConfirm"),
-          acceptText: this.$t("uts4.dialogs.start"),
-          cancelText: this.$t("uts4.dialogs.cancelLabel"),
-          accept: async () => {
-            this.$vs.loading();
-
-            var syc = await this.sayac();
-            this.requestModel.SAYAC = syc.toString();
-
-            var req = {
-              queryKey: "Uts2IsemriBaslat",
-              args: [
-                {
-                  key: "@GROUPID",
-                  value: this.requestModel.SAYAC
-                    ? this.requestModel.SAYAC.toString()
-                    : "0",
-                },
-                {
-                  key: "@VARDIYAKOD",
-                  value: this.requestModel.VARD,
-                },
-                {
-                  key: "@ILKISEMRI",
-                  value: satirlar[0].EVRAKNO.toString().padStart(10, " "),
-                },
-                {
-                  key: "@ILKISJOBNO",
-                  value: satirlar[0].JOBNO.toString().padStart(16, " "),
-                },
-                {
-                  key: "@TEZGAH",
-                  value: this.requestModel.TEZGAHKOD,
-                },
-                {
-                  key: "@OPERASYONKOD",
-                  value: satirlar[0].OPKOD.trim(),
-                },
-                {
-                  key: "@OPERATORKOD",
-                  value: this.requestModel.PERSKOD,
-                },
-                {
-                  key: "@ERPUSER",
-                  value: this.user.erpUserName,
-                },
-                {
-                  key: "@OPERATORSAYISI",
-                  value: this.requestModel.OPRTSAYI.toString(),
-                },
-                {
-                  key: "@SATIRSAYISI",
-                  value: satirlar.length.toString(),
-                },
-                {
-                  key: "@SATIRLAR",
-                  value: JSON.stringify(satirlar),
-                },
-              ],
-            };
-
-            this.$http
-              .post("v1/Dynamic/GetAllWithParams", req)
-              .then(async (response) => {
-                if (response.status == 200) {
-                  var tezgahAktifJob = await this.getRunWork(
-                    this.requestModel.TEZGAHKOD
-                  );
-                  var tezgahSatirlar = await this.getWorkRows(
-                    this.requestModel.TEZGAHKOD
-                  );
-                  await this.ekranTemizle();
-
-                  this.dataSource = new DataSource({
-                    store: new ArrayStore({
-                      data: null,
-                      key: "ID",
-                    }),
-                  });
-
-                  this.requestModel = {
-                    PERSKOD: "",
-                    PERSAD: "",
-                    VARD: "",
-                    VARDAD: "",
-                    OPRTSAYI: 0,
-                    MPSSAYI: 0,
-                    DURUM: "",
-                    STATU: "",
-                    ALTID: 0,
-                    VRDID: 0,
-                  };
-
-                  if (tezgahAktifJob.length > 0) {
-                    this.requestModel = {
-                      SAYAC: tezgahAktifJob[0].GROUPID,
-                      TEZGAHKOD: tezgahAktifJob[0].TEZGAH,
-                      TEZGAHAD: tezgahAktifJob[0].TEZGAHAD,
-                      PERSKOD: tezgahAktifJob[0].OPERATOR,
-                      PERSAD: tezgahAktifJob[0].OPRTAD,
-                      VARD: tezgahAktifJob[0].VARDIYA,
-                      VARDAD: "",
-                      OPRTSAYI: tezgahAktifJob[0].OPRTSAYI,
-                      MPSSAYI: tezgahAktifJob[0].MPSSAYI,
-                      DURUM: tezgahAktifJob[0].SONRT,
-                      STATU: "",
-                      ALTID: tezgahAktifJob[0].ALTID,
-                      VRDID: tezgahAktifJob[0].VRDID,
-                    };
-                    if (tezgahSatirlar.length > 0) {
-                      tezgahSatirlar.forEach((or) => {
-                        or.BAKIYE = or.TOPLAM - or.TOPURT + or.TOPFIRE;
-                        this.dataSource
-                          .store()
-                          .insert(or)
-                          .then(() => this.dataSource.reload());
-                      });
-                    }
-                    this.getForStatus(this.requestModel.DURUM);
-                    this.altMalzemeGetir();
-                    this.getJobs();
-                    this.$vs.loading.close();
-                    var tur = 1;
-                    this.getHataGetir(tur);
-                  }
-                }
-              })
-              .catch((error) => {
-                this.$vs.loading.close();
-                this.$vs.notify({
-                  title: this.$t("uts4.messages.errorTitle"),
-                  text: error.response.data,
-                  color: "danger",
-                  position: "top-center",
-                });
-              });
-          },
-        });
+        return;
       }
+
+      this.$vs.dialog({
+        type: "confirm",
+        color: "success",
+        title: this.$t("uts4.dialogs.startWorkOrder"),
+        text: this.$t("uts4.dialogs.startWorkOrderConfirm"),
+        acceptText: this.$t("uts4.dialogs.start"),
+        cancelText: this.$t("uts4.dialogs.cancelLabel"),
+        accept: async () => {
+          this.$vs.loading();
+
+          var syc = await this.sayac();
+          this.requestModel.SAYAC = syc.toString();
+
+          var req = {
+            queryKey: "Uts2IsemriBaslat",
+            args: [
+              {
+                key: "@GROUPID",
+                value: this.requestModel.SAYAC
+                  ? this.requestModel.SAYAC.toString()
+                  : "0",
+              },
+              {
+                key: "@VARDIYAKOD",
+                value: this.requestModel.VARD,
+              },
+              {
+                key: "@ILKISEMRI",
+                value: satirlar[0].EVRAKNO.toString().padStart(10, " "),
+              },
+              {
+                key: "@ILKISJOBNO",
+                value: satirlar[0].JOBNO.toString().padStart(16, " "),
+              },
+              {
+                key: "@TEZGAH",
+                value: this.requestModel.TEZGAHKOD,
+              },
+              {
+                key: "@OPERASYONKOD",
+                value: satirlar[0].OPKOD.trim(),
+              },
+              {
+                key: "@OPERATORKOD",
+                value: this.requestModel.PERSKOD,
+              },
+              {
+                key: "@ERPUSER",
+                value: this.user.erpUserName,
+              },
+              {
+                key: "@OPERATORSAYISI",
+                value: this.requestModel.OPRTSAYI.toString(),
+              },
+              {
+                key: "@SATIRSAYISI",
+                value: satirlar.length.toString(),
+              },
+              {
+                key: "@SATIRLAR",
+                value: JSON.stringify(satirlar),
+              },
+            ],
+          };
+
+          this.$http
+            .post("v1/Dynamic/GetAllWithParams", req)
+            .then(async (response) => {
+              if (response.status == 200) {
+                var tezgahAktifJob = await this.getRunWork(
+                  this.requestModel.TEZGAHKOD
+                );
+                var tezgahSatirlar = await this.getWorkRows(
+                  this.requestModel.TEZGAHKOD
+                );
+                await this.ekranTemizle();
+
+                this.dataSource = new DataSource({
+                  store: new ArrayStore({
+                    data: null,
+                    key: "ID",
+                  }),
+                });
+
+                this.requestModel = {
+                  PERSKOD: "",
+                  PERSAD: "",
+                  VARD: "",
+                  VARDAD: "",
+                  OPRTSAYI: 0,
+                  MPSSAYI: 0,
+                  DURUM: "",
+                  STATU: "",
+                  ALTID: 0,
+                  VRDID: 0,
+                };
+
+                if (tezgahAktifJob.length > 0) {
+                  this.requestModel = {
+                    SAYAC: tezgahAktifJob[0].GROUPID,
+                    TEZGAHKOD: tezgahAktifJob[0].TEZGAH,
+                    TEZGAHAD: tezgahAktifJob[0].TEZGAHAD,
+                    PERSKOD: tezgahAktifJob[0].OPERATOR,
+                    PERSAD: tezgahAktifJob[0].OPRTAD,
+                    VARD: tezgahAktifJob[0].VARDIYA,
+                    VARDAD: "",
+                    OPRTSAYI: tezgahAktifJob[0].OPRTSAYI,
+                    MPSSAYI: tezgahAktifJob[0].MPSSAYI,
+                    DURUM: tezgahAktifJob[0].SONRT,
+                    STATU: "",
+                    ALTID: tezgahAktifJob[0].ALTID,
+                    VRDID: tezgahAktifJob[0].VRDID,
+                  };
+                  if (tezgahSatirlar.length > 0) {
+                    tezgahSatirlar.forEach((or) => {
+                      or.BAKIYE = or.TOPLAM - or.TOPURT + or.TOPFIRE;
+                      this.dataSource
+                        .store()
+                        .insert(or)
+                        .then(() => this.dataSource.reload());
+                    });
+                  }
+                  this.getForStatus(this.requestModel.DURUM);
+                  this.altMalzemeGetir();
+                  this.getJobs();
+                  this.$vs.loading.close();
+                  var tur = 1;
+                  this.getHataGetir(tur);
+                }
+              }
+            })
+            .catch((error) => {
+              this.$vs.loading.close();
+              this.$vs.notify({
+                title: this.$t("uts4.messages.errorTitle"),
+                text: error.response.data,
+                color: "danger",
+                position: "top-center",
+              });
+            });
+        },
+      });
+    },
+    async isEmriBitir() {
+      var satirlar = await this.isEmriOrtakKontroller();
+      if (!satirlar) {
+        return;
+      }
+
+      var tezgahAktifJob = await this.getRunWork(this.requestModel.TEZGAHKOD);
+      if (tezgahAktifJob.length == 0) {
+        this.$vs.notify({
+          title: this.$t("uts4.messages.warningTitle"),
+          text: this.$t("uts4.messages.machineNotRunning"),
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+
+      if (satirlar.length == 0) {
+        this.$vs.notify({
+          title: this.$t("uts4.messages.warningTitle"),
+          text: this.$t("uts4.messages.noWorkOrderSelectedToStart"),
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: this.$t("uts4.dialogs.finishWorkOrder"),
+        text: this.$t("uts4.dialogs.finishWorkOrderConfirm"),
+        acceptText: this.$t("uts4.dialogs.finish"),
+        cancelText: this.$t("uts4.dialogs.cancelLabel"),
+        accept: async () => {
+          var listeTezgah = this.requestModel.TEZGAHKOD;
+          this.$vs.loading();
+          var req = {
+            queryKey: "Uts1IsEmriBitir",
+            args: [
+              {
+                key: "@ALTID",
+                value: this.requestModel.ALTID.toString(),
+              },
+              {
+                key: "@VRDID",
+                value: this.requestModel.VRDID.toString(),
+              },
+              {
+                key: "@TEZGAH",
+                value: this.requestModel.TEZGAHKOD,
+              },
+              {
+                key: "@VARDIYAKOD",
+                value: this.requestModel.VARD,
+              },
+              {
+                key: "@OPERATORKOD",
+                value: this.requestModel.PERSKOD,
+              },
+              {
+                key: "@OPERATORSAYISI",
+                value: this.requestModel.OPRTSAYI.toString(),
+              },
+              {
+                key: "@MPSNO",
+                value: satirlar[0].EVRAKNO,
+              },
+              {
+                key: "@JOBNO",
+                value: satirlar[0].JOBNO,
+              },
+              {
+                key: "@ERPUSER",
+                value: this.user.erpUserName,
+              },
+              {
+                key: "@MPSSAYI",
+                value: this.requestModel.MPSSAYI.toString(),
+              },
+              {
+                key: "@GROUPID",
+                value: this.requestModel.SAYAC
+                  ? this.requestModel.SAYAC.toString()
+                  : "0",
+              },
+            ],
+          };
+
+          this.$http
+            .post("v1/Dynamic/GetAllWithParams", req)
+            .then(async (response) => {
+              this.$vs.loading.close();
+              if (response.status == 200) {
+                if (
+                  listeTezgah.substring(0, 3) === "CNC" ||
+                  listeTezgah.substring(0, 3) === "VAK"
+                ) {
+                  this.kalanMalzemeGeriAlOto(listeTezgah);
+                }
+
+                await this.ekranTemizle2();
+                await this.getJobs();
+              }
+            })
+            .catch((error) => {
+              this.$vs.loading.close();
+              this.$vs.notify({
+                title: this.$t("uts4.messages.errorTitle"),
+                text: error.response.data,
+                color: "danger",
+                position: "top-center",
+              });
+            });
+        },
+      });
     },
     async kalanMalzemeGeriAlOto(tezgah) {
       var kriterler = {

@@ -237,8 +237,40 @@
               style="border: 1px solid #e5e7eb; border-radius: 10px"
             >
               <div class="flex items-center py-2">
+                <div class="pr-4 flex-1"></div>
+                <div
+                  class="pl-4 flex-1 flex flex-wrap justify-start"
+                  style="border-left: 1px solid #e5e7eb; gap: 12px"
+                >
+                  <vs-radio
+                    color="primary"
+                    v-model="isEmriKapaRequest.kriter8"
+                    vs-value="S"
+                  >
+                    {{ $t("tezgahPlanlama.workOrderClose.filters.pres") }}
+                  </vs-radio>
+                  <vs-radio
+                    color="primary"
+                    v-model="isEmriKapaRequest.kriter8"
+                    vs-value="P"
+                  >
+                    PRP
+                  </vs-radio>
+                  <vs-radio
+                    color="primary"
+                    v-model="isEmriKapaRequest.kriter8"
+                    vs-value="W"
+                  >
+                    {{ $t("tezgahPlanlama.workOrderClose.filters.kaynak") }}
+                  </vs-radio>
+                </div>
+              </div>
+
+              <div class="flex items-center py-2">
                 <div class="pr-4 flex-1 text-right">
-                  <strong>{{ $t("tezgahPlanlama.workOrderClose.labels.closeAll") }}</strong>
+                  <strong>{{
+                    $t("tezgahPlanlama.workOrderClose.labels.closeAll")
+                  }}</strong>
                 </div>
                 <div
                   class="pl-4 flex-1"
@@ -325,7 +357,9 @@
                     class="w-full"
                     v-model="isEmriKapaRequest.isEmriNo"
                     :placeholder="
-                      $t('tezgahPlanlama.workOrderClose.placeholders.selectWorkOrder')
+                      $t(
+                        'tezgahPlanlama.workOrderClose.placeholders.selectWorkOrder'
+                      )
                     "
                   >
                     <vs-select-item
@@ -495,6 +529,7 @@ export default {
         bitisTarih: new Date(),
       },
       isEmriKapaRequest: {
+        kriter8: null,
         tum: false,
         gecmis: false,
         baslangicTarih: null,
@@ -591,6 +626,19 @@ export default {
         });
     },
     onIsEmriKapaSubmit() {
+      var kriter8 = this.isEmriKapaRequest && this.isEmriKapaRequest.kriter8;
+      if (!kriter8 || !["S", "P", "W"].includes(kriter8)) {
+        this.$vs.notify({
+          title: this.$t("tezgahPlanlama.messages.errorTitle"),
+          text: this.$t(
+            "tezgahPlanlama.workOrderClose.messages.sectionRequired"
+          ),
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+
       this.$vs.dialog({
         type: "confirm",
         color: "danger",
@@ -623,6 +671,7 @@ export default {
         metin5: (req.vardiyaS2 ? 1 : 0).toString(),
         metin6: (req.vardiyaS3 ? 1 : 0).toString(),
         metin7: isEmriNo,
+        metin8: req.kriter8.toString(),
         queryKey: "IsemriKapama",
       };
 
@@ -698,6 +747,7 @@ export default {
         });
     },
     onIsEmriKapaReset() {
+      this.isEmriKapaRequest.kriter8 = null;
       this.isEmriKapaRequest.tum = false;
       this.isEmriKapaRequest.gecmis = false;
       this.isEmriKapaRequest.baslangicTarih = null;
@@ -1050,7 +1100,6 @@ export default {
                 var satirlar = JSON.parse(response.data.data.dataJson);
                 if (satirlar.length > 0) {
                   var satir = satirlar[0];
-                  console.log(satir);
                   if (satir.Result == 1) {
                     this.$vs.notify({
                       title: this.$t("tezgahPlanlama.messages.successTitle"),
