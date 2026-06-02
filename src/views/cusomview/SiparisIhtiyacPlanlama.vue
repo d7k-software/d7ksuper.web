@@ -130,8 +130,10 @@
               caption="Toplam İhtiyaç"
               alignment="right"
               data-type="number"
-              :format="{ type: 'fixedPoint', precision: 6 }"
+              :format="{ type: 'fixedPoint', precision: 3 }"
+              :customize-text="toplamIhtiyacCustomizeText"
             />
+
             <dx-column
               data-field="SERBEST_STOK_MIKTARI"
               caption="Serbest Stok"
@@ -140,6 +142,7 @@
               :format="{ type: 'fixedPoint', precision: 0 }"
             />
             <dx-column
+              v-if="!AykaTemplate"
               data-field="REZERVE_STOK_MIKTARI"
               caption="Rezerve Stok"
               alignment="right"
@@ -147,6 +150,7 @@
               :format="{ type: 'fixedPoint', precision: 0 }"
             />
             <dx-column
+              v-if="!AykaTemplate"
               data-field="IS_EMRI_MIKTARI"
               caption="İş Emri Miktarı"
               alignment="right"
@@ -168,30 +172,13 @@
               :format="{ type: 'fixedPoint', precision: 0 }"
             />
             <dx-column
-              v-if="kalanGozuksun"
+              v-if="AykaTemplate || kalanGozuksun"
               caption="Kalan İhtiyaç"
               alignment="right"
               data-type="number"
-              :calculate-cell-value="
-                (row) =>
-                  (row.TOPLAM_IHTIYAC || 0) -
-                  (row.SERBEST_STOK_MIKTARI || 0) -
-                  (row.SATINALMA_TALEBI_MIKTARI || 0) -
-                  (row.SATINALMA_SIPARISI_MIKTARI || 0)
-              "
+              :calculate-cell-value="getKalanIhtiyac"
               :format="{ type: 'fixedPoint', precision: 2 }"
-              :cell-template="
-                (container, options) => {
-                  const val = options.value || 0;
-                  const color = val > 0 ? 'red' : 'green';
-
-                  container.innerHTML = `
-                   <span style='color:${color}; font-weight:600;'>
-                    ${val.toLocaleString('tr-TR', { minimumFractionDigits: 2 })}
-                  </span>
-                 `;
-                }
-              "
+              :cell-template="kalanIhtiyacCellTemplate"
             />
             <dx-column
               data-field="SF_SF_UNIT"
@@ -204,7 +191,7 @@
                 name="toplamIhtiyac"
                 column="TOPLAM_IHTIYAC"
                 summary-type="sum"
-                display-format="Toplam: {0}"
+                :customize-text="toplamIhtiyacSummaryCustomizeText"
               />
             </dx-summary>
 
@@ -599,6 +586,7 @@ export default {
       miktar: 0,
       loading: false,
       kalanGozuksun: false,
+      AykaTemplate: false,
 
       rows: [], // Grid datası
       dipToplam: 0, // Toplam ihtiyaç
@@ -639,6 +627,27 @@ export default {
     this.kalanGozuksunMu();
   },
   methods: {
+    toplamIhtiyacCustomizeText(e) {
+      const val = Number(e.value) || 0;
+
+      return val.toLocaleString("tr-TR", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 3,
+      });
+    },
+
+    toplamIhtiyacSummaryCustomizeText(e) {
+      const val = Number(e.value) || 0;
+
+      return (
+        "Toplam: " +
+        val.toLocaleString("tr-TR", {
+          minimumFractionDigits: 0,
+          maximumFractionDigits: 3,
+        })
+      );
+    },
+
     icTalepOnayla() {
       this.$vs.dialog({
         type: "confirm",
@@ -650,19 +659,49 @@ export default {
         accept: this.icTalepKaydet,
       });
     },
+
     onSelectionChanged(e) {
       this.selectedItems = e.selectedRowsData || [];
     },
+
+    getKalanIhtiyac(row) {
+      return (
+        (Number(row.TOPLAM_IHTIYAC) || 0) -
+        (Number(row.SERBEST_STOK_MIKTARI) || 0) -
+        (Number(row.SATINALMA_TALEBI_MIKTARI) || 0) -
+        (Number(row.SATINALMA_SIPARISI_MIKTARI) || 0)
+      );
+    },
+
+    kalanIhtiyacCellTemplate(container, options) {
+      const val = Number(options.value) || 0;
+      const color = val > 0 ? "red" : "green";
+
+      container.innerHTML = `
+        <span style="color:${color}; font-weight:600;">
+          ${val.toLocaleString("tr-TR", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          })}
+        </span>
+      `;
+    },
+
     openIcSatinalma() {
       if (!this.selectedItems.length) return;
 
-      // Seçili satırları IcSatinAlmaTalebi'ndeki STOK47T yapısına maple
       this.icTalepSatirlari = this.selectedItems.map((x, index) => {
         const serbestStok = Number(x.SERBEST_STOK_MIKTARI) || 0;
         const toplamIhtiyac = Number(x.TOPLAM_IHTIYAC) || 0;
-        // Eğer serbest stok toplam ihtiyacı karşılıyorsa 0, yetmiyorsa eksik miktarı yaz
-        const hesaplananMiktar =
-          serbestStok >= toplamIhtiyac ? 0 : toplamIhtiyac - serbestStok;
+        const kalanIhtiyac = this.getKalanIhtiyac(x);
+
+        const hesaplananMiktar = this.AykaTemplate
+          ? kalanIhtiyac > 0
+            ? kalanIhtiyac
+            : 0
+          : serbestStok >= toplamIhtiyac
+          ? 0
+          : toplamIhtiyac - serbestStok;
 
         return {
           EVRAKNO: "",
@@ -677,21 +716,27 @@ export default {
           NONSTOK_AD: "",
           PROJENO: null,
           ID: index + 1,
+
+          TOPLAM_IHTIYAC: Number(x.TOPLAM_IHTIYAC) || 0,
+          SERBEST_STOK_MIKTARI: Number(x.SERBEST_STOK_MIKTARI) || 0,
+          SATINALMA_TALEBI_MIKTARI: Number(x.SATINALMA_TALEBI_MIKTARI) || 0,
+          SATINALMA_SIPARISI_MIKTARI: Number(x.SATINALMA_SIPARISI_MIKTARI) || 0,
         };
       });
 
       this.popupIcTalep = true;
-      // Bölüm, talep cinsi ve projeler listeleri yoksa yükle
       this.getTalepEdenBolum();
       this.getTalepCinsi();
       this.getProjeler();
     },
+
     personelonSearch(search, loading) {
       if (!search || search.length < 4) return;
       loading(true);
       const upper = search.toUpperCase();
       this.personelsearch(loading, upper, this);
     },
+
     personelsearch(loading, search, vm) {
       vm.kriterler1 = {
         metin1: search,
@@ -704,6 +749,7 @@ export default {
           loading(false);
         });
     },
+
     async getTalepEdenBolum() {
       if (this.talepEdenBolum && this.talepEdenBolum.length) return;
       this.kriterler1 = {
@@ -717,6 +763,7 @@ export default {
       );
       this.talepEdenBolum = JSON.parse(response.data.data.dataJson);
     },
+
     async getTalepCinsi() {
       if (this.talepCinsi && this.talepCinsi.length) return;
       this.kriterler1 = {
@@ -730,6 +777,7 @@ export default {
       );
       this.talepCinsi = JSON.parse(response.data.data.dataJson);
     },
+
     popupAc(popupBaslik, popupTablo, popupEvrakNo, popupVeriler) {
       this.aktifPopupBaslik = popupBaslik;
       this.aktifPopupTablo = popupTablo;
@@ -737,6 +785,7 @@ export default {
       this.aktifPopupVeriler = JSON.parse(JSON.stringify(popupVeriler));
       this.aktifPopupAc = true;
     },
+
     veridegisimi(tablonunAdi, kosulu, verileri, basariDurumu) {
       if (basariDurumu === true) {
         if (kosulu === "DEPT") {
@@ -750,6 +799,7 @@ export default {
         }
       }
     },
+
     async getProjeler() {
       if (this.projeler && this.projeler.length) return;
       this.kriterler1 = {
@@ -761,9 +811,11 @@ export default {
       );
       this.projeler = JSON.parse(response.data.data.dataJson);
     },
+
     formatDate(newDate) {
       return moment(newDate).format("YYYY/MM/DD");
     },
+
     async icTalepKaydet() {
       if (!this.grupKodlar.GK_1) {
         this.$vs.notify({
@@ -774,6 +826,7 @@ export default {
         });
         return;
       }
+
       if (!this.STOK47E.CODEDBOLUM) {
         this.$vs.notify({
           color: "danger",
@@ -783,6 +836,7 @@ export default {
         });
         return;
       }
+
       if (!this.secilenPersonel) {
         this.$vs.notify({
           color: "danger",
@@ -792,6 +846,7 @@ export default {
         });
         return;
       }
+
       if (!this.talepForm.talepTarihi) {
         this.$vs.notify({
           color: "danger",
@@ -817,11 +872,7 @@ export default {
 
       const req = this.icTalepSatirlari
         .map((or) => {
-          const kalanIhtiyac =
-            (or.TOPLAM_IHTIYAC || 0) -
-            (or.SERBEST_STOK_MIKTARI || 0) -
-            (or.SATINALMA_TALEBI_MIKTARI || 0) -
-            (or.SATINALMA_SIPARISI_MIKTARI || 0);
+          const kalanIhtiyac = this.getKalanIhtiyac(or);
 
           return {
             ACIKKAPALI: this.talepForm.acikkapali,
@@ -834,10 +885,16 @@ export default {
             SF_SF_UNIT: or.SF_SF_UNIT || "",
             NOTE0: or.NOTE0 || "",
             NONSTOK_AD: or.NONSTOK_AD || "",
-            ...(this.kalanGozuksun ? { KALAN_IHTIYAC: kalanIhtiyac } : {}),
+            ...(this.AykaTemplate || this.kalanGozuksun
+              ? { KALAN_IHTIYAC: kalanIhtiyac }
+              : {}),
           };
         })
-        .filter((x) => !this.kalanGozuksun || (x.KALAN_IHTIYAC || 0) > 0);
+        .filter(
+          (x) =>
+            !(this.AykaTemplate || this.kalanGozuksun) ||
+            (x.KALAN_IHTIYAC || 0) > 0
+        );
 
       const jsonmodel = {
         EVRAKNO: this.STOK47E.EVRAKNO,
@@ -854,6 +911,7 @@ export default {
       const jsonconvert = JSON.stringify(jsonmodel);
 
       this.$vs.loading();
+
       const request = {
         FunctionName: "d7kRun",
         MacroName: "D7KSUP007",
@@ -864,6 +922,7 @@ export default {
       try {
         const response = await this.$http.post("Com/RunMacroWithAuth", request);
         this.$vs.loading.close();
+
         if (response.status === 200 && response.data.succeeded) {
           this.$vs.notify({
             color: "success",
@@ -871,24 +930,27 @@ export default {
             text: "Kayıt Başarılı..!",
             position: "top-center",
           });
-          // Popup seçimlerini ve seçimleri temizle
+
           this.popupIcTalep = false;
           this.icTalepSatirlari = [];
           this.selectedItems = [];
+
           this.STOK47E = {
             EVRAKNO: "",
             SIPLEILGILINOTLAR_1: "",
             SIPLEILGILINOTLAR_2: "",
             CODEDBOLUM: "",
           };
+
           this.grupKodlar = {
             GK_1: "",
             GK_2: "",
             GK_3: "",
           };
+
           this.secilenPersonel = null;
           this.talepForm.talepTarihi = moment().format("YYYY-MM-DD");
-          // Ana listeyi yeniden getir
+
           this.listele();
         } else {
           this.$vs.dialog({
@@ -912,12 +974,12 @@ export default {
         });
       }
     },
+
     _validateInputs() {
       const no = String(this.siparisNo || "").trim();
       const kod = String(this.stokKodu || "").trim();
       const mikt = Number(this.miktar);
 
-      // Aynı anda ikisi de kullanılmışsa
       if (no && (kod || mikt > 0)) {
         this.$vs.notify({
           color: "danger",
@@ -928,7 +990,6 @@ export default {
         return { ok: false };
       }
 
-      // Hiçbiri dolu değilse
       if (!no && !kod && !(mikt > 0)) {
         this.$vs.notify({
           color: "danger",
@@ -939,8 +1000,7 @@ export default {
         return { ok: false };
       }
 
-      // Seçenek-1: Sipariş No
-      if (no)
+      if (no) {
         return {
           ok: true,
           mode: "siparis",
@@ -948,8 +1008,8 @@ export default {
           metin2: "",
           metin3: "",
         };
+      }
 
-      // Seçenek-2: Stok + Miktar (miktar > 0 şart)
       if (!kod) {
         this.$vs.notify({
           color: "danger",
@@ -959,6 +1019,7 @@ export default {
         });
         return { ok: false };
       }
+
       if (!Number.isFinite(mikt) || mikt <= 0) {
         this.$vs.notify({
           color: "danger",
@@ -968,6 +1029,7 @@ export default {
         });
         return { ok: false };
       }
+
       return {
         ok: true,
         mode: "stok",
@@ -976,14 +1038,17 @@ export default {
         metin3: String(mikt),
       };
     },
+
     async listele() {
       const v = this._validateInputs();
       if (!v.ok) return;
 
       this.loading = true;
       this.$vs.loading();
+
       try {
         this.dataSource = null;
+
         const siparisNo = String(this.siparisNo || "").trim();
         const stokKodu = String(this.stokKodu || "").trim();
         const miktarStr = String(this.miktar != null ? this.miktar : "").trim();
@@ -994,12 +1059,13 @@ export default {
           metin3: miktarStr,
           queryKey: "SiparisIhtiyacPlanlama",
         };
+
         const response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
           this.kriterler1
         );
+
         this.dataSource = JSON.parse(response.data.data.dataJson);
-        // content-ready tetiklenince dipToplam güncellenecek
       } catch (error) {
         this.$vs.notify({
           color: "danger",
@@ -1016,25 +1082,35 @@ export default {
         this.$vs.loading.close();
       }
     },
+
     async kalanGozuksunMu() {
       var userData = JSON.parse(localStorage.getItem("UserData"));
       var customerIdCode = userData.companies[0].customerId;
-      this.$http
-        .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
-        .then((cevapYetkisi) => {
-          var yetkiKontrol = cevapYetkisi.data.data;
-          yetkiKontrol.forEach((or) => {
-            if (or.key == "KalanMiktarGozuksun") {
-              if (or.value.includes("Evet")) {
-                this.kalanGozuksun = true;
-              } else {
-                this.kalanGozuksun = false;
-              }
-            } else {
-              this.kalanGozuksun = false;
-            }
-          });
-        });
+
+      try {
+        const cevapYetkisi = await this.$http.get(
+          "v1/User/GetComponentSettings?Id=" + customerIdCode
+        );
+
+        const yetkiKontrol = cevapYetkisi.data.data || [];
+
+        const kalanSetting = yetkiKontrol.find(
+          (or) => or.key === "KalanMiktarGozuksun"
+        );
+
+        const aykaSetting = yetkiKontrol.find(
+          (or) => or.key === "AykaTemplate"
+        );
+
+        this.kalanGozuksun =
+          !!kalanSetting && String(kalanSetting.value || "").includes("Evet");
+
+        this.AykaTemplate =
+          !!aykaSetting && String(aykaSetting.value || "").includes("Evet");
+      } catch (error) {
+        this.kalanGozuksun = false;
+        this.AykaTemplate = false;
+      }
     },
   },
 };
