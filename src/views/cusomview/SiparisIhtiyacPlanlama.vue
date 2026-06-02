@@ -817,7 +817,7 @@ export default {
     },
 
     async icTalepKaydet() {
-      if (!this.grupKodlar.GK_1) {
+      if (!this.grupKodlar.GK_1 && this.AykaTemplate) {
         this.$vs.notify({
           color: "danger",
           title: "Uyarı",
@@ -859,7 +859,7 @@ export default {
 
       for (let i = 0; i < this.icTalepSatirlari.length; i++) {
         const satir = this.icTalepSatirlari[i];
-        if (!satir.SF_MIKTAR || satir.SF_MIKTAR <= 0) {
+        if ((!satir.SF_MIKTAR || satir.SF_MIKTAR <= 0) && this.AykaTemplate) {
           this.$vs.notify({
             color: "danger",
             title: "Uyarı",
