@@ -43,42 +43,48 @@
           />
         </div>
 
-        <div class="vx-col w-full lg:w-5/12 ml-auto">
-          <div class="vx-row items-end justify-end">
-            <!-- TOPLAM İHTİYAÇ -->
-            <div
-              class="vx-col w-1/2 sm:w-6/12 md:w-6/12 lg:w-6/12"
-              style="text-align: center"
-            >
-              <label class="font-semibold block text-primary"> </label>
-              <span class="text-lg font-bold text-success"> </span>
+        <div class="vx-col w-full sm:w-12/12 md:w-12/12 lg:w-6/12 ml-auto">
+          <div class="vx-row items-end justify-end mt-6">
+            <!-- LİSTELE & İÇ SATIN ALMA & İŞ EMRİ OLUŞTUR -->
+            <div class="vx-col w-full sm:w-4/12 md:w-4/12 lg:w-4/12 mb-1">
+              <vs-button
+                color="primary"
+                icon-pack="feather"
+                icon="icon-plus"
+                type="filled"
+                class="w-full"
+                @click="listele"
+              >
+                Listele
+              </vs-button>
             </div>
 
-            <!-- LİSTELE & İÇ SATIN ALMA -->
-            <div class="vx-col w-1/2 sm:w-6/12 md:w-6/12 lg:w-6/12 mt-6">
-              <div class="flex">
-                <vs-button
-                  color="primary"
-                  icon-pack="feather"
-                  icon="icon-plus"
-                  type="filled"
-                  class="mr-2 w-full"
-                  @click="listele"
-                >
-                  Listele
-                </vs-button>
-                <vs-button
-                  color="warning"
-                  icon-pack="feather"
-                  icon="icon-shopping-cart"
-                  type="filled"
-                  class="w-full"
-                  :disabled="!selectedItems.length"
-                  @click="openIcSatinalma"
-                >
-                  İç Satın Alma
-                </vs-button>
-              </div>
+            <div class="vx-col w-full sm:w-4/12 md:w-4/12 lg:w-4/12 mb-1">
+              <vs-button
+                color="warning"
+                icon-pack="feather"
+                icon="icon-shopping-cart"
+                type="filled"
+                class="w-full"
+                :disabled="!selectedItems.length"
+                @click="openIcSatinalma"
+              >
+                İç Satın Alma
+              </vs-button>
+            </div>
+
+            <div class="vx-col w-full sm:w-4/12 md:w-4/12 lg:w-4/12 mb-1">
+              <vs-button
+                color="danger"
+                icon-pack="feather"
+                icon="icon-grid"
+                type="filled"
+                class="w-full"
+                :disabled="!selectedItems.length"
+                @click="openAykaIsEmriHesapla"
+              >
+                İş Emri Oluştur
+              </vs-button>
             </div>
           </div>
         </div>
@@ -534,6 +540,171 @@
           </div>
         </div>
       </vs-popup>
+
+      <!-- AYKA TEMPLATE İŞ EMRİ POPUP -->
+      <vs-popup
+        class="holamundo"
+        title="İş Emri Oluştur"
+        :active.sync="popupIsEmri"
+        fullscreen
+        style="z-index: 1000 !important"
+      >
+        <div class="vx-row">
+          <div class="vx-col w-full lg:w-3/12">
+            <label class="font-semibold text-sm mb-1 block text-danger">
+              GRUPEVRAKNO
+            </label>
+            <vs-input
+              v-model="GRUPEVRAKNO"
+              readonly
+              icon-pack="feather"
+              icon="icon-hash"
+              placeholder="GRUPEVRAKNO alınız..."
+              class="w-full"
+            />
+          </div>
+
+          <div class="vx-col w-full lg:w-3/12 mt-6">
+            <vs-button
+              color="primary"
+              icon-pack="feather"
+              icon="icon-download"
+              type="filled"
+              class="w-full"
+              :disabled="isEmriHesaplamaYukleniyor"
+              @click="isEmriGrupEvrakNoAl"
+            >
+              GRUPEVRAKNO Al
+            </vs-button>
+          </div>
+
+          <div class="vx-col w-full lg:w-3/12 ml-auto mt-6">
+            <vs-button
+              color="success"
+              icon-pack="feather"
+              icon="icon-save"
+              type="filled"
+              class="w-full"
+              :disabled="
+                isEmriHesaplamaYukleniyor || !selectedIsEmriSatirlari.length
+              "
+              @click="isEmriOnayla"
+            >
+              İş Emri Oluştur
+            </vs-button>
+          </div>
+        </div>
+
+        <div class="vx-row mt-4" v-if="isEmriHesaplamaYukleniyor">
+          <div class="vx-col w-full">
+            <vs-alert color="primary" active="true">
+              Hesaplama yapılıyor, sonuçlar birazdan aşağıdaki gridde
+              gösterilecek.
+            </vs-alert>
+          </div>
+        </div>
+
+        <div
+          class="vx-row mt-4"
+          v-if="!isEmriHesaplamaYukleniyor && !isEmriHesaplananlar.length"
+        >
+          <div class="vx-col w-full">
+            <vs-alert color="warning" active="true">
+              Hesaplanan üretilecek satır bulunamadı.
+            </vs-alert>
+          </div>
+        </div>
+
+        <div class="vx-row mt-4">
+          <div class="vx-col w-full">
+            <dx-data-grid
+              ref="isEmriGridRef"
+              :data-source="isEmriHesaplananlar"
+              :show-borders="true"
+              :remote-operations="false"
+              :column-auto-width="true"
+              :row-alternation-enabled="true"
+              :hover-state-enabled="true"
+              :allow-column-reordering="true"
+              :allow-column-resizing="true"
+              :word-wrap-enabled="true"
+              :show-row-lines="true"
+              height="70vh"
+              @selection-changed="onIsEmriSelectionChanged"
+              @context-menu-preparing="onContextMenuPreparing"
+            >
+              <DxSelection mode="multiple" show-check-boxes-mode="always" />
+              <dx-load-panel :enabled="isEmriHesaplamaYukleniyor" />
+              <dx-filter-row :visible="true" />
+              <dx-search-panel
+                :visible="true"
+                :width="250"
+                placeholder="Ara..."
+              />
+              <dx-paging :page-size="25" />
+              <dx-pager
+                :show-page-size-selector="true"
+                :allowed-page-sizes="[10, 25, 50, 100]"
+                :show-info="true"
+              />
+              <dx-editing
+                :allow-updating="true"
+                :allow-adding="false"
+                :allow-deleting="false"
+                mode="cell"
+              />
+
+              <dx-column data-field="ID" caption="ID" :visible="false" />
+              <dx-column
+                data-field="modul"
+                caption="İhtiyaç Tipi"
+                :width="150"
+                :allow-editing="false"
+              />
+              <dx-column
+                data-field="evrakno"
+                caption="Evrak No"
+                :width="130"
+                :allow-editing="false"
+              />
+              <dx-column
+                data-field="artno"
+                caption="Satır ID"
+                :width="120"
+                :allow-editing="false"
+              />
+              <dx-column
+                data-field="tarih"
+                caption="Tarih"
+                data-type="date"
+                format="dd/MM/yyyy"
+                :width="110"
+                :allow-editing="false"
+              />
+              <dx-column
+                data-field="kod"
+                caption="Stok Kodu"
+                :width="140"
+                :allow-editing="false"
+              />
+              <dx-column
+                data-field="ad"
+                caption="Stok Adı"
+                :allow-editing="false"
+              />
+              <dx-column
+                data-field="kalan"
+                caption="Miktar"
+                alignment="right"
+                data-type="number"
+                format="#,##0.###"
+                :width="120"
+                :allow-editing="true"
+              />
+            </dx-data-grid>
+          </div>
+        </div>
+      </vs-popup>
     </div>
   </div>
 </template>
@@ -592,6 +763,11 @@ export default {
       dipToplam: 0, // Toplam ihtiyaç
       selectedItems: [],
       popupIcTalep: false,
+      popupIsEmri: false,
+      isEmriHesaplamaYukleniyor: false,
+      isEmriHesaplananlar: [],
+      selectedIsEmriSatirlari: [],
+      GRUPEVRAKNO: "",
       STOK47E: {
         EVRAKNO: "",
         SIPLEILGILINOTLAR_1: "",
@@ -664,6 +840,10 @@ export default {
       this.selectedItems = e.selectedRowsData || [];
     },
 
+    onIsEmriSelectionChanged(e) {
+      this.selectedIsEmriSatirlari = e.selectedRowsData || [];
+    },
+
     getKalanIhtiyac(row) {
       return (
         (Number(row.TOPLAM_IHTIYAC) || 0) -
@@ -728,6 +908,321 @@ export default {
       this.getTalepEdenBolum();
       this.getTalepCinsi();
       this.getProjeler();
+    },
+
+    _aykaDagitimSatirlariHazirla() {
+      return (this.selectedItems || []).map((x, index) => {
+        const toplamIhtiyac = Number(
+          x.IHTIYAC_MIKTAR ||
+            x.TOPLAM_IHTIYAC ||
+            x.SIPARIS_MIKTARI ||
+            x.SF_MIKTAR ||
+            x.kalan ||
+            0
+        );
+
+        return {
+          KART_TIPI: String(x.KART_TIPI || x.kart_tipi || "U").trim() || "U",
+          KOD: x.KOD || x.kod || "",
+          AD: x.AD || x.ad || "",
+          BIRIM: x.BIRIM || x.SF_SF_UNIT || x.birim || "",
+          GUVENLIK_STOGU: Number(x.GUVENLIK_STOGU) || 0,
+          SIPARIS_MIKTARI: Number(x.SIPARIS_MIKTARI || toplamIhtiyac) || 0,
+          IS_EMRI_IHTIYAC_MIKTAR: Number(x.IS_EMRI_IHTIYAC_MIKTAR) || 0,
+          SERBEST_STOK_MIKTARI: Number(x.SERBEST_STOK_MIKTARI) || 0,
+          REZERVE_STOK_MIKTARI: Number(x.REZERVE_STOK_MIKTARI) || 0,
+          IS_EMRI_MIKTARI: Number(x.IS_EMRI_MIKTARI) || 0,
+          SATINALMA_TALEBI_MIKTARI: Number(x.SATINALMA_TALEBI_MIKTARI) || 0,
+          SATINALMA_SIPARISI_MIKTARI: Number(x.SATINALMA_SIPARISI_MIKTARI) || 0,
+          IHTIYAC_MIKTAR: Number(x.IHTIYAC_MIKTAR || toplamIhtiyac) || 0,
+          ID: x.ID || x.id || x.KOD || index + 1,
+        };
+      });
+    },
+
+    _parseDagitimResponse(response) {
+      if (!response || !response.data) return [];
+
+      const rawData = response.data.data;
+      if (!rawData) return [];
+
+      let parsed = rawData;
+      if (typeof parsed === "string") {
+        parsed = JSON.parse(parsed);
+      }
+
+      let dataMetni = parsed.data || parsed.Data || parsed;
+      if (typeof dataMetni === "string") {
+        dataMetni = dataMetni.replace(/\#\#\#/g, '"').replace(/###/g, '""');
+        return JSON.parse(dataMetni);
+      }
+
+      return Array.isArray(dataMetni) ? dataMetni : [];
+    },
+
+    async openAykaIsEmriHesapla() {
+      if (!this.selectedItems.length) {
+        this.$vs.notify({
+          color: "danger",
+          title: "Uyarı",
+          text: "Seçili satır yok!",
+          position: "top-center",
+        });
+        return;
+      }
+
+      // Önce popup açılıyor. Kullanıcı hesaplama sonucunu bu popup içinde görecek.
+      this.popupIsEmri = true;
+      this.isEmriHesaplamaYukleniyor = true;
+      this.isEmriHesaplananlar = [];
+      this.selectedIsEmriSatirlari = [];
+      this.GRUPEVRAKNO = "";
+
+      const json = {
+        SIPARISNO: this.siparisNo || "",
+        SERBESTSTOK: 1,
+        REZERVESTOK: 1,
+        ISEMIRLERI: 1,
+        SATINALMATALEPLERI: 1,
+        SATINALMASIPARISLERI: 1,
+        SIPARISLER: 1,
+        GUVENLIKSTOGU: 1,
+        MPSIHTIYAC: 1,
+        SATIRLAR: this._aykaDagitimSatirlariHazirla(),
+      };
+
+      const request = {
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
+        JsonParams: JSON.stringify(json),
+        MacroKey: "IhtiyacPlanlamaDagitim",
+      };
+
+      try {
+        const response = await this.$http.post("Com/RunMacroWithAuth", request);
+        this.isEmriHesaplamaYukleniyor = false;
+
+        if (response.status === 200 && response.data.succeeded === false) {
+          this.$vs.dialog({
+            color: "danger",
+            title: "Makro Hatası",
+            text: response.data.message,
+            acceptText: "Kapat",
+            accept: null,
+          });
+          return;
+        }
+
+        const responseRows = this._parseDagitimResponse(response);
+        const uretilecekler = (responseRows || [])
+          .filter(
+            (x) => String(x.kart_tipi || x.KART_TIPI || "").trim() === "U"
+          )
+          .map((x, index) => ({
+            ...x,
+            ID: x.ID || x.id || index + 1,
+            modul: x.modul || x.MODUL || "",
+            evrakno: x.evrakno || x.EVRAKNO || "",
+            artno: x.artno || x.ARTNO || "",
+            tarih: x.tarih || x.TARIH || null,
+            kod: x.kod || x.KOD || "",
+            ad: x.ad || x.AD || "",
+            kalan: Number(x.kalan || x.KALAN || x.miktar || x.MIKTAR) || 0,
+            musteri: x.musteri || x.MUSTERI || "",
+          }))
+          .filter((x) => (Number(x.kalan) || 0) > 0);
+
+        this.isEmriHesaplananlar = uretilecekler;
+
+        if (!uretilecekler.length) {
+          this.$vs.notify({
+            color: "warning",
+            title: "Uyarı",
+            text: "Hesaplanan üretilecek satır bulunamadı.",
+            position: "top-center",
+          });
+          return;
+        }
+
+        this.$vs.notify({
+          color: "success",
+          title: "Başarılı",
+          text: "Hesaplanan data popup içinde gösterildi. Satır seçip grup kodu aldıktan sonra iş emri oluşturabilirsiniz.",
+          position: "top-center",
+        });
+      } catch (error) {
+        this.isEmriHesaplamaYukleniyor = false;
+        this.$vs.notify({
+          color: "danger",
+          title: "Hata",
+          text:
+            (error.response &&
+              error.response.data &&
+              (error.response.data.Message || error.response.data.message)) ||
+            "Hesaplama sırasında bir hata oluştu.",
+          position: "top-center",
+        });
+      }
+    },
+
+    async isEmriGrupEvrakNoAl() {
+      this.$vs.loading();
+
+      const seciliSatirlar =
+        this.selectedIsEmriSatirlari && this.selectedIsEmriSatirlari.length
+          ? this.selectedIsEmriSatirlari
+          : this.isEmriHesaplananlar || [];
+
+      this.kriterler1 = {
+        metin1: this.siparisNo || "",
+        metin2: JSON.stringify(seciliSatirlar),
+        queryKey: "IsEmriGrupKoduOlustur",
+      };
+
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((res) => {
+          this.$vs.loading.close();
+
+          let liste = [];
+
+          try {
+            liste = JSON.parse(res.data.data.dataJson);
+          } catch (e) {
+            liste = [];
+          }
+
+          this.GRUPEVRAKNO =
+            liste && liste.length && liste[0].GRUPEVRAKNO
+              ? String(liste[0].GRUPEVRAKNO).trim()
+              : "";
+
+          if (!this.GRUPEVRAKNO) {
+            this.$vs.notify({
+              color: "warning",
+              title: "Uyarı",
+              text: "Sorgudan GRUPEVRAKNO dönmedi. GRUPEVRAKNO boş olarak devam edecek.",
+              position: "top-center",
+            });
+            return;
+          }
+
+          this.$vs.notify({
+            color: "success",
+            title: "Başarılı",
+            text: "GRUPEVRAKNO sorgudan alındı.",
+            position: "top-center",
+          });
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+
+          this.GRUPEVRAKNO = "";
+
+          this.$vs.notify({
+            color: "danger",
+            title: "Hata",
+            text:
+              (error.response &&
+                error.response.data &&
+                (error.response.data.Message || error.response.data.message)) ||
+              "GRUPEVRAKNO sorgusu çalıştırılırken hata oluştu.",
+            position: "top-center",
+          });
+        });
+    },
+
+    isEmriOnayla() {
+      this.$vs.dialog({
+        type: "confirm",
+        color: "primary",
+        title: "Onay",
+        text: "Seçili satırlar için iş emri oluşturmak istediğinize emin misiniz?",
+        acceptText: "Evet",
+        cancelText: "Vazgeç",
+        accept: this.isEmriKaydet,
+      });
+    },
+
+    async isEmriKaydet() {
+      if (!this.selectedIsEmriSatirlari.length) {
+        this.$vs.notify({
+          color: "danger",
+          title: "Uyarı",
+          text: "İş emri oluşturmak için satır seçiniz.",
+          position: "top-center",
+        });
+        return;
+      }
+
+      for (let i = 0; i < this.selectedIsEmriSatirlari.length; i++) {
+        const satir = this.selectedIsEmriSatirlari[i];
+        if (!satir.kalan || Number(satir.kalan) <= 0) {
+          this.$vs.notify({
+            color: "danger",
+            title: "Uyarı",
+            text: "Miktarı sıfır olan satır için iş emri oluşturulamaz.",
+            position: "top-center",
+          });
+          return;
+        }
+      }
+
+      this.$vs.loading();
+
+      const json = {
+        GRUPEVRAKNO: this.GRUPEVRAKNO || "",
+        SATIRLAR: this.selectedIsEmriSatirlari,
+      };
+
+      const request = {
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
+        JsonParams: JSON.stringify(json),
+        MacroKey: "IhtiyacPlanlamaIsEmriOlustur",
+      };
+
+      try {
+        const response = await this.$http.post("Com/RunMacroWithAuth", request);
+        this.$vs.loading.close();
+
+        if (response.status === 200 && response.data.succeeded) {
+          this.$vs.notify({
+            color: "success",
+            title: "Başarılı",
+            text: "İş emri oluşturuldu.",
+            position: "top-center",
+          });
+
+          this.popupIsEmri = false;
+          this.isEmriHesaplananlar = [];
+          this.selectedIsEmriSatirlari = [];
+          this.GRUPEVRAKNO = "";
+
+          await this.listele();
+        } else {
+          this.$vs.dialog({
+            color: "danger",
+            title: "Makro Hatası",
+            text: response.data.message,
+            acceptText: "Kapat",
+            accept: null,
+          });
+        }
+      } catch (error) {
+        this.$vs.loading.close();
+        this.$vs.dialog({
+          color: "danger",
+          title: "Web Hatası",
+          text:
+            (error.response &&
+              error.response.data &&
+              (error.response.data.Message || error.response.data.message)) ||
+            "Web tarafında bir sorun oluştu sistem yöneticiniz ile görüşünüz.!",
+          acceptText: "Kapat",
+          accept: null,
+        });
+      }
     },
 
     personelonSearch(search, loading) {
