@@ -49,7 +49,7 @@
             >
           </div>
         </div>
-        <div class="vx-row" style="margin-top: 10px">
+        <div class="vx-row">
           <div class="vx-col w-full">
             <DxDataGrid
               :data-source="dataSource"
@@ -63,7 +63,7 @@
               :show-row-lines="true"
               :show-column-headers="true"
               :word-wrap-enabled="true"
-              height="650px"
+              height="60vh"
             >
               <DxEditing
                 :allow-updating="false"
@@ -530,34 +530,19 @@
               <div class="vx-col w-full lg:w-5/12">
                 <div class="vx-row mt-5">
                   <div class="vx-col w-full sm:w-6/12">
-                    <!-- <vs-button
-                            size="large"
-                            color="warning"
-                            class="w-full"
-                            v-if="seciliSatir.STATU != 'A'"
-                            :disabled="
-                          seciliSatir.STATU === 'D' ||
-                          seciliSatir.VARDIYA_STATU == 'BITTI'
-                        "
-                            @click="
-                          () => {
-                            popupAyar = true;
-                          }
-                        "
-                          >Hazırlık Başlat</vs-button>-->
-                    <!-- <vs-button
-                            color="warning"
-                            size="large"
-                            class="w-full"
-                            v-if="seciliSatir.STATU === 'A'"
-                            :disabled="seciliSatir.VARDIYA_STATU == 'BITTI'"
-                            @click="
-                              () => {
-                                popupAyarBitir = true;
-                              }
-                            "
-                            >Hazırlık Bitir</vs-button
-                          > -->
+                    <vs-button
+                      @click="fireDetayGir()"
+                      class="w-full"
+                      size="large"
+                      v-if="
+                        seciliSatir.LINESTATUS == 0 ||
+                        seciliSatir.LINESTATUS == 1 ||
+                        seciliSatir.LINESTATUS == 2 ||
+                        seciliSatir.LINESTATUS == 3
+                      "
+                    >
+                      Fire Bildirimi
+                    </vs-button>
                   </div>
                   <div
                     class="vx-col w-full sm:w-6/12"
@@ -601,36 +586,14 @@
                     </vs-button>
                   </div>
                 </div>
-                <vs-divider />
-                <div class="vx-row mt-5">
-                  <div class="vx-col w-full">
-                    <table style="width: 100%">
-                      <th style="text-align: center" colspan="2">Planlanan</th>
-                      <th style="text-align: center">Pl.Sure</th>
-
-                      <tr>
-                        <td>Pl. Başlangıç Tarihi</td>
-                        <td>{{ detayGor.plBaslamaTarih }}</td>
-
-                        <td rowspan="3" style="text-align: center">
-                          {{ detayGor.plSure }} SAAT
-                        </td>
-                      </tr>
-                      <tr>
-                        <td>Pl. Bitiş Tarihi</td>
-                        <td>{{ detayGor.plBitisTarih }}</td>
-                      </tr>
-                    </table>
-                  </div>
-                </div>
 
                 <vs-divider />
                 <div
-                  class="vx-row mt-5"
+                  class="vx-row mt-2"
                   v-if="seciliSatir.LINESTATUS != 3 && seciliSatir.STATU != 'B'"
                 >
                   <div class="vx-col w-full" v-if="seciliSatir.LINESTATUS != 4">
-                    <div class="vx-row mt-5">
+                    <div class="vx-row">
                       <div
                         class="vx-col w-full sm:w-6/12"
                         v-if="
@@ -690,18 +653,9 @@
                   <h3>Üretim İçin Gerekli Hammadde ve Yardımcı Malzemeler</h3>
                 </label>
               </div>
+              <div class="vx-col sm:w-2/12 w-full"></div>
               <!-- LINESTATUS 4 Kapandı 3 Tamamlandı -->
-              <div
-                class="vx-col sm:w-2/12 w-full"
-                v-if="
-                  seciliSatir.LINESTATUS == 0 ||
-                  seciliSatir.LINESTATUS == 1 ||
-                  seciliSatir.LINESTATUS == 2 ||
-                  seciliSatir.LINESTATUS == 3
-                "
-              >
-                <vs-button @click="fireDetayGir()">Fire Bildirimi</vs-button>
-              </div>
+
               <div class="vx-col sm:w-1/12 w-full"></div>
               <!-- Alan 1 -->
               <div
@@ -1262,8 +1216,7 @@
             />
           </div>
 
-          <div class="vx-col sm:w-2/12 w-full"></div>
-          <div class="vx-col sm:w-1/12 w-full">
+          <div class="vx-col sm:w-2/12 w-full">
             <span>Yanürün Mik ({{ yanUrun.birim }})</span>
             <vs-input
               class="w-full"
@@ -1272,11 +1225,11 @@
               v-model="yanUrun.miktar"
             />
           </div>
-          <div class="vx-col sm:w-1/12 w-full">
+          <div class="vx-col sm:w-2/12 w-full">
             <span>Yan Ürün Kod</span>
             <vs-input class="w-full" disabled v-model="yanUrun.urunKod" />
           </div>
-          <div class="vx-col sm:w-2/12 w-full">
+          <div class="vx-col sm:w-3/12 w-full">
             <span>Yan Ürün Ad</span>
             <vs-input class="w-full" disabled v-model="yanUrun.urunAd" />
           </div>
@@ -1298,8 +1251,8 @@
             <vs-input
               class="w-full"
               type="number"
-              disabled
               v-model="uretimBildir.rafomur"
+              @input="changeDate()"
             />
           </div>
           <div class="vx-col sm:w-1/12 w-full">
@@ -1326,13 +1279,17 @@
                 :key="index"
                 :value="item.KOD"
                 :text="item.KOD + ' - ' + item.AD"
-                v-for="(item, index) in lotFormats"
+                v-for="(item, index) in lotFormats || []"
               />
             </vs-select>
           </div>
           <div class="vx-col sm:w-1/12 w-full">
             <span>Lot No</span>
-            <vs-input class="w-full" v-model="uretimBildir.lotNo" />
+            <vs-input
+              class="w-full"
+              v-model="uretimBildir.lotNo"
+              @input="lotNoFormatliGuncelle()"
+            />
           </div>
           <div class="vx-col sm:w-3/12 w-full">
             <span>Formatlı Lot No</span>
@@ -1958,7 +1915,7 @@
         </div>
       </div>
 
-      <div class="vx-row" style="margin: 5% !important">
+      <!--<div class="vx-row" style="margin: 5% !important">
         <div class="vx-col w-full">
           <label>Iskarta Ürün Seç</label>
           <v-select
@@ -2005,7 +1962,7 @@
           >
         </div>
       </div>
-      <!-- <div class="vx-row" style="margin: 5% !important">
+      <div class="vx-row" style="margin: 5% !important">
           <div class="vx-col w-full">
             <span>Fire Miktarı</span>
             <vs-input class="w-full" type="number" v-model="uretimBildir.fireMik" />
@@ -2051,11 +2008,11 @@
     <!-- Etiket Çıkarma  -->
     <vs-popup
       class="holamundo"
-      title="Uyarı"
+      title="Palet Etiketi Yazdır"
       height="auto"
       :active.sync="yazdirPopup"
     >
-      <div class="vx-row" style="margin: 5% !important">
+      <div class="vx-row">
         <div class="vx-col w-full">
           <vs-table width="100%" height="100%" :data="[1]" style="color: red">
             <template style="border: 1px solid #f8f8f8">
@@ -2074,12 +2031,7 @@
                     <vs-button
                       color="success"
                       width="120px"
-                      @click="
-                        () => {
-                          selectedEtiket = 'LogosuzStandartPaletEtiketi';
-                          yazdirStandart(selectedEtiketRow);
-                        }
-                      "
+                      @click="logosuzPaletEtiketiYazdir"
                       >Yazdır</vs-button
                     >
                   </vs-td>
@@ -2094,105 +2046,114 @@
     <vs-popup
       class="holamundo"
       fullscreen
-      title="Uyarı"
-      height="auto"
+      title="Koli Etiketi Yazdır"
       :active.sync="koliyazdirPopup"
     >
-      <div class="vx-row">
-        <div class="vx-col sm:w-2/12 w-full">
-          <span>Üretim Tarih</span>
-          <datepicker
-            style="margin-bottom: 20px"
-            v-model="uretimBildir.urtDate"
-            :language="languages.tr"
-            :format="format"
-            @input="changeDate()"
-            monday-first
-          ></datepicker>
-        </div>
-        <div class="vx-col sm:w-2/12 w-full">
-          <span>Raf Ömrü (Ay)</span>
-          <vs-input
-            class="w-full"
-            type="number"
-            disabled
-            v-model="uretimBildir.rafomur"
-          />
-        </div>
-        <div class="vx-col sm:w-2/12 w-full">
-          <span>SKT Tarih</span>
-          <datepicker
-            style="margin-bottom: 20px"
-            v-model="uretimBildir.sktDate"
-            :language="languages.tr"
-            @input="changeDateSKT()"
-            :format="format"
-            monday-first
-          ></datepicker>
-        </div>
-        <div class="vx-col sm:w-4/12 w-full">
-          <vs-select
-            autocomplete
-            class="selectExample"
-            label="Lot Formatı"
-            @change="lotFormatCikis()"
-            v-model="uretimBildir.lotFormat"
-            width="100%"
-          >
-            <vs-select-item
-              :key="index"
-              :value="item.KOD"
-              :text="item.KOD + ' - ' + item.AD"
-              v-for="(item, index) in lotFormats"
-            />
-          </vs-select>
-        </div>
-        <div class="vx-col sm:w-2/12 w-full">
-          <span>Lot No</span>
-          <vs-input class="w-full" v-model="uretimBildir.lotNo" />
-        </div>
-        <div class="vx-col sm:w-4/12 w-full">
-          <span>Lot Number formatlı</span>
-          <vs-input class="w-full" v-model="uretimBildir.lotNoFormatli" />
-        </div>
-      </div>
-      <div class="vx-row" style="margin: 5% !important">
+      <div class="vx-row" style="height: 60vh">
         <div class="vx-col w-full">
-          <vs-table
-            width="100%"
-            height="100%"
-            :data="[1, 2, 3, 4]"
-            style="color: red"
-          >
-            <template style="border: 1px solid #f8f8f8">
-              <vs-th style="border: none; text-align: center">Etiket Adı</vs-th>
-              <vs-th style="border: none; text-align: center">İşlem</vs-th>
-            </template>
+          <div class="vx-row">
+            <div class="vx-col sm:w-2/12 w-full">
+              <span>Üretim Tarih</span>
+              <datepicker
+                style="margin-bottom: 20px"
+                v-model="uretimBildir.urtDate"
+                :language="languages.tr"
+                :format="format"
+                @input="changeDate()"
+                monday-first
+              ></datepicker>
+            </div>
+            <div class="vx-col sm:w-2/12 w-full">
+              <span>Raf Ömrü (Ay)</span>
+              <vs-input
+                class="w-full"
+                type="number"
+                v-model="uretimBildir.rafomur"
+                @input="changeDate()"
+              />
+            </div>
+            <div class="vx-col sm:w-2/12 w-full">
+              <span>SKT Tarih</span>
+              <datepicker
+                style="margin-bottom: 20px"
+                v-model="uretimBildir.sktDate"
+                :language="languages.tr"
+                @input="changeDateSKT()"
+                :format="format"
+                monday-first
+              ></datepicker>
+            </div>
+            <div class="vx-col sm:w-4/12 w-full">
+              <span>Lot Formatı</span>
+              <vs-select
+                autocomplete
+                class="selectExample"
+                @change="lotFormatCikis()"
+                v-model="uretimBildir.lotFormat"
+                width="100%"
+              >
+                <vs-select-item
+                  :key="index"
+                  :value="item.KOD"
+                  :text="item.KOD + ' - ' + item.AD"
+                  v-for="(item, index) in lotFormats || []"
+                />
+              </vs-select>
+            </div>
+            <div class="vx-col sm:w-2/12 w-full">
+              <span>Lot No</span>
+              <vs-input
+                class="w-full"
+                v-model="uretimBildir.lotNo"
+                @input="lotNoFormatliGuncelle()"
+              />
+            </div>
+            <div class="vx-col sm:w-4/12 w-full">
+              <span>Lot Number formatlı</span>
+              <vs-input class="w-full" v-model="uretimBildir.lotNoFormatli" />
+            </div>
+          </div>
+          <div class="vx-row mt-5">
+            <div class="vx-col w-full">
+              <vs-table
+                width="100%"
+                height="100%"
+                :data="[1, 2, 3, 4]"
+                style="color: red"
+              >
+                <template style="border: 1px solid #f8f8f8">
+                  <vs-th style="border: none; text-align: center"
+                    >Etiket Adı</vs-th
+                  >
+                  <vs-th style="border: none; text-align: center">İşlem</vs-th>
+                </template>
 
-            <template>
-              <tbody style="border: 1px solid #f8f8f8">
-                <vs-tr style="border: 1px solid #f8f8f8">
-                  <vs-td style="border: 1px solid #f8f8f8">
-                    <h5>LOGOSUZ STANDART KOLİ ETİKETİ</h5>
-                  </vs-td>
+                <template>
+                  <tbody style="border: 1px solid #f8f8f8">
+                    <vs-tr style="border: 1px solid #f8f8f8">
+                      <vs-td style="border: 1px solid #f8f8f8">
+                        <h5>LOGOSUZ STANDART KOLİ ETİKETİ</h5>
+                      </vs-td>
 
-                  <vs-td style="border: 1px solid #f8f8f8">
-                    <vs-button
-                      color="success"
-                      width="120px"
-                      @click="
-                        () => {
-                          selectedEtiket = 'StandartLogosuzKoliEtiketi';
-                          yazdirKoliStandart(selectedEtiketRow);
-                        }
-                      "
-                      >Yazdır</vs-button
-                    >
-                  </vs-td>
-                </vs-tr>
-              </tbody>
-            </template>
-          </vs-table>
+                      <vs-td style="border: 1px solid #f8f8f8">
+                        <vs-button
+                          color="success"
+                          width="120px"
+                          @click="
+                            () => {
+                              selectedEtiket = 'StandartLogosuzKoliEtiketi';
+                              yazdirKoliStandart(selectedEtiketRow);
+                            }
+                          "
+                          >Yazdır</vs-button
+                        >
+                      </vs-td>
+                    </vs-tr>
+                  </tbody>
+                </template>
+              </vs-table>
+            </div>
+          </div>
         </div>
       </div>
     </vs-popup>
@@ -2326,6 +2287,11 @@
               :allow-editing="false"
             />
             <DxColumn
+              data-field="VRI_VR_R1"
+              caption="EskiLotNo"
+              :allow-editing="false"
+            />
+            <DxColumn
               data-field="VRI_NUM1"
               caption="Urt Tarih"
               type="date"
@@ -2456,6 +2422,11 @@
               :allow-editing="false"
             />
             <DxColumn
+              data-field="VRI_VR_R1"
+              caption="EskiLotNo"
+              :allow-editing="false"
+            />
+            <DxColumn
               data-field="VRI_NUM1"
               caption="Urt Tarih"
               type="date"
@@ -2465,6 +2436,11 @@
               data-field="VRI_NUM2"
               caption="Skt Tarih"
               type="date"
+              :allow-editing="false"
+            />
+            <DxColumn
+              data-field="AMBCODE"
+              caption="Depo"
               :allow-editing="false"
             />
 
@@ -2576,6 +2552,7 @@
               caption="LotNo"
               :allow-editing="false"
             />
+
             <DxColumn
               data-field="VRI_NUM1"
               caption="Urt Tarih"
@@ -2588,6 +2565,7 @@
               type="date"
               :allow-editing="false"
             />
+
             <DxColumn
               data-field="SF_MIKTAR"
               caption="Miktar"
@@ -2912,7 +2890,11 @@
               type="date"
               :allow-editing="false"
             />
-
+            <DxColumn
+              data-field="AMBCODE"
+              caption="Depo"
+              :allow-editing="false"
+            />
             <DxColumn
               data-field="SF_MIKTAR"
               caption="Miktar"
@@ -3245,7 +3227,7 @@ export default {
       iskartaKodlari: [],
       tabIndex: 0,
       tabActive: true,
-      lotFormats: null,
+      lotFormats: [],
       fireSebepleri: null,
       uretimBildir: {
         uretilenMik: 0,
@@ -3384,6 +3366,7 @@ export default {
   },
 
   mounted() {
+    this.lotformatgetir();
     this.vardiyalariGetir();
     this.duruslariGetir();
     this.araNedenleriGetir();
@@ -3394,7 +3377,8 @@ export default {
 
   methods: {
     isValidBarcode(value) {
-      return typeof value === "string" && value.trim() !== "";
+      if (value == null || value === "") return false;
+      return String(value).trim() !== "";
     },
 
     async topluIndirEtiketCikar() {
@@ -6230,18 +6214,7 @@ export default {
           );
         });
     },
-    // Mail Template getir
-    async mailTempGetir() {
-      var response = await this.$http.get(
-        "v1/User/GetLabel?key=UcantayFazlaTuketimTemp"
-      );
-      if (response.status == 200) {
-        var etiketMetni = response.data.data;
-        return etiketMetni;
-      } else {
-        return "HATA";
-      }
-    },
+
     icyazdir(etiket) {
       var satirlar = this.fazlaTuketimSatirlar;
       var yenisatir = "";
@@ -6274,26 +6247,18 @@ export default {
       return etiket;
     },
 
-    //Üretim Gününü değiştirince otomatik hesap
+    // Üretim tarihi veya raf ömrü değişince SKT otomatik hesap
     changeDate() {
+      const rafomur = Number(this.uretimBildir.rafomur) || 0;
       this.uretimBildir.sktDate = new Date(this.uretimBildir.urtDate);
 
-      if (Number.isInteger(this.uretimBildir.rafomur)) {
-        // Tam sayı ise sadece ayları ekle
-        this.uretimBildir.sktDate.setMonth(
-          this.uretimBildir.sktDate.getMonth() + this.uretimBildir.rafomur
-        );
-      } else {
-        // Ondalıklı sayı ise ay ve gün olarak ayır
-        const months = Math.floor(this.uretimBildir.rafomur);
-        const days = (this.uretimBildir.rafomur - months) * 30; // Ortalama ay uzunluğu olarak 30 gün kullanılıyor
+      const months = Math.floor(rafomur);
+      const days = (rafomur - months) * 30; // Ortalama ay uzunluğu olarak 30 gün
 
-        // Ayları ekle
-        this.uretimBildir.sktDate.setMonth(
-          this.uretimBildir.sktDate.getMonth() + months
-        );
-
-        // Günleri ekle
+      this.uretimBildir.sktDate.setMonth(
+        this.uretimBildir.sktDate.getMonth() + months
+      );
+      if (days > 0) {
         this.uretimBildir.sktDate.setDate(
           this.uretimBildir.sktDate.getDate() + days
         );
@@ -6311,142 +6276,108 @@ export default {
       await this.operasyonDetayGiris();
       await this.kazanSayGetir();
     },
-    // lot formatını seçince aktivitesi
+    // lot formatını seçince veya tarih değişince lot no üret, formatlıyı güncelle
     async lotFormatCikis() {
       this.uretimBildir.lotNo =
         this.dayOfTheYear(this.uretimBildir.urtDate) +
         "." +
         moment(this.uretimBildir.urtDate).format("YY");
+      this.lotNoFormatliGuncelle();
+    },
+    // Manuel lot no değişince formatlı lot'u seçili TLS formatına göre yeniden oluştur
+    lotNoFormatliGuncelle() {
+      const lot = this.uretimBildir.lotNo || "";
+      const urt = this.uretimBildir.urtDate;
+      const skt = this.uretimBildir.sktDate;
+      const fmt = this.uretimBildir.lotFormat;
 
-      if (this.uretimBildir.lotFormat == "TLS01") {
+      if (fmt == "TLS01") {
         this.uretimBildir.lotNoFormatli =
-          "Lot: " +
-          this.dayOfTheYear(this.uretimBildir.urtDate) +
-          "." +
-          moment(this.uretimBildir.urtDate).format("YY") +
-          " TETT: " +
-          moment(this.uretimBildir.sktDate).format("DD/MM/YYYY");
+          "Lot: " + lot + " TETT: " + moment(skt).format("DD/MM/YYYY");
       }
-      if (this.uretimBildir.lotFormat == "TLS02") {
+      if (fmt == "TLS02") {
         this.uretimBildir.lotNoFormatli =
           "Lot: " +
-          this.dayOfTheYear(this.uretimBildir.urtDate) +
-          "." +
-          moment(this.uretimBildir.urtDate).format("YY") +
+          lot +
           " URT: " +
-          moment(this.uretimBildir.urtDate).format("DD/MM/YYYY") +
+          moment(urt).format("DD/MM/YYYY") +
           " TETT: " +
-          moment(this.uretimBildir.sktDate).format("DD/MM/YYYY");
+          moment(skt).format("DD/MM/YYYY");
       }
-      if (this.uretimBildir.lotFormat == "TLS03") {
+      if (fmt == "TLS03") {
+        this.uretimBildir.lotNoFormatli =
+          "Lot: " + lot + " BB: " + moment(skt).format("DD/MM/YYYY");
+      }
+      if (fmt == "TLS04") {
         this.uretimBildir.lotNoFormatli =
           "Lot: " +
-          this.dayOfTheYear(this.uretimBildir.urtDate) +
-          "." +
-          moment(this.uretimBildir.urtDate).format("YY") +
-          " BB: " +
-          moment(this.uretimBildir.sktDate).format("DD/MM/YYYY");
-      }
-      if (this.uretimBildir.lotFormat == "TLS04") {
-        this.uretimBildir.lotNoFormatli =
-          "Lot: " +
-          this.dayOfTheYear(this.uretimBildir.urtDate) +
-          "." +
-          moment(this.uretimBildir.urtDate).format("YY") +
+          lot +
           " PD: " +
-          moment(this.uretimBildir.urtDate).format("DD/MM/YYYY") +
+          moment(urt).format("DD/MM/YYYY") +
           " BB: " +
-          moment(this.uretimBildir.sktDate).format("DD/MM/YYYY");
+          moment(skt).format("DD/MM/YYYY");
       }
-      if (this.uretimBildir.lotFormat == "TLS05") {
+      if (fmt == "TLS05") {
         this.uretimBildir.lotNoFormatli =
           "Lot: " +
-          this.dayOfTheYear(this.uretimBildir.urtDate) +
-          "." +
-          moment(this.uretimBildir.urtDate).format("YY") +
+          lot +
           " PD: " +
-          moment(this.uretimBildir.urtDate).format("DD/MM/YYYY") +
+          moment(urt).format("DD/MM/YYYY") +
           " ED: " +
-          moment(this.uretimBildir.sktDate).format("DD/MM/YYYY");
+          moment(skt).format("DD/MM/YYYY");
       }
-      if (this.uretimBildir.lotFormat == "TLS06") {
+      if (fmt == "TLS06") {
         this.uretimBildir.lotNoFormatli =
-          "L: " +
-          this.dayOfTheYear(this.uretimBildir.urtDate) +
-          "." +
-          moment(this.uretimBildir.urtDate).format("YY") +
-          " BB: " +
-          moment(this.uretimBildir.sktDate).format("MM/DD/YYYY");
+          "L: " + lot + " BB: " + moment(skt).format("MM/DD/YYYY");
       }
-      if (this.uretimBildir.lotFormat == "TLS07") {
+      if (fmt == "TLS07") {
+        this.uretimBildir.lotNoFormatli = "L: " + lot;
+      }
+      if (fmt == "TLS09") {
         this.uretimBildir.lotNoFormatli =
-          "L: " +
-          this.dayOfTheYear(this.uretimBildir.urtDate) +
-          "." +
-          moment(this.uretimBildir.urtDate).format("YY");
+          "L: " + lot + " BBD: " + moment(skt).format("DD/MM/YYYY");
       }
-      if (this.uretimBildir.lotFormat == "TLS09") {
-        this.uretimBildir.lotNoFormatli =
-          "L: " +
-          this.dayOfTheYear(this.uretimBildir.urtDate) +
-          "." +
-          moment(this.uretimBildir.urtDate).format("YY") +
-          " BBD: " +
-          moment(this.uretimBildir.sktDate).format("DD/MM/YYYY");
-      }
-      if (this.uretimBildir.lotFormat == "TLS10") {
+      if (fmt == "TLS10") {
         this.uretimBildir.lotNoFormatli = "Tanımsız";
       }
-      if (this.uretimBildir.lotFormat == "TLS11") {
+      if (fmt == "TLS11") {
         this.uretimBildir.lotNoFormatli =
           "L: 0" +
-          moment(this.uretimBildir.urtDate).format("MM") +
+          moment(urt).format("MM") +
           " BBE: " +
-          moment(this.uretimBildir.sktDate).format("MM.YYYY");
+          moment(skt).format("MM.YYYY");
       }
-
-      if (this.uretimBildir.lotFormat == "TLS12") {
+      if (fmt == "TLS12") {
         this.uretimBildir.lotNoFormatli =
           "Lot: " +
-          this.dayOfTheYear(this.uretimBildir.urtDate) +
-          "." +
-          moment(this.uretimBildir.urtDate).format("YY") +
+          lot +
           " Mindestens Haltbar Bis Ende: " +
-          moment(this.uretimBildir.sktDate).format("MM.YYYY");
+          moment(skt).format("MM.YYYY");
       }
-
-      if (this.uretimBildir.lotFormat == "TLS13") {
+      if (fmt == "TLS13") {
         this.uretimBildir.lotNoFormatli =
           "Lot: " +
-          this.dayOfTheYear(this.uretimBildir.urtDate) +
-          "." +
-          moment(this.uretimBildir.urtDate).format("YY") +
+          lot +
           " Mindestens Haltbar Bis: " +
-          moment(this.uretimBildir.sktDate).format("DD.MM.YYYY");
+          moment(skt).format("DD.MM.YYYY");
       }
-      if (this.uretimBildir.lotFormat == "TLS14") {
+      if (fmt == "TLS14") {
         this.uretimBildir.lotNoFormatli =
-          "L: " + moment(this.uretimBildir.sktDate).format("MMM/DD/YYYY");
+          "L: " + moment(skt).format("MMM/DD/YYYY");
       }
-      if (this.uretimBildir.lotFormat == "TLS15") {
+      if (fmt == "TLS15") {
+        const lotLn = lot.includes("/") ? lot : lot.replace(".", "/");
         this.uretimBildir.lotNoFormatli =
-          " E.D " +
-          moment(this.uretimBildir.sktDate).format("DD/MM/YYYY") +
-          " L.N: " +
-          this.dayOfTheYear(this.uretimBildir.urtDate) +
-          "/" +
-          moment(this.uretimBildir.sktDate).format("YY");
+          " E.D " + moment(skt).format("DD/MM/YYYY") + " L.N: " + lotLn;
       }
-      if (this.uretimBildir.lotFormat == "TLS16") {
+      if (fmt == "TLS16") {
         this.uretimBildir.lotNoFormatli =
           "Lot: " +
-          this.dayOfTheYear(this.uretimBildir.urtDate) +
-          "." +
-          moment(this.uretimBildir.urtDate).format("YY") +
+          lot +
           " FP: " +
-          moment(this.uretimBildir.urtDate).format("DD/MM/YYYY") +
+          moment(urt).format("DD/MM/YYYY") +
           " FV: " +
-          moment(this.uretimBildir.sktDate).format("DD/MM/YYYY");
+          moment(skt).format("DD/MM/YYYY");
       }
     },
     // Yılın Kaçıncı günü hesabı
@@ -6488,8 +6419,14 @@ export default {
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then((response) => {
-          var satirlar = JSON.parse(response.data.data.dataJson);
-          this.lotFormats = satirlar;
+          var satirlar = JSON.parse(response.data.data.dataJson) || [];
+          this.lotFormats = satirlar.map((item) => ({
+            KOD: (item.KOD || item.TLSKOD || "").toString().trim(),
+            AD: (item.AD || item.ACIK || item.ACIKLAMA || "").toString().trim(),
+          }));
+        })
+        .catch(() => {
+          this.lotFormats = [];
         });
     },
     //daha önce bildirilmiş üretim varsa onun lot formatını getirmek için
@@ -6503,7 +6440,7 @@ export default {
         .then((response) => {
           var satirlar = JSON.parse(response.data.data.dataJson);
           if (satirlar.length > 0) {
-            this.uretimBildir.lotFormat = satirlar[0].TLSKOD.trim();
+            // this.uretimBildir.lotFormat = satirlar[0].TLSKOD.trim();
           }
         });
     },
@@ -6624,7 +6561,9 @@ export default {
 
       //gizli Taba Gidiyr
       this.popupUretimBildir = false;
-      this.uretimBildir.lotFormat == "";
+      if (!this.lotFormats || this.lotFormats.length === 0) {
+        await this.lotformatgetir();
+      }
       this.kriterler1 = {
         metin1: this.seciliSatir.JOBNO,
         queryKey: "OperasyonBildirimTLSGetir",
@@ -6634,13 +6573,13 @@ export default {
         .then((response) => {
           var satirlar = JSON.parse(response.data.data.dataJson);
           if (satirlar.length > 0) {
-            this.uretimBildir.lotFormat = satirlar[0].TLSKOD.trim();
+            // this.uretimBildir.lotFormat = satirlar[0].TLSKOD.trim();
           }
           if (
             this.uretimBildir.lotFormat == null ||
             this.uretimBildir.lotFormat == ""
           ) {
-            this.uretimBildir.lotFormat = this.seciliSatir.TLSKOD;
+            // this.uretimBildir.lotFormat = this.seciliSatir.TLSKOD;
           }
         });
 
@@ -6654,47 +6593,9 @@ export default {
         ).toFixed(3);
       }
 
-      // RAF_OMRU değerini al LOGO da ay cinsinden yazılıyor 0.25 ay veya 3 ay gibi
-      console.log("rafomur", this.seciliSatir.RAF_OMRU);
+      // RAF_OMRU: LOGO'da ay cinsinden (örn. 0.25 veya 12)
       this.uretimBildir.rafomur = this.seciliSatir.RAF_OMRU;
-      this.uretimBildir.sktDate = new Date(this.uretimBildir.urtDate);
-
-      // Ayları gün bazında hesaplayarak ekle
-      // const daysToAdd = this.uretimBildir.rafomur * 30.4375; // Ortalama bir ayın gün sayısı
-      // this.uretimBildir.sktDate.setDate(
-      //   this.uretimBildir.sktDate.getDate() + daysToAdd
-      // );
-
-      this.uretimBildir.sktDate = new Date(this.uretimBildir.urtDate);
-
-      if (Number.isInteger(this.uretimBildir.rafomur)) {
-        // Tam sayı ise sadece ayları ekle
-        this.uretimBildir.sktDate.setMonth(
-          this.uretimBildir.sktDate.getMonth() + this.uretimBildir.rafomur
-        );
-      } else {
-        // Ondalıklı sayı ise ay ve gün olarak ayır
-        const months = Math.floor(this.uretimBildir.rafomur);
-        const days = (this.uretimBildir.rafomur - months) * 30; // Ortalama ay uzunluğu olarak 30 gün kullanılıyor
-
-        // Ayları ekle
-        this.uretimBildir.sktDate.setMonth(
-          this.uretimBildir.sktDate.getMonth() + months
-        );
-
-        // Günleri ekle
-        this.uretimBildir.sktDate.setDate(
-          this.uretimBildir.sktDate.getDate() + days
-        );
-      }
-
-      // console.log("sktDate güncellenmiş: ", this.uretimBildir.sktDate);
-
-      // this.uretimBildir.sktDate = new Date(
-      //   this.uretimBildir.urtDate.getTime() +
-      //     this.uretimBildir.rafomur * 30 * 24 * 60 * 60 * 1000
-      // );
-      this.lotFormatCikis();
+      this.changeDate();
       await this.uretimbildirDataDoldur();
       this.tabIndex = 5;
     },
@@ -8187,16 +8088,39 @@ export default {
       });
     },
 
-    //Ucantay Standart Palet Etiketi
+    logosuzPaletEtiketiYazdir() {
+      this.selectedEtiket = "LogosuzUcantayStandartPaletEtiketi";
+      this.yazdirStandart(this.selectedEtiketRow);
+    },
     async yazdirStandart(selectedEtiketRow) {
-      this.barcode.serinoQr = selectedEtiketRow.SERINO;
-      this.barcode.eankod = selectedEtiketRow.EANKODU;
-      this.barcode.sktTarih = selectedEtiketRow.SKT_TARIH;
-      this.barcode.partiNo = selectedEtiketRow.LOTNUMBER;
-      this.barcode.altserinoQr = selectedEtiketRow.ALTERNATIF_SERINO;
-      this.yazdirPopup = false;
+      if (!selectedEtiketRow || !selectedEtiketRow.SERINO) {
+        notify("Lütfen önce listeden palet satırı seçin!", "error", 2000);
+        return;
+      }
+      if (!this.selectedEtiket) {
+        notify("Etiket tipi seçilemedi!", "error", 2000);
+        return;
+      }
+
+      this.barcode.serinoQr = String(selectedEtiketRow.SERINO || "");
+      this.barcode.eankod = String(selectedEtiketRow.EANKODU || "");
+      this.barcode.sktTarih = String(selectedEtiketRow.SKT_TARIH || "");
+      this.barcode.partiNo = String(selectedEtiketRow.LOTNUMBER || "");
+      this.barcode.altserinoQr = String(
+        selectedEtiketRow.ALTERNATIF_SERINO || ""
+      );
 
       var etiket = await this.etiketGetir(this.selectedEtiket);
+      if (!etiket || etiket === "HATA") {
+        notify(
+          "Etiket şablonu bulunamadı: " + this.selectedEtiket,
+          "error",
+          2500
+        );
+        return;
+      }
+
+      await this.$nextTick();
       var printContent = await this.standartetiketeGonder(
         etiket,
         selectedEtiketRow
@@ -8211,33 +8135,39 @@ export default {
       myWindow.focus();
     },
     standartetiketeGonder(etiket, data) {
-      etiket = etiket.replaceAll(
-        "@SERINO",
-        this.$refs.serinoqrGenerator.$el.children[1].src
-      );
+      const serinoQrSrc =
+        this.$refs.serinoqrGenerator &&
+        this.$refs.serinoqrGenerator.$el.children[1]
+          ? this.$refs.serinoqrGenerator.$el.children[1].src
+          : "";
+      if (serinoQrSrc) {
+        etiket = etiket.replaceAll("@SERINO", serinoQrSrc);
+      }
 
-      if (this.barcode.eankod != "") {
+      if (this.barcode.eankod != "" && this.$refs.barcodeGeneratoreankod) {
         etiket = etiket.replaceAll(
           "@EANKOD",
           this.$refs.barcodeGeneratoreankod.$el.src
         );
       }
-      if (this.barcode.partiNo != "") {
+      if (this.barcode.partiNo != "" && this.$refs.barcodeGeneratorparti) {
         etiket = etiket.replaceAll(
           "@PartiNoBarcode",
           this.$refs.barcodeGeneratorparti.$el.src
         );
       }
-      if (this.barcode.sktTarih != "") {
+      if (this.barcode.sktTarih != "" && this.$refs.barcodeGeneratorskt) {
         etiket = etiket.replaceAll(
           "@SKTTarihBarcode",
           this.$refs.barcodeGeneratorskt.$el.src
         );
       }
-      etiket = etiket.replaceAll(
-        "@ALTSERINO",
-        this.$refs.altserinoqrGenerator.$el.src
-      );
+      if (this.$refs.altserinoqrGenerator) {
+        etiket = etiket.replaceAll(
+          "@ALTSERINO",
+          this.$refs.altserinoqrGenerator.$el.src
+        );
+      }
 
       var brutToplam = this.seciliSatir.AGIRLIK * data.SF_MIKTAR;
 
@@ -8252,7 +8182,12 @@ export default {
       etiket = etiket.replaceAll("@SERITEXTNO", data.SERINO);
       etiket = etiket.replaceAll("@EVRAKNO", data.EVRAKNO);
       etiket = etiket.replaceAll("@SKT_TARIH", data.SKT_TARIH);
-      etiket = etiket.replaceAll("@LOTNUMBER", data.LOTNUMBERFORMATLI);
+      etiket = etiket.replaceAll(
+        "@LOTNUMBER",
+        data.LOTNUMBERFORMATLI == null || data.LOTNUMBERFORMATLI === ""
+          ? data.LOTNUMBER
+          : data.LOTNUMBERFORMATLI
+      );
       etiket = etiket.replaceAll("@MUSTERIADI", data.CARI_UNVAN);
       etiket = etiket.replaceAll("@ULKEAD", data.ULKEAD);
       etiket = etiket.replaceAll("@AD", data.AD);
@@ -8276,146 +8211,6 @@ export default {
       etiket = etiket.replaceAll("@BIRIM", data.SF_UNIT);
       etiket = etiket.replaceAll("@MPSNO", data.UE_NO);
       etiket = etiket.replaceAll("@SIRANO", data.SIRANO);
-      return etiket;
-    },
-    //Ucantay Hedef Palet Etiketi
-    async yazdirStandartHedef(selectedEtiketRow) {
-      console.log(selectedEtiketRow);
-      this.barcode.serinoQr = selectedEtiketRow.SERINO;
-      this.barcode.eankod = selectedEtiketRow.EANKODU;
-      this.barcode.sktTarih = selectedEtiketRow.SKT_TARIH;
-      this.barcode.partiNo = selectedEtiketRow.LOTNUMBER;
-      this.barcode.altserinoQr = selectedEtiketRow.ALTERNATIF_SERINO;
-
-      this.barcode.hedefQr =
-        selectedEtiketRow.EANKODU +
-        "+" +
-        selectedEtiketRow.ALTERNATIF_SERINO +
-        "+" +
-        selectedEtiketRow.LOTNUMBER +
-        "+" +
-        selectedEtiketRow.SKT_TARIH +
-        "+" +
-        selectedEtiketRow.SF_MIKTAR;
-      this.yazdirPopup = false;
-
-      var etiket = await this.etiketGetir(this.selectedEtiket);
-      var printContent = await this.hedefstandartetiketeGonder(
-        etiket,
-        selectedEtiketRow
-      );
-      this.yazdirPopup = false;
-      var disp_setting =
-        "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
-      var myWindow = window.open("", "", disp_setting);
-      myWindow.document.open();
-      myWindow.document.write(printContent);
-      myWindow.document.close();
-      myWindow.focus();
-    },
-    hedefstandartetiketeGonder(etiket, data) {
-      etiket = etiket.replaceAll(
-        "@SERINO",
-        this.$refs.serinoqrGenerator.$el.children[1].src
-      );
-      etiket = etiket.replaceAll(
-        "@HEDEFQR",
-        this.$refs.qrHedef.$el.children[1].src
-      );
-
-      if (this.barcode.eankod != "") {
-        etiket = etiket.replaceAll(
-          "@EANKOD",
-          this.$refs.barcodeGeneratoreankod.$el.src
-        );
-      }
-      if (this.barcode.partiNo != "") {
-        etiket = etiket.replaceAll(
-          "@PartiNoBarcode",
-          this.$refs.barcodeGeneratorparti.$el.src
-        );
-      }
-      if (this.barcode.sktTarih != "") {
-        etiket = etiket.replaceAll(
-          "@SKTTarihBarcode",
-          this.$refs.barcodeGeneratorskt.$el.src
-        );
-      }
-      etiket = etiket.replaceAll(
-        "@ALTSERINO",
-        this.$refs.altserinoqrGenerator.$el.src
-      );
-
-      var brutToplam = this.seciliSatir.AGIRLIK * data.SF_MIKTAR;
-
-      etiket = etiket.replaceAll("@BRUT", brutToplam.toFixed(3));
-      var netToplam = data.NET * data.SF_MIKTAR;
-
-      etiket = etiket.replaceAll("@NET", netToplam.toFixed(3));
-      etiket = etiket.replaceAll(
-        "@MUSTERIURUNKODU",
-        data.MUSTERIURUNKODU == null ? "" : data.MUSTERIURUNKODU
-      );
-      etiket = etiket.replaceAll("@SERITEXTNO", data.SERINO);
-      etiket = etiket.replaceAll("@EVRAKNO", data.EVRAKNO);
-      etiket = etiket.replaceAll("@SKT_TARIH", data.SKT_TARIH);
-      etiket = etiket.replaceAll("@LOTNUMBER", data.LOTNUMBERFORMATLI);
-      etiket = etiket.replaceAll("@MUSTERIADI", data.CARI_UNVAN);
-      etiket = etiket.replaceAll("@ULKEAD", data.ULKEAD);
-      etiket = etiket.replaceAll("@AD", data.AD);
-      etiket = etiket.replaceAll("@KOD", data.KOD);
-      etiket = etiket.replaceAll("@MPSMIKTAR", this.seciliSatir.UE_PLN_MIKTAR);
-      etiket = etiket.replaceAll(
-        "@SIPARISNO",
-        this.seciliSatir.SIPARIS_NO == null ? "" : this.seciliSatir.SIPARIS_NO
-      );
-      etiket = etiket.replaceAll(
-        "@SAAT",
-        moment(new Date()).format("HH:mm:ss")
-      );
-      etiket = etiket.replaceAll(
-        "@TARIH",
-        data.OLUSMATARIH == null ? "" : data.OLUSMATARIH
-      );
-      etiket = etiket.replaceAll("@SKTTarih", data.SKT_TARIH);
-      etiket = etiket.replaceAll("@PartiNo", data.LOTNUMBER);
-      etiket = etiket.replaceAll("@MIKTAR", data.SF_MIKTAR);
-      etiket = etiket.replaceAll("@BIRIM", data.SF_UNIT);
-      etiket = etiket.replaceAll("@MPSNO", data.UE_NO);
-      etiket = etiket.replaceAll("@SIRANO", data.SIRANO);
-      return etiket;
-    },
-
-    //HEDEF PALET ETİKETİ
-    async hedefyazdir(selectedEtiketRow) {
-      this.barcode.anlikQr = selectedEtiketRow.EANKODU;
-      this.barcode.partiNo = selectedEtiketRow.LOTNUMBER;
-      this.barcode.uretimTarih = selectedEtiketRow.URT_TARIH;
-      this.barcode.sktTarih = selectedEtiketRow.SKT_TARIH;
-      this.barcode.barcodeValue = selectedEtiketRow.SKT_TARIH;
-      var etiket = await this.etiketGetir(this.selectedEtiket);
-      var printContent = await this.hedefetiketeGonder(
-        etiket,
-        selectedEtiketRow
-      );
-      this.yazdirPopup = false;
-      var disp_setting =
-        "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
-      var myWindow = window.open("", "", disp_setting);
-      myWindow.document.open();
-      myWindow.document.write(printContent);
-      myWindow.document.close();
-      myWindow.focus();
-    },
-    hedefetiketeGonder(etiket, data) {
-      etiket = _etiket.etiketbarkodDoldur(
-        etiket,
-        data,
-        this.$refs.qrGenerator.$el.children[1].src,
-        this.$refs.barcodeGeneratorparti.$el.src,
-        this.$refs.barcodeGeneratoruretim.$el.src,
-        this.$refs.barcodeGeneratorskt.$el.src
-      );
       return etiket;
     },
     // Bu kısmda etiket satırı için gerekli mapleme işlemini yapıyorum satır datasını ona göre oluşturyorum
@@ -8429,6 +8224,8 @@ export default {
       this.selectedEtiketRow.BRUT = this.seciliSatir.BRUT;
       this.selectedEtiketRow.NET = this.seciliSatir.NET;
       this.selectedEtiketRow.EANKODU = this.koliPaletBarcode;
+      this.selectedEtiketRow.LOTNUMBERFORMATLI =
+        satir.LOTNUMBERFORMATLI || satir.LOTNUMBER;
       this.yazdirPopup = true;
     },
 
@@ -8452,13 +8249,13 @@ export default {
         .then((response) => {
           var satirlar = JSON.parse(response.data.data.dataJson);
           if (satirlar.length > 0) {
-            this.uretimBildir.lotFormat = satirlar[0].TLSKOD.trim();
+            // this.uretimBildir.lotFormat = satirlar[0].TLSKOD.trim();
           }
           if (
             this.uretimBildir.lotFormat == null ||
             this.uretimBildir.lotFormat == ""
           ) {
-            this.uretimBildir.lotFormat = satir.TLSKOD;
+            // this.uretimBildir.lotFormat = satir.TLSKOD;
           }
         });
       this.changeDate();
@@ -8881,13 +8678,6 @@ export default {
                 }),
               });
             }
-
-            // satirlar.forEach((or) => {
-            //   this.dataSourceTuketim
-            //     .store()
-            //     .insert(or)
-            //     .then(() => this.dataSourceTuketim.reload());
-            // });
           }
         })
         .catch((error) => {
