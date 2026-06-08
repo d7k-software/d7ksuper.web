@@ -1218,12 +1218,7 @@
 
           <div class="vx-col sm:w-2/12 w-full">
             <span>Yanürün Mik ({{ yanUrun.birim }})</span>
-            <vs-input
-              class="w-full"
-              type="number"
-              disabled
-              v-model="yanUrun.miktar"
-            />
+            <vs-input class="w-full" type="number" v-model="yanUrun.miktar" />
           </div>
           <div class="vx-col sm:w-2/12 w-full">
             <span>Yan Ürün Kod</span>
@@ -1915,7 +1910,7 @@
         </div>
       </div>
 
-      <!--<div class="vx-row" style="margin: 5% !important">
+      <div class="vx-row" style="margin: 5% !important">
         <div class="vx-col w-full">
           <label>Iskarta Ürün Seç</label>
           <v-select
@@ -1963,11 +1958,15 @@
         </div>
       </div>
       <div class="vx-row" style="margin: 5% !important">
-          <div class="vx-col w-full">
-            <span>Fire Miktarı</span>
-            <vs-input class="w-full" type="number" v-model="uretimBildir.fireMik" />
-          </div>
-        </div>-->
+        <div class="vx-col w-full">
+          <span>Fire Miktarı</span>
+          <vs-input
+            class="w-full"
+            type="number"
+            v-model="uretimBildir.fireMik"
+          />
+        </div>
+      </div>
       <div class="vx-row" style="margin: 5% !important">
         <div class="vx-col w-full">
           <vs-button
@@ -5824,26 +5823,26 @@ export default {
     async fireDetayGir() {
       var uetarihkontrol = moment(this.seciliSatir.UE_TARIH).format("MM");
       var bildirimtarihkontrol = moment(new Date()).format("MM");
-      if (bildirimtarihkontrol > uetarihkontrol) {
-        this.$vs.dialog({
-          color: "danger",
-          title: "Hata",
-          text: "Üretim Emri Bu Ay'a Ait Değil Bildirim Yapamaz sınız !",
-          acceptText: "Kapat",
-          accept: null,
-        });
-        return;
-      }
-      if (uetarihkontrol > bildirimtarihkontrol) {
-        this.$vs.dialog({
-          color: "danger",
-          title: "Hata",
-          text: "Üretim Emri Bu Ay'a Ait Değil Bildirim Yapamaz sınız !",
-          acceptText: "Kapat",
-          accept: null,
-        });
-        return;
-      }
+      // if (bildirimtarihkontrol > uetarihkontrol) {
+      //   this.$vs.dialog({
+      //     color: "danger",
+      //     title: "Hata",
+      //     text: "Üretim Emri Bu Ay'a Ait Değil Bildirim Yapamaz sınız !",
+      //     acceptText: "Kapat",
+      //     accept: null,
+      //   });
+      //   return;
+      // }
+      // if (uetarihkontrol > bildirimtarihkontrol) {
+      //   this.$vs.dialog({
+      //     color: "danger",
+      //     title: "Hata",
+      //     text: "Üretim Emri Bu Ay'a Ait Değil Bildirim Yapamaz sınız !",
+      //     acceptText: "Kapat",
+      //     accept: null,
+      //   });
+      //   return;
+      // }
       if (this.tabIndex == 1) {
         this.tabIndex = 6;
         this.firedataSource = new DataSource({
@@ -5911,26 +5910,26 @@ export default {
       this.kazanMiktar = 0;
       var uetarihkontrol = moment(this.seciliSatir.UE_TARIH).format("MM");
       var bildirimtarihkontrol = moment(new Date()).format("MM");
-      if (bildirimtarihkontrol > uetarihkontrol) {
-        this.$vs.dialog({
-          color: "danger",
-          title: "Hata",
-          text: "Üretim Emri Bu Ay'a Ait Değil Bildirim Yapamaz sınız !",
-          acceptText: "Kapat",
-          accept: null,
-        });
-        return;
-      }
-      if (uetarihkontrol > bildirimtarihkontrol) {
-        this.$vs.dialog({
-          color: "danger",
-          title: "Hata",
-          text: "Üretim Emri Bu Ay'a Ait Değil Bildirim Yapamaz sınız !",
-          acceptText: "Kapat",
-          accept: null,
-        });
-        return;
-      }
+      // if (bildirimtarihkontrol > uetarihkontrol) {
+      //   this.$vs.dialog({
+      //     color: "danger",
+      //     title: "Hata",
+      //     text: "Üretim Emri Bu Ay'a Ait Değil Bildirim Yapamaz sınız !",
+      //     acceptText: "Kapat",
+      //     accept: null,
+      //   });
+      //   return;
+      // }
+      // if (uetarihkontrol > bildirimtarihkontrol) {
+      //   this.$vs.dialog({
+      //     color: "danger",
+      //     title: "Hata",
+      //     text: "Üretim Emri Bu Ay'a Ait Değil Bildirim Yapamaz sınız !",
+      //     acceptText: "Kapat",
+      //     accept: null,
+      //   });
+      //   return;
+      // }
       this.kriterler1 = {
         metin1: this.seciliSatir.ISEMRI_NO,
         queryKey: "OperasyonBildirimiIsEmrininIskartaKodu",
@@ -6090,9 +6089,13 @@ export default {
         },
         uretim: {
           uretilenMik:
-            this.uretimBildir.uretilenMik == ""
+            (this.uretimBildir.uretilenMik == ""
               ? 0
-              : this.uretimBildir.uretilenMik,
+              : Number(this.uretimBildir.uretilenMik) || 0) -
+            (this.yanUrun.miktar == "" ? 0 : Number(this.yanUrun.miktar) || 0) -
+            (this.uretimBildir.fireMik == ""
+              ? 0
+              : Number(this.uretimBildir.fireMik) || 0),
           urtDate: moment(this.uretimBildir.urtDate).format("YYYY/MM/DD"),
           sktDate: moment(this.uretimBildir.sktDate).format("YYYY/MM/DD"),
           lotNo: this.uretimBildir.lotNo,
@@ -6462,9 +6465,7 @@ export default {
             KARSILAMA_AMBARI: or.KARSILAMA_AMBARI,
             TUKETMENGEREKENMIKTAR: (
               (or.IHTIYAC_MIKTAR / this.detayGor.isEMriMik) *
-              (Number(this.uretimBildir.uretilenMik) +
-                Number(this.uretimBildir.iskartaMik) +
-                Number(this.uretimBildir.fireMik))
+              Number(this.uretimBildir.uretilenMik)
             ).toFixed(3),
             ACIKLAMA: "",
           };
@@ -6556,7 +6557,7 @@ export default {
           "error",
           4000
         );
-        return;
+        // return;
       }
 
       //gizli Taba Gidiyr
