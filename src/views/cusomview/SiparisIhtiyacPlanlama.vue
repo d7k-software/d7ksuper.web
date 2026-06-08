@@ -549,7 +549,8 @@
         fullscreen
         style="z-index: 1000 !important"
       >
-        <div class="vx-row">
+        <div class="vx-row items-start">
+          <!-- SOL: GRUPEVRAKNO -->
           <div class="vx-col w-full lg:w-3/12">
             <label class="font-semibold text-sm mb-1 block text-danger">
               GRUPEVRAKNO
@@ -559,59 +560,106 @@
               readonly
               icon-pack="feather"
               icon="icon-hash"
-              placeholder="GRUPEVRAKNO alınız..."
+              placeholder="Hesapla ile otomatik alınır..."
               class="w-full"
             />
           </div>
 
-          <div class="vx-col w-full lg:w-3/12 mt-6">
-            <vs-button
-              color="primary"
-              icon-pack="feather"
-              icon="icon-download"
-              type="filled"
-              class="w-full"
-              :disabled="isEmriHesaplamaYukleniyor"
-              @click="isEmriGrupEvrakNoAl"
-            >
-              GRUPEVRAKNO Al
-            </vs-button>
+          <!-- ORTA: CHECKBOXLAR / PICKERLER -->
+          <div class="vx-col w-full lg:w-7/12">
+            <div class="vx-row">
+              <div class="vx-col w-full md:w-4/12">
+                <div class="mt-1">
+                  <DxCheckBox
+                    :value.sync="isEmriSecenekleri.siparisler"
+                    text="Siparişler"
+                  />
+                </div>
+                <div class="mt-2">
+                  <DxCheckBox
+                    :value.sync="isEmriSecenekleri.guvenlikStogu"
+                    text="Güvenlik Stoğu"
+                  />
+                </div>
+                <div class="mt-2">
+                  <DxCheckBox
+                    :value.sync="isEmriSecenekleri.mpsIhtiyac"
+                    text="MPS İhtiyaçları"
+                  />
+                </div>
+              </div>
+
+              <div class="vx-col w-full md:w-4/12">
+                <div class="mt-1">
+                  <DxCheckBox
+                    :value.sync="isEmriSecenekleri.serbestStok"
+                    text="Serbest Stokları Dikkate Al"
+                  />
+                </div>
+                <div class="mt-2">
+                  <DxCheckBox
+                    :value.sync="isEmriSecenekleri.rezerveStok"
+                    text="Rezerve Stokları Dikkate Al"
+                  />
+                </div>
+                <div class="mt-2">
+                  <DxCheckBox
+                    :value.sync="isEmriSecenekleri.isemirleri"
+                    text="İş Emirlerini Dikkate Al"
+                  />
+                </div>
+              </div>
+
+              <div class="vx-col w-full md:w-4/12">
+                <div class="mt-1">
+                  <DxCheckBox
+                    :value.sync="isEmriSecenekleri.satinalmaTalepleri"
+                    text="Satınalma Taleplerini Dikkate Al"
+                  />
+                </div>
+                <div class="mt-2">
+                  <DxCheckBox
+                    :value.sync="isEmriSecenekleri.satinalmaSiparisleri"
+                    text="Satınalma Siparişlerini Dikkate Al"
+                  />
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div class="vx-col w-full lg:w-3/12 ml-auto mt-6">
-            <vs-button
-              color="success"
-              icon-pack="feather"
-              icon="icon-save"
-              type="filled"
-              class="w-full"
-              :disabled="
-                isEmriHesaplamaYukleniyor || !selectedIsEmriSatirlari.length
-              "
-              @click="isEmriOnayla"
-            >
-              İş Emri Oluştur
-            </vs-button>
-          </div>
-        </div>
+          <!-- SAĞ: BUTONLAR ALT ALTA -->
+          <div class="vx-col w-full lg:w-2/12 ml-auto">
+            <div class="vx-row">
+              <div class="vx-col w-full">
+                <vs-button
+                  color="primary"
+                  icon-pack="feather"
+                  icon="icon-refresh-ccw"
+                  type="filled"
+                  class="w-full"
+                  :disabled="isEmriHesaplamaYukleniyor"
+                  @click="isEmriHesapla"
+                >
+                  Hesapla
+                </vs-button>
+              </div>
 
-        <div class="vx-row mt-4" v-if="isEmriHesaplamaYukleniyor">
-          <div class="vx-col w-full">
-            <vs-alert color="primary" active="true">
-              Hesaplama yapılıyor, sonuçlar birazdan aşağıdaki gridde
-              gösterilecek.
-            </vs-alert>
-          </div>
-        </div>
-
-        <div
-          class="vx-row mt-4"
-          v-if="!isEmriHesaplamaYukleniyor && !isEmriHesaplananlar.length"
-        >
-          <div class="vx-col w-full">
-            <vs-alert color="warning" active="true">
-              Hesaplanan üretilecek satır bulunamadı.
-            </vs-alert>
+              <div class="vx-col w-full mt-2">
+                <vs-button
+                  color="success"
+                  icon-pack="feather"
+                  icon="icon-save"
+                  type="filled"
+                  class="w-full"
+                  :disabled="
+                    isEmriHesaplamaYukleniyor || !selectedIsEmriSatirlari.length
+                  "
+                  @click="isEmriOnayla"
+                >
+                  İş Emri Oluştur
+                </vs-button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -728,6 +776,7 @@ import {
 } from "devextreme-vue/data-grid";
 import GrupPopup from "../grupPopup.vue";
 import vSelect from "vue-select";
+import DxCheckBox from "devextreme-vue/check-box";
 import moment from "moment";
 
 export default {
@@ -746,6 +795,7 @@ export default {
     DxSelection,
     DxEditing,
     DxLookup,
+    DxCheckBox,
     vSelect,
     GrupPopup,
   },
@@ -768,6 +818,16 @@ export default {
       isEmriHesaplananlar: [],
       selectedIsEmriSatirlari: [],
       GRUPEVRAKNO: "",
+      isEmriSecenekleri: {
+        serbestStok: false,
+        rezerveStok: false,
+        isemirleri: false,
+        satinalmaTalepleri: false,
+        satinalmaSiparisleri: false,
+        siparisler: false,
+        guvenlikStogu: false,
+        mpsIhtiyac: false,
+      },
       STOK47E: {
         EVRAKNO: "",
         SIPLEILGILINOTLAR_1: "",
@@ -960,7 +1020,32 @@ export default {
       return Array.isArray(dataMetni) ? dataMetni : [];
     },
 
-    async openAykaIsEmriHesapla() {
+    _boolToOneZero(value) {
+      return value === true ? 1 : 0;
+    },
+
+    _isEmriHesaplamaJsonHazirla() {
+      return {
+        SIPARISNO: this.siparisNo || "",
+        SERBESTSTOK: this._boolToOneZero(this.isEmriSecenekleri.serbestStok),
+        REZERVESTOK: this._boolToOneZero(this.isEmriSecenekleri.rezerveStok),
+        ISEMIRLERI: this._boolToOneZero(this.isEmriSecenekleri.isemirleri),
+        SATINALMATALEPLERI: this._boolToOneZero(
+          this.isEmriSecenekleri.satinalmaTalepleri
+        ),
+        SATINALMASIPARISLERI: this._boolToOneZero(
+          this.isEmriSecenekleri.satinalmaSiparisleri
+        ),
+        SIPARISLER: this._boolToOneZero(this.isEmriSecenekleri.siparisler),
+        GUVENLIKSTOGU: this._boolToOneZero(
+          this.isEmriSecenekleri.guvenlikStogu
+        ),
+        MPSIHTIYAC: this._boolToOneZero(this.isEmriSecenekleri.mpsIhtiyac),
+        SATIRLAR: this._aykaDagitimSatirlariHazirla(),
+      };
+    },
+
+    openAykaIsEmriHesapla() {
       if (!this.selectedItems.length) {
         this.$vs.notify({
           color: "danger",
@@ -971,36 +1056,38 @@ export default {
         return;
       }
 
-      // Önce popup açılıyor. Kullanıcı hesaplama sonucunu bu popup içinde görecek.
       this.popupIsEmri = true;
+      this.isEmriHesaplamaYukleniyor = false;
+      this.isEmriHesaplananlar = [];
+      this.selectedIsEmriSatirlari = [];
+      this.GRUPEVRAKNO = "";
+    },
+
+    async isEmriHesapla() {
+      if (!this.selectedItems.length) {
+        this.$vs.notify({
+          color: "danger",
+          title: "Uyarı",
+          text: "Seçili satır yok!",
+          position: "top-center",
+        });
+        return;
+      }
+
       this.isEmriHesaplamaYukleniyor = true;
       this.isEmriHesaplananlar = [];
       this.selectedIsEmriSatirlari = [];
       this.GRUPEVRAKNO = "";
 
-      const json = {
-        SIPARISNO: this.siparisNo || "",
-        SERBESTSTOK: 1,
-        REZERVESTOK: 1,
-        ISEMIRLERI: 1,
-        SATINALMATALEPLERI: 1,
-        SATINALMASIPARISLERI: 1,
-        SIPARISLER: 1,
-        GUVENLIKSTOGU: 1,
-        MPSIHTIYAC: 1,
-        SATIRLAR: this._aykaDagitimSatirlariHazirla(),
-      };
-
       const request = {
         FunctionName: "d7kRun",
         MacroName: "D7KSUP007",
-        JsonParams: JSON.stringify(json),
+        JsonParams: JSON.stringify(this._isEmriHesaplamaJsonHazirla()),
         MacroKey: "IhtiyacPlanlamaDagitim",
       };
 
       try {
         const response = await this.$http.post("Com/RunMacroWithAuth", request);
-        this.isEmriHesaplamaYukleniyor = false;
 
         if (response.status === 200 && response.data.succeeded === false) {
           this.$vs.dialog({
@@ -1038,20 +1125,21 @@ export default {
           this.$vs.notify({
             color: "warning",
             title: "Uyarı",
-            text: "Hesaplanan üretilecek satır bulunamadı.",
+            text: "Hesaplanacak data bulunamadı.",
             position: "top-center",
           });
           return;
         }
 
+        await this.isEmriGrupEvrakNoAl(uretilecekler);
+
         this.$vs.notify({
           color: "success",
           title: "Başarılı",
-          text: "Hesaplanan data popup içinde gösterildi. Satır seçip grup kodu aldıktan sonra iş emri oluşturabilirsiniz.",
+          text: "Hesaplama başarılı.",
           position: "top-center",
         });
       } catch (error) {
-        this.isEmriHesaplamaYukleniyor = false;
         this.$vs.notify({
           color: "danger",
           title: "Hata",
@@ -1062,16 +1150,23 @@ export default {
             "Hesaplama sırasında bir hata oluştu.",
           position: "top-center",
         });
+      } finally {
+        this.isEmriHesaplamaYukleniyor = false;
       }
     },
 
-    async isEmriGrupEvrakNoAl() {
-      this.$vs.loading();
-
+    async isEmriGrupEvrakNoAl(satirlar) {
       const seciliSatirlar =
-        this.selectedIsEmriSatirlari && this.selectedIsEmriSatirlari.length
+        satirlar && satirlar.length
+          ? satirlar
+          : this.selectedIsEmriSatirlari && this.selectedIsEmriSatirlari.length
           ? this.selectedIsEmriSatirlari
           : this.isEmriHesaplananlar || [];
+
+      if (!seciliSatirlar.length) {
+        this.GRUPEVRAKNO = "";
+        return "";
+      }
 
       this.kriterler1 = {
         metin1: this.siparisNo || "",
@@ -1079,57 +1174,34 @@ export default {
         queryKey: "IsEmriGrupKoduOlustur",
       };
 
-      this.$http
-        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then((res) => {
-          this.$vs.loading.close();
+      try {
+        const res = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
+        );
 
-          let liste = [];
+        let liste = [];
 
-          try {
-            liste = JSON.parse(res.data.data.dataJson);
-          } catch (e) {
-            liste = [];
-          }
+        try {
+          liste = JSON.parse(res.data.data.dataJson);
+        } catch (e) {
+          liste = [];
+        }
 
-          this.GRUPEVRAKNO =
-            liste && liste.length && liste[0].GRUPEVRAKNO
-              ? String(liste[0].GRUPEVRAKNO).trim()
-              : "";
+        this.GRUPEVRAKNO =
+          liste && liste.length && liste[0].GRUPEVRAKNO
+            ? String(liste[0].GRUPEVRAKNO).trim()
+            : "";
 
-          if (!this.GRUPEVRAKNO) {
-            this.$vs.notify({
-              color: "warning",
-              title: "Uyarı",
-              text: "Sorgudan GRUPEVRAKNO dönmedi. GRUPEVRAKNO boş olarak devam edecek.",
-              position: "top-center",
-            });
-            return;
-          }
+        if (!this.GRUPEVRAKNO) {
+          return "";
+        }
 
-          this.$vs.notify({
-            color: "success",
-            title: "Başarılı",
-            text: "GRUPEVRAKNO sorgudan alındı.",
-            position: "top-center",
-          });
-        })
-        .catch((error) => {
-          this.$vs.loading.close();
-
-          this.GRUPEVRAKNO = "";
-
-          this.$vs.notify({
-            color: "danger",
-            title: "Hata",
-            text:
-              (error.response &&
-                error.response.data &&
-                (error.response.data.Message || error.response.data.message)) ||
-              "GRUPEVRAKNO sorgusu çalıştırılırken hata oluştu.",
-            position: "top-center",
-          });
-        });
+        return this.GRUPEVRAKNO;
+      } catch (error) {
+        this.GRUPEVRAKNO = "";
+        return "";
+      }
     },
 
     isEmriOnayla() {
