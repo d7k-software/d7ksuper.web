@@ -86,6 +86,7 @@
 
               <DxColumn data-field="ISEMRI_NO" caption="Üretim Emri" />
               <DxColumn data-field="SIPARIS_NO" caption="Sİpariş No" />
+              <DxColumn data-field="GENEXP1" caption="Açıklama" />
               <DxColumn data-field="ANA_URUN_KODU" caption="Kod" />
               <DxColumn data-field="ANA_URUN_ACIK" caption="Ad" />
               <DxColumn data-field="IS_ISTASYONU" caption="İş İstasyonu" />
@@ -112,6 +113,7 @@
                 format="#,##0"
                 data-type="number"
               />
+
               <DxColumn
                 data-field="PERSONELSAYISI"
                 caption="Çalışan Personel Sayısı"
