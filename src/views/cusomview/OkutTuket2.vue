@@ -8092,7 +8092,7 @@ export default {
     },
 
     logosuzPaletEtiketiYazdir() {
-      this.selectedEtiket = "LogosuzUcantayStandartPaletEtiketi";
+      this.selectedEtiket = "LogosuzStandartPaletEtiketi";
       this.yazdirStandart(this.selectedEtiketRow);
     },
     async yazdirStandart(selectedEtiketRow) {
@@ -8138,41 +8138,13 @@ export default {
       myWindow.focus();
     },
     standartetiketeGonder(etiket, data) {
-      const serinoQrSrc =
-        this.$refs.serinoqrGenerator &&
-        this.$refs.serinoqrGenerator.$el.children[1]
-          ? this.$refs.serinoqrGenerator.$el.children[1].src
-          : "";
-      if (serinoQrSrc) {
-        etiket = etiket.replaceAll("@SERINO", serinoQrSrc);
-      }
+      const serino =
+        data.SERINO == null || data.SERINO === undefined
+          ? ""
+          : String(data.SERINO);
+      etiket = etiket.replaceAll("@SERINO", serino);
 
-      if (this.barcode.eankod != "" && this.$refs.barcodeGeneratoreankod) {
-        etiket = etiket.replaceAll(
-          "@EANKOD",
-          this.$refs.barcodeGeneratoreankod.$el.src
-        );
-      }
-      if (this.barcode.partiNo != "" && this.$refs.barcodeGeneratorparti) {
-        etiket = etiket.replaceAll(
-          "@PartiNoBarcode",
-          this.$refs.barcodeGeneratorparti.$el.src
-        );
-      }
-      if (this.barcode.sktTarih != "" && this.$refs.barcodeGeneratorskt) {
-        etiket = etiket.replaceAll(
-          "@SKTTarihBarcode",
-          this.$refs.barcodeGeneratorskt.$el.src
-        );
-      }
-      if (this.$refs.altserinoqrGenerator) {
-        etiket = etiket.replaceAll(
-          "@ALTSERINO",
-          this.$refs.altserinoqrGenerator.$el.src
-        );
-      }
-
-      var brutToplam = this.seciliSatir.AGIRLIK * data.SF_MIKTAR;
+      var brutToplam = this.seciliSatir.BRUT * data.SF_MIKTAR;
 
       etiket = etiket.replaceAll("@BRUT", brutToplam.toFixed(3));
       var netToplam = data.NET * data.SF_MIKTAR;
@@ -8185,6 +8157,7 @@ export default {
       etiket = etiket.replaceAll("@SERITEXTNO", data.SERINO);
       etiket = etiket.replaceAll("@EVRAKNO", data.EVRAKNO);
       etiket = etiket.replaceAll("@SKT_TARIH", data.SKT_TARIH);
+      etiket = etiket.replaceAll("@URT_TARIH", data.URT_TARIH);
       etiket = etiket.replaceAll(
         "@LOTNUMBER",
         data.LOTNUMBERFORMATLI == null || data.LOTNUMBERFORMATLI === ""
@@ -8321,10 +8294,7 @@ export default {
         "@TOPLABARKOD",
         this.$refs.barcodeGeneratortoplam.$el.src
       );
-      etiket = etiket.replaceAll(
-        "@BRUT",
-        data.AGIRLIK == null ? "" : data.AGIRLIK
-      );
+      etiket = etiket.replaceAll("@BRUT", data.BRUT == null ? "" : data.BRUT);
       etiket = etiket.replaceAll(
         "@BIRIM",
         data.BIRIM == null ? "" : data.BIRIM
@@ -8338,35 +8308,16 @@ export default {
         "@SKT_TARIH",
         moment(this.uretimBildir.sktDate).format("YYYY/MM/DD")
       );
+      etiket = etiket.replaceAll(
+        "@URT_TARIH",
+        moment(this.uretimBildir.urtDate).format("YYYY/MM/DD")
+      );
       etiket = etiket.replaceAll("@LOTNUMBER", this.uretimBildir.lotNoFormatli);
       etiket = etiket.replaceAll("@MUSTERIADI", data.CARI_UNVAN);
       etiket = etiket.replaceAll("@ULKEAD", data.ULKEAD);
       etiket = etiket.replaceAll("@AD", data.ANA_URUN_ACIK);
       etiket = etiket.replaceAll("@KOD", data.ANA_URUN_KODU);
 
-      if (data.EXPCTGNO == "R.KAHVE") {
-        etiket = etiket.replaceAll("@KGR", "кофе");
-      } else if (data.EXPCTGNO == "R.NANE") {
-        etiket = etiket.replaceAll("@KGR", "мята");
-      } else if (data.EXPCTGNO == "R.KIZ") {
-        etiket = etiket.replaceAll("@KGR", "ДЕВОЧКА");
-      } else if (data.EXPCTGNO == "R.ERKEK") {
-        etiket = etiket.replaceAll("@KGR", "МУЖСКОЙ");
-      } else if (data.EXPCTGNO == "A.ERKEK") {
-        etiket = etiket.replaceAll("@KGR", "ذكر");
-      } else if (data.EXPCTGNO == "A.KIZ") {
-        etiket = etiket.replaceAll("@KGR", "بنت");
-      } else {
-        etiket = etiket.replaceAll(
-          "@KGR",
-          data.EXPCTGNO == null ? "" : data.EXPCTGNO
-        );
-      }
-
-      etiket = etiket.replaceAll(
-        "@KGR",
-        data.EXPCTGNO == null ? "" : data.EXPCTGNO
-      );
       etiket = etiket.replaceAll(
         "@SAAT",
         moment(new Date()).format("HH:mm:ss")

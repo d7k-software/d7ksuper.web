@@ -191,7 +191,11 @@
                 caption="Müşteri Kodu"
                 :allow-editing="false"
               />
-
+              <DxColumn
+                data-field="LOKASYON"
+                caption="Lokasyon"
+                :allow-editing="false"
+              />
               <DxColumn
                 data-field="MUSTERIKODU_AD"
                 caption="Müşteri Adı"
@@ -632,8 +636,7 @@ export default {
       var raw = localStorage.getItem("UserData");
       if (raw) {
         var userData = JSON.parse(raw);
-        this.olusturanEmail =
-          userData && userData.email ? userData.email : "";
+        this.olusturanEmail = userData && userData.email ? userData.email : "";
       }
     } catch (error) {
       this.olusturanEmail = "";
