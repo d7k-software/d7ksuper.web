@@ -1,0 +1,1612 @@
+<template>
+  <div class="stok-hiyerarsi-page small">
+    <div class="vx-row page-row">
+      <div class="vx-col w-full lg:w-3/12 left-panel">
+        <div class="card border-0 shadow-sm panel-card modern-card">
+          <div class="card-header bg-white modern-card-header left-header">
+            <div class="d-flex align-items-center gap-2 min-w-0">
+              <div class="header-icon left-header-icon">
+                <feather-icon
+                  icon="FolderIcon"
+                  size="15"
+                  svgClasses="w-5 h-5"
+                />
+              </div>
+
+              <div class="min-w-0">
+                <div class="fw-bold text-dark text-truncate">Ana Gruplar</div>
+                <div class="text-muted very-small text-truncate">
+                  Stok hiyerarşi ana kayıtları
+                </div>
+              </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-1 flex-shrink-0">
+              <vs-button
+                size="small"
+                color="success"
+                type="filled"
+                class="header-add-vs-btn"
+                title="Ana grup ekle"
+                :disabled="isLoading"
+                @click="openCreatePopup(null)"
+              >
+                <feather-icon icon="PlusIcon" size="13" svgClasses="w-4 h-4" />
+              </vs-button>
+
+              <vs-button
+                size="small"
+                color="primary"
+                class="flex items-center justify-center header-list-vs-btn"
+                title="Listele"
+                :disabled="isLoading"
+                @click="loadAnaGruplar"
+              >
+                <div class="flex items-center justify-center w-full">
+                  <feather-icon
+                    icon="RefreshCwIcon"
+                    size="12"
+                    class="mr-2"
+                    svgClasses="w-5 h-5"
+                  />
+                  <span>Listele</span>
+                </div>
+              </vs-button>
+            </div>
+          </div>
+
+          <div class="card-body p-2 left-body">
+            <div class="search-box mb-2">
+              <span class="search-icon-wrap">
+                <feather-icon
+                  icon="SearchIcon"
+                  size="13"
+                  svgClasses="w-5 h-5"
+                />
+              </span>
+
+              <input
+                v-model.trim="anaGrupSearch"
+                type="text"
+                class="form-control form-control-sm small search-input"
+                placeholder="Kod veya ad ile ara..."
+              />
+            </div>
+
+            <div class="ana-grup-list">
+              <div
+                v-if="filteredAnaGruplar.length === 0"
+                class="empty-list-box"
+              >
+                <div class="empty-list-icon">
+                  <feather-icon
+                    icon="InfoIcon"
+                    size="14"
+                    svgClasses="w-5 h-5"
+                  />
+                </div>
+
+                <div class="fw-semibold">Kayıt bulunamadı</div>
+
+                <div class="text-muted small mt-1">
+                  Listele butonuna basarak kayıtları getirebilirsiniz.
+                </div>
+              </div>
+
+              <div
+                v-for="item in filteredAnaGruplar"
+                :key="item.ROW_KEY"
+                class="ana-grup-card"
+                :class="{
+                  active: selectedRoot && selectedRoot.ROW_KEY === item.ROW_KEY,
+                }"
+                @click="selectRoot(item)"
+              >
+                <div class="ana-grup-card-main">
+                  <div class="ana-grup-row">
+                    <div class="ana-inline-field code-field min-w-0">
+                      <span class="field-label">Kod</span>
+                      <span class="field-value text-truncate">
+                        {{ item.KOD || "-" }}
+                      </span>
+                    </div>
+
+                    <div class="ana-inline-field name-field min-w-0">
+                      <span class="field-label">Ad</span>
+                      <span class="field-value-sub text-truncate">
+                        {{ item.AD || "-" }}
+                      </span>
+                    </div>
+
+                    <span
+                      class="status-pill compact-status"
+                      :class="
+                        item.STATUS === 'E' ? 'status-finished' : 'status-open'
+                      "
+                    >
+                      {{ item.STATUS === "E" ? "Bitti" : "Açık" }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="vx-col w-full lg:w-9/12 right-panel">
+        <div class="card border-0 shadow-sm panel-card modern-card">
+          <div class="card-header bg-white modern-card-header">
+            <div class="d-flex align-items-center gap-2 min-w-0">
+              <div class="header-icon tree-icon">
+                <feather-icon
+                  icon="GitBranchIcon"
+                  size="17"
+                  svgClasses="w-5 h-5"
+                />
+              </div>
+
+              <div class="min-w-0">
+                <div class="fw-bold text-dark text-truncate">
+                  {{
+                    selectedRoot
+                      ? selectedRoot.KOD + " - " + selectedRoot.AD
+                      : "Stok Kart Hiyerarşi Ağacı"
+                  }}
+                </div>
+
+                <div class="text-muted very-small text-truncate">
+                  {{
+                    selectedRoot
+                      ? "Seçili ana gruba ait kırılım yapısı"
+                      : "Ağacı görüntülemek için sol taraftan seçim yapınız"
+                  }}
+                </div>
+              </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-2">
+              <vs-button
+                color="primary"
+                size="small"
+                class="flex items-center justify-center header-refresh-vs-btn"
+                :disabled="isLoading || !selectedRoot"
+                @click="selectedRoot ? selectRoot(selectedRoot) : null"
+              >
+                <div class="flex items-center justify-center w-full">
+                  <feather-icon
+                    icon="RefreshCwIcon"
+                    size="12"
+                    class="mr-2"
+                    svgClasses="w-5 h-5"
+                  />
+                  <span>Ağacı Yenile</span>
+                </div>
+              </vs-button>
+            </div>
+          </div>
+
+          <div class="card-body diagram-body">
+            <div v-if="!selectedRoot" class="empty-tree-area">
+              <div class="empty-tree-card">
+                <div class="empty-tree-icon">
+                  <feather-icon
+                    icon="GitBranchIcon"
+                    size="23"
+                    svgClasses="w-6 h-6"
+                  />
+                </div>
+
+                <div class="empty-tree-title">
+                  Ağacı görmek için seçim yapınız
+                </div>
+
+                <div class="empty-tree-text">
+                  Sol taraftaki ana gruplardan birini seçtiğinizde hiyerarşi
+                  ağacı burada modern kart yapısıyla görüntülenecek.
+                </div>
+              </div>
+            </div>
+
+            <div
+              v-else-if="!selectedTree"
+              class="h-100 d-flex align-items-center justify-content-center text-muted"
+            >
+              Ağaç hazırlanıyor...
+            </div>
+
+            <div v-else class="diagram-scroll">
+              <div
+                class="diagram-canvas"
+                :style="{
+                  width: diagramSize.width + 'px',
+                  height: diagramSize.height + 'px',
+                }"
+              >
+                <svg
+                  class="diagram-svg"
+                  :width="diagramSize.width"
+                  :height="diagramSize.height"
+                  :viewBox="
+                    '0 0 ' + diagramSize.width + ' ' + diagramSize.height
+                  "
+                >
+                  <path
+                    v-for="line in diagramLines"
+                    :key="line.key"
+                    :d="line.path"
+                    class="diagram-line"
+                  />
+                </svg>
+
+                <div
+                  v-for="node in diagramNodes"
+                  :key="node.ROW_KEY"
+                  class="diagram-node"
+                  :class="{
+                    root: Number(node.SEVIYE || 1) === 1,
+                    finished: node.STATUS === 'E',
+                  }"
+                  :style="{
+                    left: node.x + 'px',
+                    top: node.y + 'px',
+                  }"
+                >
+                  <div class="node-top-line">
+                    <span
+                      class="node-level-pill"
+                      :class="
+                        Number(node.SEVIYE || 1) === 1 ? 'root-level' : ''
+                      "
+                    >
+                      Seviye {{ node.SEVIYE }}
+                    </span>
+
+                    <span
+                      class="status-pill"
+                      :class="
+                        node.STATUS === 'E' ? 'status-finished' : 'status-open'
+                      "
+                    >
+                      {{ node.STATUS === "E" ? "Bitti" : "Açık" }}
+                    </span>
+                  </div>
+
+                  <div class="node-content">
+                    <div class="node-field">
+                      <div class="field-label">Kod</div>
+
+                      <div class="node-code">
+                        {{ node.KOD || "-" }}
+                      </div>
+                    </div>
+
+                    <div class="node-field mt-2">
+                      <div class="field-label">Ad</div>
+
+                      <div class="node-name">
+                        {{ node.AD || "-" }}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="node-actions">
+                    <vx-tooltip text="Alt grup ekle" v-if="canAddChild(node)">
+                      <vs-button
+                        radius
+                        size="small"
+                        color="success"
+                        type="filled"
+                        :disabled="isLoading"
+                        @click="openCreatePopup(node)"
+                      >
+                        <feather-icon
+                          icon="PlusIcon"
+                          size="12"
+                          svgClasses="w-5 h-5"
+                        />
+                      </vs-button>
+                    </vx-tooltip>
+
+                    <vx-tooltip text="Sil">
+                      <vs-button
+                        radius
+                        size="small"
+                        color="danger"
+                        type="filled"
+                        :disabled="isLoading"
+                        @click="sil(node)"
+                      >
+                        <feather-icon
+                          icon="Trash2Icon"
+                          size="12"
+                          svgClasses="w-5 h-5"
+                        />
+                      </vs-button>
+                    </vx-tooltip>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <vs-popup
+      class="holamundo stok-hiyerarsi-popup"
+      :title="popupParent ? 'Alt Grup Oluştur' : 'Ana Grup Oluştur'"
+      height="auto"
+      :active.sync="createPopupVisible"
+    >
+      <div class="p-3">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <div class="header-icon">
+            <feather-icon
+              icon="PlusCircleIcon"
+              size="17"
+              svgClasses="w-5 h-5"
+            />
+          </div>
+
+          <div>
+            <div class="fw-bold">
+              {{ popupParent ? "Alt Grup Oluştur" : "Ana Grup Oluştur" }}
+            </div>
+
+            <div class="text-muted very-small">
+              Kod ve ad bilgilerini doldurunuz
+            </div>
+          </div>
+        </div>
+
+        <div v-if="popupParent" class="modern-info-box mb-3">
+          <div class="field-label">Altına eklenecek grup</div>
+
+          <div class="fw-semibold text-dark mt-1">
+            {{ popupParent.KOD }} - {{ popupParent.AD }}
+          </div>
+
+          <div class="mt-2">
+            <span class="node-level-pill">
+              Yeni seviye {{ Number(popupParent.SEVIYE || 1) + 1 }}
+            </span>
+          </div>
+        </div>
+
+        <div v-else class="modern-info-box mb-3">
+          <div class="field-label">Kayıt tipi</div>
+
+          <div class="fw-semibold text-dark mt-1">
+            Yeni kayıt ana grup olarak oluşturulacak.
+          </div>
+        </div>
+
+        <div class="vx-row">
+          <div class="vx-col w-full md:w-1/2 mb-3">
+            <label class="form-label small fw-semibold mb-1">
+              Kod <span style="color: var(--diji-red)">*</span>
+            </label>
+
+            <vs-input
+              v-model.trim="form.KOD"
+              class="w-full modern-vs-input"
+              maxlength="3"
+              placeholder="Örn: 001"
+              @input="form.KOD = (form.KOD || '').toUpperCase()"
+            />
+
+            <div class="form-text small">Maksimum 3 karakter.</div>
+          </div>
+
+          <div class="vx-col w-full md:w-1/2 mb-3">
+            <label class="form-label small fw-semibold mb-1">Bitti mi?</label>
+
+            <div class="modern-switch-box">
+              <vs-switch v-model="form.BITTI_MI">
+                <span slot="on">Evet</span>
+                <span slot="off">Hayır</span>
+              </vs-switch>
+            </div>
+          </div>
+
+          <div class="vx-col w-full mb-3">
+            <label class="form-label small fw-semibold mb-1">
+              Ad <span style="color: var(--diji-red)">*</span>
+            </label>
+
+            <vs-input
+              v-model.trim="form.AD"
+              class="w-full modern-vs-input"
+              placeholder="Grup adı giriniz"
+            />
+          </div>
+        </div>
+
+        <div class="vx-row mt-3">
+          <div class="vx-col sm:w-1/2 w-full mb-2">
+            <vs-button
+              class="w-full flex items-center justify-center"
+              color="danger"
+              type="border"
+              :disabled="isLoading"
+              @click="closeCreatePopup"
+            >
+              <div class="flex items-center justify-center w-full">
+                <feather-icon
+                  icon="XCircleIcon"
+                  size="12"
+                  class="mr-2"
+                  svgClasses="w-5 h-5"
+                />
+                <span>Vazgeç</span>
+              </div>
+            </vs-button>
+          </div>
+
+          <div class="vx-col sm:w-1/2 w-full mb-2">
+            <vs-button
+              class="w-full flex items-center justify-center"
+              color="success"
+              :disabled="isLoading"
+              @click="kaydet"
+            >
+              <div class="flex items-center justify-center w-full">
+                <feather-icon
+                  icon="SaveIcon"
+                  size="12"
+                  class="mr-2"
+                  svgClasses="w-5 h-5"
+                />
+                <span>Kaydet</span>
+              </div>
+            </vs-button>
+          </div>
+        </div>
+      </div>
+    </vs-popup>
+
+    <vs-popup
+      class="holamundo"
+      title="Hiyerarşi Silme Onayı"
+      height="auto"
+      :active.sync="deletePopupVisible"
+    >
+      <div class="text" style="margin: 5% !important">
+        <p style="text-align: center !important">
+          <b>{{ deletePopupAciklama }}</b>
+        </p>
+      </div>
+
+      <div class="vx-row" style="margin: 5% !important">
+        <div class="vx-col sm:w-1/2 w-full">
+          <vs-button
+            color="danger"
+            type="border"
+            class="w-full flex items-center justify-center"
+            :disabled="isLoading"
+            @click="confirmDelete"
+          >
+            <div class="flex items-center justify-center w-full">
+              <feather-icon
+                icon="Trash2Icon"
+                size="12"
+                class="mr-2"
+                svgClasses="w-5 h-5"
+              />
+              <span>Sil</span>
+            </div>
+          </vs-button>
+        </div>
+
+        <div class="vx-col sm:w-1/2 w-full">
+          <vs-button
+            class="w-full flex items-center justify-center"
+            color="dark"
+            type="border"
+            :disabled="isLoading"
+            @click="closeDeletePopup"
+          >
+            <div class="flex items-center justify-center w-full">
+              <feather-icon
+                icon="XCircleIcon"
+                size="12"
+                class="mr-2"
+                svgClasses="w-5 h-5"
+              />
+              <span>Vazgeç</span>
+            </div>
+          </vs-button>
+        </div>
+      </div>
+    </vs-popup>
+  </div>
+</template>
+<script>
+const emptyForm = () => ({
+  KOD: "",
+  AD: "",
+  BITTI_MI: false,
+});
+
+export default {
+  name: "StokKartHiyerarsisiView",
+
+  components: {},
+
+  data() {
+    return {
+      isLoading: false,
+
+      maxSeviye: 3,
+
+      anaGruplar: [],
+      anaGrupSearch: "",
+
+      selectedRoot: null,
+      selectedTree: null,
+
+      diagramNodes: [],
+      diagramLines: [],
+      diagramSize: {
+        width: 1100,
+        height: 700,
+      },
+
+      nodeWidth: 220,
+      nodeHeight: 116,
+      levelGap: 315,
+      siblingGap: 155,
+      canvasPaddingX: 50,
+      canvasPaddingY: 50,
+
+      createPopupVisible: false,
+      popupParent: null,
+      form: emptyForm(),
+
+      deletePopupVisible: false,
+      selectedDeleteRow: null,
+    };
+  },
+
+  computed: {
+    filteredAnaGruplar() {
+      var search = (this.anaGrupSearch || "").toLocaleLowerCase("tr-TR");
+
+      if (!search) {
+        return this.anaGruplar;
+      }
+
+      return this.anaGruplar.filter((item) => {
+        var kod = String(item.KOD || "").toLocaleLowerCase("tr-TR");
+        var ad = String(item.AD || "").toLocaleLowerCase("tr-TR");
+
+        return kod.includes(search) || ad.includes(search);
+      });
+    },
+
+    deletePopupAciklama() {
+      if (!this.selectedDeleteRow) {
+        return "Seçili hiyerarşiyi silmek istediğinize emin misiniz?";
+      }
+
+      return (
+        (this.selectedDeleteRow.AD || this.selectedDeleteRow.KOD || "") +
+        " adlı hiyerarşiyi silmek istediğinize emin misiniz?"
+      );
+    },
+  },
+
+  mounted() {
+    this.maxSeviye = 3;
+    this.anaGruplar = [];
+    this.anaGrupSearch = "";
+    this.selectedRoot = null;
+    this.selectedTree = null;
+    this.diagramNodes = [];
+    this.diagramLines = [];
+    this.isLoading = false;
+  },
+
+  methods: {
+    loadingStart() {
+      this.isLoading = true;
+      this.$vs.loading();
+    },
+
+    loadingEnd() {
+      this.isLoading = false;
+      this.$vs.loading.close();
+    },
+
+    notifySuccess(text) {
+      this.$vs.notify({
+        title: "Başarılı",
+        text: text || "İşlem Başarılı.",
+        color: "success",
+        position: "top-center",
+      });
+    },
+
+    notifyError(text) {
+      this.$vs.notify({
+        title: "Hata",
+        text: text || "İşlem sırasında hata oluştu.",
+        color: "danger",
+        position: "top-center",
+      });
+    },
+
+    notifyWarning(text) {
+      this.$vs.notify({
+        title: "Uyarı",
+        text: text || "Uyarı",
+        color: "warning",
+        position: "top-center",
+      });
+    },
+
+    getErrorMessage(error) {
+      if (error && error.response && error.response.data) {
+        if (error.response.data.Message) {
+          return error.response.data.Message;
+        }
+
+        if (error.response.data.message) {
+          return error.response.data.message;
+        }
+
+        return error.response.data;
+      }
+
+      return "İşlem sırasında hata oluştu.";
+    },
+
+    async loadAnaGruplar() {
+      this.loadingStart();
+
+      try {
+        var kriterler1 = {
+          metin1: "",
+          queryKey: "StokKartHiyerarsiSatirlar",
+        };
+
+        var response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          kriterler1
+        );
+
+        var list = [];
+
+        if (response.status == 200) {
+          var dataJson =
+            response.data && response.data.data
+              ? response.data.data.dataJson
+              : "[]";
+
+          list = dataJson ? JSON.parse(dataJson) : [];
+        }
+
+        this.anaGruplar = this.mapRows(Array.isArray(list) ? list : [], 1);
+
+        if (this.selectedRoot) {
+          var selected = this.anaGruplar.find(
+            (x) =>
+              x.EVRAKNO === this.selectedRoot.EVRAKNO &&
+              x.TRNUM === this.selectedRoot.TRNUM
+          );
+
+          if (selected) {
+            await this.selectRoot(selected);
+          } else {
+            this.selectedRoot = null;
+            this.selectedTree = null;
+            this.diagramNodes = [];
+            this.diagramLines = [];
+          }
+        }
+      } catch (error) {
+        console.error("Ana grup listesi alınamadı:", error);
+        this.notifyError(this.getErrorMessage(error));
+      } finally {
+        this.loadingEnd();
+      }
+    },
+
+    async selectRoot(row) {
+      if (!row) return;
+
+      this.loadingStart();
+
+      try {
+        this.selectedRoot = row;
+
+        var root = {
+          ...row,
+          SEVIYE: Number(row.SEVIYE || 1),
+          CHILDREN: [],
+        };
+
+        await this.loadFullTree(root);
+
+        this.selectedTree = root;
+        this.buildDiagram(root);
+      } catch (error) {
+        console.error("Kırılım ağacı alınamadı:", error);
+        this.notifyError(this.getErrorMessage(error));
+      } finally {
+        this.loadingEnd();
+      }
+    },
+
+    async loadFullTree(node) {
+      if (!node) return;
+
+      var currentSeviye = Number(node.SEVIYE || 1);
+
+      if (currentSeviye >= this.maxSeviye) {
+        node.CHILDREN = [];
+        return;
+      }
+
+      var childKey = (node.EVRAKNO || "") + "-" + (node.TRNUM || "");
+
+      var kriterler1 = {
+        metin1: childKey,
+        queryKey: "StokKartHiyerarsiSatirlar",
+      };
+
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        kriterler1
+      );
+
+      var list = [];
+
+      if (response.status == 200) {
+        var dataJson =
+          response.data && response.data.data
+            ? response.data.data.dataJson
+            : "[]";
+
+        list = dataJson ? JSON.parse(dataJson) : [];
+      }
+
+      var children = this.mapRows(
+        Array.isArray(list) ? list : [],
+        currentSeviye + 1
+      );
+
+      node.CHILDREN = children;
+
+      for (var i = 0; i < node.CHILDREN.length; i++) {
+        await this.loadFullTree(node.CHILDREN[i]);
+      }
+    },
+
+    buildDiagram(root) {
+      if (!root) {
+        this.diagramNodes = [];
+        this.diagramLines = [];
+        return;
+      }
+
+      var leafIndex = 0;
+      var maxDepth = 0;
+
+      var assignPosition = (node, depth) => {
+        maxDepth = Math.max(maxDepth, depth);
+
+        var children = Array.isArray(node.CHILDREN) ? node.CHILDREN : [];
+
+        node._depth = depth;
+        node._x = this.canvasPaddingX + depth * this.levelGap;
+
+        if (children.length === 0) {
+          node._y = this.canvasPaddingY + leafIndex * this.siblingGap;
+          leafIndex += 1;
+        } else {
+          children.forEach((child) => assignPosition(child, depth + 1));
+
+          var firstChild = children[0];
+          var lastChild = children[children.length - 1];
+
+          node._y = (firstChild._y + lastChild._y) / 2;
+        }
+      };
+
+      assignPosition(root, 0);
+
+      var nodes = [];
+      var lines = [];
+
+      var collect = (node) => {
+        nodes.push({
+          ...node,
+          x: node._x,
+          y: node._y,
+        });
+
+        var children = Array.isArray(node.CHILDREN) ? node.CHILDREN : [];
+
+        children.forEach((child) => {
+          var startX = node._x + this.nodeWidth;
+          var startY = node._y + this.nodeHeight / 2;
+          var endX = child._x;
+          var endY = child._y + this.nodeHeight / 2;
+          var midX = startX + (endX - startX) / 2;
+
+          lines.push({
+            key: node.ROW_KEY + "-" + child.ROW_KEY,
+            path:
+              "M " +
+              startX +
+              " " +
+              startY +
+              " C " +
+              midX +
+              " " +
+              startY +
+              ", " +
+              midX +
+              " " +
+              endY +
+              ", " +
+              endX +
+              " " +
+              endY,
+          });
+
+          collect(child);
+        });
+      };
+
+      collect(root);
+
+      var totalLeaves = Math.max(leafIndex, 1);
+
+      this.diagramNodes = nodes;
+      this.diagramLines = lines;
+      this.diagramSize = {
+        width:
+          this.canvasPaddingX * 2 +
+          (maxDepth + 1) * this.levelGap +
+          this.nodeWidth,
+        height:
+          this.canvasPaddingY * 2 +
+          totalLeaves * this.siblingGap +
+          this.nodeHeight,
+      };
+    },
+
+    mapRows(list, seviye) {
+      return list.map((item, index) => {
+        var evrakNo = item.EVRAKNO || "";
+        var trnum = item.TRNUM || "";
+        var itemSeviye = Number(item.SEVIYE || seviye || 1);
+
+        return {
+          ...item,
+          SEVIYE: itemSeviye,
+          ROW_KEY:
+            evrakNo +
+            "-" +
+            trnum +
+            "-" +
+            (item.KOD || "") +
+            "-" +
+            itemSeviye +
+            "-" +
+            index,
+          STATUS_TEXT: item.STATUS === "E" ? "Evet" : "Hayır",
+          CHILDREN: [],
+        };
+      });
+    },
+
+    canAddChild(node) {
+      return (
+        node && node.STATUS !== "E" && Number(node.SEVIYE || 1) < this.maxSeviye
+      );
+    },
+
+    openCreatePopup(parentRow) {
+      if (parentRow) {
+        var nextSeviye = Number(parentRow.SEVIYE || 1) + 1;
+
+        if (parentRow.STATUS === "E") {
+          this.notifyWarning("Hiyerarşi burada sonlanmıştır.");
+          return;
+        }
+
+        if (nextSeviye > this.maxSeviye) {
+          this.notifyWarning(
+            "Maksimum seviye aşıldı, alt grup ekleyemezsiniz."
+          );
+          return;
+        }
+      }
+
+      this.popupParent = parentRow || null;
+      this.form = emptyForm();
+      this.createPopupVisible = true;
+    },
+
+    closeCreatePopup() {
+      this.createPopupVisible = false;
+      this.popupParent = null;
+      this.form = emptyForm();
+    },
+
+    async kaydet() {
+      if (!this.form.KOD) {
+        this.notifyError("Kod alanı boş bırakılamaz.");
+        return;
+      }
+
+      if (this.form.KOD.length > 3) {
+        this.notifyError("Kod 3 karakterden fazla olamaz.");
+        return;
+      }
+
+      if (!/^[a-zA-Z0-9ğüşöçıİĞÜŞÖÇ\s]+$/.test(this.form.KOD || "")) {
+        this.notifyError("Kod alanında özel karakter kullanılamaz.");
+        return;
+      }
+
+      if (!this.form.AD) {
+        this.notifyError("Ad alanı boş bırakılamaz.");
+        return;
+      }
+
+      this.loadingStart();
+
+      try {
+        var parent = this.popupParent;
+
+        var seviye = 1;
+        var subTrnum = "";
+        var subEvrakNo = "";
+
+        if (parent) {
+          seviye = Number(parent.SEVIYE || 1) + 1;
+          subTrnum = parent.TRNUM || "";
+          subEvrakNo = parent.EVRAKNO || "";
+        }
+
+        var payload = {
+          KOD: this.form.KOD || "",
+          AD: this.form.AD || "",
+          STATUS: this.form.BITTI_MI ? "E" : "H",
+          SUB_TRNUM: subTrnum,
+          SUB_EVRAKNO: subEvrakNo,
+          SEVIYE: String(seviye),
+        };
+
+        if (seviye >= this.maxSeviye) {
+          payload.STATUS = "E";
+        }
+
+        var jsonconvert = JSON.stringify(payload);
+
+        var makroRequest = {
+          FunctionName: "d7kRun",
+          MacroName: "D7KSUP007",
+          JsonParams: jsonconvert,
+          MacroKey: "StokKartHiyerarsiOlustur",
+        };
+
+        var response0 = await this.$http.post(
+          "Com/RunMacroWithAuth",
+          makroRequest
+        );
+        var response = JSON.parse(response0.data.data);
+
+        if (response.result != true) {
+          this.notifyError(
+            "İşlem Hatalı Lütfen Tekrar Deneyiniz !!" + (response.message || "")
+          );
+          return;
+        }
+
+        this.notifySuccess("İşlem başarıyla gerçekleşti.");
+
+        var lastParent = this.popupParent;
+
+        this.closeCreatePopup();
+
+        if (!lastParent) {
+          await this.loadAnaGruplar();
+          return;
+        }
+
+        if (this.selectedRoot) {
+          await this.selectRoot(this.selectedRoot);
+        } else {
+          await this.loadAnaGruplar();
+        }
+      } catch (error) {
+        console.error("Hiyerarşi kaydedilirken hata oluştu:", error);
+        this.notifyError(this.getErrorMessage(error));
+      } finally {
+        this.loadingEnd();
+      }
+    },
+
+    async sil(row) {
+      if (!row) return;
+
+      this.loadingStart();
+
+      try {
+        var childKey = (row.EVRAKNO || "") + "-" + (row.TRNUM || "");
+
+        var kriterler1 = {
+          metin1: childKey,
+          queryKey: "StokKartHiyerarsiSatirlar",
+        };
+
+        var response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          kriterler1
+        );
+
+        var childList = [];
+
+        if (response.status == 200) {
+          var dataJson =
+            response.data && response.data.data
+              ? response.data.data.dataJson
+              : "[]";
+
+          childList = dataJson ? JSON.parse(dataJson) : [];
+        }
+
+        if (Array.isArray(childList) && childList.length > 0) {
+          this.notifyError(
+            (row.KOD || "") +
+              " nolu grubun alt grupları tanımlı. Önce alt grupları silmelisiniz."
+          );
+          return;
+        }
+
+        this.selectedDeleteRow = row;
+        this.deletePopupVisible = true;
+      } catch (error) {
+        console.error("Silme kontrolü yapılırken hata oluştu:", error);
+        this.notifyError(this.getErrorMessage(error));
+      } finally {
+        this.loadingEnd();
+      }
+    },
+
+    closeDeletePopup() {
+      this.deletePopupVisible = false;
+      this.selectedDeleteRow = null;
+    },
+
+    async confirmDelete() {
+      if (!this.selectedDeleteRow) return;
+
+      var row = this.selectedDeleteRow;
+
+      this.loadingStart();
+
+      try {
+        var kriterler1 = {
+          metin1: row.EVRAKNO || "",
+          metin2: row.TRNUM || "",
+          queryKey: "StokKartHiyerarsiSatirSil",
+        };
+
+        await this.$http.post("v1/Dynamic/GetQueryReplaceData", kriterler1);
+
+        this.notifySuccess("İşlem başarıyla gerçekleşti.");
+        this.closeDeletePopup();
+
+        if (Number(row.SEVIYE || 1) === 1) {
+          await this.loadAnaGruplar();
+          return;
+        }
+
+        if (this.selectedRoot) {
+          await this.selectRoot(this.selectedRoot);
+        }
+      } catch (error) {
+        console.error("Hiyerarşi silinirken hata oluştu:", error);
+        this.notifyError(this.getErrorMessage(error));
+      } finally {
+        this.loadingEnd();
+      }
+    },
+  },
+};
+</script>
+
+<style scoped>
+.stok-hiyerarsi-page,
+.page-row,
+.left-panel,
+.right-panel {
+  height: 95vh;
+  overflow: hidden;
+  min-height: 0;
+}
+.stok-hiyerarsi-page {
+  background: linear-gradient(180deg, #f8fafc 0%, #fff 100%);
+}
+.panel-card {
+  height: 100%;
+  overflow: hidden;
+  min-height: 0;
+}
+.modern-card {
+  border-radius: 16px;
+  background-color: var(--diji-white);
+}
+.modern-card-header {
+  min-height: 64px;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(145, 145, 145, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.left-header {
+  min-height: 56px;
+  padding: 9px 10px;
+}
+.header-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background-color: rgba(0, 123, 255, 0.1);
+  color: var(--diji-blue);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+.left-header-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+}
+.tree-icon {
+  background-color: rgba(0, 128, 128, 0.1);
+  color: var(--diji-dark-turquoise);
+}
+.very-small {
+  font-size: 11px;
+  line-height: 15px;
+}
+.min-w-0 {
+  min-width: 0;
+}
+.left-body {
+  overflow: hidden;
+  min-height: 0;
+  padding: 8px !important;
+}
+.left-panel .fw-bold {
+  font-size: 13px;
+  line-height: 16px;
+}
+.left-panel .very-small {
+  font-size: 10px;
+  line-height: 13px;
+}
+.search-box {
+  position: relative;
+  margin-bottom: 8px !important;
+  width: 100%;
+}
+.search-icon-wrap {
+  position: absolute;
+  left: 10px;
+  top: 0;
+  bottom: 0;
+  color: var(--diji-gray);
+  z-index: 3;
+  pointer-events: none;
+  width: 16px;
+  height: 32px;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 32px;
+}
+.search-icon-wrap /deep/ svg {
+  width: 13px !important;
+  height: 13px !important;
+  display: block !important;
+}
+.search-input {
+  width: 100%;
+  height: 32px;
+  border-radius: 9px;
+  padding-left: 32px !important;
+  border-color: rgba(145, 145, 145, 0.25);
+  background-color: #f8fafc;
+  font-size: 11.5px;
+}
+.search-input:focus {
+  background-color: #fff;
+  border-color: var(--diji-blue);
+  box-shadow: 0 0 0 0.12rem rgba(0, 123, 255, 0.12);
+}
+.ana-grup-list {
+  height: calc(95vh - 126px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-height: 0;
+  padding-right: 4px;
+}
+.ana-grup-card {
+  position: relative;
+  border: 1px solid rgba(145, 145, 145, 0.18);
+  border-radius: 12px;
+  padding: 8px 9px;
+  margin-bottom: 7px;
+  background-color: var(--diji-white);
+  cursor: pointer;
+  transition: all 0.16s ease;
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.03);
+}
+.ana-grup-card:hover {
+  border-color: rgba(0, 123, 255, 0.45);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.07);
+}
+.ana-grup-card.active {
+  border-color: var(--diji-blue);
+  background: linear-gradient(180deg, rgba(0, 123, 255, 0.07) 0%, #fff 100%);
+  box-shadow: 0 0 0 1px rgba(0, 123, 255, 0.2) inset,
+    0 6px 14px rgba(0, 0, 0, 0.07);
+}
+.ana-grup-card-main,
+.ana-inline-field {
+  width: 100%;
+  min-width: 0;
+}
+.ana-grup-row {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.ana-grup-card .code-field,
+.ana-grup-card .name-field {
+  min-width: 0;
+}
+.field-label {
+  display: block;
+  color: var(--diji-gray);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 10px;
+  margin-bottom: 1px;
+}
+.field-value {
+  display: block;
+  color: var(--diji-dark-gray);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 15px;
+  max-width: 100%;
+}
+.field-value-sub {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  color: #3f4a56;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 15px;
+}
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.compact-status {
+  height: 19px;
+  padding: 0 6px;
+  font-size: 9.5px;
+  flex: 0 0 auto;
+}
+.status-open {
+  background-color: rgba(40, 167, 69, 0.12);
+  color: var(--diji-green);
+}
+.status-finished {
+  background-color: rgba(220, 53, 69, 0.12);
+  color: var(--diji-red);
+}
+.empty-list-box {
+  border: 1px dashed rgba(145, 145, 145, 0.35);
+  border-radius: 12px;
+  padding: 18px 8px;
+  text-align: center;
+  color: var(--diji-gray);
+  background-color: #f8fafc;
+}
+.empty-list-icon {
+  width: 28px;
+  height: 28px;
+  margin: 0 auto 6px;
+  border-radius: 50%;
+  background-color: rgba(145, 145, 145, 0.12);
+  color: var(--diji-gray);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+}
+.diagram-body {
+  flex: 1 1 auto;
+  overflow: hidden;
+  min-height: 0;
+  background: radial-gradient(
+      circle at 1px 1px,
+      rgba(145, 145, 145, 0.18) 1px,
+      transparent 0
+    ),
+    #f8fafc;
+  background-size: 22px 22px;
+}
+.empty-tree-area {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+}
+.empty-tree-card {
+  max-width: 430px;
+  border: 1px dashed rgba(145, 145, 145, 0.35);
+  border-radius: 18px;
+  background-color: var(--diji-white);
+  padding: 28px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.07);
+}
+.empty-tree-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 18px;
+  margin: 0 auto 14px;
+  background-color: rgba(0, 128, 128, 0.1);
+  color: var(--diji-dark-turquoise);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.empty-tree-title {
+  font-weight: 800;
+  color: var(--diji-dark-gray);
+  font-size: 17px;
+  margin-bottom: 7px;
+}
+.empty-tree-text {
+  color: var(--diji-gray);
+  font-size: 13px;
+  line-height: 21px;
+}
+.diagram-scroll {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  min-height: 0;
+}
+.diagram-canvas {
+  position: relative;
+  min-width: 100%;
+  min-height: 100%;
+}
+.diagram-svg {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: visible;
+  pointer-events: none;
+}
+.diagram-line {
+  fill: none;
+  stroke: rgba(145, 145, 145, 0.55);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.diagram-node {
+  position: absolute;
+  z-index: 2;
+  width: 220px;
+  min-height: 116px;
+  padding: 12px;
+  border: 1px solid rgba(145, 145, 145, 0.22);
+  border-radius: 16px;
+  background-color: var(--diji-white);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.1);
+  transition: all 0.16s ease;
+}
+.diagram-node:hover {
+  border-color: rgba(0, 123, 255, 0.55);
+  transform: translateY(-1px);
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.14);
+}
+.diagram-node.root {
+  border-color: var(--diji-blue);
+  background: linear-gradient(180deg, rgba(0, 123, 255, 0.08) 0%, #fff 100%);
+  box-shadow: 0 0 0 1px rgba(0, 123, 255, 0.2) inset,
+    0 14px 28px rgba(0, 0, 0, 0.14);
+}
+.diagram-node.finished {
+  opacity: 0.92;
+}
+.node-top-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.node-content {
+  padding-right: 34px;
+}
+.node-field {
+  min-width: 0;
+}
+.node-code {
+  color: var(--diji-dark-gray);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 20px;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.node-name {
+  color: #3f4a56;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 17px;
+  min-height: 34px;
+  max-width: 150px;
+  word-break: break-word;
+}
+.node-level-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background-color: #eef2f6;
+  color: #55606b;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.node-level-pill.root-level {
+  background-color: rgba(0, 123, 255, 0.12);
+  color: var(--diji-blue);
+}
+.node-actions {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.node-actions .vs-button {
+  width: 30px !important;
+  height: 30px !important;
+  padding: 0 !important;
+}
+.modern-info-box {
+  border: 1px solid rgba(0, 128, 128, 0.18);
+  border-radius: 14px;
+  background-color: rgba(0, 128, 128, 0.06);
+  padding: 12px;
+}
+.modern-switch-box {
+  min-height: 36px;
+  border: 1px solid rgba(145, 145, 145, 0.25);
+  border-radius: 10px;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  background-color: #fff;
+}
+.stok-hiyerarsi-popup .vs-popup {
+  max-width: 620px;
+}
+.modern-vs-input /deep/ .vs-inputx {
+  height: 34px;
+  border-radius: 9px;
+  font-size: 12px;
+}
+.header-list-vs-btn,
+.header-refresh-vs-btn {
+  min-width: 78px !important;
+  height: 31px !important;
+  padding: 0 10px !important;
+  border-radius: 8px !important;
+}
+.header-refresh-vs-btn {
+  min-width: 112px !important;
+}
+.header-list-vs-btn span,
+.header-refresh-vs-btn span {
+  font-size: 11px;
+  line-height: 1;
+  font-weight: 600;
+}
+.header-add-vs-btn {
+  width: 31px !important;
+  height: 31px !important;
+  min-width: 31px !important;
+  min-height: 31px !important;
+  max-width: 31px !important;
+  max-height: 31px !important;
+  padding: 0 !important;
+  border-radius: 8px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 31px !important;
+}
+.header-add-vs-btn /deep/ .vs-button--text,
+.header-list-vs-btn /deep/ .vs-button--text,
+.header-refresh-vs-btn /deep/ .vs-button--text {
+  width: 100% !important;
+  height: 100% !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.header-add-vs-btn /deep/ svg,
+.header-list-vs-btn /deep/ svg,
+.header-refresh-vs-btn /deep/ svg {
+  width: 13px !important;
+  height: 13px !important;
+  display: block;
+}
+.header-add-vs-btn /deep/ .vs-button-backgroundx {
+  border-radius: 8px !important;
+}
+.modern-card-header .vs-button {
+  min-height: 31px;
+}
+@media (max-width: 1199.98px) {
+  .stok-hiyerarsi-page,
+  .page-row,
+  .left-panel,
+  .right-panel {
+    height: auto;
+    overflow: visible;
+  }
+  .panel-card {
+    height: auto;
+  }
+  .ana-grup-list {
+    height: 320px;
+  }
+  .diagram-body {
+    height: 650px;
+  }
+}
+</style>

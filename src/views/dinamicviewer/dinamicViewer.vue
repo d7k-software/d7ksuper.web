@@ -1193,6 +1193,10 @@ export default {
       import(
         /*webpackChunkName:"IsemriOlusturSrl"*/ "../cusomview/IsemriOlusturSrl.vue"
       ),
+    "stok-karti-hiyerarsisi": () =>
+      import(
+        /*webpackChunkName:"StokKartiHiyerarsisi"*/ "../cusomview/StokKartiHiyerarsisi.vue"
+      ),
   },
   props: {
     type: {
@@ -1700,6 +1704,10 @@ export default {
           StokHareketleriRaporu: {
             name: "stok-hareketleriRaporu",
             props: ["tasinacakveri", "comp"],
+          },
+          StokKartiHiyerarsisi: {
+            name: "stok-karti-hiyerarsisi",
+            props: ["comp"],
           },
           BekleyenGrafikler: { name: "bekleyen-grafikler", props: ["comp"] },
           GrafikUretım: { name: "grafik-uretim-bivas", props: ["comp"] },
