@@ -1,8 +1,7 @@
 <template>
-  <div class="hello">
-    <div class="vx-row w-full">
-      <div class="vx-col w-full lg:w-2/12" style="float: right">
-        <!-- :disabled="buttonVisible" -->
+  <div>
+    <div class="vx-row">
+      <div class="vx-col w-full lg:w-2/12">
         <vs-button
           class="w-full"
           :disabled="buttonVisible"
@@ -11,36 +10,33 @@
           >Sevk Emirlerini Birleştir</vs-button
         >
       </div>
-      <div class="vx-col w-full lg:w-7/12" style="float: right"></div>
-      <div
-        class="vx-col w-full lg:w-2/12"
-        style="float: right; margin-top: 15px"
-      >
+      <div class="vx-col w-full lg:w-7/12"></div>
+      <div class="vx-col w-full lg:w-2/12 mt-5" style="float: right">
         <vs-radio
           color="success"
           v-model="acikkapali"
           vs-value="A"
-          style="width: 70px"
+          style="width: 70px; float: right"
           >Açık</vs-radio
         >
         <vs-radio
           color="dark"
           v-model="acikkapali"
           vs-value="T"
-          style="width: 70px"
+          style="width: 70px; float: right"
           >Tümü</vs-radio
         >
       </div>
 
-      <div class="vx-col w-full lg:w-1/12" style="float: right">
+      <div class="vx-col w-full lg:w-1/12">
         <vs-button class="w-full" @click="listele()">LİSTELE</vs-button>
       </div>
     </div>
-    <div class="vx-row w-full" style="margin-top: 10px">
+    <div class="vx-row mt-3">
       <div class="vx-col w-full">
         <DxDataGrid
           :data-source="dataSource"
-          height="650px"
+          height="67vh"
           :word-wrap-enabled="true"
           :show-borders="true"
           :show-row-lines="true"
