@@ -288,11 +288,11 @@
         </div>
       </div>
 
-      <div class="vx-row" style="margin: 1% !important">
+      <div class="vx-row mt-2">
         <div class="vx-col w-full">
           <DxDataGrid
             :data-source="detaySource"
-            height="650px"
+            height="65vh"
             :word-wrap-enabled="true"
             :show-borders="true"
             :show-row-lines="true"

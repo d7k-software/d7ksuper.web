@@ -246,10 +246,10 @@
           <label>Açıklama Alanı</label>
           <vs-input class="w-full" size="big" disabled v-model="sevkaciklama" />
         </div>
-        <div class="vx-col w-full lg:w-2/12" style="float: right">
+        <div class="vx-col w-full lg:w-2/12 mt-4" style="float: right">
           <vs-button
             :style="`display: ${cevapVer}`"
-            class="w-full"
+            class="w-full mt-4"
             @click="irsaliyeOlustur()"
             >İrsaliye Oluştur</vs-button
           >
@@ -430,7 +430,7 @@
                 seciliPopup = true;
               }
             "
-            >TÜMÜNE SEVK EMRİ VER VE GÖNDER</vs-button
+            >TÜMÜNE SEVK VER VE GÖNDER</vs-button
           >
         </div>
       </div>
@@ -1252,45 +1252,41 @@ export default {
           },
           SatirBilgileri: evraksatirlari,
         };
-        var jsonconvert = JSON.stringify(jsonmodel);
         var request = {
-          FunctionName: "HedefSevkIrsaliyesiOlustur",
-          MacroName: "D7KSUP010",
-          JsonParams: jsonconvert,
+          FunctionName: "d7kRun",
+          MacroName: "D7KSUP007",
+          JsonParams: JSON.stringify(jsonmodel),
+          MacroKey: "WebSevkIrsaliyesiOlustur",
         };
         await this.$http
-          .post("Com/MacroRunnerWithAuth", request)
-          .then((response0) => {
+          .post("Com/RunMacroWithAuth", request)
+          .then(async (response0) => {
             var response = JSON.parse(response0.data.data);
             if (response.result == true) {
+              this.$vs.loading.close();
               this.$vs.notify({
-                title: "Başarılı",
-                text: "İşlem Başarılı.",
                 color: "success",
-                position: "top-center",
+                title: "Başarılı..",
+                text: "İşlem Başarılı..",
               });
               this.detayPopup = false;
-              this.$vs.loading.close();
             } else {
               this.$vs.loading.close();
-              this.$vs.notify({
-                title: "Hata",
-                text:
-                  "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
+              this.$vs.dialog({
                 color: "danger",
-                position: "top-center",
+                title: "Hata..",
+                text: response.message,
+                acceptText: "Tamam",
               });
-
-              return;
             }
           })
           .catch((response) => {
             this.$vs.loading.close();
-            this.$vs.notify({
+            this.$vs.dialog({
               title: "Hata",
-              text: "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
+              text: response.message,
               color: "danger",
-              position: "top-center",
+              acceptText: "Tamam",
             });
           });
       } else {
@@ -1336,45 +1332,42 @@ export default {
           },
           SatirBilgileri: evraksatirlari,
         };
-        var jsonconvert = JSON.stringify(jsonmodel);
+
         var request = {
-          FunctionName: "HedefSevkIrsaliyesiOlustur",
-          MacroName: "D7KSUP010",
-          JsonParams: jsonconvert,
+          FunctionName: "d7kRun",
+          MacroName: "D7KSUP007",
+          JsonParams: JSON.stringify(jsonmodel),
+          MacroKey: "WebSevkIrsaliyesiOlustur",
         };
         await this.$http
-          .post("Com/MacroRunnerWithAuth", request)
-          .then((response0) => {
+          .post("Com/RunMacroWithAuth", request)
+          .then(async (response0) => {
             var response = JSON.parse(response0.data.data);
             if (response.result == true) {
+              this.$vs.loading.close();
               this.$vs.notify({
-                title: "Başarılı",
-                text: "İşlem Başarılı.",
                 color: "success",
-                position: "top-center",
+                title: "Başarılı..",
+                text: "İşlem Başarılı..",
               });
               this.detayPopup = false;
-
-              this.$vs.loading.close();
             } else {
               this.$vs.loading.close();
-              this.$vs.notify({
-                title: "Hata",
-                text:
-                  "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
+              this.$vs.dialog({
                 color: "danger",
-                position: "top-center",
+                title: "Hata..",
+                text: response.message,
+                acceptText: "Tamam",
               });
-              return;
             }
           })
           .catch((response) => {
             this.$vs.loading.close();
-            this.$vs.notify({
+            this.$vs.dialog({
               title: "Hata",
-              text: "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
+              text: response.message,
               color: "danger",
-              position: "top-center",
+              acceptText: "Tamam",
             });
           });
       } else {

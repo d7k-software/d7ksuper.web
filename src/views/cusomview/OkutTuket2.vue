@@ -1012,14 +1012,14 @@
                 :width="120"
                 data-field="URT_TARIH"
                 caption="Üretim Tarih"
-                :allow-editing="false"
+                :allow-editing="true"
               >
               </DxColumn>
               <DxColumn
                 :width="120"
                 data-field="SKT_TARIH"
                 caption="SKT Tarih"
-                :allow-editing="false"
+                :allow-editing="true"
               >
               </DxColumn>
               <DxColumn
@@ -2013,148 +2013,85 @@
       height="auto"
       :active.sync="yazdirPopup"
     >
+      <div class="vx-row mb-3">
+        <div class="vx-col w-full">
+          <vs-input
+            class="w-full"
+            label="Açıklama"
+            placeholder="Etiket açıklaması yazın..."
+            :value="etiketAciklama"
+            @input="etiketAciklamaGuncelle"
+          />
+        </div>
+      </div>
       <div class="vx-row">
         <div class="vx-col w-full">
-          <vs-table width="100%" height="100%" :data="[1]" style="color: red">
-            <template style="border: 1px solid #f8f8f8">
-              <vs-th style="border: none; text-align: center">Etiket Adı</vs-th>
-              <vs-th style="border: none; text-align: center">İşlem</vs-th>
-            </template>
-
-            <template>
-              <tbody style="border: 1px solid #f8f8f8">
-                <vs-tr style="border: 1px solid #f8f8f8">
-                  <vs-td style="border: 1px solid #f8f8f8">
-                    <h5>LOGOSUZ STANDART PALET ETİKETİ</h5>
-                  </vs-td>
-
-                  <vs-td style="border: 1px solid #f8f8f8">
-                    <vs-button
-                      color="success"
-                      width="120px"
-                      @click="logosuzPaletEtiketiYazdir"
-                      >Yazdır</vs-button
-                    >
-                  </vs-td>
-                </vs-tr>
-              </tbody>
-            </template>
-          </vs-table>
+          <vs-button
+            color="success"
+            class="w-full"
+            @click="logosuzPaletEtiketiYazdir"
+            >PALET ETİKETİ
+          </vs-button>
         </div>
       </div>
     </vs-popup>
 
     <vs-popup
       class="holamundo"
-      fullscreen
       title="Koli Etiketi Yazdır"
+      height="auto"
       :active.sync="koliyazdirPopup"
     >
-      <div class="vx-row" style="height: 60vh">
+      <div class="vx-row" style="height: 350px">
+        <div class="vx-col sm:w-3/12 w-full">
+          <span>Üretim Tarih</span>
+          <datepicker
+            style="margin-bottom: 20px"
+            v-model="uretimBildir.urtDate"
+            :language="languages.tr"
+            :format="format"
+            @input="changeDate()"
+            monday-first
+          ></datepicker>
+        </div>
+        <div class="vx-col sm:w-3/12 w-full">
+          <span>Raf Ömrü (Ay)</span>
+          <vs-input
+            class="w-full"
+            type="number"
+            v-model="uretimBildir.rafomur"
+            @input="changeDate()"
+          />
+        </div>
+        <div class="vx-col sm:w-3/12 w-full">
+          <span>SKT Tarih</span>
+          <datepicker
+            style="margin-bottom: 20px"
+            v-model="uretimBildir.sktDate"
+            :language="languages.tr"
+            @input="changeDateSKT()"
+            :format="format"
+            monday-first
+          ></datepicker>
+        </div>
+        <div class="vx-col sm:w-3/12 w-full">
+          <span>Açıklama</span>
+          <vs-input
+            class="w-full"
+            placeholder="Etiket açıklaması yazın..."
+            :value="etiketAciklama"
+            @input="etiketAciklamaGuncelle"
+          />
+        </div>
+      </div>
+      <div class="vx-row mt-4">
         <div class="vx-col w-full">
-          <div class="vx-row">
-            <div class="vx-col sm:w-2/12 w-full">
-              <span>Üretim Tarih</span>
-              <datepicker
-                style="margin-bottom: 20px"
-                v-model="uretimBildir.urtDate"
-                :language="languages.tr"
-                :format="format"
-                @input="changeDate()"
-                monday-first
-              ></datepicker>
-            </div>
-            <div class="vx-col sm:w-2/12 w-full">
-              <span>Raf Ömrü (Ay)</span>
-              <vs-input
-                class="w-full"
-                type="number"
-                v-model="uretimBildir.rafomur"
-                @input="changeDate()"
-              />
-            </div>
-            <div class="vx-col sm:w-2/12 w-full">
-              <span>SKT Tarih</span>
-              <datepicker
-                style="margin-bottom: 20px"
-                v-model="uretimBildir.sktDate"
-                :language="languages.tr"
-                @input="changeDateSKT()"
-                :format="format"
-                monday-first
-              ></datepicker>
-            </div>
-            <div class="vx-col sm:w-4/12 w-full">
-              <span>Lot Formatı</span>
-              <vs-select
-                autocomplete
-                class="selectExample"
-                @change="lotFormatCikis()"
-                v-model="uretimBildir.lotFormat"
-                width="100%"
-              >
-                <vs-select-item
-                  :key="index"
-                  :value="item.KOD"
-                  :text="item.KOD + ' - ' + item.AD"
-                  v-for="(item, index) in lotFormats || []"
-                />
-              </vs-select>
-            </div>
-            <div class="vx-col sm:w-2/12 w-full">
-              <span>Lot No</span>
-              <vs-input
-                class="w-full"
-                v-model="uretimBildir.lotNo"
-                @input="lotNoFormatliGuncelle()"
-              />
-            </div>
-            <div class="vx-col sm:w-4/12 w-full">
-              <span>Lot Number formatlı</span>
-              <vs-input class="w-full" v-model="uretimBildir.lotNoFormatli" />
-            </div>
-          </div>
-          <div class="vx-row mt-5">
-            <div class="vx-col w-full">
-              <vs-table
-                width="100%"
-                height="100%"
-                :data="[1, 2, 3, 4]"
-                style="color: red"
-              >
-                <template style="border: 1px solid #f8f8f8">
-                  <vs-th style="border: none; text-align: center"
-                    >Etiket Adı</vs-th
-                  >
-                  <vs-th style="border: none; text-align: center">İşlem</vs-th>
-                </template>
-
-                <template>
-                  <tbody style="border: 1px solid #f8f8f8">
-                    <vs-tr style="border: 1px solid #f8f8f8">
-                      <vs-td style="border: 1px solid #f8f8f8">
-                        <h5>LOGOSUZ STANDART KOLİ ETİKETİ</h5>
-                      </vs-td>
-
-                      <vs-td style="border: 1px solid #f8f8f8">
-                        <vs-button
-                          color="success"
-                          width="120px"
-                          @click="
-                            () => {
-                              selectedEtiket = 'StandartLogosuzKoliEtiketi';
-                              yazdirKoliStandart(selectedEtiketRow);
-                            }
-                          "
-                          >Yazdır</vs-button
-                        >
-                      </vs-td>
-                    </vs-tr>
-                  </tbody>
-                </template>
-              </vs-table>
-            </div>
-          </div>
+          <vs-button
+            color="success"
+            class="w-full"
+            @click="uretimKoliEtiketiYazdirZpl()"
+            >Koli Etiketi Yazdır</vs-button
+          >
         </div>
       </div>
     </vs-popup>
@@ -3075,6 +3012,8 @@ import VueBarcode from "@chenfengyuan/vue-barcode";
 import * as lang from "vuejs-datepicker/src/locale";
 import Datepicker from "vuejs-datepicker";
 import vSelect from "vue-select";
+import { Base64 } from "js-base64";
+import axios from "axios";
 
 function cleanInput(input) {
   // Özel karakterleri temizleme
@@ -3185,6 +3124,7 @@ export default {
 
       yazdirPopup: false,
       koliyazdirPopup: false,
+      etiketAciklama: "",
       selectedEtiketRow: [],
       tuketimKontrolEt: [],
       selectedEtiket: "",
@@ -3381,95 +3321,6 @@ export default {
       if (value == null || value === "") return false;
       return String(value).trim() !== "";
     },
-
-    async topluIndirEtiketCikar() {
-      var satirlar = this.topluStokDataSource.store()._array;
-      if (satirlar.length == 0) {
-        notify("Stok Listesi Boş..!", "error", 1500);
-        return;
-      }
-
-      var etiket = await this.etiketGetir("GetStok25T");
-      var prints = [];
-      var data = {
-        width: 100,
-        height: 70,
-      };
-      var imageUrls = [];
-      this.$vs.loading();
-
-      for (var i = 0; i < satirlar.length; i++) {
-        var printContent = await this.indirEtiketDuzenle(etiket, satirlar[i]);
-        var zplimageLink = await this.zplGetir(printContent);
-        imageUrls.push(zplimageLink); // Resimleri listeye ekle
-
-        var htmlticket =
-          "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:" +
-          data.width +
-          "mm;height:" +
-          data.height +
-          "mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:" +
-          data.width +
-          "mm;min-height:" +
-          data.height +
-          "mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:" +
-          data.height +
-          "mm;outline:1mm #fff solid}@media print{body,html{width:" +
-          data.width +
-          "mm;height:" +
-          data.height +
-          "mm}}</style></html>";
-
-        htmlticket = htmlticket.replaceAll("@TICKET", zplimageLink);
-        prints.push(htmlticket);
-      }
-
-      if (satirlar.length === prints.length) {
-        notify("Etiketler Hazırlanıyor..!", "warning", 2000);
-
-        async function loadImage(url, retries = 3) {
-          return new Promise((resolve) => {
-            const attemptLoad = (attempt) => {
-              const img = new Image();
-              img.src = url;
-              img.onload = () => resolve(url);
-              img.onerror = () => {
-                console.warn(
-                  `Hata! Resim yüklenemedi (Deneme: ${attempt}): ${url}`
-                );
-                if (attempt < retries) {
-                  setTimeout(() => attemptLoad(attempt + 1), 1000); // 1 saniye bekleyip tekrar dene
-                } else {
-                  console.error(`Resim yüklenemedi, denemeler bitti: ${url}`);
-                  resolve(null); // Tüm denemeler başarısız olursa null döndür
-                }
-              };
-            };
-
-            attemptLoad(1); // İlk deneme
-          });
-        }
-
-        // Tüm resimleri yüklemeyi dene, hata alanları yeniden dene
-        await Promise.all(imageUrls.map((url) => loadImage(url)));
-        this.$vs.loading.close();
-        notify(
-          "Etiketler Hazır Yazdırma Penceresi Açılıyor..!",
-          "success",
-          2000
-        );
-
-        // Tüm resimler yüklendiğinde pencereyi aç
-        var disp_setting =
-          "toolbar=no,location=no,directories=no,menubar=no,scrollbars=no,width=1000,height=1000";
-        const myWindow = window.open("", "_blank", disp_setting);
-        const htmlContent = `${prints.join("")}`;
-
-        myWindow.document.open();
-        myWindow.document.write(htmlContent);
-        myWindow.document.close();
-      }
-    },
     async topluStokIndirSend() {
       // Buraya kontrol Eminmisiz ? ve Yenile aktif edicek...
       var satirlar = this.topluStokDataSource.store()._array;
@@ -3533,6 +3384,7 @@ export default {
         },
       });
     },
+
     //Toplu Stokları getirme
     async topluStokGetir() {
       this.topluStokDataSource = new DataSource({
@@ -4355,99 +4207,6 @@ export default {
       });
     },
 
-    async indirEtiketCikar(data) {
-      var etiket = await this.etiketGetir("GetStok25T");
-      var printContent = await this.indirEtiketDuzenle(etiket, data);
-      printContent = printContent.replaceAll(" ", "");
-
-      var zplimageLink = await this.zplGetir(printContent);
-
-      var htmlticket =
-        "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:68mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:70mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:70mm}}</style></html>";
-      htmlticket = htmlticket.replaceAll("@TICKET", zplimageLink);
-
-      var disp_setting =
-        "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
-      var myWindow = window.open("", "", disp_setting);
-      myWindow.document.open();
-      myWindow.document.write(htmlticket);
-      myWindow.document.close();
-      myWindow.focus();
-    },
-    async zplGetir(etiketLabel) {
-      return (
-        "http://api.labelary.com/v1/printers/6dpmm/labels/5.3x3.55/0/" +
-        etiketLabel
-      );
-    },
-    async indirEtiketDuzenle(etiket, satir) {
-      etiket = etiket.replaceAll(
-        "@SeriNo",
-        satir.SERINO == undefined ? "" : satir.SERINO
-      );
-      etiket = etiket.replaceAll(
-        "RefQrValue",
-        satir.SERINO == undefined ? "" : satir.SERINO
-      );
-
-      etiket = etiket.replaceAll(
-        "RefBarcodeValue",
-        satir.SERINO == undefined ? "" : satir.SERINO
-      );
-      etiket = etiket.replaceAll(
-        "@ProductCode",
-        satir.KOD == undefined ? "" : satir.KOD
-      );
-      etiket = etiket.replaceAll(
-        "@Ref03",
-        satir.VRI_NUM2 == undefined
-          ? ""
-          : moment(satir.VRI_NUM2).format("YYYY-MM-DD")
-      );
-      etiket = etiket.replaceAll(
-        "@Ref06",
-        satir.LOTNUMBER == undefined ? "" : satir.LOTNUMBER
-      );
-
-      etiket = etiket.replaceAll(
-        "@Ref04",
-        satir.SF_MIKTAR == undefined ? "" : satir.SF_MIKTAR
-      );
-      etiket = etiket.replaceAll(
-        "@Ref05",
-        satir.SF_UNIT == undefined ? "" : satir.SF_UNIT
-      );
-      if (satir.AD != undefined) {
-        if (satir.AD.length > 27) {
-          var ilkParca = satir.AD.substring(0, 27);
-          var ikinciParca = satir.AD.substring(27);
-          etiket = etiket.replaceAll(
-            "@RefLong01",
-            ilkParca == undefined ? "" : ilkParca
-          );
-          etiket = etiket.replaceAll(
-            "@RefLong02",
-            ikinciParca == undefined ? "" : ikinciParca
-          );
-        } else {
-          etiket = etiket.replaceAll(
-            "@RefLong01",
-            satir.AD == undefined ? "" : satir.AD
-          );
-          etiket = etiket.replaceAll(
-            "@RefLong02",
-            satir.AD == undefined ? "" : satir.AD
-          );
-        }
-      }
-      etiket = etiket.replace("İ", "I"); // İ harfi -> I harfi
-      etiket = etiket.replace("Ğ", "G"); // ğ harfi -> g harfi
-      etiket = etiket.replace("Ü", "U"); // ü harfi -> u harfi
-      etiket = etiket.replace("Ş", "S"); // ş harfi -> s harfi
-      etiket = etiket.replace("Ç", "C"); // ç harfi -> c harfi
-      etiket = etiket.replace("Ö", "O"); // ö harfi -> o harfi
-      return etiket;
-    },
     // hem update hem insert kontrolu
     async aralikGuncelmi(data) {
       var request = {
@@ -8092,8 +7851,7 @@ export default {
     },
 
     logosuzPaletEtiketiYazdir() {
-      this.selectedEtiket = "LogosuzStandartPaletEtiketi";
-      this.yazdirStandart(this.selectedEtiketRow);
+      this.uretimPaletEtiketiYazdirZpl();
     },
     async yazdirStandart(selectedEtiketRow) {
       if (!selectedEtiketRow || !selectedEtiketRow.SERINO) {
@@ -8202,6 +7960,7 @@ export default {
       this.selectedEtiketRow.EANKODU = this.koliPaletBarcode;
       this.selectedEtiketRow.LOTNUMBERFORMATLI =
         satir.LOTNUMBERFORMATLI || satir.LOTNUMBER;
+      this.etiketAciklama = "";
       this.yazdirPopup = true;
     },
 
@@ -8210,30 +7969,7 @@ export default {
     async koliYazdir(data) {
       var satir = data.data;
 
-      this.uretimBildir.rafomur = satir.RAF_OMRU;
-
-      this.uretimBildir.lotFormat = null;
-      this.uretimBildir.lotNo = "";
-      this.uretimBildir.lotNoFormatli = "";
-
-      this.kriterler1 = {
-        metin1: satir.JOBNO,
-        queryKey: "OperasyonBildirimTLSGetir",
-      };
-      await this.$http
-        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then((response) => {
-          var satirlar = JSON.parse(response.data.data.dataJson);
-          if (satirlar.length > 0) {
-            // this.uretimBildir.lotFormat = satirlar[0].TLSKOD.trim();
-          }
-          if (
-            this.uretimBildir.lotFormat == null ||
-            this.uretimBildir.lotFormat == ""
-          ) {
-            // this.uretimBildir.lotFormat = satir.TLSKOD;
-          }
-        });
+      this.uretimBildir.rafomur = satir.RAF_OMRU || 0;
       this.changeDate();
       this.selectedEtiketRow = satir;
       this.selectedEtiketRow.UE_NO = satir.UE_NO;
@@ -8243,6 +7979,7 @@ export default {
       this.selectedEtiketRow.BRUT = satir.BRUT;
       this.selectedEtiketRow.NET = satir.NET;
       this.selectedEtiketRow.EANKODU = satir.KOLI_BARKODU;
+      this.etiketAciklama = "";
       this.koliyazdirPopup = true;
     },
     async yazdirKoliStandart(selectedEtiketRow) {
@@ -8323,206 +8060,6 @@ export default {
         moment(new Date()).format("HH:mm:ss")
       );
       etiket = etiket.replaceAll("@MPSNO", data.UE_NO);
-      return etiket;
-    },
-
-    async yazdirKoliAhududu(selectedEtiketRow) {
-      if (
-        this.uretimBildir.lotFormat == null ||
-        this.uretimBildir.lotFormat == ""
-      ) {
-        notify("Lütfen lot Formatı Seçiniz !", "error", 1200);
-        return;
-      }
-      this.barcode.serinoQr = selectedEtiketRow.EANKODU;
-      this.barcode.eankod = selectedEtiketRow.EANKODU;
-
-      var etiket = await this.etiketGetir(this.selectedEtiket);
-      var printContent = await this.ahududukolietiketeGonder(
-        etiket,
-        selectedEtiketRow
-      );
-      this.koliyazdirPopup = false;
-      var disp_setting =
-        "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
-      var myWindow = window.open("", "", disp_setting);
-      myWindow.document.open();
-      myWindow.document.write(printContent);
-      myWindow.document.close();
-      myWindow.focus();
-    },
-    ahududukolietiketeGonder(etiket, data) {
-      etiket = etiket.replaceAll(
-        "@SERINO",
-        this.$refs.serinoqrGenerator.$el.children[1].src
-      );
-      etiket = etiket.replaceAll(
-        "@EANKOD",
-        this.$refs.barcodeGeneratoreankod.$el.src
-      );
-      etiket = etiket.replaceAll("@BRUT", data.AGIRLIK);
-      etiket = etiket.replaceAll("@NET", data.NET);
-      etiket = etiket.replaceAll("@MUSTERIURUNKODU", data.MUSTERIURUNKODU);
-      etiket = etiket.replaceAll(
-        "@SKT_TARIH",
-        moment(this.uretimBildir.sktDate).format("DD/MM/YYYY")
-      );
-      etiket = etiket.replaceAll("@LOTNUMBER", this.uretimBildir.lotNo);
-      etiket = etiket.replaceAll("@MUSTERIADI", data.CARI_UNVAN);
-      etiket = etiket.replaceAll("@ULKEAD", data.ULKEAD);
-      etiket = etiket.replaceAll("@AD", data.ANA_URUN_ACIK);
-      etiket = etiket.replaceAll("@KOD", data.ANA_URUN_KODU);
-      etiket = etiket.replaceAll(
-        "@SAAT",
-        moment(new Date()).format("HH:mm:ss")
-      );
-      etiket = etiket.replaceAll("@MPSNO", data.UE_NO);
-      return etiket;
-    },
-
-    async yazdirKoliBogurtlen(selectedEtiketRow) {
-      if (
-        this.uretimBildir.lotFormat == null ||
-        this.uretimBildir.lotFormat == ""
-      ) {
-        notify("Lütfen lot Formatı Seçiniz !", "error", 1200);
-        return;
-      }
-      this.barcode.serinoQr = selectedEtiketRow.EANKODU;
-      this.barcode.eankod = selectedEtiketRow.EANKODU;
-
-      var etiket = await this.etiketGetir(this.selectedEtiket);
-      var printContent = await this.bogurtlenkolietiketeGonder(
-        etiket,
-        selectedEtiketRow
-      );
-      this.koliyazdirPopup = false;
-      var disp_setting =
-        "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
-      var myWindow = window.open("", "", disp_setting);
-      myWindow.document.open();
-      myWindow.document.write(printContent);
-      myWindow.document.close();
-      myWindow.focus();
-    },
-    bogurtlenkolietiketeGonder(etiket, data) {
-      etiket = etiket.replaceAll(
-        "@SERINO",
-        this.$refs.serinoqrGenerator.$el.children[1].src
-      );
-      etiket = etiket.replaceAll(
-        "@EANKOD",
-        this.$refs.barcodeGeneratoreankod.$el.src
-      );
-      etiket = etiket.replaceAll("@BRUT", data.AGIRLIK);
-      etiket = etiket.replaceAll("@NET", data.NET);
-      etiket = etiket.replaceAll("@MUSTERIURUNKODU", data.MUSTERIURUNKODU);
-      etiket = etiket.replaceAll(
-        "@SKT_TARIH",
-        moment(this.uretimBildir.sktDate).format("DD/MM/YYYY")
-      );
-      etiket = etiket.replaceAll("@LOTNUMBER", this.uretimBildir.lotNo);
-      etiket = etiket.replaceAll("@MUSTERIADI", data.CARI_UNVAN);
-      etiket = etiket.replaceAll("@ULKEAD", data.ULKEAD);
-      etiket = etiket.replaceAll("@AD", data.ANA_URUN_ACIK);
-      etiket = etiket.replaceAll("@KOD", data.ANA_URUN_KODU);
-      etiket = etiket.replaceAll(
-        "@SAAT",
-        moment(new Date()).format("HH:mm:ss")
-      );
-      etiket = etiket.replaceAll("@MPSNO", data.UE_NO);
-      return etiket;
-    },
-
-    async yazdirHangtag(selectedEtiketRow) {
-      if (
-        this.uretimBildir.lotFormat == null ||
-        this.uretimBildir.lotFormat == ""
-      ) {
-        notify("Lütfen lot Formatı Seçiniz !", "error", 1200);
-        return;
-      }
-
-      this.barcode.eankod = selectedEtiketRow.EANKODU;
-
-      var etiket = await this.etiketGetir(this.selectedEtiket);
-      var printContent = await this.hangtagkolietiketeGonder(
-        etiket,
-        selectedEtiketRow
-      );
-      this.koliyazdirPopup = false;
-      var disp_setting =
-        "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
-      var myWindow = window.open("", "", disp_setting);
-      myWindow.document.open();
-      myWindow.document.write(printContent);
-      myWindow.document.close();
-      myWindow.focus();
-    },
-    hangtagkolietiketeGonder(etiket, data) {
-      if (this.barcode.eankod != "") {
-        etiket = etiket.replaceAll(
-          "@EANKOD",
-          this.$refs.barcodeGeneratoreankod.$el.src
-        );
-      }
-
-      etiket = etiket.replaceAll("@MUSTERIURUNKODU", data.MUSTERIURUNKODU);
-      etiket = etiket.replaceAll(
-        "@SKT_TARIH",
-        moment(this.uretimBildir.sktDate).format("DD.MM.YYYY")
-      );
-      etiket = etiket.replaceAll("@LOTNUMBER", this.uretimBildir.lotNo);
-
-      etiket = etiket.replaceAll("@AD", data.ANA_URUN_ACIK);
-      etiket = etiket.replaceAll("@KOD", data.ANA_URUN_KODU);
-
-      return etiket;
-    },
-
-    async yazdirMsiJgi(selectedEtiketRow) {
-      if (
-        this.uretimBildir.lotFormat == null ||
-        this.uretimBildir.lotFormat == ""
-      ) {
-        notify("Lütfen lot Formatı Seçiniz !", "error", 1200);
-        return;
-      }
-
-      this.barcode.eankod = selectedEtiketRow.EANKODU;
-
-      var etiket = await this.etiketGetir(this.selectedEtiket);
-      var printContent = await this.msijgikolietiketeGonder(
-        etiket,
-        selectedEtiketRow
-      );
-      this.koliyazdirPopup = false;
-      var disp_setting =
-        "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
-      var myWindow = window.open("", "", disp_setting);
-      myWindow.document.open();
-      myWindow.document.write(printContent);
-      myWindow.document.close();
-      myWindow.focus();
-    },
-    msijgikolietiketeGonder(etiket, data) {
-      if (this.barcode.eankod != "") {
-        etiket = etiket.replaceAll(
-          "@EANKOD",
-          this.$refs.barcodeGeneratoreankod.$el.src
-        );
-      }
-
-      etiket = etiket.replaceAll("@MUSTERIURUNKODU", data.MUSTERIURUNKODU);
-      etiket = etiket.replaceAll(
-        "@SKT_TARIH",
-        moment(this.uretimBildir.sktDate).format("DD.MM.YYYY")
-      );
-      etiket = etiket.replaceAll("@LOTNUMBER", this.uretimBildir.lotNo);
-
-      etiket = etiket.replaceAll("@AD", data.ANA_URUN_ACIK);
-      etiket = etiket.replaceAll("@KOD", data.ANA_URUN_KODU);
-
       return etiket;
     },
 
@@ -8663,6 +8200,550 @@ export default {
         });
 
       return;
+    },
+
+    async topluIndirEtiketCikar() {
+      var satirlar = this.topluStokDataSource.store()._array;
+      if (satirlar.length == 0) {
+        notify("Stok Listesi Boş..!", "error", 1500);
+        return;
+      }
+
+      var etiket = await this.etiketGetir("GetStok25T");
+      var prints = [];
+      var data = {
+        width: 100,
+        height: 70,
+      };
+      var imageUrls = [];
+      this.$vs.loading();
+
+      for (var i = 0; i < satirlar.length; i++) {
+        var printContent = await this.indirEtiketDuzenle(etiket, satirlar[i]);
+        var zplimageLink = await this.zplGetir(printContent);
+        imageUrls.push(zplimageLink); // Resimleri listeye ekle
+
+        var htmlticket =
+          "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:" +
+          data.width +
+          "mm;height:" +
+          data.height +
+          "mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:" +
+          data.width +
+          "mm;min-height:" +
+          data.height +
+          "mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:" +
+          data.height +
+          "mm;outline:1mm #fff solid}@media print{body,html{width:" +
+          data.width +
+          "mm;height:" +
+          data.height +
+          "mm}}</style></html>";
+
+        htmlticket = htmlticket.replaceAll("@TICKET", zplimageLink);
+        prints.push(htmlticket);
+      }
+
+      if (satirlar.length === prints.length) {
+        notify("Etiketler Hazırlanıyor..!", "warning", 2000);
+
+        async function loadImage(url, retries = 3) {
+          return new Promise((resolve) => {
+            const attemptLoad = (attempt) => {
+              const img = new Image();
+              img.src = url;
+              img.onload = () => resolve(url);
+              img.onerror = () => {
+                console.warn(
+                  `Hata! Resim yüklenemedi (Deneme: ${attempt}): ${url}`
+                );
+                if (attempt < retries) {
+                  setTimeout(() => attemptLoad(attempt + 1), 1000); // 1 saniye bekleyip tekrar dene
+                } else {
+                  console.error(`Resim yüklenemedi, denemeler bitti: ${url}`);
+                  resolve(null); // Tüm denemeler başarısız olursa null döndür
+                }
+              };
+            };
+
+            attemptLoad(1); // İlk deneme
+          });
+        }
+
+        // Tüm resimleri yüklemeyi dene, hata alanları yeniden dene
+        await Promise.all(imageUrls.map((url) => loadImage(url)));
+        this.$vs.loading.close();
+        notify(
+          "Etiketler Hazır Yazdırma Penceresi Açılıyor..!",
+          "success",
+          2000
+        );
+
+        // Tüm resimler yüklendiğinde pencereyi aç
+        var disp_setting =
+          "toolbar=no,location=no,directories=no,menubar=no,scrollbars=no,width=1000,height=1000";
+        const myWindow = window.open("", "_blank", disp_setting);
+        const htmlContent = `${prints.join("")}`;
+
+        myWindow.document.open();
+        myWindow.document.write(htmlContent);
+        myWindow.document.close();
+      }
+    },
+
+    async indirEtiketCikar(data) {
+      var etiket = await this.etiketGetir("GetStok25T");
+      var printContent = await this.indirEtiketDuzenle(etiket, data);
+      printContent = printContent.replaceAll(" ", "");
+
+      var zplimageLink = await this.zplGetir(printContent);
+
+      var htmlticket =
+        "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:68mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:70mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:70mm}}</style></html>";
+      htmlticket = htmlticket.replaceAll("@TICKET", zplimageLink);
+
+      var disp_setting =
+        "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
+      var myWindow = window.open("", "", disp_setting);
+      myWindow.document.open();
+      myWindow.document.write(htmlticket);
+      myWindow.document.close();
+      myWindow.focus();
+    },
+    async zplGetir(etiketLabel) {
+      return (
+        "http://api.labelary.com/v1/printers/6dpmm/labels/5.3x3.55/0/" +
+        etiketLabel
+      );
+    },
+    async indirEtiketDuzenle(etiket, satir) {
+      etiket = etiket.replaceAll(
+        "@SeriNo",
+        satir.SERINO == undefined ? "" : satir.SERINO
+      );
+      etiket = etiket.replaceAll(
+        "RefQrValue",
+        satir.SERINO == undefined ? "" : satir.SERINO
+      );
+
+      etiket = etiket.replaceAll(
+        "RefBarcodeValue",
+        satir.SERINO == undefined ? "" : satir.SERINO
+      );
+      etiket = etiket.replaceAll(
+        "@ProductCode",
+        satir.KOD == undefined ? "" : satir.KOD
+      );
+      etiket = etiket.replaceAll(
+        "@Ref03",
+        satir.VRI_NUM2 == undefined
+          ? ""
+          : moment(satir.VRI_NUM2).format("YYYY-MM-DD")
+      );
+      etiket = etiket.replaceAll(
+        "@Ref06",
+        satir.LOTNUMBER == undefined ? "" : satir.LOTNUMBER
+      );
+
+      etiket = etiket.replaceAll(
+        "@Ref04",
+        satir.SF_MIKTAR == undefined ? "" : satir.SF_MIKTAR
+      );
+      etiket = etiket.replaceAll(
+        "@Ref05",
+        satir.SF_UNIT == undefined ? "" : satir.SF_UNIT
+      );
+      if (satir.AD != undefined) {
+        if (satir.AD.length > 27) {
+          var ilkParca = satir.AD.substring(0, 27);
+          var ikinciParca = satir.AD.substring(27);
+          etiket = etiket.replaceAll(
+            "@RefLong01",
+            ilkParca == undefined ? "" : ilkParca
+          );
+          etiket = etiket.replaceAll(
+            "@RefLong02",
+            ikinciParca == undefined ? "" : ikinciParca
+          );
+        } else {
+          etiket = etiket.replaceAll(
+            "@RefLong01",
+            satir.AD == undefined ? "" : satir.AD
+          );
+          etiket = etiket.replaceAll(
+            "@RefLong02",
+            satir.AD == undefined ? "" : satir.AD
+          );
+        }
+      }
+      etiket = etiket.replace("İ", "I"); // İ harfi -> I harfi
+      etiket = etiket.replace("Ğ", "G"); // ğ harfi -> g harfi
+      etiket = etiket.replace("Ü", "U"); // ü harfi -> u harfi
+      etiket = etiket.replace("Ş", "S"); // ş harfi -> s harfi
+      etiket = etiket.replace("Ç", "C"); // ç harfi -> c harfi
+      etiket = etiket.replace("Ö", "O"); // ö harfi -> o harfi
+      return etiket;
+    },
+
+    // ========== Üretim Palet / Koli ZPL Etiket Yazdırma ==========
+    etiketAciklamaGuncelle(value) {
+      this.etiketAciklama = (value || "").toLocaleUpperCase("tr-TR");
+    },
+    uretimEtiketAciklamaDeger() {
+      return (this.etiketAciklama || "").toLocaleUpperCase("tr-TR");
+    },
+    uretimEtiketBrutBirimDeger(brut, birim) {
+      if (brut == null || brut === "") {
+        return birim == null ? "" : String(birim);
+      }
+      const brutDeger = String(brut);
+      const birimDeger = birim == null ? "" : String(birim).trim();
+      return birimDeger ? brutDeger + " " + birimDeger : brutDeger;
+    },
+    uretimEtiketAdParcala(urunAd) {
+      const ad = urunAd == null ? "" : String(urunAd);
+      if (!ad) {
+        return { ad1: "", ad2: "" };
+      }
+      if (ad.length > 40) {
+        return { ad1: ad.substring(0, 30), ad2: ad.substring(30) };
+      }
+      return { ad1: ad, ad2: "" };
+    },
+    uretimEtiketMusteriAdiParcala(musteriAd) {
+      const ad = musteriAd == null ? "" : String(musteriAd);
+      if (!ad) {
+        return { ad1: "", ad2: "" };
+      }
+      if (ad.length > 40) {
+        return { ad1: ad.substring(0, 40), ad2: ad.substring(40) };
+      }
+      return { ad1: ad, ad2: "" };
+    },
+
+    uretimEtiketLotNumberDeger(data) {
+      if (!data) return "";
+      if (data.LOTNUMBERFORMATLI != null && data.LOTNUMBERFORMATLI !== "") {
+        return String(data.LOTNUMBERFORMATLI);
+      }
+      if (data.LOTNUMBER != null && data.LOTNUMBER !== "") {
+        return String(data.LOTNUMBER);
+      }
+      return "";
+    },
+    uretimEtiketZplUygula(template, replaceMap) {
+      let result = template;
+      const keys = Object.keys(replaceMap).sort((a, b) => b.length - a.length);
+      for (let i = 0; i < keys.length; i++) {
+        const key = keys[i];
+        const value =
+          replaceMap[key] == null || replaceMap[key] === undefined
+            ? ""
+            : String(replaceMap[key]);
+        result = result.replace(new RegExp(key, "g"), value);
+      }
+      return result;
+    },
+    async uretimPaletEtiketiYazdirZpl() {
+      const selectedEtiketRow = this.selectedEtiketRow;
+      if (!selectedEtiketRow || !selectedEtiketRow.SERINO) {
+        notify("Lütfen önce listeden palet satırı seçin!", "error", 2000);
+        return;
+      }
+
+      const etiket = await this.uretimZplEtiketSablonGetir(
+        "UretimPaletEtiketi"
+      );
+      if (!etiket) {
+        notify("Etiket şablonu bulunamadı: UretimPaletEtiketi", "error", 2500);
+        return;
+      }
+
+      const etiketler = await this.uretimZplEtiketleriDuzenle(
+        etiket,
+        [selectedEtiketRow],
+        "palet"
+      );
+      await this.uretimZplEtiketYaz(etiketler);
+      this.yazdirPopup = false;
+    },
+    async uretimKoliEtiketiYazdirZpl() {
+      const selectedEtiketRow = this.selectedEtiketRow;
+      if (!selectedEtiketRow) {
+        notify("Lütfen önce koli satırı seçin!", "error", 2000);
+        return;
+      }
+
+      const etiket = await this.uretimZplEtiketSablonGetir("UretimKoliEtiketi");
+      if (!etiket) {
+        notify("Etiket şablonu bulunamadı: UretimKoliEtiketi", "error", 2500);
+        return;
+      }
+
+      const etiketler = await this.uretimZplEtiketleriDuzenle(
+        etiket,
+        [selectedEtiketRow],
+        "koli"
+      );
+      await this.uretimZplEtiketYaz(etiketler);
+      this.koliyazdirPopup = false;
+    },
+    async uretimZplEtiketSablonGetir(etiketKey) {
+      this.$vs.loading({ type: "square" });
+      try {
+        const etiketResult = await this.$http.get(
+          "v1/User/GetLabel?key=" + etiketKey
+        );
+        const ticket = etiketResult.data.data;
+        if (ticket == null || ticket == undefined) {
+          return null;
+        }
+        return ticket;
+      } catch (error) {
+        this.$vs.notify({
+          title: "Hata",
+          text:
+            (error.response && error.response.data.Message) ||
+            "Etiket şablonu alınamadı.",
+          color: "red",
+          position: "top-center",
+        });
+        return null;
+      } finally {
+        this.$vs.loading.close();
+      }
+    },
+    uretimPaletEtiketZplReplace(ticket, data) {
+      let template = (ticket.labelData || "") + "";
+      const serino =
+        data.SERINO == null || data.SERINO === undefined
+          ? ""
+          : String(data.SERINO);
+      const brutToplam =
+        Number(this.seciliSatir.BRUT || 0) * Number(data.SF_MIKTAR || 0);
+      const netToplam = Number(data.NET || 0) * Number(data.SF_MIKTAR || 0);
+      const brutStr = brutToplam.toFixed(3);
+      const netStr = netToplam.toFixed(3);
+      const birim = " KG";
+      const sktTarih = data.SKT_TARIH == null ? "" : data.SKT_TARIH;
+      const urtTarih = data.URT_TARIH == null ? "" : data.URT_TARIH;
+      const lotNumber =
+        data.LOTNUMBERFORMATLI == null || data.LOTNUMBERFORMATLI === ""
+          ? data.LOTNUMBER == null
+            ? ""
+            : data.LOTNUMBER
+          : data.LOTNUMBERFORMATLI;
+      const urunAdParca = this.uretimEtiketAdParcala(data.AD);
+      const musteriAdParca = this.uretimEtiketMusteriAdiParcala(
+        data.CARI_UNVAN
+      );
+
+      const replaceMap = {
+        "@SERINO": serino,
+        "@SERITEXTNO": serino,
+        "@BRUTBIRIM": this.uretimEtiketBrutBirimDeger(brutStr, birim),
+        "@NETBIRIM": this.uretimEtiketBrutBirimDeger(netStr, birim),
+        "@BRUT": brutStr,
+        "@NET": netStr,
+        "@ACIKLAMA": this.uretimEtiketAciklamaDeger(),
+        "@MUSTERIURUNKODU":
+          data.MUSTERIURUNKODU == null ? "" : data.MUSTERIURUNKODU,
+        "@EVRAKNO": data.EVRAKNO == null ? "" : data.EVRAKNO,
+        "@SKT_TARIH": sktTarih,
+        "@URT_TARIH": urtTarih,
+        "@SKTTARIH": sktTarih,
+        "@URTTARIH": urtTarih,
+        "@LOTNUMBER": lotNumber,
+        "@MUSTERIADI": data.CARI_UNVAN == null ? "" : data.CARI_UNVAN,
+        "@MUSTERIADI1": musteriAdParca.ad1,
+        "@MUSTERIADI2": musteriAdParca.ad2,
+        "@ULKEAD": data.ULKEAD == null ? "" : data.ULKEAD,
+        "@AD1": urunAdParca.ad1,
+        "@AD2": urunAdParca.ad2,
+        "@KOD": data.KOD == null ? "" : data.KOD,
+        "@MPSMIKTAR":
+          this.seciliSatir.UE_PLN_MIKTAR == null
+            ? ""
+            : this.seciliSatir.UE_PLN_MIKTAR,
+        "@SIPARISNO":
+          this.seciliSatir.SIPARIS_NO == null
+            ? ""
+            : this.seciliSatir.SIPARIS_NO,
+        "@SAAT": moment(new Date()).format("HH:mm:ss"),
+        "@TARIH": data.OLUSMATARIH == null ? "" : data.OLUSMATARIH,
+        "@SKTTarih": data.SKT_TARIH == null ? "" : data.SKT_TARIH,
+        "@PartiNo": data.LOTNUMBER == null ? "" : data.LOTNUMBER,
+        "@MIKTAR": data.SF_MIKTAR == null ? "" : data.SF_MIKTAR,
+        "@BIRIM": birim,
+        "@MPSNO": data.UE_NO == null ? "" : data.UE_NO,
+        "@SIRANO": data.SIRANO == null ? "" : data.SIRANO,
+      };
+
+      return this.uretimEtiketZplUygula(template, replaceMap);
+    },
+    uretimKoliEtiketZplReplace(ticket, data) {
+      let template = (ticket.labelData || "") + "";
+      const eankod = data.EANKODU == null ? "" : String(data.EANKODU);
+      const lotNoHam = String(data.LOTNUMBER || "").replaceAll(".", "");
+      const toplabarkod =
+        (data.KOLI_BARKODU || data.EANKODU || "") +
+        lotNoHam +
+        moment(this.uretimBildir.sktDate)
+          .format("DD/MM/YYYY")
+          .replaceAll("/", "")
+          .substr(-6);
+      const brut = data.BRUT == null ? "" : data.BRUT;
+      const net = data.NET == null ? "" : data.NET;
+      const birim = " KG";
+      const lotNumber = this.uretimEtiketLotNumberDeger(data);
+      const sktTarih = moment(this.uretimBildir.sktDate).format("YYYY/MM/DD");
+      const urtTarih = moment(this.uretimBildir.urtDate).format("YYYY/MM/DD");
+      const urunAdParca = this.uretimEtiketAdParcala(data.ANA_URUN_ACIK);
+      const musteriAdParca = this.uretimEtiketMusteriAdiParcala(
+        data.CARI_UNVAN
+      );
+
+      const replaceMap = {
+        "@SERINO": eankod,
+        "@EANKOD": eankod,
+        "@TOPLABARKOD": toplabarkod,
+        "@BRUTBIRIM": this.uretimEtiketBrutBirimDeger(brut, birim),
+        "@NETBIRIM": this.uretimEtiketBrutBirimDeger(net, birim),
+        "@BRUT": brut,
+        "@BIRIM": birim,
+        "@NET": net,
+        "@ACIKLAMA": this.uretimEtiketAciklamaDeger(),
+        "@MUSTERIURUNKODU":
+          data.MUSTERIURUNKODU == null ? "" : data.MUSTERIURUNKODU,
+        "@SKT_TARIH": sktTarih,
+        "@URT_TARIH": urtTarih,
+        "@SKTTARIH": sktTarih,
+        "@URTTARIH": urtTarih,
+        "@LOTNUMBER": lotNumber,
+        "@MUSTERIADI": data.CARI_UNVAN == null ? "" : data.CARI_UNVAN,
+        "@MUSTERIADI1": musteriAdParca.ad1,
+        "@MUSTERIADI2": musteriAdParca.ad2,
+        "@ULKEAD": data.ULKEAD == null ? "" : data.ULKEAD,
+        "@AD1": urunAdParca.ad1,
+        "@AD2": urunAdParca.ad2,
+        "@KOD": data.ANA_URUN_KODU == null ? "" : data.ANA_URUN_KODU,
+        "@SAAT": moment(new Date()).format("HH:mm:ss"),
+        "@MPSNO": data.UE_NO == null ? "" : data.UE_NO,
+      };
+
+      return this.uretimEtiketZplUygula(template, replaceMap);
+    },
+    async uretimZplEtiketleriDuzenle(etiket, satirlar, etiketTipi) {
+      const sendModel = {
+        zplList: [],
+        name:
+          etiketTipi === "palet" ? "UretimPaletEtiketi" : "UretimKoliEtiketi",
+      };
+
+      for (let i = 0; i < satirlar.length; i++) {
+        const baskiSayisi = satirlar[i].BASKI_SAYISI || 1;
+
+        for (let j = 0; j < baskiSayisi; j++) {
+          const data = {
+            zpl: "",
+            width: 100,
+            height: 70,
+          };
+
+          const ticket = etiket;
+
+          if (ticket.etiketBoyut == "100X100") {
+            data.width = 100;
+            data.height = 100;
+          } else if (ticket.etiketBoyut == "100X120") {
+            data.width = 100;
+            data.height = 120;
+          } else if (ticket.etiketBoyut == "100X80") {
+            data.width = 100;
+            data.height = 80;
+          } else if (ticket.etiketBoyut == "100X40") {
+            data.width = 100;
+            data.height = 40;
+          }
+
+          const zpl =
+            etiketTipi === "palet"
+              ? this.uretimPaletEtiketZplReplace(ticket, satirlar[i])
+              : this.uretimKoliEtiketZplReplace(ticket, satirlar[i]);
+
+          data.zpl = Base64.encode(zpl);
+          sendModel.zplList.push(data);
+        }
+      }
+
+      return sendModel;
+    },
+    async uretimZplEtiketYaz(sendModel) {
+      const sendList = [];
+      let width = 0;
+      let height = 0;
+
+      for (let i = 0; i < sendModel.zplList.length; i++) {
+        sendList.push(sendModel.zplList[i]);
+        width = sendModel.zplList[i].width;
+        height = sendModel.zplList[i].height;
+      }
+
+      this.$vs.loading({ type: "square" });
+      await axios
+        .post("https://zplconvert.d7ksuper.com/zpl/generate/pnglist", sendList)
+        .then((response) => {
+          const satirlar = response.data.fileUrls;
+          const topluHtml = [];
+
+          for (let i = 0; i < satirlar.length; i++) {
+            let htmlticket =
+              "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage'><img style='width:" +
+              width +
+              "mm;height:" +
+              height +
+              "mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:" +
+              width +
+              "mm;min-height:" +
+              height +
+              "mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:" +
+              height +
+              "mm;outline:1mm #fff solid}@media print{body,html{width:" +
+              width +
+              "mm;height:" +
+              height +
+              "mm}}</style></html>";
+
+            htmlticket = htmlticket.replaceAll("@TICKET", satirlar[i]);
+            topluHtml.push(htmlticket);
+          }
+          this.$vs.loading.close();
+          if (satirlar.length == topluHtml.length) {
+            const disp_setting =
+              "toolbar=no,location=no,directories=no,menubar=no,scrollbars=no,width=1300,height=1000";
+            const myWindow = window.open("", "_blank", disp_setting);
+            const htmlContent = `${topluHtml.join("")}`;
+
+            myWindow.document.open();
+            myWindow.document.write(htmlContent);
+            myWindow.focus();
+            setTimeout(function () {
+              myWindow.print();
+              myWindow.close();
+            }, 2000);
+          }
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text:
+              (error.response && error.response.data) ||
+              "Etiket yazdırma sırasında hata oluştu.",
+            color: "danger",
+            position: "top-center",
+          });
+        });
     },
   },
 };
