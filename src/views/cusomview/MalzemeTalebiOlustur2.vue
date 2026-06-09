@@ -117,16 +117,14 @@
               prependClasses="border border-solid border-grey border-r-0"
             >
               <template slot="prepend">
-                <div class="prepend-text">
-                  <a class="flex items-center text-sm">
-                    <feather-icon icon="CameraIcon" svgClasses="w-5 h-5" />
-                  </a>
+                <div class="prepend-text" @click="barcodeCikis()">
+                  <a class="flex items-center text-sm"> Tetikle </a>
                 </div>
               </template>
               <vs-input
                 placeholder="Barkod"
                 v-model="barcodeCode"
-                @input="barcodeCikis()"
+                @keyup.enter="barcodeCikis()"
                 icon-no-border
                 class="w-full"
               />
@@ -1354,6 +1352,21 @@ export default {
           loading(false);
         });
     },
+    getOkutulanList() {
+      if (!this.ZU_MALZTAL10E.OKUTULAN) return [];
+      return this.ZU_MALZTAL10E.OKUTULAN.split(" - ")
+        .map((s) => s.trim())
+        .filter(Boolean);
+    },
+    addOkutulanIsEmri(barcode) {
+      const kod = (barcode || "").trim();
+      if (!kod) return;
+      const list = this.getOkutulanList();
+      if (!list.includes(kod)) {
+        list.push(kod);
+      }
+      this.ZU_MALZTAL10E.OKUTULAN = list.join(" - ") + " - ";
+    },
     async barcodeCikis() {
       if (
         this.ZU_MALZTAL10E.ALANDEPO == null ||
@@ -1371,16 +1384,6 @@ export default {
         this.barcodeCode = "";
         return;
       }
-      if (this.barcodeCode != "") {
-        if (this.barcodeCode.length > 10) {
-          this.barcodeCode = "";
-          notify("Barkod Uyumsuz..!", "error", 2000);
-          return;
-        }
-        if (this.barcodeCode.length != 10) {
-          return;
-        }
-      }
 
       this.$vs.loading();
       this.kriterler1 = {
@@ -1393,18 +1396,15 @@ export default {
           if (response.status == 200) {
             var satirlar = JSON.parse(response.data.data.dataJson);
             if (satirlar.length > 0) {
-              if (this.ZU_MALZTAL10E.OKUTULAN.includes(this.barcodeCode)) {
+              const barkod = (this.barcodeCode || "").trim();
+              if (this.getOkutulanList().includes(barkod)) {
                 notify("Bu İş Emri Daha Önce Okutuldu..!", "error", 2000);
                 this.barcodeCode = "";
 
                 this.$vs.loading.close();
                 return;
-              } else {
-                this.ZU_MALZTAL10E.OKUTULAN =
-                  this.ZU_MALZTAL10E.OKUTULAN + " " + this.barcodeCode + " - ";
-
-                // Barkod kodunu ekledikten sonra sıfırlama
               }
+              this.addOkutulanIsEmri(barkod);
               this.$vs.notify({
                 title: "Başarılı",
                 text: "İşlem Başarılı.",
