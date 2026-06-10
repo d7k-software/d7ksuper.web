@@ -8574,6 +8574,7 @@ export default {
         "@SKTTarih": data.SKT_TARIH == null ? "" : data.SKT_TARIH,
         "@PartiNo": data.LOTNUMBER == null ? "" : data.LOTNUMBER,
         "@MIKTAR": data.SF_MIKTAR == null ? "" : data.SF_MIKTAR,
+        "@SFBIRIM": data.SF_UNIT == null ? "" : data.SF_UNIT,
         "@BIRIM": birim,
         "@MPSNO": data.UE_NO == null ? "" : data.UE_NO,
         "@SIRANO": data.SIRANO == null ? "" : data.SIRANO,
