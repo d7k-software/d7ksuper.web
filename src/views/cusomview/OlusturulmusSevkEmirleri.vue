@@ -1443,12 +1443,9 @@ export default {
           },
           SatirBilgileri: evraksatirlari,
         };
-<<<<<<< Updated upstream
-=======
 
         var jsonconvert = JSON.stringify(jsonmodel);
 
->>>>>>> Stashed changes
         var request = {
           FunctionName: "d7kRun",
           MacroName: "D7KSUP007",
@@ -1472,15 +1469,7 @@ export default {
               this.detayPopup = false;
             } else {
               this.$vs.loading.close();
-<<<<<<< Updated upstream
               this.$vs.dialog({
-=======
-
-              this.$vs.notify({
-                title: "Hata",
-                text:
-                  "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
->>>>>>> Stashed changes
                 color: "danger",
                 title: "Hata..",
                 text: response.message,
@@ -1490,12 +1479,7 @@ export default {
           })
           .catch((response) => {
             this.$vs.loading.close();
-<<<<<<< Updated upstream
             this.$vs.dialog({
-=======
-
-            this.$vs.notify({
->>>>>>> Stashed changes
               title: "Hata",
               text: response.message,
               color: "danger",
@@ -1554,11 +1538,6 @@ export default {
           SatirBilgileri: evraksatirlari,
         };
 
-<<<<<<< Updated upstream
-=======
-        var jsonconvert = JSON.stringify(jsonmodel);
-
->>>>>>> Stashed changes
         var request = {
           FunctionName: "d7kRun",
           MacroName: "D7KSUP007",
@@ -1578,43 +1557,20 @@ export default {
                 title: "Başarılı..",
                 text: "İşlem Başarılı..",
               });
-<<<<<<< Updated upstream
               this.detayPopup = false;
             } else {
               this.$vs.loading.close();
               this.$vs.dialog({
-=======
-
-              this.detayPopup = false;
-              this.$vs.loading.close();
-            } else {
-              this.$vs.loading.close();
-
-              this.$vs.notify({
-                title: "Hata",
-                text:
-                  "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
->>>>>>> Stashed changes
                 color: "danger",
                 title: "Hata..",
                 text: response.message,
                 acceptText: "Tamam",
               });
-<<<<<<< Updated upstream
-=======
-
-              return;
->>>>>>> Stashed changes
             }
           })
           .catch((response) => {
             this.$vs.loading.close();
-<<<<<<< Updated upstream
             this.$vs.dialog({
-=======
-
-            this.$vs.notify({
->>>>>>> Stashed changes
               title: "Hata",
               text: response.message,
               color: "danger",
