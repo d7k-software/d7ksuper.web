@@ -1431,6 +1431,25 @@ export default {
         }
       });
 
+      const satirToplamBilgileri = Object.values(
+        satirdata
+          .filter((or) => Number(or.EDIT_SEVK_MIKTAR) > 0)
+          .reduce((acc, or) => {
+            const kod = or.KOD;
+
+            if (!acc[kod]) {
+              acc[kod] = {
+                KOD: kod,
+                TOPLAMMIKTAR: 0,
+              };
+            }
+
+            acc[kod].TOPLAMMIKTAR += Number(or.EDIT_SEVK_MIKTAR) || 0;
+
+            return acc;
+          }, {})
+      );
+
       if (evraksatirlari.length > 0) {
         this.$vs.loading();
 
@@ -1442,6 +1461,7 @@ export default {
             AMBCODE: this.selectedRow.AMBCODE.toString(),
           },
           SatirBilgileri: evraksatirlari,
+          SatirToplamBilgileri: satirToplamBilgileri,
         };
 
         var jsonconvert = JSON.stringify(jsonmodel);
