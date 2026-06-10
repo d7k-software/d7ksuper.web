@@ -21,6 +21,7 @@
           :remote-operations="false"
           column-resizing-mode="widget"
           :column-min-width="50"
+          @context-menu-preparing="onContextMenuPreparing"
         >
           <DxPaging :enabled="true" />
 
@@ -160,6 +161,7 @@ import {
   DxTotalItem,
   DxSummary,
 } from "devextreme-vue/data-grid";
+import contextMenu from "../ui-elements/MixingMenu";
 import moment from "moment";
 import notify from "devextreme/ui/notify";
 import { BTabs, BTab } from "bootstrap-vue";
@@ -175,6 +177,7 @@ import { DxScrollView } from "devextreme-vue/scroll-view";
 import * as lang from "vuejs-datepicker/src/locale";
 
 export default {
+  mixins: [contextMenu],
   components: {
     BTabs,
     BTab,

@@ -302,8 +302,9 @@
             :column-auto-width="true"
             :remote-operations="false"
             column-resizing-mode="widget"
-            :column-min-width="50"
+            :column-min-width="100"
             @row-updated="sevkEmriOlustur"
+            @context-menu-preparing="onContextMenuPreparing"
           >
             <DxPaging :enabled="false" />
 
@@ -564,8 +565,10 @@ import ArrayStore from "devextreme/data/array_store";
 import DxDateBox from "devextreme-vue/date-box";
 import { DxPopup } from "devextreme-vue/popup";
 import { DxScrollView } from "devextreme-vue/scroll-view";
+import contextMenu from "../ui-elements/MixingMenu";
 
 export default {
+  mixins: [contextMenu],
   components: {
     BTabs,
     BTab,
