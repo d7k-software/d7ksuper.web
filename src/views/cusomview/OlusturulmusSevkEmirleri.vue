@@ -1417,13 +1417,14 @@ export default {
       satirdata.forEach((or) => {
         const reqItem = {
           Code: or.KOD,
-          NewUnit: or.EDIT_SEVK_MIKTAR,
+          NewUnit: or.EDIT_SEVK_MIKTAR / (or.DN_MIKTAR || 1),
           UnitType: or.SF_SF_UNIT,
           ArtNo: or.ARTNO,
           SevkEmriId: or.SEVKEMRIID.toString(),
           SevkEmriNo: or.SEVKEMRINO,
           Price: or.PRICEUNIT,
           VatRate: or.KDV,
+          DN_MIKTAR: or.DN_MIKTAR,
         };
 
         if (or.EDIT_SEVK_MIKTAR > 0) {
@@ -1436,6 +1437,8 @@ export default {
           .filter((or) => Number(or.EDIT_SEVK_MIKTAR) > 0)
           .reduce((acc, or) => {
             const kod = or.KOD;
+            const dnMiktar = Number(or.DN_MIKTAR) || 1;
+            const sevkMiktar = Number(or.EDIT_SEVK_MIKTAR) || 0;
 
             if (!acc[kod]) {
               acc[kod] = {
@@ -1444,7 +1447,7 @@ export default {
               };
             }
 
-            acc[kod].TOPLAMMIKTAR += Number(or.EDIT_SEVK_MIKTAR) || 0;
+            acc[kod].TOPLAMMIKTAR += sevkMiktar / dnMiktar;
 
             return acc;
           }, {})

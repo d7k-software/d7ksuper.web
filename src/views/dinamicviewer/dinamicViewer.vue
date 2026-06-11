@@ -769,6 +769,11 @@ export default {
         /*webpackChunkName:"LogoSatisSiparisleri"*/
         "../cusomview/LogoSatisSiparisleri.vue"
       ),
+    "logo-stok-kart-tanimlari": () =>
+      import(
+        /*webpackChunkName:"LogoStokKartTanimlari"*/
+        "../cusomview/LogoStokKartTanimlari.vue"
+      ),
     "satis-teklifleri": () =>
       import(
         /*webpackChunkName:"SatisTeklifleri"*/
@@ -1677,6 +1682,10 @@ export default {
           },
           LogoSatisSiparisleri: {
             name: "logo-satis-siparisleri",
+            props: ["comp"],
+          },
+          LogoStokKartTanimlari: {
+            name: "logo-stok-kart-tanimlari",
             props: ["comp"],
           },
           SatinAlmaTalepOnay: {
