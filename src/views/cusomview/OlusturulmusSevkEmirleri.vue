@@ -1552,7 +1552,7 @@ export default {
           SevkEmriNo: or.SEVKEMRINO,
           Price: or.PRICEUNIT,
           VatRate: or.KDV,
-          DN_MIKTAR: or.DN_MIKTAR,
+          DN_MIKTAR: or.DN_MIKTAR || 1,
         };
 
         if (or.EDIT_SEVK_MIKTAR > 0) {
@@ -1609,13 +1609,13 @@ export default {
           .then(async (response0) => {
             var response = this.parseMacroResponse(response0);
             if (response.result == true) {
+              this.detayPopup = false;
               this.$vs.loading.close();
               this.$vs.notify({
                 color: "success",
                 title: "Başarılı..",
                 text: "İşlem Başarılı..",
               });
-              this.detayPopup = false;
             } else {
               this.$vs.loading.close();
               this.$vs.dialog({
@@ -1660,13 +1660,14 @@ export default {
       satirdata.forEach((or) => {
         const reqItem = {
           Code: or.KOD,
-          NewUnit: or.EDIT_SEVK_MIKTAR,
+          NewUnit: or.EDIT_SEVK_MIKTAR / (or.DN_MIKTAR || 1),
           UnitType: or.SF_SF_UNIT,
           ArtNo: or.ARTNO,
           SevkEmriId: or.SEVKEMRIID.toString(),
           SevkEmriNo: or.SEVKEMRINO,
           Price: or.PRICEUNIT,
           VatRate: or.KDV,
+          DN_MIKTAR: or.DN_MIKTAR || 1,
         };
 
         if (or.EDIT_SEVK_MIKTAR > 0) {
