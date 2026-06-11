@@ -138,6 +138,13 @@
           />
 
           <DxColumn
+            data-field="DURUM"
+            caption="Durum"
+            :allow-editing="false"
+            :width="220"
+          />
+
+          <DxColumn
             :width="120"
             :fixed="true"
             caption="İşlemler"
@@ -789,13 +796,11 @@ export default {
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID",
         }),
       }),
       detaySource: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID",
         }),
       }),
       kriterDateFormat: { year: "4-digit", month: "narrow", day: "2-digit" },
@@ -844,6 +849,42 @@ export default {
   },
 
   methods: {
+    parseMacroResponse(response0) {
+      const apiData = response0.data;
+      if (!apiData || !apiData.data) {
+        return {
+          result: false,
+          message:
+            (apiData && apiData.message) || "İşlem sırasında bir hata oluştu.",
+          data: "",
+        };
+      }
+
+      try {
+        return JSON.parse(apiData.data);
+      } catch (e) {
+        try {
+          const sanitized = apiData.data.replace(/[\u0000-\u001f]/g, (char) => {
+            const map = {
+              "\b": "\\b",
+              "\f": "\\f",
+              "\n": "\\n",
+              "\r": "\\r",
+              "\t": "\\t",
+            };
+            return map[char] || "";
+          });
+          return JSON.parse(sanitized);
+        } catch (e2) {
+          return {
+            result: apiData.succeeded === true,
+            message: apiData.message || "İşlem sırasında bir hata oluştu.",
+            data: "",
+          };
+        }
+      }
+    },
+
     async printExcelPopup(data) {
       this.printRow = data.data;
       this.proformayazdirPopup = true;
@@ -986,7 +1027,6 @@ export default {
                 this.dataSource = new DataSource({
                   store: new ArrayStore({
                     data: null,
-                    key: "ID",
                   }),
                 });
 
@@ -1191,7 +1231,7 @@ export default {
         .join(",");
     },
 
-    async d7kStokMiktarlariGetir(satirlar) {
+    async d7kStokMiktarlariGetir(satirlar, ambcode) {
       var inKriter = this.getD7kStokInKriteri(satirlar);
 
       if (inKriter == "") {
@@ -1200,6 +1240,7 @@ export default {
 
       this.kriterler1 = {
         metin1: inKriter,
+        metin2: ambcode,
         queryKey: "D7kStoklariniGetir",
       };
 
@@ -1244,7 +1285,6 @@ export default {
       this.detaySource = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID",
         }),
       });
 
@@ -1275,7 +1315,8 @@ export default {
                     var satirlar = JSON.parse(response2.data.data.dataJson);
 
                     var d7kStoklar = await this.d7kStokMiktarlariGetir(
-                      satirlar
+                      satirlar,
+                      this.selectedRow.AMBCODE.toString()
                     );
 
                     satirlar = this.d7kStokMiktarlariniSatirlaraEslestir(
@@ -1361,11 +1402,95 @@ export default {
         });
     },
 
+    aktarimDurumlariniEslestir(satirlar, aktarimSatirlari) {
+      const aktarimMap = {};
+
+      (aktarimSatirlari || []).forEach((a) => {
+        if (a.SEVKEMRINO) {
+          aktarimMap[a.SEVKEMRINO] = a;
+        }
+      });
+
+      return (satirlar || []).map((satir) => {
+        const eslesen = aktarimMap[satir.SEVKEMRINO];
+        let durum = "";
+
+        if (eslesen) {
+          const hata =
+            eslesen.HATA == null ? "" : eslesen.HATA.toString().trim();
+          const karsiEvrakNo =
+            eslesen.KARSIEVRAKNO == null
+              ? ""
+              : eslesen.KARSIEVRAKNO.toString().trim();
+
+          if (karsiEvrakNo === "") {
+            if (hata === "") {
+              durum = "LOGO ERP Aktarılmayı bekliyor";
+            } else {
+              durum = "LOGO ERP Aktarımda Hata Aldı: " + hata;
+            }
+          }
+        }
+
+        return {
+          ...satir,
+          DURUM: durum,
+        };
+      });
+    },
+
+    async sevkEmirleriTopluSorgu(satirlar) {
+      const sevkEmriNolari = [
+        ...new Set(
+          (satirlar || [])
+            .map((s) => s.SEVKEMRINO)
+            .filter((no) => no != null && no !== "")
+        ),
+      ];
+
+      if (sevkEmriNolari.length === 0) {
+        return;
+      }
+
+      const metin1 = sevkEmriNolari.join("','");
+
+      const kriterler = {
+        metin1: metin1,
+        queryKey: "OlusturulmusSevkEmirleriAktarımTopluKontrolu",
+      };
+
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", kriterler)
+        .then((response) => {
+          if (response.status == 200) {
+            const aktarimSatirlari = JSON.parse(response.data.data.dataJson);
+            const guncelSatirlar = this.aktarimDurumlariniEslestir(
+              satirlar,
+              aktarimSatirlari
+            );
+
+            this.dataSource = new DataSource({
+              store: new ArrayStore({
+                data: guncelSatirlar,
+              }),
+            });
+            this.dataSource.reload();
+          }
+        })
+        .catch((error) => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center",
+          });
+        });
+    },
+
     async listele() {
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID",
         }),
       });
 
@@ -1391,12 +1516,15 @@ export default {
 
             var satirlar = JSON.parse(response.data.data.dataJson);
 
-            satirlar.forEach((or) => {
-              this.dataSource
-                .store()
-                .insert(or)
-                .then(() => this.dataSource.reload());
+            this.dataSource = new DataSource({
+              store: new ArrayStore({
+                data: satirlar,
+              }),
             });
+            this.dataSource.reload();
+            if (satirlar.length > 0) {
+              this.sevkEmirleriTopluSorgu(satirlar);
+            }
           }
         })
         .catch((error) => {
@@ -1479,8 +1607,7 @@ export default {
         await this.$http
           .post("Com/RunMacroWithAuth", request)
           .then(async (response0) => {
-            var response = JSON.parse(response0.data.data);
-
+            var response = this.parseMacroResponse(response0);
             if (response.result == true) {
               this.$vs.loading.close();
               this.$vs.notify({
@@ -1488,7 +1615,6 @@ export default {
                 title: "Başarılı..",
                 text: "İşlem Başarılı..",
               });
-
               this.detayPopup = false;
             } else {
               this.$vs.loading.close();
@@ -1548,6 +1674,27 @@ export default {
         }
       });
 
+      const satirToplamBilgileri = Object.values(
+        satirdata
+          .filter((or) => Number(or.EDIT_SEVK_MIKTAR) > 0)
+          .reduce((acc, or) => {
+            const kod = or.KOD;
+            const dnMiktar = Number(or.DN_MIKTAR) || 1;
+            const sevkMiktar = Number(or.EDIT_SEVK_MIKTAR) || 0;
+
+            if (!acc[kod]) {
+              acc[kod] = {
+                KOD: kod,
+                TOPLAMMIKTAR: 0,
+              };
+            }
+
+            acc[kod].TOPLAMMIKTAR += sevkMiktar / dnMiktar;
+
+            return acc;
+          }, {})
+      );
+
       if (evraksatirlari.length > 0) {
         this.$vs.loading();
 
@@ -1559,6 +1706,7 @@ export default {
             AMBCODE: this.selectedRow.AMBCODE.toString(),
           },
           SatirBilgileri: evraksatirlari,
+          SatirToplamBilgileri: satirToplamBilgileri,
         };
 
         var request = {
@@ -1571,8 +1719,7 @@ export default {
         await this.$http
           .post("Com/RunMacroWithAuth", request)
           .then(async (response0) => {
-            var response = JSON.parse(response0.data.data);
-
+            var response = this.parseMacroResponse(response0);
             if (response.result == true) {
               this.$vs.loading.close();
               this.$vs.notify({
@@ -1580,7 +1727,6 @@ export default {
                 title: "Başarılı..",
                 text: "İşlem Başarılı..",
               });
-              this.detayPopup = false;
             } else {
               this.$vs.loading.close();
               this.$vs.dialog({
