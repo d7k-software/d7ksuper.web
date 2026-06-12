@@ -228,7 +228,7 @@
             color="success"
             type="border"
             class="w-full"
-            @click="tumunuGonder()"
+            @click="aktarimKontrol('tumunuGonder')"
             >Evet</vs-button
           >
         </div>
@@ -271,9 +271,9 @@
           <vs-button
             :style="`display: ${cevapVer}`"
             class="w-full mt-4"
-            @click="irsaliyeOlustur()"
-            >İrsaliye Oluştur</vs-button
-          >
+            @click="aktarimKontrol('normal')"
+            >İrsaliye Oluştur
+          </vs-button>
         </div>
       </div>
 
@@ -361,6 +361,16 @@
               caption="Lokasyon"
               :allow-editing="false"
             />
+            <DxColumn
+              :width="130"
+              data-field="SIPARIS_MIKTAR"
+              caption="Sipariş Miktarı"
+              cssClass="ColumnsAutomatic3"
+              alignment="right"
+              format="#,##0.###"
+              data-type="number"
+              :allow-editing="false"
+            ></DxColumn>
 
             <DxColumn
               :width="130"
@@ -384,6 +394,15 @@
               :width="120"
               data-field="KP_MIKTAR"
               caption="Kapanan Miktar"
+              alignment="right"
+              format="#,##0.###"
+              data-type="number"
+              :allow-editing="false"
+            ></DxColumn>
+            <DxColumn
+              :width="120"
+              data-field="BAKIYE_MIKTAR"
+              caption="Bakiye Miktar"
               alignment="right"
               format="#,##0.###"
               data-type="number"
@@ -474,11 +493,7 @@
           <vs-button
             class="w-full"
             :style="`display: ${cevapVer}`"
-            @click="
-              () => {
-                seciliPopup = true;
-              }
-            "
+            @click="aktarimKontrol('tumunuGonder')"
             >TÜMÜNE SEVK VER VE GÖNDER</vs-button
           >
         </div>
@@ -1279,116 +1294,40 @@ export default {
     async detayGetir(data) {
       this.selectedRow = data.data;
       this.sevkaciklama = this.selectedRow.ACIKLAMA;
-
       this.$vs.loading();
-
       this.detaySource = new DataSource({
         store: new ArrayStore({
           data: null,
         }),
       });
-
       this.kriterler1 = {
         metin1: this.selectedRow.SEVKEMRINO,
-        queryKey: "OlusturulmusSevkEmirleriAktarımKontrolu",
+        metin2: this.selectedRow.AMBCODE.toString(),
+        queryKey: "OlusturulanSevkEmirleriSatirDetay",
       };
-
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then(async (response) => {
-          if (response.status == 200) {
-            this.aktarimKontrolSatirlari = JSON.parse(
-              response.data.data.dataJson
+        .then(async (response2) => {
+          if (response2.status == 200) {
+            var satirlar = JSON.parse(response2.data.data.dataJson);
+
+            var d7kStoklar = await this.d7kStokMiktarlariGetir(
+              satirlar,
+              this.selectedRow.AMBCODE.toString()
             );
-
-            if (this.aktarimKontrolSatirlari.length == 0) {
-              this.kriterler1 = {
-                metin1: this.selectedRow.SEVKEMRINO,
-                metin2: this.selectedRow.AMBCODE.toString(),
-                queryKey: "OlusturulanSevkEmirleriSatirDetay",
-              };
-
-              await this.$http
-                .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-                .then(async (response2) => {
-                  if (response2.status == 200) {
-                    var satirlar = JSON.parse(response2.data.data.dataJson);
-
-                    var d7kStoklar = await this.d7kStokMiktarlariGetir(
-                      satirlar,
-                      this.selectedRow.AMBCODE.toString()
-                    );
-
-                    satirlar = this.d7kStokMiktarlariniSatirlaraEslestir(
-                      satirlar,
-                      d7kStoklar
-                    );
-
-                    satirlar.forEach((or) => {
-                      this.detaySource
-                        .store()
-                        .insert(or)
-                        .then(() => this.detaySource.reload());
-                    });
-
-                    this.detayPopup = true;
-                    this.$vs.loading.close();
-                  }
-                })
-                .catch((error) => {
-                  this.$vs.loading.close();
-                  this.$vs.notify({
-                    title: "Hata",
-                    text: error.response.data.Message,
-                    color: "red",
-                    position: "top-center",
-                  });
-                });
-            } else {
-              this.aktarimKontrolSatirlari = [];
-              this.$vs.loading.close();
-
-              notify(
-                "Evrak aktarılmayı bekliyor İrsaliye Logoya aktarılmayı bekliyor. !",
-                "error",
-                2000
-              );
-
-              return;
-            }
-          }
-        })
-        .catch((error) => {
-          this.$vs.loading.close();
-          this.$vs.notify({
-            title: "Hata",
-            text: error.response.data.Message,
-            color: "red",
-            position: "top-center",
-          });
-        });
-    },
-
-    async aktarimKontrol() {
-      this.kriterler1 = {
-        queryKey: "OlusturulmusSevkEmirleriAktarımKontrolu",
-      };
-
-      await this.$http
-        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then((response) => {
-          this.$vs.loading.close();
-
-          if (response.status == 200) {
-            this.$vs.notify({
-              title: "Başarılı",
-              text: "İşlem Başarılı.",
-              color: "success",
-              position: "top-center",
+            satirlar = await this.d7kStokMiktarlariniSatirlaraEslestir(
+              satirlar,
+              d7kStoklar
+            );
+            satirlar.forEach((or) => {
+              this.detaySource
+                .store()
+                .insert(or)
+                .then(() => this.detaySource.reload());
             });
-
-            var satirlar = JSON.parse(response.data.data.dataJson);
-            this.aktarimKontrolSatirlari = satirlar;
+            this.detayPopup = true;
+            this.detaySource.reload();
+            this.$vs.loading.close();
           }
         })
         .catch((error) => {
@@ -1425,9 +1364,10 @@ export default {
 
           if (karsiEvrakNo === "") {
             if (hata === "") {
-              durum = "LOGO ERP Aktarılmayı bekliyor";
+              durum = eslesen.EVRAKNO + " - LOGO ERP Aktarılmayı bekliyor";
             } else {
-              durum = "LOGO ERP Aktarımda Hata Aldı: " + hata;
+              durum =
+                eslesen.EVRAKNO + " - LOGO ERP Aktarımda Hata Aldı: " + hata;
             }
           }
         }
@@ -1438,7 +1378,6 @@ export default {
         };
       });
     },
-
     async sevkEmirleriTopluSorgu(satirlar) {
       const sevkEmriNolari = [
         ...new Set(
@@ -1486,7 +1425,6 @@ export default {
           });
         });
     },
-
     async listele() {
       this.dataSource = new DataSource({
         store: new ArrayStore({
@@ -1537,226 +1475,295 @@ export default {
           });
         });
     },
-
-    async irsaliyeOlustur() {
-      var satirdata = this.detaySource.store()._array;
-      const evraksatirlari = [];
-
-      satirdata.forEach((or) => {
-        const reqItem = {
-          Code: or.KOD,
-          NewUnit: or.EDIT_SEVK_MIKTAR / (or.DN_MIKTAR || 1),
-          UnitType: or.SF_SF_UNIT,
-          ArtNo: or.ARTNO,
-          SevkEmriId: or.SEVKEMRIID.toString(),
-          SevkEmriNo: or.SEVKEMRINO,
-          Price: or.PRICEUNIT,
-          VatRate: or.KDV,
-          DN_MIKTAR: or.DN_MIKTAR || 1,
-        };
-
-        if (or.EDIT_SEVK_MIKTAR > 0) {
-          evraksatirlari.push(reqItem);
-        }
-      });
-
-      const satirToplamBilgileri = Object.values(
-        satirdata
-          .filter((or) => Number(or.EDIT_SEVK_MIKTAR) > 0)
-          .reduce((acc, or) => {
-            const kod = or.KOD;
-            const dnMiktar = Number(or.DN_MIKTAR) || 1;
-            const sevkMiktar = Number(or.EDIT_SEVK_MIKTAR) || 0;
-
-            if (!acc[kod]) {
-              acc[kod] = {
-                KOD: kod,
-                TOPLAMMIKTAR: 0,
-              };
-            }
-
-            acc[kod].TOPLAMMIKTAR += sevkMiktar / dnMiktar;
-
-            return acc;
-          }, {})
-      );
-
-      if (evraksatirlari.length > 0) {
-        this.$vs.loading();
-
-        var jsonmodel = {
-          EvrakBilgileri: {
-            CARIKODU: this.selectedRow.CARIKODU,
-            CARIKODU_AD: this.selectedRow.CARIKODU_AD,
-            AddressCode: this.selectedRow.AddressCode,
-            AMBCODE: this.selectedRow.AMBCODE.toString(),
-          },
-          SatirBilgileri: evraksatirlari,
-          SatirToplamBilgileri: satirToplamBilgileri,
-        };
-
-        var jsonconvert = JSON.stringify(jsonmodel);
-
-        var request = {
-          FunctionName: "d7kRun",
-          MacroName: "D7KSUP007",
-          JsonParams: JSON.stringify(jsonmodel),
-          MacroKey: "WebSevkIrsaliyesiOlustur",
-        };
-
-        await this.$http
-          .post("Com/RunMacroWithAuth", request)
-          .then(async (response0) => {
-            var response = this.parseMacroResponse(response0);
-            if (response.result == true) {
-              this.detayPopup = false;
-              this.$vs.loading.close();
-              this.$vs.notify({
-                color: "success",
-                title: "Başarılı..",
-                text: "İşlem Başarılı..",
-              });
-            } else {
-              this.$vs.loading.close();
-              this.$vs.dialog({
-                color: "danger",
-                title: "Hata..",
-                text: response.message,
-                acceptText: "Tamam",
-              });
-            }
-          })
-          .catch((response) => {
-            this.$vs.loading.close();
-            this.$vs.dialog({
-              title: "Hata",
-              text: response.message,
-              color: "danger",
-              acceptText: "Tamam",
-            });
-          });
-      } else {
+    async aktarimKontrol(type) {
+      if (this.selectedRow.length == 0) {
         this.$vs.notify({
           title: "Hata",
-          text: "Lütfen Sevk Miktarı Girdiğinize Emin Olun !",
+          text: "Lütfen bir sevk emri seçiniz !",
           color: "danger",
           position: "top-center",
         });
-
         return;
       }
+
+      this.kriterler1 = {
+        metin1: this.selectedRow.SEVKEMRINO,
+        queryKey: "OlusturulmusSevkEmirleriAktarımKontrolu",
+      };
+      this.$vs.loading();
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((response) => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            var satirlar = JSON.parse(response.data.data.dataJson);
+            if (satirlar.length > 0) {
+              this.detayPopup = false;
+              this.listele();
+              this.$vs.dialog({
+                title: "Dikkat",
+                text: "İrsaliye Logoya aktarılmayı bekliyor. !",
+                color: "warning",
+                acceptText: "Tamam",
+              });
+              return;
+            }
+            if (type == "tumunuGonder") {
+              this.tumunuGonder();
+            } else if (type == "normal") {
+              this.irsaliyeOlustur();
+            }
+          }
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center",
+          });
+        });
+    },
+    async irsaliyeOlustur() {
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: `İrsaliye Oluştur`,
+        text: "İrsaliye oluşturmak istediğinize eminmisiniz..?",
+        acceptText: "Gönder",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          var satirdata = this.detaySource.store()._array;
+          const evraksatirlari = [];
+
+          satirdata.forEach((or) => {
+            const reqItem = {
+              Code: or.KOD,
+              NewUnit: or.EDIT_SEVK_MIKTAR / (or.DN_MIKTAR || 1),
+              UnitType: or.SF_SF_UNIT,
+              ArtNo: or.ARTNO,
+              SevkEmriId: or.SEVKEMRIID.toString(),
+              SevkEmriNo: or.SEVKEMRINO,
+              Price: or.PRICEUNIT,
+              VatRate: or.KDV,
+              DN_MIKTAR: or.DN_MIKTAR || 1,
+            };
+
+            if (or.EDIT_SEVK_MIKTAR > 0) {
+              evraksatirlari.push(reqItem);
+            }
+          });
+
+          const satirToplamBilgileri = Object.values(
+            satirdata
+              .filter((or) => Number(or.EDIT_SEVK_MIKTAR) > 0)
+              .reduce((acc, or) => {
+                const kod = or.KOD;
+                const dnMiktar = Number(or.DN_MIKTAR) || 1;
+                const sevkMiktar = Number(or.EDIT_SEVK_MIKTAR) || 0;
+
+                if (!acc[kod]) {
+                  acc[kod] = {
+                    KOD: kod,
+                    TOPLAMMIKTAR: 0,
+                  };
+                }
+
+                acc[kod].TOPLAMMIKTAR += sevkMiktar / dnMiktar;
+
+                return acc;
+              }, {})
+          );
+
+          if (evraksatirlari.length > 0) {
+            this.$vs.loading();
+
+            var jsonmodel = {
+              EvrakBilgileri: {
+                CARIKODU: this.selectedRow.CARIKODU,
+                CARIKODU_AD: this.selectedRow.CARIKODU_AD,
+                AddressCode: this.selectedRow.AddressCode,
+                AMBCODE: this.selectedRow.AMBCODE.toString(),
+              },
+              SatirBilgileri: evraksatirlari,
+              SatirToplamBilgileri: satirToplamBilgileri,
+            };
+
+            var jsonconvert = JSON.stringify(jsonmodel);
+
+            var request = {
+              FunctionName: "d7kRun",
+              MacroName: "D7KSUP007",
+              JsonParams: JSON.stringify(jsonmodel),
+              MacroKey: "WebSevkIrsaliyesiOlustur",
+            };
+
+            await this.$http
+              .post("Com/RunMacroWithAuth", request)
+              .then(async (response0) => {
+                var response = this.parseMacroResponse(response0);
+                if (response.result == true) {
+                  this.detayPopup = false;
+                  this.$vs.loading.close();
+                  this.$vs.notify({
+                    color: "success",
+                    title: "Başarılı..",
+                    text: "İşlem Başarılı..",
+                  });
+                } else {
+                  this.$vs.loading.close();
+                  this.$vs.dialog({
+                    color: "danger",
+                    title: "Hata..",
+                    text: response.message,
+                    acceptText: "Tamam",
+                  });
+                }
+              })
+              .catch((response) => {
+                this.$vs.loading.close();
+                this.$vs.dialog({
+                  title: "Hata",
+                  text: response.message,
+                  color: "danger",
+                  acceptText: "Tamam",
+                });
+              });
+          } else {
+            this.$vs.notify({
+              title: "Hata",
+              text: "Lütfen Sevk Miktarı Girdiğinize Emin Olun !",
+              color: "danger",
+              position: "top-center",
+            });
+
+            return;
+          }
+        },
+      });
     },
 
     async tumunuGonder() {
-      var satirdata = this.detaySource.store()._array;
-      const evraksatirlari = [];
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: `Tümünü Göndermek`,
+        text: "Tümünü Göndermek İstediğinize Eminmisiniz..?",
+        acceptText: "Gönder",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          var satirdata = this.detaySource.store()._array;
+          const evraksatirlari = [];
 
-      satirdata.forEach((or) => {
-        or.EDIT_SEVK_MIKTAR = or.SF_MIKTAR - or.KP_MIKTAR;
-      });
-
-      this.seciliPopup = false;
-
-      satirdata.forEach((or) => {
-        const reqItem = {
-          Code: or.KOD,
-          NewUnit: or.EDIT_SEVK_MIKTAR / (or.DN_MIKTAR || 1),
-          UnitType: or.SF_SF_UNIT,
-          ArtNo: or.ARTNO,
-          SevkEmriId: or.SEVKEMRIID.toString(),
-          SevkEmriNo: or.SEVKEMRINO,
-          Price: or.PRICEUNIT,
-          VatRate: or.KDV,
-          DN_MIKTAR: or.DN_MIKTAR || 1,
-        };
-
-        if (or.EDIT_SEVK_MIKTAR > 0) {
-          evraksatirlari.push(reqItem);
-        }
-      });
-
-      const satirToplamBilgileri = Object.values(
-        satirdata
-          .filter((or) => Number(or.EDIT_SEVK_MIKTAR) > 0)
-          .reduce((acc, or) => {
-            const kod = or.KOD;
-            const dnMiktar = Number(or.DN_MIKTAR) || 1;
-            const sevkMiktar = Number(or.EDIT_SEVK_MIKTAR) || 0;
-
-            if (!acc[kod]) {
-              acc[kod] = {
-                KOD: kod,
-                TOPLAMMIKTAR: 0,
-              };
-            }
-
-            acc[kod].TOPLAMMIKTAR += sevkMiktar / dnMiktar;
-
-            return acc;
-          }, {})
-      );
-
-      if (evraksatirlari.length > 0) {
-        this.$vs.loading();
-
-        var jsonmodel = {
-          EvrakBilgileri: {
-            CARIKODU: this.selectedRow.CARIKODU,
-            CARIKODU_AD: this.selectedRow.CARIKODU_AD,
-            AddressCode: this.selectedRow.AddressCode,
-            AMBCODE: this.selectedRow.AMBCODE.toString(),
-          },
-          SatirBilgileri: evraksatirlari,
-          SatirToplamBilgileri: satirToplamBilgileri,
-        };
-
-        var request = {
-          FunctionName: "d7kRun",
-          MacroName: "D7KSUP007",
-          JsonParams: JSON.stringify(jsonmodel),
-          MacroKey: "WebSevkIrsaliyesiOlustur",
-        };
-
-        await this.$http
-          .post("Com/RunMacroWithAuth", request)
-          .then(async (response0) => {
-            var response = this.parseMacroResponse(response0);
-            if (response.result == true) {
-              this.$vs.loading.close();
-              this.$vs.notify({
-                color: "success",
-                title: "Başarılı..",
-                text: "İşlem Başarılı..",
-              });
-            } else {
-              this.$vs.loading.close();
-              this.$vs.dialog({
-                color: "danger",
-                title: "Hata..",
-                text: response.message,
-                acceptText: "Tamam",
-              });
-            }
-          })
-          .catch((response) => {
-            this.$vs.loading.close();
-            this.$vs.dialog({
-              title: "Hata",
-              text: response.message,
-              color: "danger",
-              acceptText: "Tamam",
-            });
+          satirdata.forEach((or) => {
+            or.EDIT_SEVK_MIKTAR = or.SF_MIKTAR - or.KP_MIKTAR;
           });
-      } else {
-        this.$vs.notify({
-          title: "Hata",
-          text: "Lütfen Sevk Miktarı Girdiğinize Emin Olun !",
-          color: "danger",
-          position: "top-center",
-        });
 
-        return;
-      }
+          this.seciliPopup = false;
+
+          satirdata.forEach((or) => {
+            const reqItem = {
+              Code: or.KOD,
+              NewUnit: or.EDIT_SEVK_MIKTAR / (or.DN_MIKTAR || 1),
+              UnitType: or.SF_SF_UNIT,
+              ArtNo: or.ARTNO,
+              SevkEmriId: or.SEVKEMRIID.toString(),
+              SevkEmriNo: or.SEVKEMRINO,
+              Price: or.PRICEUNIT,
+              VatRate: or.KDV,
+              DN_MIKTAR: or.DN_MIKTAR || 1,
+            };
+
+            if (or.EDIT_SEVK_MIKTAR > 0) {
+              evraksatirlari.push(reqItem);
+            }
+          });
+
+          const satirToplamBilgileri = Object.values(
+            satirdata
+              .filter((or) => Number(or.EDIT_SEVK_MIKTAR) > 0)
+              .reduce((acc, or) => {
+                const kod = or.KOD;
+                const dnMiktar = Number(or.DN_MIKTAR) || 1;
+                const sevkMiktar = Number(or.EDIT_SEVK_MIKTAR) || 0;
+
+                if (!acc[kod]) {
+                  acc[kod] = {
+                    KOD: kod,
+                    TOPLAMMIKTAR: 0,
+                  };
+                }
+
+                acc[kod].TOPLAMMIKTAR += sevkMiktar / dnMiktar;
+
+                return acc;
+              }, {})
+          );
+
+          if (evraksatirlari.length > 0) {
+            this.$vs.loading();
+
+            var jsonmodel = {
+              EvrakBilgileri: {
+                CARIKODU: this.selectedRow.CARIKODU,
+                CARIKODU_AD: this.selectedRow.CARIKODU_AD,
+                AddressCode: this.selectedRow.AddressCode,
+                AMBCODE: this.selectedRow.AMBCODE.toString(),
+              },
+              SatirBilgileri: evraksatirlari,
+              SatirToplamBilgileri: satirToplamBilgileri,
+            };
+
+            var request = {
+              FunctionName: "d7kRun",
+              MacroName: "D7KSUP007",
+              JsonParams: JSON.stringify(jsonmodel),
+              MacroKey: "WebSevkIrsaliyesiOlustur",
+            };
+
+            await this.$http
+              .post("Com/RunMacroWithAuth", request)
+              .then(async (response0) => {
+                var response = this.parseMacroResponse(response0);
+                if (response.result == true) {
+                  this.$vs.loading.close();
+                  this.$vs.notify({
+                    color: "success",
+                    title: "Başarılı..",
+                    text: "İşlem Başarılı..",
+                  });
+                } else {
+                  this.$vs.loading.close();
+                  this.$vs.dialog({
+                    color: "danger",
+                    title: "Hata..",
+                    text: response.message,
+                    acceptText: "Tamam",
+                  });
+                }
+              })
+              .catch((response) => {
+                this.$vs.loading.close();
+                this.$vs.dialog({
+                  title: "Hata",
+                  text: response.message,
+                  color: "danger",
+                  acceptText: "Tamam",
+                });
+              });
+          } else {
+            this.$vs.notify({
+              title: "Hata",
+              text: "Lütfen Sevk Miktarı Girdiğinize Emin Olun !",
+              color: "danger",
+              position: "top-center",
+            });
+
+            return;
+          }
+        },
+      });
     },
 
     async yazdir() {
@@ -2000,6 +2007,9 @@ export default {
 <style type="text/css">
 .ColumnsAutomatic {
   background-color: #b9ceff;
+}
+.ColumnsAutomatic3 {
+  background-color: #e6ffb9;
 }
 .ColumnsColor {
   background-color: #f8f8ff;
