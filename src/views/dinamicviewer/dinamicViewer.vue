@@ -791,6 +791,11 @@ export default {
 
         "../cusomview/MusteriTemsilcisiYonetimi.vue"
       ),
+    "logo-stok-kart-tanimlari": () =>
+      import(
+        /*webpackChunkName:"LogoStokKartTanimlari"*/
+        "../cusomview/LogoStokKartTanimlari.vue"
+      ),
     "temsilci-degerlendirme-yonetimi": () =>
       import(
         /*webpackChunkName:"TemsilciDegerlendirmeYonetimi"*/
@@ -1680,7 +1685,10 @@ export default {
             name: "logo-satis-siparisleri",
             props: ["comp"],
           },
-
+          LogoStokKartTanimlari: {
+            name: "logo-stok-kart-tanimlari",
+            props: ["comp"],
+          },
           SatinAlmaTalepOnay: {
             name: "satin-alma-talep-onay",
             props: ["comp"],
