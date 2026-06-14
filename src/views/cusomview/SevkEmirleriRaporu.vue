@@ -1,16 +1,12 @@
 <template>
   <div>
-    <div class="vx-row">
-      <div class="vx-col w-full lg:w-11/12" style="float: right"></div>
-      <div class="vx-col w-full lg:w-1/12" style="float: right">
-        <vs-button class="w-full" @click="listele()">LİSTELE</vs-button>
-      </div>
-    </div>
     <div class="vx-row mt-3">
       <div class="vx-col w-full">
+        <div ref="gridWrapper">
         <DxDataGrid
+          ref="mainGrid"
           :data-source="dataSource"
-          height="67vh"
+          :height="gridHeight"
           :word-wrap-enabled="true"
           :show-borders="true"
           :show-row-lines="true"
@@ -22,6 +18,7 @@
           column-resizing-mode="widget"
           :column-min-width="50"
           @context-menu-preparing="onContextMenuPreparing"
+          @toolbar-preparing="onToolbarPreparing"
         >
           <DxPaging :enabled="true" />
 
@@ -126,6 +123,7 @@
             :visible="true"
           />
         </DxDataGrid>
+        </div>
       </div>
     </div>
   </div>
@@ -175,6 +173,11 @@ import DxDateBox from "devextreme-vue/date-box";
 import { DxPopup } from "devextreme-vue/popup";
 import { DxScrollView } from "devextreme-vue/scroll-view";
 import * as lang from "vuejs-datepicker/src/locale";
+import {
+  setupContentAreaHeight,
+  teardownContentAreaHeight,
+  updateContentHeight,
+} from "../dinamicviewer/dinamicContentHeight";
 
 export default {
   mixins: [contextMenu],
@@ -230,6 +233,7 @@ export default {
         offset: { y: 10 },
       },
       pageSizes: [50, 100, 200, 500],
+      gridHeight: 400,
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
@@ -269,9 +273,50 @@ export default {
     };
   },
 
-  mounted() {},
+  mounted() {
+    setupContentAreaHeight(this, "gridWrapper", "gridHeight");
+    this.$nextTick(() => this.updateGridHeight());
+  },
+  beforeDestroy() {
+    teardownContentAreaHeight(this);
+  },
 
   methods: {
+    updateGridHeight() {
+      updateContentHeight(this, "gridWrapper", "gridHeight");
+    },
+    onToolbarPreparing(e) {
+      if (e.toolbarOptions.items.some((item) => item.name === "listeleButton")) {
+        return;
+      }
+
+      const exportIndex = e.toolbarOptions.items.findIndex(
+        (item) => item.name === "exportButton"
+      );
+      const listeleItem = {
+        location: "after",
+        locateInMenu: "never",
+        widget: "dxButton",
+        name: "listeleButton",
+        options: {
+          text: "Listele",
+          hint: "Listele",
+          icon: "bulletlist",
+          stylingMode: "contained",
+          type: "normal",
+          elementAttr: {
+            class: "dinamic-table-listele-button",
+          },
+          onClick: () => this.listele(),
+        },
+      };
+
+      if (exportIndex >= 0) {
+        e.toolbarOptions.items.splice(exportIndex, 0, listeleItem);
+      } else {
+        e.toolbarOptions.items.push(listeleItem);
+      }
+    },
     async listele() {
       this.dataSource = new DataSource({
         store: new ArrayStore({
@@ -302,6 +347,7 @@ export default {
                 .insert(or)
                 .then(() => this.dataSource.reload());
             });
+            this.updateGridHeight();
             this.$vs.loading.close();
           }
         })
@@ -313,6 +359,7 @@ export default {
             color: "red",
             position: "top-center",
           });
+          this.updateGridHeight();
         });
     },
   },
@@ -324,5 +371,18 @@ export default {
 }
 .ColumnsColor {
   background-color: #f8f8ff;
+}
+
+.dinamic-table-listele-button.dx-button-mode-contained {
+  background-color: rgba(var(--vs-primary), 1) !important;
+  border-color: rgba(var(--vs-primary), 1) !important;
+}
+.dinamic-table-listele-button.dx-button-mode-contained .dx-button-text,
+.dinamic-table-listele-button.dx-button-mode-contained .dx-icon {
+  color: #fff !important;
+}
+.dinamic-table-listele-button.dx-button-mode-contained.dx-state-hover {
+  background-color: rgba(var(--vs-primary), 0.85) !important;
+  border-color: rgba(var(--vs-primary), 0.85) !important;
 }
 </style>

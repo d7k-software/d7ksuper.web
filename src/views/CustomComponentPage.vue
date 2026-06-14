@@ -1,7 +1,8 @@
 <template>
-  <div>
+  <div class="custom-component-page">
     <div :class="classFull">
       <vx-card
+        class="custom-component-page-card"
         title-color="primary"
         style="z-index: 6 !important; background-color: white !important"
       >
@@ -43,7 +44,7 @@
               v-for="component in getActivePages()"
               :key="component.key"
               :icon="component.key"
-              class="mb-5"
+              class="mb-0"
             >
               <dinamic-viwer
                 :type="component.componentType"
@@ -231,17 +232,13 @@ export default {
   border-radius: 3px 3px 0 0;
   text-align: center;
 }
-[dir] .vue-form-wizard .wizard-tab-content {
-  padding: 20px 0px 0px;
+[dir] .custom-component-page .vue-form-wizard .wizard-tab-content {
+  padding: 10px 0 0 !important;
 }
 
-/* [dir] .vx-card .vx-card__collapsible-content .vx-card__body {
-    padding: 0rem;
-    padding-left: 1.5rem;
-    padding-right: 1.5rem;
-    padding-top: 0.5rem;
-    padding-bottom: 0.5rem;
-} */
+.custom-component-page-card .vx-card__collapsible-content .vx-card__body {
+  padding: 0 0.75rem !important;
+}
 </style>
 <style scoped>
 .fullscreen-div {

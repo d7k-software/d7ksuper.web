@@ -1,10 +1,12 @@
 <template>
   <div class="vx-row">
     <div class="vx-col w-full">
+      <div ref="gridWrapper">
       <DxDataGrid ref="grid" :data-source="rows" :columns="columns" :show-borders="true" :column-auto-width="false"
-        :row-alternation-enabled="true" :allow-column-resizing="true" :word-wrap-enabled="true" height="65vh"
+        :row-alternation-enabled="true" :allow-column-resizing="true" :word-wrap-enabled="true" :height="gridHeight"
         column-resizing-mode="widget" :on-cell-prepared="onCellPrepared"
-        @context-menu-preparing="onContextMenuPreparing">
+        @context-menu-preparing="onContextMenuPreparing"
+        @toolbar-preparing="onToolbarPreparing">
         <DxFilterRow :visible="true" />
         <DxHeaderFilter :visible="true" />
         <!-- başlıkta liste filtre -->
@@ -18,6 +20,7 @@
 
         <DxStateStoring :enabled="false" />
       </DxDataGrid>
+      </div>
     </div>
   </div>
 </template>
@@ -33,6 +36,11 @@ import DxDataGrid, {
   DxStateStoring,
 } from "devextreme-vue/data-grid";
 import contextMenu from "../ui-elements/MixingMenu";
+import {
+  setupContentAreaHeight,
+  teardownContentAreaHeight,
+  updateContentHeight,
+} from "../dinamicviewer/dinamicContentHeight";
 export default {
   mixins: [contextMenu],
   components: {
@@ -47,7 +55,7 @@ export default {
   },
 
   data() {
-    return { rows: [], columns: [] };
+    return { rows: [], columns: [], gridHeight: 400 };
   },
 
   computed: {
@@ -91,12 +99,49 @@ export default {
     },
   },
 
-  async mounted() {
-    await this.loadData();
+  mounted() {
+    this.columns = [...this.baseColumns];
+    setupContentAreaHeight(this, "gridWrapper", "gridHeight");
+    this.$nextTick(() => this.updateGridHeight());
+  },
+  beforeDestroy() {
+    teardownContentAreaHeight(this);
   },
 
   /* --------------------------- METHODS --------------------------- */
   methods: {
+    updateGridHeight() {
+      updateContentHeight(this, "gridWrapper", "gridHeight");
+    },
+    onToolbarPreparing(e) {
+      const exportIndex = e.toolbarOptions.items.findIndex(
+        (item) => item.name === "exportButton"
+      );
+      const listeleItem = {
+        location: "after",
+        widget: "dxButton",
+        options: {
+          text: "Listele",
+          hint: "Listele",
+          icon: "bulletlist",
+          stylingMode: "contained",
+          type: "normal",
+          elementAttr: {
+            class: "dinamic-table-listele-button",
+          },
+          onClick: () => this.listele(),
+        },
+      };
+
+      if (exportIndex >= 0) {
+        e.toolbarOptions.items.splice(exportIndex, 0, listeleItem);
+      } else {
+        e.toolbarOptions.items.push(listeleItem);
+      }
+    },
+    async listele() {
+      await this.loadData();
+    },
     onCellPrepared(e) {
       if (e.rowType !== "data") return; // sadece veri satırı
       if (typeof e.value !== "number") return; // sayısal değilse geç
@@ -107,6 +152,7 @@ export default {
       }
     },
     async loadData() {
+      this.$vs.loading();
       try {
         /* 1) Sorguları paralel çek */
         const [pivotResp, depoResp] = await Promise.all([
@@ -154,6 +200,9 @@ export default {
             "Veriler alınırken hata oluştu, lütfen tekrar deneyin."
           );
         }
+      } finally {
+        this.$vs.loading.close();
+        this.updateGridHeight();
       }
     },
     /* Depo kolonları (başlık = depo adı) */
@@ -193,5 +242,17 @@ export default {
 .dx-datagrid-headers .dx-datagrid-text-content {
   white-space: normal;
   line-height: 1.15;
+}
+.dinamic-table-listele-button.dx-button-mode-contained {
+  background-color: rgba(var(--vs-primary), 1) !important;
+  border-color: rgba(var(--vs-primary), 1) !important;
+}
+.dinamic-table-listele-button.dx-button-mode-contained .dx-button-text,
+.dinamic-table-listele-button.dx-button-mode-contained .dx-icon {
+  color: #fff !important;
+}
+.dinamic-table-listele-button.dx-button-mode-contained.dx-state-hover {
+  background-color: rgba(var(--vs-primary), 0.85) !important;
+  border-color: rgba(var(--vs-primary), 0.85) !important;
 }
 </style>

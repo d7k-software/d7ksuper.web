@@ -74,10 +74,11 @@
         </div>
       </div>
     </div>
+    <div ref="gridWrapper" class="dinamic-table-grid-wrapper">
     <DxDataGrid
       :data-source="dataSource"
       width="100%"
-      height="85vh"
+      :height="gridHeight"
       :word-wrap-enabled="true"
       :columns="columns"
       :show-borders="true"
@@ -90,6 +91,7 @@
       :column-auto-width="true"
       @exporting="onExporting"
       @context-menu-preparing="onContextMenuPreparing"
+      @toolbar-preparing="onToolbarPreparing"
     >
       <DxPaging :page-size="20" />
       <DxPager :show-page-size-selector="true" :allowed-page-sizes="pageSizes" :show-info="true" />
@@ -414,6 +416,7 @@
         </div>
       </template>
     </DxDataGrid>
+    </div>
     <vs-popup class="holamundo" title="DÜZENLE" :active.sync="openCustomer">
       <grp-added :requestGraphic="selected" v-on:addedCrmEvent="addedCrm" />
     </vs-popup>
@@ -767,7 +770,7 @@ export default {
       // use prop 'comp', don't redeclare in data
       columns: null,
       selectedCustomer: [],
-      dataSource: null,
+      dataSource: [],
       dataSub: null,
       openCustomer: false,
       openCustomerSelect: false,
@@ -803,7 +806,10 @@ export default {
         dateFormat: "Y-m-d H:i",
         locale: Turkish
       },
-      filters: []
+      filters: [],
+      gridHeight: 400,
+      gridResizeHandler: null,
+      contentAreaObserver: null,
     };
   },
   watch: {
@@ -815,6 +821,142 @@ export default {
     }
   },
   methods: {
+    updateGridHeight() {
+      this.$nextTick(() => {
+        requestAnimationFrame(() => {
+          const gridWrapper = this.$refs.gridWrapper;
+          if (!gridWrapper) return;
+
+          const contentArea = gridWrapper.closest(".content-area__content");
+          if (!contentArea) {
+            this.gridHeight = Math.max(window.innerHeight - 200, 200);
+            return;
+          }
+
+          const contentRect = contentArea.getBoundingClientRect();
+          const gridRect = gridWrapper.getBoundingClientRect();
+          const usedAbove = gridRect.top - contentRect.top;
+
+          let ancestorSpacing = 0;
+          let parent = gridWrapper.parentElement;
+          while (parent && parent !== contentArea) {
+            const style = window.getComputedStyle(parent);
+            ancestorSpacing += parseFloat(style.marginBottom) || 0;
+            ancestorSpacing += parseFloat(style.paddingBottom) || 0;
+            parent = parent.parentElement;
+          }
+
+          this.gridHeight = Math.max(
+            Math.floor(
+              contentArea.clientHeight - usedAbove - ancestorSpacing - 8
+            ),
+            200
+          );
+        });
+      });
+    },
+    observeContentArea() {
+      const gridWrapper = this.$refs.gridWrapper;
+      if (!gridWrapper || typeof ResizeObserver === "undefined") return;
+
+      const contentArea = gridWrapper.closest(".content-area__content");
+      if (!contentArea) return;
+
+      this.contentAreaObserver = new ResizeObserver(() => {
+        this.updateGridHeight();
+      });
+      this.contentAreaObserver.observe(contentArea);
+    },
+    isManualListGrid() {
+      if (this.comp.key == "MagazaGecmisSiparisler") {
+        return false;
+      }
+      return this.comp.componentType == 4 || this.comp.componentType == 12;
+    },
+    parseColumnSetting(text) {
+      if (!text) {
+        return null;
+      }
+      try {
+        return JSON.parse(text);
+      } catch (error) {
+        return eval(text);
+      }
+    },
+    onToolbarPreparing(e) {
+      if (!this.isManualListGrid()) {
+        return;
+      }
+
+      const exportIndex = e.toolbarOptions.items.findIndex(
+        (item) => item.name === "exportButton"
+      );
+      const listeleItem = {
+        location: "after",
+        widget: "dxButton",
+        options: {
+          text: "Listele",
+          hint: "Listele",
+          icon: "bulletlist",
+          stylingMode: "contained",
+          type: "normal",
+          elementAttr: {
+            class: "dinamic-table-listele-button",
+          },
+          onClick: () => this.listele(),
+        },
+      };
+
+      if (exportIndex >= 0) {
+        e.toolbarOptions.items.splice(exportIndex, 0, listeleItem);
+      } else {
+        e.toolbarOptions.items.push(listeleItem);
+      }
+    },
+    async loadColumnsFromSetting() {
+      if (this.comp.settingText) {
+        this.columns = this.parseColumnSetting(this.comp.settingText);
+        return;
+      }
+
+      try {
+        const response = await this.$http.get(
+          "v1/UserSetting/GetSettingByComponentKey?componentKey=" + this.comp.key
+        );
+        if (response.status == 200 && response.data.data.settingText) {
+          this.columns = this.parseColumnSetting(response.data.data.settingText);
+        }
+      } catch (error) {}
+    },
+    async loadFilterConfig() {
+      this.$vs.loading();
+      try {
+        const response = await this.$http.get(this.url);
+        this.columns = eval(response.data.data.userSetting);
+        const fs = eval(response.data.data.componentFilters);
+        this.filters = fs.sort((a, b) => a.index - b.index);
+
+        for (let f of this.filters) {
+          if (f.dataUrl != undefined && f.dataUrl != null) {
+            const dataResponse = await this.$http.get(f.dataUrl);
+            f.data = JSON.parse(dataResponse.data.data.dataJson);
+          }
+        }
+      } finally {
+        this.$vs.loading.close();
+      }
+    },
+    async listele() {
+      if (this.comp.componentType == 12) {
+        await this.applyFilter();
+        return;
+      }
+      if (this.comp.key == "MagazaGecmisSiparisler") {
+        await this.MagazaSiparisListele();
+        return;
+      }
+      await this.initData();
+    },
     async evrakYazdir(data) {
       emitter.emit("EvrakYazdirAc", this.comp.key);
 
@@ -1346,6 +1488,35 @@ export default {
       await this.procData(response);
       this.$vs.loading.close();
     },
+    async initPage() {
+      var compId = this.$route.params.paramsId;
+      if (compId == "GetOpenOrders") {
+        this.allowRowAlternative = false;
+      }
+
+      if (compId == "GetGraphics") {
+        this.showPagination = true;
+      }
+      if (compId == "SpecialGetWork") {
+        this.showPaginationWork = true;
+      }
+
+      if (this.comp.key == "MagazaGecmisSiparisler") {
+        return;
+      }
+
+      if (this.isManualListGrid()) {
+        this.dataSource = [];
+        if (this.comp.componentType == 12) {
+          await this.loadFilterConfig();
+        } else {
+          await this.loadColumnsFromSetting();
+        }
+        return;
+      }
+
+      await this.initData();
+    },
     async initData() {
       var compId = this.$route.params.paramsId;
       if (compId == "GetOpenOrders") {
@@ -1398,11 +1569,26 @@ export default {
       }
 
       this.$vs.loading.close();
+      this.updateGridHeight();
     }
   },
   async created() {
-    this.initData();
-  }
+    await this.initPage();
+  },
+  mounted() {
+    this.updateGridHeight();
+    this.observeContentArea();
+    this.gridResizeHandler = () => this.updateGridHeight();
+    window.addEventListener("resize", this.gridResizeHandler);
+  },
+  beforeDestroy() {
+    if (this.gridResizeHandler) {
+      window.removeEventListener("resize", this.gridResizeHandler);
+    }
+    if (this.contentAreaObserver) {
+      this.contentAreaObserver.disconnect();
+    }
+  },
 };
 </script>
 
@@ -1436,5 +1622,17 @@ export default {
 }
 .req {
   color: red;
+}
+.dinamic-table-listele-button.dx-button-mode-contained {
+  background-color: rgba(var(--vs-primary), 1) !important;
+  border-color: rgba(var(--vs-primary), 1) !important;
+}
+.dinamic-table-listele-button.dx-button-mode-contained .dx-button-text,
+.dinamic-table-listele-button.dx-button-mode-contained .dx-icon {
+  color: #fff !important;
+}
+.dinamic-table-listele-button.dx-button-mode-contained.dx-state-hover {
+  background-color: rgba(var(--vs-primary), 0.85) !important;
+  border-color: rgba(var(--vs-primary), 0.85) !important;
 }
 </style>

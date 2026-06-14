@@ -154,7 +154,7 @@
               </div>
             </transition>
 
-            <div class="content-area__content">
+            <div class="content-area__content" ref="contentAreaContent">
               <back-to-top
                 bottom="5%"
                 :right="$vs.rtl ? 'calc(100% - 2.2rem - 38px)' : '30px'"
@@ -234,12 +234,14 @@ export default {
       navMenuItems: [],
       routerTransition: themeConfig.routerTransition || "none",
       routeTitle: this.$route.meta.pageTitle,
+      contentAreaResizeHandler: null,
     };
   },
 
   watch: {
     $route() {
       this.routeTitle = this.$route.meta.pageTitle;
+      this.updateContentAreaHeight();
     },
     isThemeDark(val) {
       const color = this.navbarColor === "#fff" && val ? "#10163a" : "#fff";
@@ -252,8 +254,18 @@ export default {
       const routerContent = this.$refs.routerContent;
       if (routerContent) {
         routerContent.style.marginTop = val;
-      } else {
-        // console.warn("Element bulunamadı.");
+      }
+      this.updateContentAreaHeight();
+    },
+    footerType() {
+      this.updateContentAreaHeight();
+    },
+    windowWidth() {
+      this.updateContentAreaHeight();
+    },
+    isReady(val) {
+      if (val) {
+        this.updateContentAreaHeight();
       }
     },
   },
@@ -330,6 +342,33 @@ export default {
     toggleHideScrollToTop(val) {
       this.hideScrollToTop = val;
     },
+    updateContentAreaHeight() {
+      this.$nextTick(() => {
+        const contentEl = this.$refs.contentAreaContent;
+        if (!contentEl) return;
+
+        const viewportHeight = window.innerHeight;
+        const { top } = contentEl.getBoundingClientRect();
+        let bottomGap = 0;
+
+        if (this.footerType === "sticky") {
+          const footer = this.$el.querySelector(".the-footer");
+          if (footer) bottomGap = footer.offsetHeight;
+        } else if (this.footerType === "static") {
+          const footer = this.$el.querySelector(".the-footer");
+          if (footer) {
+            const footerRect = footer.getBoundingClientRect();
+            if (footerRect.height > 0 && footerRect.top < viewportHeight) {
+              bottomGap = Math.max(0, viewportHeight - footerRect.top);
+            }
+          }
+        }
+
+        const height = Math.max(viewportHeight - top - bottomGap - 2, 120);
+        contentEl.style.height = `${height}px`;
+        contentEl.style.maxHeight = `${height}px`;
+      });
+    },
 
     updateNavbarColor(val) {
       this.navbarColor = val;
@@ -348,7 +387,6 @@ export default {
       }
     },
   },
-  async mounted() {},
   async created() {
     const color =
       this.navbarColor === "#fff" && this.isThemeDark
@@ -743,10 +781,16 @@ export default {
       if (routerContent) {
         routerContent.style.marginTop = this.getNavbarHeight;
       }
+      this.updateContentAreaHeight();
     });
-    // if (routerContent) {
-    //   routerContent.style.marginTop = val;
-    // }
+
+    this.contentAreaResizeHandler = () => this.updateContentAreaHeight();
+    window.addEventListener("resize", this.contentAreaResizeHandler);
+  },
+  beforeDestroy() {
+    if (this.contentAreaResizeHandler) {
+      window.removeEventListener("resize", this.contentAreaResizeHandler);
+    }
   },
 };
 </script>

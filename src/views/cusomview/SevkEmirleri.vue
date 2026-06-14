@@ -1,22 +1,13 @@
 <template>
-  <div>
+  <div id="sevk-emirleri-page">
     <b-tabs v-model="activeTabIndex">
       <b-tab title="Sipariş Bazlı Sevk Emirleri" active>
         <div class="vx-row mt-3">
-          <div class="vx-col w-full lg:w-11/12" style="float: right"></div>
-
-          <div class="vx-col w-full lg:w-1/12 mt-5">
-            <vs-button class="w-full" @click="listeleEvrakBazli()"
-              >LİSTELE</vs-button
-            >
-          </div>
-        </div>
-
-        <div class="vx-row mt-5">
           <div class="vx-col w-full">
+            <div ref="evrakGridWrapper">
             <DxDataGrid
               :data-source="evrakBazliDataSource"
-              height="65vh"
+              :height="evrakGridHeight"
               :word-wrap-enabled="true"
               :show-borders="true"
               :show-row-lines="true"
@@ -27,6 +18,7 @@
               :remote-operations="false"
               column-resizing-mode="widget"
               :column-min-width="50"
+              @toolbar-preparing="onEvrakToolbarPreparing"
             >
               <DxPaging :enabled="true" />
 
@@ -130,26 +122,18 @@
                 </div>
               </template>
             </DxDataGrid>
+            </div>
           </div>
         </div>
       </b-tab>
 
       <b-tab title="Cari Bazlı Sevk Emirleri">
         <div class="vx-row mt-3">
-          <div class="vx-col w-full lg:w-11/12" style="float: right"></div>
-
-          <div class="vx-col w-full lg:w-1/12 mt-5">
-            <vs-button class="w-full" @click="listeleCariBazli()"
-              >LİSTELE</vs-button
-            >
-          </div>
-        </div>
-
-        <div class="vx-row w-full" style="margin-top: 10px">
           <div class="vx-col w-full">
+            <div ref="cariGridWrapper">
             <DxDataGrid
               :data-source="cariBazliDataSource"
-              height="65vh"
+              :height="cariGridHeight"
               :word-wrap-enabled="true"
               :show-borders="true"
               :show-row-lines="true"
@@ -160,6 +144,7 @@
               :remote-operations="false"
               column-resizing-mode="widget"
               :column-min-width="50"
+              @toolbar-preparing="onCariToolbarPreparing"
             >
               <DxPaging :enabled="true" />
 
@@ -247,6 +232,7 @@
                 </div>
               </template>
             </DxDataGrid>
+            </div>
           </div>
         </div>
       </b-tab>
@@ -254,45 +240,20 @@
 
     <vs-popup
       fullscreen
-      class="holamundo"
+      class="holamundo sevk-emirleri-detay-popup"
       title="Detay"
       height="auto"
       style="z-index: 9 !important"
       :active.sync="detayPopup"
     >
-      <div class="vx-row" style="margin: 1% !important">
-        <div class="vx-col w-full lg:w-1/12" style="float: right">
-          <label>M3 Hesabı</label>
-          <vs-input
-            id="inputM3Toplam"
-            class="w-full"
-            size="big"
-            type="number"
-            disabled
-            v-model="toplamM3"
-          />
-        </div>
-
-        <div class="vx-col w-full lg:w-10/12" style="float: right">
-          <label>Açıklama Alanı</label>
-          <vs-input
-            id="inputSevkAciklama"
-            class="w-full"
-            size="big"
-            v-model="sevkaciklama"
-          />
-        </div>
-
-        <div class="vx-col w-full lg:w-1/12 mt-2" style="float: right">
-          <vs-button class="w-full mt-5" @click="kaydet()">KAYDET</vs-button>
-        </div>
-      </div>
-
+      <div class="sevk-emirleri-kriter-scope">
       <div class="vx-row mt-2">
         <div class="vx-col w-full">
+          <div ref="detayGridWrapper" class="sevk-detay-grid-wrapper">
           <DxDataGrid
+            ref="detayGrid"
             :data-source="detaySource"
-            height="65vh"
+            :height="detayGridHeight"
             :word-wrap-enabled="true"
             :show-borders="true"
             :show-row-lines="true"
@@ -487,17 +448,61 @@
               :allow-editing="false"
             />
           </DxDataGrid>
+          <div class="sevk-detay-footer-overlay sevk-emirleri-kriter-scope">
+            <div class="sevk-detay-footer-fields">
+              <div class="sevk-detay-footer-field sevk-detay-footer-field--m3">
+                <div class="kriter-input-wrap kriter-input-wrap--readonly">
+                  <vs-input
+                    id="inputM3Toplam"
+                    class="w-full kriter-input kriter-input--m3"
+                    type="text"
+                    disabled
+                    placeholder="M3 Hesabı"
+                    v-model="toplamM3"
+                  />
+                </div>
+              </div>
+              <div class="sevk-detay-footer-field sevk-detay-footer-field--aciklama">
+                <div class="kriter-input-wrap">
+                  <vs-input
+                    id="inputSevkAciklama"
+                    class="w-full kriter-input"
+                    placeholder="Açıklama Alanı"
+                    v-model="sevkaciklama"
+                  />
+                  <button
+                    v-if="hasTextKriter(sevkaciklama)"
+                    type="button"
+                    class="kriter-clear-btn"
+                    title="Temizle"
+                    @click="clearKriter('sevkaciklama')"
+                  >
+                    ×
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="sevk-detay-footer-actions">
+              <vs-button
+                size="small"
+                class="sevk-detay-footer-vsx-btn sevk-detay-footer-vsx-btn--tumune"
+                @click="tumunukaydet()"
+              >
+                TÜMÜNE SEVK EMRİ VER VE KAYDET
+              </vs-button>
+              <vs-button
+                size="small"
+                color="success"
+                class="sevk-detay-footer-vsx-btn"
+                @click="kaydet()"
+              >
+                KAYDET
+              </vs-button>
+            </div>
+          </div>
+          </div>
         </div>
       </div>
-
-      <div class="vx-row" style="margin: 1% !important">
-        <div class="vx-col w-full lg:w-9/12" style="float: right"></div>
-
-        <div class="vx-col w-full lg:w-3/12" style="float: right">
-          <vs-button class="w-full" @click="tumunukaydet()">
-            TÜMÜNE SEVK EMRİ VER VE KAYDET
-          </vs-button>
-        </div>
       </div>
     </vs-popup>
 
@@ -566,6 +571,12 @@ import DxDateBox from "devextreme-vue/date-box";
 import { DxPopup } from "devextreme-vue/popup";
 import { DxScrollView } from "devextreme-vue/scroll-view";
 import contextMenu from "../ui-elements/MixingMenu";
+import {
+  setupContentAreaHeight,
+  teardownContentAreaHeight,
+  updateContentHeight,
+  updateBoundaryHeight,
+} from "../dinamicviewer/dinamicContentHeight";
 
 export default {
   mixins: [contextMenu],
@@ -619,6 +630,10 @@ export default {
 
       pageSizes: [50, 100, 200, 500],
 
+      evrakGridHeight: 400,
+      cariGridHeight: 400,
+      detayGridHeight: 400,
+
       evrakBazliDataSource: this.createEmptyDataSource(),
       cariBazliDataSource: this.createEmptyDataSource(),
       detaySource: this.createEmptyDataSource(),
@@ -629,12 +644,29 @@ export default {
       sevkizni: null,
       sevkelemani: "",
       olusturanEmail: "",
-      toplamM3: 0,
+      toplamM3: "",
       sevkaciklama: "",
     };
   },
 
+  watch: {
+    activeTabIndex() {
+      this.updateGridHeights();
+    },
+    detayPopup(value) {
+      if (value) {
+        this.$nextTick(() => this.setupDetayGridHeight());
+      } else {
+        this.teardownDetayGridHeight();
+      }
+    },
+  },
+
   mounted() {
+    setupContentAreaHeight(this, "evrakGridWrapper", "evrakGridHeight", () => {
+      this.updateGridHeights();
+    });
+
     try {
       var raw = localStorage.getItem("UserData");
       if (raw) {
@@ -646,7 +678,105 @@ export default {
     }
   },
 
+  beforeDestroy() {
+    teardownContentAreaHeight(this);
+    this.teardownDetayGridHeight();
+  },
+
   methods: {
+    updateGridHeights() {
+      updateContentHeight(this, "evrakGridWrapper", "evrakGridHeight");
+      updateContentHeight(this, "cariGridWrapper", "cariGridHeight");
+    },
+
+    hasTextKriter(value) {
+      return value != null && String(value).trim() !== "";
+    },
+    clearKriter(field) {
+      if (field === "sevkaciklama") {
+        this.sevkaciklama = "";
+      }
+    },
+
+    setupDetayGridHeight() {
+      this.teardownDetayGridHeight();
+
+      const handler = () => {
+        this.updateDetayGridHeight();
+      };
+      this._detayGridHeightHandler = handler;
+      window.addEventListener("resize", handler);
+
+      this.$nextTick(() => {
+        const wrapperEl = this.$refs.detayGridWrapper;
+        if (!wrapperEl) return;
+
+        const popupContent = wrapperEl.closest(".vs-popup--content");
+        if (popupContent && typeof ResizeObserver !== "undefined") {
+          this._detayPopupObserver = new ResizeObserver(handler);
+          this._detayPopupObserver.observe(popupContent);
+        }
+
+        handler();
+      });
+    },
+
+    teardownDetayGridHeight() {
+      if (this._detayGridHeightHandler) {
+        window.removeEventListener("resize", this._detayGridHeightHandler);
+        this._detayGridHeightHandler = null;
+      }
+
+      if (this._detayPopupObserver) {
+        this._detayPopupObserver.disconnect();
+        this._detayPopupObserver = null;
+      }
+    },
+
+    updateDetayGridHeight() {
+      updateBoundaryHeight(
+        this,
+        "detayGridWrapper",
+        "detayGridHeight",
+        ".vs-popup--content"
+      );
+    },
+
+    prepareListeleToolbar(e, onClick) {
+      const exportIndex = e.toolbarOptions.items.findIndex(
+        (item) => item.name === "exportButton"
+      );
+      const listeleItem = {
+        location: "after",
+        widget: "dxButton",
+        options: {
+          text: "Listele",
+          hint: "Listele",
+          icon: "bulletlist",
+          stylingMode: "contained",
+          type: "normal",
+          elementAttr: {
+            class: "dinamic-table-listele-button",
+          },
+          onClick,
+        },
+      };
+
+      if (exportIndex >= 0) {
+        e.toolbarOptions.items.splice(exportIndex, 0, listeleItem);
+      } else {
+        e.toolbarOptions.items.push(listeleItem);
+      }
+    },
+
+    onEvrakToolbarPreparing(e) {
+      this.prepareListeleToolbar(e, () => this.listeleEvrakBazli());
+    },
+
+    onCariToolbarPreparing(e) {
+      this.prepareListeleToolbar(e, () => this.listeleCariBazli());
+    },
+
     getHttpErrorMessage(error) {
       if (!error || !error.response) {
         return error && error.message
@@ -760,6 +890,7 @@ export default {
         });
       } finally {
         this.$vs.loading.close();
+        this.updateGridHeights();
       }
     },
 
@@ -808,6 +939,7 @@ export default {
         });
       } finally {
         this.$vs.loading.close();
+        this.updateGridHeights();
       }
     },
 
@@ -827,7 +959,7 @@ export default {
 
     async detayGetir(satir, listeTipi, kriterler) {
       this.detayListeTipi = listeTipi;
-      this.toplamM3 = 0;
+      this.toplamM3 = "";
       this.sevkaciklama = "";
       this.sevkizni = satir.STATUS;
       this.sevkelemani = satir.SATISELEMANI_ADI || "";
@@ -867,6 +999,9 @@ export default {
           );
 
           this.detayPopup = true;
+          this.$nextTick(() => {
+            this.updateDetayGridHeight();
+          });
         }
       } catch (error) {
         this.$vs.notify({
@@ -946,7 +1081,7 @@ export default {
         toplam += edit_sevk_miktar * m3_degeri;
       }
 
-      this.toplamM3 = toplam.toFixed(3);
+      this.toplamM3 = toplam > 0 ? toplam.toFixed(3) : "";
     },
 
     async postSevkEmriSiparisGir(syc, artNo, miktar, createDate) {
@@ -1217,8 +1352,213 @@ export default {
   background-color: #f8f8ff;
 }
 
-#inputM3Toplam {
-  color: red;
-  border-color: red;
+#sevk-emirleri-page,
+.sevk-emirleri-detay-popup,
+.sevk-emirleri-kriter-scope {
+  --kriter-field-height: 36px;
+}
+
+#sevk-emirleri-page .kriter-label,
+.sevk-emirleri-detay-popup .kriter-label,
+.sevk-emirleri-kriter-scope .kriter-label {
+  display: block;
+  margin: 0 0 2px 0;
+  padding: 0;
+  line-height: 1.2;
+  font-size: 0.85rem;
+}
+
+.kriter-input-wrap {
+  position: relative;
+}
+
+#sevk-emirleri-page .kriter-input-wrap .vs-con-input,
+#sevk-emirleri-page .kriter-input-wrap .vs-con-input-label,
+.sevk-emirleri-detay-popup .kriter-input-wrap .vs-con-input,
+.sevk-emirleri-detay-popup .kriter-input-wrap .vs-con-input-label,
+.sevk-emirleri-kriter-scope .kriter-input-wrap .vs-con-input,
+.sevk-emirleri-kriter-scope .kriter-input-wrap .vs-con-input-label {
+  width: 100%;
+  margin-bottom: 0 !important;
+}
+
+#sevk-emirleri-page .kriter-input-wrap .kriter-input .vs-input--input,
+#sevk-emirleri-page .vs-con-input.kriter-input .vs-input--input,
+#sevk-emirleri-page .kriter-input .vs-input--input,
+.sevk-emirleri-detay-popup .kriter-input-wrap .kriter-input .vs-input--input,
+.sevk-emirleri-detay-popup .vs-con-input.kriter-input .vs-input--input,
+.sevk-emirleri-detay-popup .kriter-input .vs-input--input,
+.sevk-emirleri-kriter-scope .kriter-input-wrap .kriter-input .vs-input--input,
+.sevk-emirleri-kriter-scope .vs-con-input.kriter-input .vs-input--input,
+.sevk-emirleri-kriter-scope .kriter-input .vs-input--input {
+  height: var(--kriter-field-height) !important;
+  min-height: var(--kriter-field-height) !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  padding-left: 9px !important;
+  line-height: var(--kriter-field-height) !important;
+  font-size: 14px !important;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+#sevk-emirleri-page .kriter-input-wrap .kriter-input .vs-input--input,
+.sevk-emirleri-detay-popup .kriter-input-wrap .kriter-input .vs-input--input,
+.sevk-emirleri-kriter-scope .kriter-input-wrap .kriter-input .vs-input--input {
+  padding-right: 28px !important;
+}
+
+#sevk-emirleri-page .kriter-input-wrap--readonly .kriter-input .vs-input--input,
+#sevk-emirleri-page .kriter-input-wrap--readonly .vs-con-input.kriter-input .vs-input--input,
+.sevk-emirleri-detay-popup .kriter-input-wrap--readonly .kriter-input .vs-input--input,
+.sevk-emirleri-detay-popup .kriter-input-wrap--readonly .vs-con-input.kriter-input .vs-input--input,
+.sevk-emirleri-kriter-scope .kriter-input-wrap--readonly .kriter-input .vs-input--input,
+.sevk-emirleri-kriter-scope .kriter-input-wrap--readonly .vs-con-input.kriter-input .vs-input--input {
+  padding-right: 9px !important;
+}
+
+#sevk-emirleri-page .kriter-input--m3 .vs-input--input,
+.sevk-emirleri-detay-popup .kriter-input--m3 .vs-input--input,
+.sevk-emirleri-detay-popup #inputM3Toplam .vs-input--input,
+.sevk-emirleri-kriter-scope .kriter-input--m3 .vs-input--input,
+.sevk-emirleri-kriter-scope #inputM3Toplam .vs-input--input {
+  color: red !important;
+  border-color: red !important;
+}
+
+.kriter-input-wrap .kriter-clear-btn {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: #b0b0b0;
+  font-size: 18px;
+  line-height: 1;
+  padding: 0 4px;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.kriter-input-wrap .kriter-clear-btn:hover {
+  color: #ea5455;
+}
+
+.dinamic-table-listele-button.dx-button-mode-contained {
+  background-color: rgba(var(--vs-primary), 1) !important;
+  border-color: rgba(var(--vs-primary), 1) !important;
+}
+.dinamic-table-listele-button.dx-button-mode-contained .dx-button-text,
+.dinamic-table-listele-button.dx-button-mode-contained .dx-icon {
+  color: #fff !important;
+}
+.dinamic-table-listele-button.dx-button-mode-contained.dx-state-hover {
+  background-color: rgba(var(--vs-primary), 0.85) !important;
+  border-color: rgba(var(--vs-primary), 0.85) !important;
+}
+
+.sevk-detay-grid-wrapper {
+  position: relative;
+}
+
+.sevk-detay-grid-wrapper .dx-datagrid-filter-panel {
+  min-height: 40px !important;
+  box-sizing: border-box;
+}
+
+.sevk-detay-footer-overlay {
+  position: absolute;
+  left: 168px;
+  right: 8px;
+  bottom: 0;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  height: 40px;
+  min-height: 40px;
+  max-height: 40px;
+  padding: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.sevk-detay-footer-overlay > * {
+  pointer-events: auto;
+}
+
+.sevk-detay-footer-fields {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 36px;
+  flex-shrink: 0;
+}
+
+.sevk-detay-footer-field {
+  display: flex;
+  align-items: center;
+  height: 36px;
+}
+
+.sevk-detay-footer-field .kriter-input-wrap {
+  height: 36px;
+  width: 100%;
+}
+
+.sevk-detay-footer-field .kriter-input-wrap .vs-con-input,
+.sevk-detay-footer-field .kriter-input-wrap .vs-con-input-label {
+  height: 36px !important;
+  min-height: 36px !important;
+  max-height: 36px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.sevk-detay-footer-field--m3 {
+  width: 110px;
+  flex-shrink: 0;
+}
+
+.sevk-detay-footer-field--aciklama {
+  width: min(360px, 32vw);
+  min-width: 200px;
+  flex-shrink: 0;
+}
+
+.sevk-detay-footer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-shrink: 0;
+  height: 36px;
+}
+
+.sevk-detay-footer-actions .sevk-detay-footer-vsx-btn {
+  height: 36px !important;
+  min-height: 36px !important;
+  max-height: 36px !important;
+  padding: 0 12px !important;
+  margin: 0 !important;
+  white-space: nowrap;
+}
+
+.sevk-detay-footer-actions .sevk-detay-footer-vsx-btn .vs-button--text {
+  font-size: 11px !important;
+  line-height: 1 !important;
+  padding: 0 !important;
+}
+
+.sevk-detay-footer-vsx-btn--tumune {
+  background-color: rgba(var(--vs-primary), 1) !important;
+  color: #fff !important;
+}
+
+.sevk-detay-footer-vsx-btn--tumune:hover {
+  background-color: rgba(var(--vs-primary), 0.85) !important;
 }
 </style>

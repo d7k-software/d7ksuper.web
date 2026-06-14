@@ -1,15 +1,22 @@
 <template>
-  <div class="m-0 p-0">
-    <label>Evrak No</label>
-    <vx-input-group class="mb-base" lebel="Evrak No">
-      <vs-input title="URL" v-model="evrakNo"  disabled />
+  <div class="m-0 p-0 evraklari-ac-field">
+    <label class="kriter-label">Evrak No</label>
+    <div class="kriter-input-wrap kriter-input-wrap--append">
+      <vx-input-group class="mb-0" lebel="Evrak No">
+        <vs-input
+          title="URL"
+          v-model="evrakNo"
+          disabled
+          class="w-full kriter-input"
+        />
 
-      <template slot="append">
-        <div class="append-text bg-primary" @click="handleButtonClick">
-          <span>Seç</span>
-        </div>
-      </template>
-    </vx-input-group>
+        <template slot="append">
+          <div class="append-text bg-primary" @click="handleButtonClick">
+            <span>Seç</span>
+          </div>
+        </template>
+      </vx-input-group>
+    </div>
 
     <vs-popup class="holamundo" title="Evraklar" :active.sync="evraklarPopup" style="z-index: 1000 !important" fullscreen>
       <div class="vx-row">
