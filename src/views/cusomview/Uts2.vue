@@ -863,7 +863,9 @@
                 </div>
                 <div class="vx-row mb-2">
                   <div class="vx-col w-full">
-                    <h2>Okutulanlar: {{ formatTamSayi(form1AltToplamOnay) }}</h2>
+                    <h2>
+                      Okutulanlar: {{ formatTamSayi(form1AltToplamOnay) }}
+                    </h2>
                   </div>
                 </div>
                 <div class="vx-row mt-2 mb-2">
@@ -1073,7 +1075,7 @@
                             data-field="VRDURT"
                             caption="Vr Urt"
                             data-type="number"
-                        format="#,##0"
+                            format="#,##0"
                             :allow-editing="false"
                             :allow-sorting="false"
                             :visible="true"
@@ -1083,7 +1085,7 @@
                             data-field="MPSMIK"
                             caption="Mps Mik"
                             data-type="number"
-                        format="#,##0"
+                            format="#,##0"
                             :allow-editing="false"
                             :allow-sorting="false"
                             :visible="true"
@@ -1094,7 +1096,7 @@
                             data-field="URTMIK"
                             caption="Urt Mik"
                             data-type="number"
-                        format="#,##0"
+                            format="#,##0"
                             :allow-editing="false"
                             :allow-sorting="false"
                             :visible="true"
@@ -1104,7 +1106,7 @@
                             data-field="BAK"
                             caption="Bakiye"
                             data-type="number"
-                        format="#,##0"
+                            format="#,##0"
                             :allow-editing="false"
                             :allow-sorting="false"
                             :visible="true"
@@ -1238,7 +1240,7 @@
                             data-field="TOPMPSMIK"
                             caption="Top Mps Mik"
                             data-type="number"
-                        format="#,##0"
+                            format="#,##0"
                             :allow-editing="false"
                             :visible="true"
                             :allow-sorting="false"
@@ -1249,7 +1251,7 @@
                             data-field="TOPURTMIK"
                             caption="Top Urt Mik"
                             data-type="number"
-                        format="#,##0"
+                            format="#,##0"
                             :allow-editing="false"
                             :visible="true"
                             :allow-sorting="false"
@@ -1259,7 +1261,7 @@
                             data-field="URT"
                             caption="Urt Mik"
                             data-type="number"
-                        format="#,##0"
+                            format="#,##0"
                             :allow-editing="false"
                             :visible="true"
                             :allow-sorting="false"
@@ -6003,6 +6005,7 @@ export default {
     },
     // Barkod Listeleme ve alt kısımdakiler sorgu istekleri
     async listele() {
+      this.ikazMusteriBut = false;
       try {
         if (this.barcodeCode == null || this.barcodeCode == "") {
           return;
@@ -6503,6 +6506,7 @@ export default {
     },
     //
     async ekranTemizle() {
+      this.ikazMusteriBut = false;
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
@@ -6533,6 +6537,7 @@ export default {
       this.durusAciklama = "";
       this.durusSatir = null;
       this.vardiyaSatir = null;
+      this.notes = "";
     },
     async sayac() {
       var response = await this.$http.get(

@@ -302,12 +302,13 @@ export default {
     };
   },
   created() {
-    console.log(this.makine);
-    console.log(this.mps);
-    console.log(this.veri);
-    console.log(this.form);
+    // console.log(this.makine);
+    //console.log(this.mps);
+    //console.log(this.veri);
+    //console.log(this.form);
     this.firmaListesiGetir();
     this.notListesiGetir();
+    this.form.REV = this.veri.ZGS;
   },
 
   methods: {
