@@ -1,7 +1,7 @@
 <template>
-  <div>
+  <div id="satinalma-irsaliyesi-page">
     <!-- butonlar grup -->
-    <div class="vx-row">
+    <div class="vx-row satinalma-irsaliyesi-header-row">
       <div class="vx-col w-full lg:w-2/12 mt-5">
         <div class="vx-row">
           <div
@@ -139,95 +139,165 @@
       <div class="vx-col w-full lg:w-7/12">
         <div class="vx-row">
           <div class="vx-col w-full lg:w-2/12">
+            <label class="kriter-label">Evrak No</label>
             <vs-input
               disabled
-              label="Evrak No"
-              class="w-full"
-              size="small"
+              class="w-full kriter-input"
               v-model="STOK29E.EVRAKNO"
             />
           </div>
 
           <div class="vx-col w-full lg:w-3/12">
-            <small>Tarih</small>
+            <label
+              class="kriter-label"
+              :class="{ 'kriter-label-error': isKriterLabelError('TARIH') }"
+            >Tarih</label>
             <DxDateBox
               placeholder="Tarih"
               type="date"
               v-model="STOK29E.TARIH"
+              class="kriter-date-box"
+              style="width: 100% !important"
               :format="kriterDateFormat"
+              :show-clear-button="true"
             />
           </div>
           <div class="vx-col w-full lg:w-7/12">
-            <small>Tedarikçi Seçiniz</small>
-            <v-select
-              label="AD"
-              :filterable="false"
-              :options="musteriler"
-              v-model="secilenMusteri"
-              :getOptionLabel="(musteriler) => musteriler.AD"
-              @search="musterionSearch"
-            >
-              <template slot="no-options">Tedarikçi ara..</template>
-              <template slot="option" slot-scope="option">
-                <div class="d-center">{{ option["AD"] }}</div>
-              </template>
-              <template slot="selected-option" slot-scope="option">
-                <div class="selected d-center">{{ option["AD"] }}</div>
-              </template>
-            </v-select>
+            <label
+              class="kriter-label"
+              :class="{ 'kriter-label-error': isKriterLabelError('secilenMusteri') }"
+            >Tedarikçi Seçiniz</label>
+            <div class="kriter-input-wrap kriter-v-select-wrap">
+              <v-select
+                class="w-full kriter-v-select"
+                label="AD"
+                :filterable="false"
+                :options="musteriler"
+                v-model="secilenMusteri"
+                :getOptionLabel="(musteriler) => musteriler.AD"
+                @search="musterionSearch"
+              >
+                <template slot="no-options">Tedarikçi ara..</template>
+                <template slot="option" slot-scope="option">
+                  <div class="d-center">
+                    {{ option["KOD"] + " - " + option["AD"] }}
+                  </div>
+                </template>
+                <template slot="selected-option" slot-scope="option">
+                  <div class="selected d-center">
+                    {{ option["KOD"] + " - " + option["AD"] }}
+                  </div>
+                </template>
+              </v-select>
+              <button
+                v-if="hasMusteriKriter(secilenMusteri)"
+                type="button"
+                class="kriter-clear-btn"
+                title="Temizle"
+                @click="clearKriter('secilenMusteri')"
+              >
+                ×
+              </button>
+            </div>
           </div>
         </div>
-        <div class="vx-row">
+        <div class="vx-row mt-2">
           <div class="vx-col w-full lg:w-6/12">
-            <small>Depolar</small>
-            <vs-select
-              :options="AMBCODEler"
-              autocomplete
-              class="w-full"
-              v-model="STOK29E.AMBCODE"
-            >
-              <vs-select-item
-                :key="index"
-                :value="item.KOD"
-                :text="item.AD"
-                v-for="(item, index) in AMBCODEler"
+            <label
+              class="kriter-label"
+              :class="{ 'kriter-label-error': isKriterLabelError('AMBCODE') }"
+            >Depolar</label>
+            <div class="kriter-input-wrap kriter-select-wrap">
+              <vs-select
+                :options="AMBCODEler"
+                autocomplete
+                class="w-full kriter-select"
+                v-model="STOK29E.AMBCODE"
+              >
+                <vs-select-item
+                  :key="index"
+                  :value="item.KOD"
+                  :text="item.KOD + ' - ' + item.AD"
+                  v-for="(item, index) in AMBCODEler"
+                />
+              </vs-select>
+              <button
+                v-if="hasDepoKriter(STOK29E.AMBCODE)"
+                type="button"
+                class="kriter-clear-btn"
+                title="Temizle"
+                @click="clearKriter('AMBCODE')"
+              >
+                ×
+              </button>
+            </div>
+          </div>
+          <div class="vx-col w-full lg:w-3/12">
+            <label
+              class="kriter-label"
+              :class="{ 'kriter-label-error': isKriterLabelError('OREVRAKSN') }"
+            >İrsaliye Sıra No</label>
+            <div class="kriter-input-wrap">
+              <vs-input
+                placeholder="İrsaliye Sıra No"
+                class="w-full kriter-input"
+                v-model="STOK29E.OREVRAKSN"
               />
-            </vs-select>
+              <button
+                v-if="hasTextKriter(STOK29E.OREVRAKSN)"
+                type="button"
+                class="kriter-clear-btn"
+                title="Temizle"
+                @click="clearKriter('OREVRAKSN')"
+              >
+                ×
+              </button>
+            </div>
           </div>
           <div class="vx-col w-full lg:w-3/12">
-            <small>İrsaliye Sıra No</small>
-            <vs-input
-              placeholder="İrsaliye Sıra No"
-              class="w-full"
-              v-model="STOK29E.OREVRAKSN"
-            />
-          </div>
-          <div class="vx-col w-full lg:w-3/12">
-            <small>İrsaliye Seri No</small>
-            <vs-input
-              placeholder="İrsaliye Seri No"
-              class="w-full"
-              v-model="STOK29E.XIRSALIYENO"
-            />
+            <label
+              class="kriter-label"
+              :class="{ 'kriter-label-error': isKriterLabelError('XIRSALIYENO') }"
+            >İrsaliye Seri No</label>
+            <div class="kriter-input-wrap">
+              <vs-input
+                placeholder="İrsaliye Seri No"
+                class="w-full kriter-input"
+                v-model="STOK29E.XIRSALIYENO"
+              />
+              <button
+                v-if="hasTextKriter(STOK29E.XIRSALIYENO)"
+                type="button"
+                class="kriter-clear-btn"
+                title="Temizle"
+                @click="clearKriter('XIRSALIYENO')"
+              >
+                ×
+              </button>
+            </div>
           </div>
         </div>
       </div>
     </div>
 
-    <div class="vx-row mt-2">
+    <div class="vx-row mt-2 mb-0">
       <div class="vx-col w-full">
+        <div ref="gridWrapper" class="w-full">
         <DxDataGrid
           id="gridContainer"
+          width="100%"
           :data-source="dataSource"
           :show-borders="true"
+          :show-row-lines="true"
           :remote-operations="false"
           column-resizing-mode="widget"
           :column-min-width="50"
+          :column-auto-width="true"
           :row-alternation-enabled="false"
           :allow-column-reordering="true"
           :allow-column-resizing="true"
           :word-wrap-enabled="true"
-          height="75vh"
+          :height="gridHeight"
           @option-changed="onOptionChanged"
           :selected-row-keys="selectedItemKeys"
           @selection-changed="selectionChanged"
@@ -264,7 +334,6 @@
           ></DxColumn>
 
           <DxColumn
-            :width="220"
             data-field="AD"
             caption="Stok Adı"
             :allow-editing="false"
@@ -300,6 +369,7 @@
             />
           </DxSummary>
         </DxDataGrid>
+        </div>
       </div>
     </div>
     <vs-popup
@@ -470,6 +540,11 @@ import DxTextArea from "devextreme-vue/text-area";
 import DxTextBox from "devextreme-vue/text-box";
 import { DxDropDownOptions } from "devextreme-vue/lookup";
 import etiketServisi from "../../etiketServisi.js";
+import {
+  setupContentAreaHeight,
+  teardownContentAreaHeight,
+  updateContentHeight,
+} from "../dinamicviewer/dinamicContentHeight";
 
 var emitter = require("tiny-emitter/instance");
 import {
@@ -543,6 +618,7 @@ export default {
   },
   data() {
     return {
+      gridHeight: 400,
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
@@ -557,6 +633,8 @@ export default {
       }),
       pageSizes: [10, 20, 50, 100],
       kriterDateFormat: { year: "4-digit", month: "narrow", day: "2-digit" },
+      kriterShowErrors: false,
+      kriterInvalidFields: [],
 
       STOK29E: {
         EVRAKNO: "",
@@ -711,6 +789,76 @@ export default {
   },
 
   methods: {
+    updateGridHeight() {
+      updateContentHeight(this, "gridWrapper", "gridHeight");
+    },
+    hasTextKriter(value) {
+      return value != null && String(value).trim() !== "";
+    },
+    hasDepoKriter(value) {
+      return value != null && value !== "";
+    },
+    hasMusteriKriter(value) {
+      return value != null && this.hasTextKriter(value.KOD);
+    },
+    clearKriter(field) {
+      if (field === "secilenMusteri") {
+        this.secilenMusteri = { AD: "", KOD: "" };
+        return;
+      }
+      if (field === "TARIH") {
+        this.STOK29E.TARIH = null;
+        return;
+      }
+      if (field === "AMBCODE") {
+        this.STOK29E.AMBCODE = "";
+        return;
+      }
+      if (["OREVRAKSN", "XIRSALIYENO"].includes(field)) {
+        this.STOK29E[field] = "";
+      }
+    },
+    isKriterEmpty(field) {
+      if (field === "secilenMusteri") {
+        return !this.hasMusteriKriter(this.secilenMusteri);
+      }
+      if (field === "TARIH") {
+        return this.STOK29E.TARIH == "" || this.STOK29E.TARIH == null;
+      }
+      if (field === "AMBCODE") {
+        return !this.hasDepoKriter(this.STOK29E.AMBCODE);
+      }
+      if (field === "OREVRAKSN") {
+        return !this.hasTextKriter(this.STOK29E.OREVRAKSN);
+      }
+      if (field === "XIRSALIYENO") {
+        return !this.hasTextKriter(this.STOK29E.XIRSALIYENO);
+      }
+      return false;
+    },
+    isKriterLabelError(field) {
+      if (!this.kriterShowErrors || !this.kriterInvalidFields.includes(field)) {
+        return false;
+      }
+      return this.isKriterEmpty(field);
+    },
+    getKaydetRequiredKriterler() {
+      return [
+        "TARIH",
+        "AMBCODE",
+        "OREVRAKSN",
+        "XIRSALIYENO",
+        "secilenMusteri",
+      ];
+    },
+    validateKaydetKriterler() {
+      this.kriterShowErrors = true;
+      const required = this.getKaydetRequiredKriterler();
+      this.kriterInvalidFields = required.filter((field) =>
+        this.isKriterEmpty(field)
+      );
+      return this.kriterInvalidFields.length === 0;
+    },
     async onOptionChanged(e) {
       const keysToTrack = [
         "columns",
@@ -913,50 +1061,46 @@ export default {
       this.EkranTemizle();
     },
     async kaydet() {
-      if (this.STOK29E.TARIH == "" || this.STOK29E.TARIH == null) {
-        this.$vs.notify({
-          title: "Uyarı",
-          text: "Tarih Alanı Boş Olamaz...!",
-          position: "top-center",
-          color: "danger",
-        });
-        return;
-      }
-      if (this.STOK29E.AMBCODE == "" || this.STOK29E.AMBCODE == null) {
-        this.$vs.notify({
-          title: "Uyarı",
-          text: "Depo Seçimi Boş Olamaz...!",
-          position: "top-center",
-          color: "danger",
-        });
-        return;
-      }
-      if (this.STOK29E.XIRSALIYENO == "" || this.STOK29E.XIRSALIYENO == null) {
-        this.$vs.notify({
-          title: "Uyarı",
-          text: "İrsaliye Alanları Boş Olamaz...!",
-          position: "top-center",
-          color: "danger",
-        });
-        return;
-      }
-      if (this.STOK29E.OREVRAKSN == "" || this.STOK29E.OREVRAKSN == null) {
-        this.$vs.notify({
-          title: "Uyarı",
-          text: "İrsaliye Alanları Boş Olamaz...!",
-          position: "top-center",
-          color: "danger",
-        });
-        return;
-      }
-      if (this.secilenMusteri == "" || this.secilenMusteri == null) {
-        this.$vs.notify({
-          title: "Uyarı",
-          text: "Tedarikçi Seçimi Boş Olamaz...!",
-          position: "top-center",
-          color: "danger",
-        });
-        return;
+      if (!this.validateKaydetKriterler()) {
+        if (this.isKriterEmpty("TARIH")) {
+          this.$vs.notify({
+            title: "Uyarı",
+            text: "Tarih Alanı Boş Olamaz...!",
+            position: "top-center",
+            color: "danger",
+          });
+          return;
+        }
+        if (this.isKriterEmpty("AMBCODE")) {
+          this.$vs.notify({
+            title: "Uyarı",
+            text: "Depo Seçimi Boş Olamaz...!",
+            position: "top-center",
+            color: "danger",
+          });
+          return;
+        }
+        if (
+          this.isKriterEmpty("XIRSALIYENO") ||
+          this.isKriterEmpty("OREVRAKSN")
+        ) {
+          this.$vs.notify({
+            title: "Uyarı",
+            text: "İrsaliye Alanları Boş Olamaz...!",
+            position: "top-center",
+            color: "danger",
+          });
+          return;
+        }
+        if (this.isKriterEmpty("secilenMusteri")) {
+          this.$vs.notify({
+            title: "Uyarı",
+            text: "Tedarikçi Seçimi Boş Olamaz...!",
+            position: "top-center",
+            color: "danger",
+          });
+          return;
+        }
       }
       var satirdata = this.dataSource.store()._array;
       const req = [];
@@ -1068,6 +1212,7 @@ export default {
             });
           }
           this.dataSource.reload();
+          this.$nextTick(() => this.updateGridHeight());
         },
       });
     },
@@ -1088,6 +1233,7 @@ export default {
         }),
       });
       emitter.emit("EvrakDocumentNo", this.STOK29E.EVRAKNO);
+      this.$nextTick(() => this.updateGridHeight());
     },
     async IlkEvrakaGit() {
       this.EvrakYukle("", "ilkevrak");
@@ -1243,6 +1389,7 @@ export default {
       }
 
       this.$vs.loading.close();
+      this.$nextTick(() => this.updateGridHeight());
     },
     // Auto Önceki Evrak Görüntüleme
     async evrakManuel() {
@@ -1295,13 +1442,25 @@ export default {
           SIPARTNO: "",
           SERINO: "",
         })
-        .then(() => this.dataSource.reload());
+        .then(() => {
+          this.dataSource.reload();
+          this.$nextTick(() => this.updateGridHeight());
+        });
       this.popupAdd = false;
     },
     formatDate(newDate) {
       return moment(newDate).format("YYYY/MM/DD");
     },
   },
+  mounted() {
+    setupContentAreaHeight(this, "gridWrapper", "gridHeight");
+    this.$nextTick(() => this.updateGridHeight());
+  },
+
+  beforeDestroy() {
+    teardownContentAreaHeight(this);
+  },
+
   created() {
     this.getAMBCODE();
     var self = this;
@@ -1334,7 +1493,12 @@ export default {
               SIPARISNO: satirlar[i].EVRAKNO,
               SERINO: "",
             })
-            .then(() => self.dataSource.reload());
+            .then(() => {
+              self.dataSource.reload();
+              if (i === satirlar.length - 1) {
+                self.$nextTick(() => self.updateGridHeight());
+              }
+            });
         }
       } else {
         notify("Satırlar Gönderilmedi..", "error", 2500);
@@ -1402,6 +1566,134 @@ export default {
 </style>
 
 <style>
+.kriter-input-wrap {
+  position: relative;
+}
+
+#satinalma-irsaliyesi-page {
+  --kriter-field-height: 36px;
+}
+
+#satinalma-irsaliyesi-page .satinalma-irsaliyesi-header-row {
+  padding-top: 8px;
+}
+
+#satinalma-irsaliyesi-page .kriter-label {
+  display: block;
+  margin: 0 0 2px 0;
+  padding: 0;
+  line-height: 1.2;
+  font-size: 0.85rem;
+}
+
+#satinalma-irsaliyesi-page .kriter-label-error {
+  color: #ea5455 !important;
+}
+
+#satinalma-irsaliyesi-page .kriter-input-wrap .vs-con-input,
+#satinalma-irsaliyesi-page .kriter-input-wrap .vs-con-input-label,
+#satinalma-irsaliyesi-page .vs-input.kriter-input .vs-input--input {
+  width: 100%;
+  margin-bottom: 0 !important;
+}
+
+#satinalma-irsaliyesi-page .kriter-input-wrap .kriter-input .vs-input--input,
+#satinalma-irsaliyesi-page .vs-input.kriter-input .vs-input--input {
+  height: var(--kriter-field-height) !important;
+  min-height: var(--kriter-field-height) !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  padding-left: 9px !important;
+  padding-right: 28px !important;
+  line-height: var(--kriter-field-height) !important;
+  font-size: 14px !important;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+#satinalma-irsaliyesi-page .vs-input.kriter-input[disabled] .vs-input--input {
+  padding-right: 9px !important;
+}
+
+#satinalma-irsaliyesi-page .kriter-select-wrap .con-select {
+  width: 100%;
+  height: var(--kriter-field-height);
+  min-height: var(--kriter-field-height);
+  margin-bottom: 0 !important;
+}
+
+#satinalma-irsaliyesi-page .kriter-select-wrap .vs-select {
+  width: 100%;
+}
+
+#satinalma-irsaliyesi-page .kriter-select-wrap .vs-select--input,
+#satinalma-irsaliyesi-page .kriter-select-wrap input.vs-select--input {
+  height: var(--kriter-field-height) !important;
+  min-height: var(--kriter-field-height) !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  padding-left: 9px !important;
+  padding-right: 52px !important;
+  line-height: var(--kriter-field-height) !important;
+  font-size: 14px !important;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+#satinalma-irsaliyesi-page .kriter-date-box.dx-datebox.dx-texteditor {
+  height: var(--kriter-field-height);
+  min-height: var(--kriter-field-height);
+}
+
+#satinalma-irsaliyesi-page .kriter-v-select-wrap .kriter-v-select {
+  width: 100%;
+}
+
+#satinalma-irsaliyesi-page .kriter-v-select-wrap .vs__dropdown-toggle {
+  min-height: var(--kriter-field-height);
+  height: var(--kriter-field-height);
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-right: 28px;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+#satinalma-irsaliyesi-page .kriter-v-select-wrap .vs__selected-options {
+  min-height: calc(var(--kriter-field-height) - 2px);
+  padding: 0 0 0 4px;
+}
+
+#satinalma-irsaliyesi-page .kriter-v-select-wrap .vs__search {
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+}
+
+.kriter-input-wrap .kriter-clear-btn {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: #b0b0b0;
+  font-size: 18px;
+  line-height: 1;
+  padding: 0 4px;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.kriter-input-wrap.kriter-select-wrap .kriter-clear-btn,
+.kriter-input-wrap.kriter-v-select-wrap .kriter-clear-btn {
+  right: 28px;
+}
+
+.kriter-input-wrap .kriter-clear-btn:hover {
+  color: #ea5455;
+}
+
 #data-grid-demo {
   min-height: 700px;
 }

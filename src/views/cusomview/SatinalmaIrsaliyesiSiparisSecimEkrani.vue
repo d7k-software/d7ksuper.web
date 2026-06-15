@@ -1,54 +1,13 @@
 <template>
-  <div id="profile-page">
-    <!-- COL AREA -->
-    <div class="vx-row">
-      <!-- COL 2 -->
+  <div id="satinalma-irsaliyesi-siparis-secim-page">
+    <div class="vx-row mb-0">
       <div class="vx-col w-full">
-        <vs-radio
-          color="success"
-          v-model="acikkapali"
-          vs-value="A"
-          style="width: 70px"
-          >Açık</vs-radio
-        >
-        <vs-radio
-          color="danger"
-          v-model="acikkapali"
-          vs-value="K"
-          style="width: 80px"
-          >Kapalı</vs-radio
-        >
-        <vs-radio
-          color="dark"
-          v-model="acikkapali"
-          vs-value="T"
-          style="width: 70px"
-          >Tümü</vs-radio
-        >
-
-        <vs-button
-          style="margin-left: 5px; float: right; margin-top: -12px !important"
-          width="100%"
-          @click="ListeleClick()"
-          >LİSTELE</vs-button
-        >
-
-        <vs-button
-          color="orange"
-          style="margin-left: 5px; float: right; margin-top: -12px !important"
-          width="100%"
-          @click="AtamakIcinSecim()"
-          >SATINALMA İÇİN SEÇ</vs-button
-        >
-      </div>
-      <!-- COL 2 -->
-    </div>
-
-    <div class="vx-row mt-3">
-      <div class="vx-col">
+        <div ref="gridWrapper" class="w-full">
         <DxDataGrid
+          ref="mainGrid"
           :data-source="dataSource"
           width="100%"
+          :height="gridHeight"
           :word-wrap-enabled="false"
           :columns="columns"
           :selected-row-keys="selectedRowKeys"
@@ -63,6 +22,7 @@
           column-resizing-mode="widget"
           :column-min-width="50"
           @exporting="onExporting"
+          @toolbar-preparing="onToolbarPreparing"
         >
           <DxSelection
             :select-all-mode="allMode"
@@ -92,6 +52,7 @@
           <DxGrouping :auto-expand-all="true" />
           <DxExport :enabled="true" :allow-export-selected-data="true" />
         </DxDataGrid>
+        </div>
       </div>
     </div>
   </div>
@@ -128,6 +89,11 @@ import { VueContext } from "vue-context";
 import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
 import GrupPopup from "../grupPopup.vue"; //gruplar için ekleniyor.
+import {
+  setupContentAreaHeight,
+  teardownContentAreaHeight,
+  updateContentHeight,
+} from "../dinamicviewer/dinamicContentHeight";
 var emitter = require("tiny-emitter/instance");
 
 export default {
@@ -159,6 +125,7 @@ export default {
   },
   data() {
     return {
+      gridHeight: 400,
       allMode: "allPages",
       checkBoxesMode: "always",
       columns: [
@@ -329,6 +296,120 @@ export default {
   },
 
   methods: {
+    updateGridHeight() {
+      updateContentHeight(this, "gridWrapper", "gridHeight");
+    },
+    onToolbarPreparing(e) {
+      if (
+        e.toolbarOptions.items.some(
+          (item) =>
+            item.name === "listeleButton" ||
+            item.name === "satinalmaSecButton" ||
+            item.name === "acikKapaliFilter"
+        )
+      ) {
+        return;
+      }
+
+      const exportIndex = e.toolbarOptions.items.findIndex(
+        (item) => item.name === "exportButton"
+      );
+      const insertIndex =
+        exportIndex >= 0 ? exportIndex : e.toolbarOptions.items.length;
+
+      const satinalmaSecItem = {
+        location: "after",
+        locateInMenu: "never",
+        sortIndex: 25,
+        widget: "dxButton",
+        name: "satinalmaSecButton",
+        options: {
+          text: "Satınalma İçin Seç",
+          hint: "Satınalma İçin Seç",
+          icon: "check",
+          stylingMode: "contained",
+          type: "normal",
+          elementAttr: {
+            class: "satinalma-sec-button",
+          },
+          onClick: () => this.AtamakIcinSecim(),
+        },
+      };
+
+      const acikKapaliItem = {
+        location: "after",
+        locateInMenu: "never",
+        sortIndex: 26,
+        name: "acikKapaliFilter",
+        template: (_, __, container) => {
+          this.renderAcikKapaliFilter(container);
+        },
+      };
+
+      const listeleItem = {
+        location: "after",
+        locateInMenu: "never",
+        sortIndex: 27,
+        widget: "dxButton",
+        name: "listeleButton",
+        options: {
+          text: "Listele",
+          hint: "Listele",
+          icon: "bulletlist",
+          stylingMode: "contained",
+          type: "normal",
+          elementAttr: {
+            class: "dinamic-table-listele-button",
+          },
+          onClick: () => this.ListeleClick(),
+        },
+      };
+
+      e.toolbarOptions.items.splice(insertIndex, 0, satinalmaSecItem);
+      e.toolbarOptions.items.splice(insertIndex + 1, 0, acikKapaliItem);
+      e.toolbarOptions.items.splice(insertIndex + 2, 0, listeleItem);
+    },
+    renderAcikKapaliFilter(container) {
+      container.innerHTML = "";
+      this._acikKapaliFilterContainer = container;
+
+      const wrap = document.createElement("div");
+      wrap.className = "satinalma-siparis-secim-acikkapali-filter";
+
+      [
+        { label: "Açık", value: "A" },
+        { label: "Kapalı", value: "K" },
+        { label: "Tümü", value: "T" },
+      ].forEach(({ label, value }) => {
+        const labelEl = document.createElement("label");
+        labelEl.className = "satinalma-siparis-secim-acikkapali-radio";
+
+        const input = document.createElement("input");
+        input.type = "radio";
+        input.name = "satinalmaSiparisAcikKapaliFilter";
+        input.value = value;
+        input.checked = this.acikkapali === value;
+        input.addEventListener("change", () => this.setAcikKapaliFilter(value));
+
+        labelEl.appendChild(input);
+        labelEl.append(" " + label);
+        wrap.appendChild(labelEl);
+      });
+
+      container.appendChild(wrap);
+    },
+    setAcikKapaliFilter(value) {
+      this.acikkapali = value;
+      this.syncAcikKapaliRadios();
+    },
+    syncAcikKapaliRadios() {
+      const container = this._acikKapaliFilterContainer;
+      if (!container) return;
+
+      container.querySelectorAll('input[type="radio"]').forEach((input) => {
+        input.checked = input.value === this.acikkapali;
+      });
+    },
     onExporting(e) {
       const workbook = new ExcelJS.Workbook();
       const worksheet = workbook.addWorksheet("Data");
@@ -431,6 +512,7 @@ export default {
 
       // this.dataSource.store( data = JSON.parse(response.data.data.dataJson));
       this.$vs.loading.close();
+      this.$nextTick(() => this.updateGridHeight());
     },
     async initTable() {
       var settings = await this.$http.get(
@@ -444,6 +526,15 @@ export default {
   },
   created() {
     this.initTable();
+  },
+
+  mounted() {
+    setupContentAreaHeight(this, "gridWrapper", "gridHeight");
+    this.$nextTick(() => this.updateGridHeight());
+  },
+
+  beforeDestroy() {
+    teardownContentAreaHeight(this);
   },
 };
 </script>
@@ -501,5 +592,69 @@ export default {
 /* Show the dropdown menu on hover */
 .dropdown:hover .dropdown-content {
   display: block;
+}
+</style>
+
+<style>
+.dinamic-table-listele-button.dx-button-mode-contained {
+  background-color: #7367f0;
+  border-color: #7367f0;
+}
+
+.dinamic-table-listele-button.dx-button-mode-contained .dx-button-text,
+.dinamic-table-listele-button.dx-button-mode-contained .dx-icon {
+  color: #fff;
+}
+
+.dinamic-table-listele-button.dx-button-mode-contained.dx-state-hover {
+  background-color: #6258cc;
+  border-color: #6258cc;
+}
+
+.satinalma-sec-button.dx-button-mode-contained {
+  background-color: #ff9f43;
+  border-color: #ff9f43;
+}
+
+.satinalma-sec-button.dx-button-mode-contained .dx-button-text,
+.satinalma-sec-button.dx-button-mode-contained .dx-icon {
+  color: #fff;
+}
+
+.satinalma-sec-button.dx-button-mode-contained.dx-state-hover {
+  background-color: #e68f3c;
+  border-color: #e68f3c;
+}
+
+.satinalma-siparis-secim-acikkapali-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 10px;
+  padding: 0 4px;
+  height: 36px;
+  white-space: nowrap;
+}
+
+.satinalma-siparis-secim-acikkapali-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  font-size: 13px;
+  color: #626262;
+  cursor: pointer;
+  user-select: none;
+}
+
+.satinalma-siparis-secim-acikkapali-radio input {
+  margin: 0;
+  cursor: pointer;
+}
+
+.dx-datagrid-header-panel
+  .dx-toolbar-item-content
+  .satinalma-siparis-secim-acikkapali-filter {
+  vertical-align: middle;
 }
 </style>

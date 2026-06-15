@@ -1,23 +1,13 @@
 <template>
-  <div id="profile-page">
-    <!-- COL AREA -->
-    <div class="vx-row">
-      <!-- COL 2 -->
+  <div id="satinalma-irsaliyesi-listele-page">
+    <div class="vx-row mb-0">
       <div class="vx-col w-full">
-        <vs-button
-          style="margin-left: 5px; float: right; margin-top: -12px !important"
-          width="100%"
-          @click="ListeleClick()"
-          >LİSTELE</vs-button
-        >
-      </div>
-      <!-- COL 2 -->
-    </div>
-    <div class="vx-row mt-3">
-      <div class="vx-col w-full">
+        <div ref="gridWrapper" class="w-full">
         <DxDataGrid
+          ref="mainGrid"
           :data-source="dataSource"
           width="100%"
+          :height="gridHeight"
           :word-wrap-enabled="false"
           :columns="columns"
           :selected-row-keys="selectedRowKeys"
@@ -32,6 +22,7 @@
           :column-min-width="50"
           @context-menu-preparing="onContextMenuPreparing"
           @exporting="onExporting"
+          @toolbar-preparing="onToolbarPreparing"
         >
           <DxPaging :page-size="10" />
           <!-- <DxPaging :enabled="false" /> -->
@@ -76,6 +67,7 @@
             </div>
           </template>
         </DxDataGrid>
+        </div>
       </div>
     </div>
   </div>
@@ -112,6 +104,11 @@ import { VueContext } from "vue-context";
 import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
 import GrupPopup from "../grupPopup.vue"; //gruplar için ekleniyor.
+import {
+  setupContentAreaHeight,
+  teardownContentAreaHeight,
+  updateContentHeight,
+} from "../dinamicviewer/dinamicContentHeight";
 var emitter = require("tiny-emitter/instance");
 import contextMenu from "../ui-elements/MixingMenu";
 
@@ -145,6 +142,7 @@ export default {
   },
   data() {
     return {
+      gridHeight: 400,
       columns: [
         {
           visibleIndex: 0,
@@ -318,6 +316,44 @@ export default {
   },
 
   methods: {
+    updateGridHeight() {
+      updateContentHeight(this, "gridWrapper", "gridHeight");
+    },
+    onToolbarPreparing(e) {
+      if (e.toolbarOptions.items.some((item) => item.name === "listeleButton")) {
+        return;
+      }
+
+      const exportIndex = e.toolbarOptions.items.findIndex(
+        (item) => item.name === "exportButton"
+      );
+      const insertIndex =
+        exportIndex >= 0 ? exportIndex : e.toolbarOptions.items.length;
+
+      const listeleItem = {
+        location: "after",
+        locateInMenu: "never",
+        widget: "dxButton",
+        name: "listeleButton",
+        options: {
+          text: "Listele",
+          hint: "Listele",
+          icon: "bulletlist",
+          stylingMode: "contained",
+          type: "normal",
+          elementAttr: {
+            class: "dinamic-table-listele-button",
+          },
+          onClick: () => this.ListeleClick(),
+        },
+      };
+
+      if (exportIndex >= 0) {
+        e.toolbarOptions.items.splice(insertIndex, 0, listeleItem);
+      } else {
+        e.toolbarOptions.items.push(listeleItem);
+      }
+    },
     onExporting(e) {
       const workbook = new ExcelJS.Workbook();
       const worksheet = workbook.addWorksheet("Data");
@@ -392,6 +428,7 @@ export default {
 
       // this.dataSource.store( data = JSON.parse(response.data.data.dataJson));
       this.$vs.loading.close();
+      this.$nextTick(() => this.updateGridHeight());
     },
     async initTable() {
       var settings = await this.$http.get(
@@ -405,6 +442,15 @@ export default {
   },
   created() {
     this.initTable();
+  },
+
+  mounted() {
+    setupContentAreaHeight(this, "gridWrapper", "gridHeight");
+    this.$nextTick(() => this.updateGridHeight());
+  },
+
+  beforeDestroy() {
+    teardownContentAreaHeight(this);
   },
 };
 </script>
@@ -462,5 +508,22 @@ export default {
 /* Show the dropdown menu on hover */
 .dropdown:hover .dropdown-content {
   display: block;
+}
+</style>
+
+<style>
+.dinamic-table-listele-button.dx-button-mode-contained {
+  background-color: #7367f0;
+  border-color: #7367f0;
+}
+
+.dinamic-table-listele-button.dx-button-mode-contained .dx-button-text,
+.dinamic-table-listele-button.dx-button-mode-contained .dx-icon {
+  color: #fff;
+}
+
+.dinamic-table-listele-button.dx-button-mode-contained.dx-state-hover {
+  background-color: #6258cc;
+  border-color: #6258cc;
 }
 </style>
