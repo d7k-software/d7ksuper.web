@@ -6004,6 +6004,7 @@ export default {
       return sorguSonucu;
     },
     // Barkod Listeleme ve alt kısımdakiler sorgu istekleri
+
     async listele() {
       this.ikazMusteriBut = false;
       try {
