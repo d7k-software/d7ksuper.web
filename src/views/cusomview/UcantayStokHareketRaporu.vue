@@ -9,88 +9,141 @@
         >
           <div class="vx-col sm:w-1/12 w-full" style="margin-left: 0px">
             <div class="w-full">
-              <span>Stok Kodu</span>
+              <span class="kriter-label">Stok Kodu</span>
             </div>
-            <div class="w-full">
+            <div class="w-full kriter-input-wrap">
               <vs-input
                 v-model="stokkodu"
                 label
-                class="w-full"
+                class="w-full kriter-input"
                 autocomplete="nope"
               />
+              <button
+                v-if="hasTextKriter(stokkodu)"
+                type="button"
+                class="kriter-clear-btn"
+                title="Temizle"
+                @click="clearKriter('stokkodu')"
+              >
+                ×
+              </button>
             </div>
           </div>
           <div class="vx-col sm:w-1/12 w-full" style="margin-left: 0px">
             <div class="w-full">
-              <span>Stok Adı</span>
+              <span class="kriter-label">Stok Adı</span>
             </div>
-            <div class="w-full">
+            <div class="w-full kriter-input-wrap">
               <vs-input
                 v-model="stokadi"
                 label
-                class="w-full"
+                class="w-full kriter-input"
                 autocomplete="nope"
               />
+              <button
+                v-if="hasTextKriter(stokadi)"
+                type="button"
+                class="kriter-clear-btn"
+                title="Temizle"
+                @click="clearKriter('stokadi')"
+              >
+                ×
+              </button>
             </div>
           </div>
           <div class="vx-col sm:w-2/12 w-full" style="margin-left: 0px">
             <div class="w-full">
-              <span>İş Emri</span>
+              <span class="kriter-label">İş Emri</span>
             </div>
-            <div class="w-full">
+            <div class="w-full kriter-input-wrap">
               <vs-input
                 v-model="isemrino"
                 label
-                class="w-full"
+                class="w-full kriter-input"
                 autocomplete="nope"
               />
+              <button
+                v-if="hasTextKriter(isemrino)"
+                type="button"
+                class="kriter-clear-btn"
+                title="Temizle"
+                @click="clearKriter('isemrino')"
+              >
+                ×
+              </button>
             </div>
           </div>
           <div class="vx-col sm:w-1/12 w-full" style="margin-left: 0px">
             <div class="w-full">
-              <span>Lot Numarası</span>
+              <span class="kriter-label">Lot Numarası</span>
             </div>
-            <div class="w-full">
+            <div class="w-full kriter-input-wrap">
               <vs-input
                 v-model="lotnumber"
                 label
-                class="w-full"
+                class="w-full kriter-input"
                 autocomplete="nope"
               />
+              <button
+                v-if="hasTextKriter(lotnumber)"
+                type="button"
+                class="kriter-clear-btn"
+                title="Temizle"
+                @click="clearKriter('lotnumber')"
+              >
+                ×
+              </button>
             </div>
           </div>
           <div class="vx-col sm:w-1/12 w-full" style="margin-left: 0px">
             <div class="w-full">
-              <span>Seri No</span>
+              <span class="kriter-label">Seri No</span>
             </div>
-            <div class="w-full">
+            <div class="w-full kriter-input-wrap">
               <vs-input
                 v-model="serino"
                 label
-                class="w-full"
+                class="w-full kriter-input"
                 autocomplete="nope"
               />
+              <button
+                v-if="hasTextKriter(serino)"
+                type="button"
+                class="kriter-clear-btn"
+                title="Temizle"
+                @click="clearKriter('serino')"
+              >
+                ×
+              </button>
             </div>
           </div>
           <div class="vx-col sm:w-3/12 w-full" style="margin-left: 0px">
             <div class="vx-row">
               <div class="vx-col sm:w-6/12 w-full" style="margin-left: 0px">
                 <div class="vx-col w-full">
-                  <span>Başlangıç Tarihi</span>
+                  <span
+                    class="kriter-label"
+                    :class="{ 'kriter-label-error': isKriterLabelError('tarih1') }"
+                  >Başlangıç Tarihi</span>
                 </div>
                 <div class="vx-col w-full">
                   <DxDateBox
                     :value="now"
                     type="date"
                     v-model="tarih1"
+                    class="kriter-date-box"
                     style="width: 100% !important"
                     :format="kriterDateFormat"
+                    :show-clear-button="true"
                   />
                 </div>
               </div>
               <div class="vx-col sm:w-6/12 w-full" style="margin-left: 0px">
                 <div class="vx-col w-full">
-                  <span>Bitiş Tarihi</span>
+                  <span
+                    class="kriter-label"
+                    :class="{ 'kriter-label-error': isKriterLabelError('tarih2') }"
+                  >Bitiş Tarihi</span>
                 </div>
 
                 <div class="vx-col w-full">
@@ -98,37 +151,14 @@
                     :value="now"
                     type="date"
                     v-model="tarih2"
+                    class="kriter-date-box"
                     style="width: 100% !important"
                     :format="kriterDateFormat"
+                    :show-clear-button="true"
                   />
                 </div>
               </div>
             </div>
-          </div>
-
-          <div
-            class="vx-col sm:w-1/12 w-full"
-            style="float: right; margin-top: 20px"
-          >
-            <vs-button class="w-full" @click="ListeleClick2()"
-              >Listele</vs-button
-            >
-          </div>
-          <div
-            class="vx-col sm:w-1/12 w-full"
-            style="float: right; margin-top: 20px"
-          >
-            <vs-button class="w-full" color="success" @click="temizle()"
-              >Temizle</vs-button
-            >
-          </div>
-          <div
-            class="vx-col sm:w-1/12 w-full"
-            style="float: right; margin-top: 20px"
-          >
-            <vs-button class="w-full" color="dark" @click="excelAktar()">
-              Qr Excel
-            </vs-button>
           </div>
         </div>
       </div>
@@ -138,9 +168,10 @@
         style="width: 100%; margin-left: 0px; margin-top: 10px"
       >
         <div class="vx-col w-full" style="margin-left: 0px">
+          <div ref="gridWrapper">
           <DxDataGrid
             :data-source="dataSource"
-            height="650px"
+            :height="gridHeight"
             width="100%"
             :word-wrap-enabled="false"
             :columns="columns"
@@ -153,6 +184,7 @@
             :remote-operations="false"
             column-resizing-mode="widget"
             :column-min-width="50"
+            @toolbar-preparing="onToolbarPreparing"
           >
             <DxPaging :enabled="true" />
 
@@ -183,6 +215,7 @@
               />
             </DxSummary>
           </DxDataGrid>
+          </div>
         </div>
       </div>
     </div>
@@ -224,6 +257,11 @@ import notify from "devextreme/ui/notify";
 import moment from "moment";
 import ExcelJS from "exceljs";
 import saveAs from "file-saver";
+import {
+  setupContentAreaHeight,
+  teardownContentAreaHeight,
+  updateContentHeight,
+} from "../dinamicviewer/dinamicContentHeight";
 
 const QR_GENERATOR_API = "https://qrgenerator.d7ksuper.com/api/qr";
 
@@ -306,7 +344,8 @@ export default {
       now: null,
       kriterDateFormat: { year: "4-digit", month: "narrow", day: "2-digit" },
       columns: null,
-      dataSource: null,
+      dataSource: [],
+      gridHeight: 400,
       selected: "",
       taskEndPopup: false,
       selectedEndTask: [],
@@ -333,33 +372,120 @@ export default {
       popupActivo: false,
       popupAdd: false,
       languages: lang,
+      kriterShowErrors: false,
+      kriterInvalidFields: [],
     };
   },
 
+  mounted() {
+    setupContentAreaHeight(this, "gridWrapper", "gridHeight");
+    this.$nextTick(() => this.updateGridHeight());
+  },
+  beforeDestroy() {
+    teardownContentAreaHeight(this);
+  },
+
   methods: {
+    updateGridHeight() {
+      updateContentHeight(this, "gridWrapper", "gridHeight");
+    },
+    onToolbarPreparing(e) {
+      const exportItem = e.toolbarOptions.items.find(
+        (item) => item.name === "exportButton"
+      );
+
+      if (
+        exportItem &&
+        exportItem.options &&
+        Array.isArray(exportItem.options.items)
+      ) {
+        exportItem.options.items.push({
+          text: "Qr Excel",
+          icon: "xlsxfile",
+          onClick: () => this.excelAktar(),
+        });
+      }
+
+      const exportIndex = e.toolbarOptions.items.findIndex(
+        (item) => item.name === "exportButton"
+      );
+      const listeleItem = {
+        location: "after",
+        widget: "dxButton",
+        options: {
+          text: "Listele",
+          hint: "Listele",
+          icon: "bulletlist",
+          stylingMode: "contained",
+          type: "normal",
+          elementAttr: {
+            class: "dinamic-table-listele-button",
+          },
+          onClick: () => this.listele(),
+        },
+      };
+
+      if (exportIndex >= 0) {
+        e.toolbarOptions.items.splice(exportIndex, 0, listeleItem);
+      } else {
+        e.toolbarOptions.items.push(listeleItem);
+      }
+    },
+    listele() {
+      this.ListeleClick2();
+    },
     formatDate(newDate) {
       return moment(newDate).format("YYYY-MM-DD");
     },
-    async temizle() {
-      this.tarih1 = "";
-      this.tarih2 = "";
-      this.stokadi = "";
-      this.stokkodu = "";
-      this.lotnumber = "";
-      this.serino = "";
-      this.isemrino = "";
+    hasTextKriter(value) {
+      return value != null && String(value).trim() !== "";
+    },
+    hasDateKriter(value) {
+      return value != null && value !== "";
+    },
+    isKriterEmpty(field) {
+      if (field === "tarih1" || field === "tarih2") {
+        return !this.hasDateKriter(this[field]);
+      }
+      return false;
+    },
+    isKriterLabelError(field) {
+      if (!this.kriterShowErrors || !this.kriterInvalidFields.includes(field)) {
+        return false;
+      }
+      return this.isKriterEmpty(field);
+    },
+    getListeleRequiredKriterler() {
+      return ["tarih1", "tarih2"];
+    },
+    validateListeleKriterler() {
+      this.kriterShowErrors = true;
+      const required = this.getListeleRequiredKriterler();
+      this.kriterInvalidFields = required.filter((field) => this.isKriterEmpty(field));
+      return this.kriterInvalidFields.length === 0;
+    },
+    clearKriter(field) {
+      const emptyValues = {
+        stokkodu: "",
+        stokadi: "",
+        isemrino: "",
+        lotnumber: "",
+        serino: "",
+        tarih1: null,
+        tarih2: null,
+      };
+
+      if (Object.prototype.hasOwnProperty.call(emptyValues, field)) {
+        this[field] = emptyValues[field];
+      }
     },
     async ListeleClick2() {
-      if (this.tarih1 == "" || this.tarih1 == null) {
-        notify("Tarih Boş Olamaz !", "error", 2000);
-        return;
-      }
-      if (this.tarih2 == "" || this.tarih2 == null) {
+      if (!this.validateListeleKriterler()) {
         notify("Tarih Boş Olamaz !", "error", 2000);
         return;
       }
 
-      this.dataSource = null;
+      this.dataSource = [];
       var orgu = "1 = 1 ";
       if (this.stokkodu != "") {
         orgu =
@@ -415,6 +541,7 @@ export default {
       );
       this.dataSource = JSON.parse(response.data.data.dataJson);
       this.$vs.loading.close();
+      this.updateGridHeight();
     },
     buildExcelColumnKeys(sampleRow) {
       const keys = Object.keys(sampleRow || {});
@@ -592,3 +719,80 @@ function dateConvert(deger) {
   return yil + "/" + ay + "/" + gun;
 }
 </script>
+
+<style>
+.dinamic-table-listele-button.dx-button-mode-contained {
+  background-color: rgba(var(--vs-primary), 1) !important;
+  border-color: rgba(var(--vs-primary), 1) !important;
+}
+.dinamic-table-listele-button.dx-button-mode-contained .dx-button-text,
+.dinamic-table-listele-button.dx-button-mode-contained .dx-icon {
+  color: #fff !important;
+}
+.dinamic-table-listele-button.dx-button-mode-contained.dx-state-hover {
+  background-color: rgba(var(--vs-primary), 0.85) !important;
+  border-color: rgba(var(--vs-primary), 0.85) !important;
+}
+
+.kriter-input-wrap {
+  position: relative;
+}
+
+#profile-page {
+  --kriter-field-height: 36px;
+}
+
+#profile-page .kriter-label {
+  display: block;
+  margin: 0 0 2px 0;
+  padding: 0;
+  line-height: 1.2;
+  font-size: 0.85rem;
+}
+
+#profile-page .kriter-input-wrap .vs-con-input,
+#profile-page .kriter-input-wrap .vs-con-input-label {
+  width: 100%;
+}
+
+#profile-page .kriter-input-wrap .kriter-input .vs-input--input {
+  height: var(--kriter-field-height);
+  min-height: var(--kriter-field-height);
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  padding-left: 9px !important;
+  padding-right: 28px !important;
+  line-height: var(--kriter-field-height);
+  font-size: 14px;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+#profile-page .kriter-date-box.dx-datebox.dx-texteditor {
+  height: var(--kriter-field-height);
+  min-height: var(--kriter-field-height);
+}
+
+.kriter-input-wrap .kriter-clear-btn {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: #b0b0b0;
+  font-size: 18px;
+  line-height: 1;
+  padding: 0 4px;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.kriter-input-wrap .kriter-clear-btn:hover {
+  color: #ea5455;
+}
+
+.kriter-label-error {
+  color: #ea5455 !important;
+}
+</style>

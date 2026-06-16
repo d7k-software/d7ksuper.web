@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div id="malzeme-talebi-olustur2-page">
     <div class="vx-row">
       <div class="vx-col w-full lg:w-3/12 mt-6">
         <div class="vx-row">
@@ -111,98 +111,165 @@
           </div>
 
           <div class="vx-col w-full lg:w-4/12">
-            <label>İş Emri Barkodu Okut</label>
-            <vx-input-group
-              class="mb-base"
-              prependClasses="border border-solid border-grey border-r-0"
+            <label class="kriter-label">İş Emri Barkodu Okut</label>
+            <div
+              class="kriter-input-wrap kriter-input-wrap--icon kriter-input-wrap--barcode"
+              :class="{ 'kriter-input-wrap--has-clear': hasTextKriter(barcodeCode) }"
             >
-              <template slot="prepend">
-                <div class="prepend-text" @click="barcodeCikis()">
-                  <a class="flex items-center text-sm"> Tetikle </a>
-                </div>
-              </template>
               <vs-input
                 placeholder="Barkod"
                 v-model="barcodeCode"
                 @keyup.enter="barcodeCikis()"
+                icon="menu"
                 icon-no-border
-                class="w-full"
+                class="w-full kriter-input"
               />
-            </vx-input-group>
+              <button
+                v-if="hasTextKriter(barcodeCode)"
+                type="button"
+                class="kriter-clear-btn kriter-clear-btn--before-action"
+                title="Temizle"
+                @click="clearKriter('barcodeCode')"
+              >
+                ×
+              </button>
+              <button
+                type="button"
+                class="kriter-action-btn"
+                title="Tetikle"
+                @click="barcodeCikis()"
+              >
+                <feather-icon icon="PlayIcon" class="kriter-action-btn__icon" />
+              </button>
+            </div>
           </div>
 
           <div class="vx-col w-full lg:w-3/12">
-            <label style="color: red">Veren Depo</label>
-            <vs-select
-              autocomplete
-              class="w-full"
-              v-model="ZU_MALZTAL10E.VERENDEPO"
-            >
-              <vs-select-item
-                :key="index"
-                :value="item.KOD"
-                :text="item.KOD + ' - ' + item.AD"
-                v-for="(item, index) in verenDepolar"
-              />
-            </vs-select>
+            <label
+              class="kriter-label"
+              :class="{ 'kriter-label-error': isKriterLabelError('VERENDEPO') }"
+            >Veren Depo</label>
+            <div class="kriter-input-wrap kriter-select-wrap">
+              <vs-select
+                autocomplete
+                class="w-full kriter-select"
+                v-model="ZU_MALZTAL10E.VERENDEPO"
+              >
+                <vs-select-item
+                  :key="index"
+                  :value="item.KOD"
+                  :text="item.KOD + ' - ' + item.AD"
+                  v-for="(item, index) in verenDepolar"
+                />
+              </vs-select>
+              <button
+                v-if="hasSelectKriter(ZU_MALZTAL10E.VERENDEPO)"
+                type="button"
+                class="kriter-clear-btn"
+                title="Temizle"
+                @click="clearKriter('VERENDEPO')"
+              >
+                ×
+              </button>
+            </div>
           </div>
           <div class="vx-col w-full lg:w-3/12">
-            <label style="color: red">Alan Depo</label>
-            <vs-select
-              autocomplete
-              class="w-full"
-              v-model="ZU_MALZTAL10E.ALANDEPO"
-            >
-              <vs-select-item
-                :key="index"
-                :value="item.KOD"
-                :text="item.KOD + ' - ' + item.AD"
-                v-for="(item, index) in alanDepolar"
-              />
-            </vs-select>
+            <label
+              class="kriter-label"
+              :class="{ 'kriter-label-error': isKriterLabelError('ALANDEPO') }"
+            >Alan Depo</label>
+            <div class="kriter-input-wrap kriter-select-wrap">
+              <vs-select
+                autocomplete
+                class="w-full kriter-select"
+                v-model="ZU_MALZTAL10E.ALANDEPO"
+              >
+                <vs-select-item
+                  :key="index"
+                  :value="item.KOD"
+                  :text="item.KOD + ' - ' + item.AD"
+                  v-for="(item, index) in alanDepolar"
+                />
+              </vs-select>
+              <button
+                v-if="hasSelectKriter(ZU_MALZTAL10E.ALANDEPO)"
+                type="button"
+                class="kriter-clear-btn"
+                title="Temizle"
+                @click="clearKriter('ALANDEPO')"
+              >
+                ×
+              </button>
+            </div>
           </div>
         </div>
-        <div class="vx-row" style="margin-top: -25px">
+        <div class="vx-row mt-2">
           <div class="vx-col w-full lg:w-2/12">
-            <vs-input
-              v-model="ZU_MALZTAL10E.TARIHSAAT"
-              class="w-full"
-              autocomplete="nope"
-              label="Tarih"
-              disabled
-            />
+            <label class="kriter-label">Tarih</label>
+            <div class="kriter-input-wrap kriter-input-wrap--readonly">
+              <vs-input
+                v-model="ZU_MALZTAL10E.TARIHSAAT"
+                class="w-full kriter-input"
+                autocomplete="nope"
+                disabled
+              />
+            </div>
           </div>
           <div class="vx-col w-full lg:w-3/12">
-            <vs-input
-              v-model="ZU_MALZTAL10E.OKUTULAN"
-              class="w-full"
-              label="Okutulan İş Emirleri"
-              disabled
-            />
+            <label class="kriter-label">Okutulan İş Emirleri</label>
+            <div class="kriter-input-wrap kriter-input-wrap--readonly">
+              <vs-input
+                v-model="ZU_MALZTAL10E.OKUTULAN"
+                class="w-full kriter-input"
+                disabled
+              />
+            </div>
           </div>
           <div class="vx-col w-full lg:w-4/12">
-            <vs-input
-              v-model="ZU_MALZTAL10E.ACIKLAMA"
-              class="w-full"
-              autocomplete="nope"
-              label="Açıklama"
-            />
+            <label class="kriter-label">Açıklama</label>
+            <div class="kriter-input-wrap">
+              <vs-input
+                v-model="ZU_MALZTAL10E.ACIKLAMA"
+                class="w-full kriter-input"
+                autocomplete="nope"
+              />
+              <button
+                v-if="hasTextKriter(ZU_MALZTAL10E.ACIKLAMA)"
+                type="button"
+                class="kriter-clear-btn"
+                title="Temizle"
+                @click="clearKriter('ACIKLAMA')"
+              >
+                ×
+              </button>
+            </div>
           </div>
           <div class="vx-col w-full lg:w-3/12">
-            <vs-select
-              class="w-full"
-              autocomplete
-              label="Proje"
-              v-model="ZU_MALZTAL10E.CHPROJENO"
-              :options="projeler"
-            >
-              <vs-select-item
-                :key="index"
-                :value="item.EVRAKNO"
-                :text="item.ACIKLAMA"
-                v-for="(item, index) in projeler"
-              />
-            </vs-select>
+            <label class="kriter-label">Proje</label>
+            <div class="kriter-input-wrap kriter-select-wrap">
+              <vs-select
+                class="w-full kriter-select"
+                autocomplete
+                v-model="ZU_MALZTAL10E.CHPROJENO"
+                :options="projeler"
+              >
+                <vs-select-item
+                  :key="index"
+                  :value="item.EVRAKNO"
+                  :text="item.ACIKLAMA"
+                  v-for="(item, index) in projeler"
+                />
+              </vs-select>
+              <button
+                v-if="hasSelectKriter(ZU_MALZTAL10E.CHPROJENO)"
+                type="button"
+                class="kriter-clear-btn"
+                title="Temizle"
+                @click="clearKriter('CHPROJENO')"
+              >
+                ×
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -210,6 +277,7 @@
 
     <div class="vx-row mt-5">
       <div class="vx-col w-full">
+        <div ref="gridWrapper">
         <DxDataGrid
           :data-source="dataSource"
           :show-row-lines="true"
@@ -224,7 +292,7 @@
           :word-wrap-enabled="true"
           :columns="columns"
           @context-menu-preparing="onContextMenuPreparing"
-          height="58vh"
+          :height="gridHeight"
         >
           <DxStateStoring
             :enabled="true"
@@ -290,6 +358,7 @@
             </div>
           </template>
         </DxDataGrid>
+        </div>
       </div>
     </div>
 
@@ -486,6 +555,11 @@ import vSelect from "vue-select";
 import contextMenu from "../ui-elements/MixingMenu";
 import evraklariAc from "../cusomview/customSelect/EvraklariAc.vue";
 import moment from "moment";
+import {
+  setupContentAreaHeight,
+  teardownContentAreaHeight,
+  updateContentHeight,
+} from "../dinamicviewer/dinamicContentHeight";
 export default {
   props: ["url", "comp"],
   mixins: [contextMenu],
@@ -522,6 +596,7 @@ export default {
       },
       tabIndex: 0,
       pageSizes: [50, 100, 200, 500],
+      gridHeight: 400,
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
@@ -666,6 +741,8 @@ export default {
       popupAdd: false,
       Image: "",
       popupImage: false,
+      kriterShowErrors: false,
+      kriterInvalidFields: [],
     };
   },
   watch: {
@@ -685,8 +762,55 @@ export default {
       self.evrakYukle(evrakno, "");
     });
   },
+  mounted() {
+    setupContentAreaHeight(this, "gridWrapper", "gridHeight");
+    this.$nextTick(() => this.updateGridHeight());
+  },
+  beforeDestroy() {
+    teardownContentAreaHeight(this);
+  },
 
   methods: {
+    updateGridHeight() {
+      updateContentHeight(this, "gridWrapper", "gridHeight");
+    },
+    hasTextKriter(value) {
+      return value != null && String(value).trim() !== "";
+    },
+    hasSelectKriter(value) {
+      return value != null && value !== "";
+    },
+    clearKriter(field) {
+      if (field === "barcodeCode") {
+        this.barcodeCode = "";
+        return;
+      }
+      const zuFields = ["ACIKLAMA", "VERENDEPO", "ALANDEPO", "CHPROJENO"];
+      if (zuFields.includes(field)) {
+        this.ZU_MALZTAL10E[field] = "";
+      }
+    },
+    isKriterEmpty(field) {
+      if (field === "VERENDEPO" || field === "ALANDEPO" || field === "CHPROJENO") {
+        return !this.hasSelectKriter(this.ZU_MALZTAL10E[field]);
+      }
+      return false;
+    },
+    isKriterLabelError(field) {
+      if (!this.kriterShowErrors || !this.kriterInvalidFields.includes(field)) {
+        return false;
+      }
+      return this.isKriterEmpty(field);
+    },
+    getKaydetRequiredKriterler() {
+      return ["VERENDEPO", "ALANDEPO"];
+    },
+    validateKaydetKriterler() {
+      this.kriterShowErrors = true;
+      const required = this.getKaydetRequiredKriterler();
+      this.kriterInvalidFields = required.filter((field) => this.isKriterEmpty(field));
+      return this.kriterInvalidFields.length === 0;
+    },
     urunsearch(search) {
       this.urunler = new DataSource({
         store: new ArrayStore({
@@ -1098,6 +1222,8 @@ export default {
       this.ZU_MALZTAL10E.ALANDEPO = "";
       this.ZU_MALZTAL10E.TARIHSAAT = "";
       this.ZU_MALZTAL10E.OKUTULAN = "";
+      this.kriterShowErrors = false;
+      this.kriterInvalidFields = [];
     },
     // satır ekle
     async addProductSend() {
@@ -1234,18 +1360,12 @@ export default {
     },
     //Kaydet
     async talepOlustur() {
-      if (
-        this.ZU_MALZTAL10E.VERENDEPO == "" ||
-        this.ZU_MALZTAL10E.VERENDEPO == null
-      ) {
-        notify("Veren Depo Seçimi Boş Olamaz..!", "error", 2000);
-        return;
-      }
-      if (
-        this.ZU_MALZTAL10E.ALANDEPO == "" ||
-        this.ZU_MALZTAL10E.ALANDEPO == null
-      ) {
-        notify("Alan Depo Seçimi Boş Olamaz..!", "error", 2000);
+      if (!this.validateKaydetKriterler()) {
+        if (!this.hasSelectKriter(this.ZU_MALZTAL10E.VERENDEPO)) {
+          notify("Veren Depo Seçimi Boş Olamaz..!", "error", 2000);
+        } else if (!this.hasSelectKriter(this.ZU_MALZTAL10E.ALANDEPO)) {
+          notify("Alan Depo Seçimi Boş Olamaz..!", "error", 2000);
+        }
         return;
       }
 
@@ -1473,5 +1593,256 @@ export default {
 
 .preserve-whitespace {
   white-space: pre;
+}
+
+.kriter-input-wrap {
+  position: relative;
+}
+
+#malzeme-talebi-olustur2-page {
+  --kriter-field-height: 36px;
+}
+
+#malzeme-talebi-olustur2-page .kriter-label,
+#malzeme-talebi-olustur2-page .evraklari-ac-field .kriter-label {
+  display: block;
+  margin: 0 0 2px 0;
+  padding: 0;
+  line-height: 1.2;
+  font-size: 0.85rem;
+}
+
+#malzeme-talebi-olustur2-page .kriter-input-wrap .vs-con-input,
+#malzeme-talebi-olustur2-page .kriter-input-wrap .vs-con-input-label {
+  width: 100%;
+}
+
+#malzeme-talebi-olustur2-page .kriter-input-wrap .kriter-input .vs-input--input,
+#malzeme-talebi-olustur2-page .vs-con-input.kriter-input .vs-input--input,
+#malzeme-talebi-olustur2-page .kriter-input .vs-input--input {
+  height: var(--kriter-field-height);
+  min-height: var(--kriter-field-height);
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  padding-left: 9px !important;
+  line-height: var(--kriter-field-height);
+  font-size: 14px;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+#malzeme-talebi-olustur2-page .kriter-input-wrap .kriter-input .vs-input--input {
+  padding-right: 28px !important;
+}
+
+#malzeme-talebi-olustur2-page .kriter-input-wrap--readonly .kriter-input .vs-input--input,
+#malzeme-talebi-olustur2-page .kriter-input-wrap--readonly .vs-con-input.kriter-input .vs-input--input,
+#malzeme-talebi-olustur2-page .evraklari-ac-field .kriter-input .vs-input--input,
+#malzeme-talebi-olustur2-page .evraklari-ac-field .vs-con-input.kriter-input .vs-input--input {
+  padding-right: 9px !important;
+}
+
+#malzeme-talebi-olustur2-page .kriter-input-wrap--icon .kriter-input .vs-input--input {
+  padding-left: 36px !important;
+}
+
+#malzeme-talebi-olustur2-page .kriter-input-wrap--icon .vs-con-input .vs-input--icon {
+  top: 50% !important;
+  transform: translateY(-50%);
+  margin-top: 0 !important;
+  padding: 0 !important;
+  left: 10px !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  height: 16px;
+}
+
+#malzeme-talebi-olustur2-page .kriter-input-wrap--barcode .kriter-input .vs-input--input,
+#malzeme-talebi-olustur2-page .kriter-input-wrap--barcode .vs-con-input.kriter-input .vs-input--input {
+  padding-right: 36px !important;
+}
+
+#malzeme-talebi-olustur2-page .kriter-input-wrap--barcode .kriter-clear-btn--before-action {
+  right: 32px;
+}
+
+#malzeme-talebi-olustur2-page .kriter-input-wrap--barcode.kriter-input-wrap--has-clear .kriter-input .vs-input--input,
+#malzeme-talebi-olustur2-page .kriter-input-wrap--barcode.kriter-input-wrap--has-clear .vs-con-input.kriter-input .vs-input--input {
+  padding-right: 56px !important;
+}
+
+#malzeme-talebi-olustur2-page .kriter-action-btn {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: none;
+  background: transparent;
+  color: #ff7c00;
+  padding: 0;
+  cursor: pointer;
+  z-index: 2;
+}
+
+#malzeme-talebi-olustur2-page .kriter-action-btn__icon {
+  width: 16px;
+  height: 16px;
+}
+
+#malzeme-talebi-olustur2-page .kriter-action-btn:hover {
+  color: rgba(var(--vs-primary), 1);
+}
+
+#malzeme-talebi-olustur2-page .kriter-input-wrap--append .vx-input-group,
+#malzeme-talebi-olustur2-page .kriter-input-wrap--group .vx-input-group {
+  margin-bottom: 0;
+  align-items: stretch;
+  height: var(--kriter-field-height);
+}
+
+#malzeme-talebi-olustur2-page .kriter-input-wrap--group .kriter-prepend {
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  border-right: none;
+  border-radius: 4px 0 0 4px;
+  height: var(--kriter-field-height);
+  flex-shrink: 0;
+  overflow: hidden;
+  background: #fff;
+}
+
+#malzeme-talebi-olustur2-page .kriter-input-wrap--append .vx-input-group-append,
+#malzeme-talebi-olustur2-page .kriter-input-wrap--group .vx-input-group-prepend {
+  display: flex;
+  align-items: stretch;
+  padding: 0;
+  margin: 0;
+}
+
+#malzeme-talebi-olustur2-page .kriter-input-wrap--append .append-text,
+#malzeme-talebi-olustur2-page .kriter-input-wrap--group .prepend-text {
+  width: 100%;
+  height: 100%;
+  min-height: var(--kriter-field-height);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px !important;
+  font-size: 14px;
+  line-height: 1;
+  box-sizing: border-box;
+  cursor: pointer;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent;
+}
+
+#malzeme-talebi-olustur2-page .kriter-input-wrap--group .prepend-text {
+  color: #ff7c00 !important;
+  border-right: 1px solid rgba(0, 0, 0, 0.2) !important;
+}
+
+#malzeme-talebi-olustur2-page .kriter-input-wrap--group .prepend-text span {
+  line-height: 1;
+  white-space: nowrap;
+}
+
+#malzeme-talebi-olustur2-page .kriter-input-wrap--group .vx-input-group-default {
+  display: flex;
+  align-items: stretch;
+  min-height: var(--kriter-field-height);
+}
+
+#malzeme-talebi-olustur2-page .kriter-input-wrap--group .vx-input-group-default .vs-con-input.kriter-input {
+  margin-bottom: 0 !important;
+  width: 100%;
+  min-height: var(--kriter-field-height);
+}
+
+#malzeme-talebi-olustur2-page .kriter-input-wrap--group .vx-input-group-prepend .prepend-text {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+#malzeme-talebi-olustur2-page .kriter-input-wrap--group .vx-input-group-default .kriter-input .vs-input--input,
+#malzeme-talebi-olustur2-page .kriter-input-wrap--group .vx-input-group-default .vs-con-input.kriter-input .vs-input--input {
+  border: 1px solid rgba(0, 0, 0, 0.2) !important;
+  border-left: none !important;
+  border-top-left-radius: 0 !important;
+  border-bottom-left-radius: 0 !important;
+  border-top-right-radius: 4px !important;
+  border-bottom-right-radius: 4px !important;
+}
+
+#malzeme-talebi-olustur2-page .kriter-input-wrap--append .vx-input-group-default .kriter-input .vs-input--input,
+#malzeme-talebi-olustur2-page .kriter-input-wrap--append .vx-input-group-default .vs-con-input.kriter-input .vs-input--input {
+  border-top-right-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+}
+
+#malzeme-talebi-olustur2-page .kriter-input-wrap--append .vx-input-group-append .append-text {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+#malzeme-talebi-olustur2-page .kriter-input-wrap--group .kriter-clear-btn {
+  right: 10px;
+}
+
+#malzeme-talebi-olustur2-page .kriter-select-wrap .con-select {
+  width: 100%;
+  height: var(--kriter-field-height);
+  min-height: var(--kriter-field-height);
+}
+
+#malzeme-talebi-olustur2-page .kriter-select-wrap .vs-select {
+  width: 100%;
+}
+
+#malzeme-talebi-olustur2-page .kriter-select-wrap .vs-select--input,
+#malzeme-talebi-olustur2-page .kriter-select-wrap input.vs-select--input {
+  height: var(--kriter-field-height) !important;
+  min-height: var(--kriter-field-height) !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  padding-left: 9px !important;
+  padding-right: 52px !important;
+  line-height: var(--kriter-field-height) !important;
+  font-size: 14px !important;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+.kriter-input-wrap .kriter-clear-btn {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: #b0b0b0;
+  font-size: 18px;
+  line-height: 1;
+  padding: 0 4px;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.kriter-input-wrap.kriter-select-wrap .kriter-clear-btn {
+  right: 28px;
+}
+
+.kriter-input-wrap .kriter-clear-btn:hover {
+  color: #ea5455;
+}
+
+.kriter-label-error {
+  color: #ea5455 !important;
 }
 </style>

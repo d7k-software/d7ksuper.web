@@ -1,62 +1,96 @@
 <template>
-  <div>
+  <div id="depodan-depoya-transfer-page">
     <div class="vx-row">
       <div class="vx-col w-full lg:w-2/12">
-        <label>Veren Depolar</label>
-        <vs-select autocomplete class="selectExample" v-model="verenDepo" width="100%">
-          <vs-select-item
-            :key="index"
-            :value="item"
-            :text="item.KOD + ' - ' + item.AD"
-            v-for="(item, index) in verendepolar"
-          />
-        </vs-select>
+        <label
+          class="kriter-label"
+          :class="{ 'kriter-label-error': isKriterLabelError('verenDepo') }"
+        >Veren Depolar</label>
+        <div class="kriter-input-wrap kriter-select-wrap">
+          <vs-select
+            autocomplete
+            class="selectExample kriter-select"
+            v-model="verenDepo"
+            width="100%"
+          >
+            <vs-select-item
+              :key="index"
+              :value="item"
+              :text="item.KOD + ' - ' + item.AD"
+              v-for="(item, index) in verendepolar"
+            />
+          </vs-select>
+          <button
+            v-if="hasDepoKriter(verenDepo)"
+            type="button"
+            class="kriter-clear-btn"
+            title="Temizle"
+            @click="clearKriter('verenDepo')"
+          >
+            ×
+          </button>
+        </div>
       </div>
       <div class="vx-col w-full lg:w-2/12">
-        <label>Alan Depolar</label>
-        <vs-select autocomplete class="selectExample" v-model="alanDepo" width="100%">
-          <vs-select-item
-            :key="index"
-            :value="item"
-            :text="item.KOD + ' - ' + item.AD"
-            v-for="(item, index) in alandepolar"
+        <label
+          class="kriter-label"
+          :class="{ 'kriter-label-error': isKriterLabelError('alanDepo') }"
+        >Alan Depolar</label>
+        <div class="kriter-input-wrap kriter-select-wrap">
+          <vs-select
+            autocomplete
+            class="selectExample kriter-select"
+            v-model="alanDepo"
+            width="100%"
+          >
+            <vs-select-item
+              :key="index"
+              :value="item"
+              :text="item.KOD + ' - ' + item.AD"
+              v-for="(item, index) in alandepolar"
+            />
+          </vs-select>
+          <button
+            v-if="hasDepoKriter(alanDepo)"
+            type="button"
+            class="kriter-clear-btn"
+            title="Temizle"
+            @click="clearKriter('alanDepo')"
+          >
+            ×
+          </button>
+        </div>
+      </div>
+      <div class="vx-col w-full lg:w-4/12" v-if="barkodOkumaAcik == 'Evet'">
+        <label v-if="barkodOkumaAcik == 'Evet'" class="kriter-label"
+        >Barkod Okutma ( Depo Seçimi Zorunlu )</label>
+        <div class="kriter-input-wrap kriter-input-wrap--icon">
+          <vs-input
+            placeholder="Barkod"
+            v-model="barcodeCode"
+            icon="menu"
+            class="w-full kriter-input"
+            @input="listele('BARKOD')"
           />
-        </vs-select>
-      </div>
-      <div class="vx-col w-full lg:w-2/12" style="float: right; margin-top: 19px">
-        <vs-button
-          class="w-full"
-          color="success"
-          @click="okutulanlarAc()"
-        >OKUTULANLAR - {{rowCount}}</vs-button>
-      </div>
-
-      <div class="vx-col w-full lg:w-3/12" style="float: right; margin-top: 19px"></div>
-      <div class="vx-col w-full lg:w-2/12">
-        <label v-if="barkodOkumaAcik=='Evet'">Barkod Okutma ( Depo Seçimi Zorunlu )</label>
-        <vs-input
-          v-if="barkodOkumaAcik=='Evet'"
-          placeholder="Barkod"
-          v-model="barcodeCode"
-          icon="menu"
-          class="w-full"
-          @input="listele('BARKOD')"
-        />
-      </div>
-
-      <div class="vx-col w-full lg:w-1/12" style="float: right; margin-top: 19px">
-        <vs-button
-          class="w-full"
-          @click="listele('TUMU')"
-          :disabled="butonyetkiBilgisi=='yok'"
-        >LİSTELE</vs-button>
+          <button
+            v-if="hasTextKriter(barcodeCode)"
+            type="button"
+            class="kriter-clear-btn"
+            title="Temizle"
+            @click="clearKriter('barcodeCode')"
+          >
+            ×
+          </button>
+        </div>
       </div>
     </div>
     <div class="vx-row" style="margin-top: 10px">
       <div class="vx-col w-full">
+        <div ref="gridWrapper">
         <DxDataGrid
+          ref="mainGrid"
           :data-source="dataSource"
-          height="650px"
+          :height="gridHeight"
           :word-wrap-enabled="true"
           :show-borders="true"
           :show-row-lines="true"
@@ -69,6 +103,7 @@
           :column-min-width="50"
           @row-updated="fazlaGonderme"
           @selection-changed="onSelectionChanged"
+          @toolbar-preparing="onToolbarPreparing"
         >
           <DxSelection mode="multiple" :allowSelectAll="true" :width="40" />
           <DxPaging :enabled="true" />
@@ -119,6 +154,7 @@
 
           <DxColumn data-field="SF_UNIT" caption="Birim" :allow-editing="false" />
         </DxDataGrid>
+        </div>
       </div>
     </div>
     <vs-popup
@@ -248,6 +284,11 @@ import { DxScrollView } from "devextreme-vue/scroll-view";
 import * as lang from "vuejs-datepicker/src/locale";
 
 import etiketServisi from "../../etiketServisi.js";
+import {
+  setupContentAreaHeight,
+  teardownContentAreaHeight,
+  updateContentHeight,
+} from "../dinamicviewer/dinamicContentHeight";
 var emitter = require("tiny-emitter/instance");
 export default {
   components: {
@@ -303,6 +344,7 @@ export default {
         offset: { y: 10 }
       },
       pageSizes: [50, 100, 200, 500],
+      gridHeight: 400,
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
@@ -326,7 +368,9 @@ export default {
       rowCount: 0,
       butonyetkiBilgisi: "yok",
       barkodOkumaAcik: "Evet",
-      yazdirYetkisiAcik: "Evet"
+      yazdirYetkisiAcik: "Evet",
+      kriterShowErrors: false,
+      kriterInvalidFields: []
     };
   },
   created() {
@@ -346,7 +390,163 @@ export default {
     );
   },
 
+  mounted() {
+    setupContentAreaHeight(this, "gridWrapper", "gridHeight");
+    this.$nextTick(() => this.updateGridHeight());
+  },
+
+  beforeDestroy() {
+    teardownContentAreaHeight(this);
+  },
+
+  watch: {
+    butonyetkiBilgisi() {
+      this.updateListeleToolbarState();
+    },
+    rowCount() {
+      this.updateOkutulanlarToolbarText();
+    },
+  },
+
   methods: {
+    hasTextKriter(value) {
+      return value != null && String(value).trim() !== "";
+    },
+    hasDepoKriter(value) {
+      return value != null && value !== "";
+    },
+    clearKriter(field) {
+      const emptyValues = {
+        verenDepo: "",
+        alanDepo: "",
+        barcodeCode: "",
+      };
+      if (Object.prototype.hasOwnProperty.call(emptyValues, field)) {
+        this[field] = emptyValues[field];
+      }
+    },
+    isKriterEmpty(field) {
+      if (field === "verenDepo" || field === "alanDepo") {
+        return !this.hasDepoKriter(this[field]);
+      }
+      if (field === "barcodeCode") {
+        return !this.hasTextKriter(this.barcodeCode);
+      }
+      return false;
+    },
+    isKriterLabelError(field) {
+      if (!this.kriterShowErrors || !this.kriterInvalidFields.includes(field)) {
+        return false;
+      }
+      return this.isKriterEmpty(field);
+    },
+    getListeleRequiredKriterler(tip) {
+      if (tip === "BARKOD") {
+        return ["verenDepo", "alanDepo"];
+      }
+      return ["verenDepo"];
+    },
+    validateListeleKriterler(tip) {
+      this.kriterShowErrors = true;
+      const required = this.getListeleRequiredKriterler(tip);
+      this.kriterInvalidFields = required.filter((field) => this.isKriterEmpty(field));
+      return this.kriterInvalidFields.length === 0;
+    },
+
+    updateGridHeight() {
+      updateContentHeight(this, "gridWrapper", "gridHeight");
+    },
+
+    updateListeleToolbarState() {
+      this.$nextTick(() => {
+        const grid = this.$refs.mainGrid && this.$refs.mainGrid.instance;
+        if (!grid) return;
+
+        const headerPanel = grid.getView("headerPanel");
+        if (headerPanel && headerPanel.setToolbarItemDisabled) {
+          headerPanel.setToolbarItemDisabled(
+            "listeleButton",
+            this.butonyetkiBilgisi == "yok"
+          );
+        }
+      });
+    },
+
+    getOkutulanlarButtonText() {
+      return `Okutulanlar - ${this.rowCount}`;
+    },
+
+    updateOkutulanlarToolbarText() {
+      this.$nextTick(() => {
+        const grid = this.$refs.mainGrid && this.$refs.mainGrid.instance;
+        if (!grid) return;
+
+        const items = grid.option("toolbar.items");
+        if (!items) return;
+
+        const item = items.find((i) => i.name === "okutulanlarButton");
+        if (!item || !item.options) return;
+
+        item.options.text = this.getOkutulanlarButtonText();
+        item.options.hint = this.getOkutulanlarButtonText();
+        grid.option("toolbar.items", items);
+      });
+    },
+
+    onToolbarPreparing(e) {
+      if (e.toolbarOptions.items.some((item) => item.name === "listeleButton")) {
+        return;
+      }
+
+      const exportIndex = e.toolbarOptions.items.findIndex(
+        (item) => item.name === "exportButton"
+      );
+      const insertIndex =
+        exportIndex >= 0 ? exportIndex : e.toolbarOptions.items.length;
+
+      const okutulanlarItem = {
+        location: "after",
+        locateInMenu: "never",
+        sortIndex: 27,
+        widget: "dxButton",
+        name: "okutulanlarButton",
+        options: {
+          text: this.getOkutulanlarButtonText(),
+          hint: this.getOkutulanlarButtonText(),
+          icon: "cart",
+          stylingMode: "contained",
+          type: "normal",
+          elementAttr: {
+            class: "depodan-transfer-okutulanlar-button",
+          },
+          onClick: () => this.okutulanlarAc(),
+        },
+      };
+
+      const listeleItem = {
+        location: "after",
+        locateInMenu: "never",
+        sortIndex: 28,
+        widget: "dxButton",
+        name: "listeleButton",
+        options: {
+          text: "Listele",
+          hint: "Listele",
+          icon: "bulletlist",
+          stylingMode: "contained",
+          type: "normal",
+          disabled: this.butonyetkiBilgisi == "yok",
+          elementAttr: {
+            class: "dinamic-table-listele-button",
+          },
+          onClick: () => this.listele("TUMU"),
+        },
+      };
+
+      e.toolbarOptions.items.splice(insertIndex, 0, listeleItem);
+      e.toolbarOptions.items.splice(insertIndex, 0, okutulanlarItem);
+    },
+
     async okutulanlarAc() {
       if (this.alanDepo == "" || this.alanDepo == null) {
         notify("Alan Depo Seçimi Boş Olamaz..", "error", 1000);
@@ -499,8 +699,14 @@ export default {
       var seriNo = this.barcodeCode;
       this.barcodeCode = "";
 
-      if (this.verenDepo == null || this.verenDepo == "") {
-        notify("Veren Depo Seçimi Boş Olamaz", "error", 1000);
+      if (!this.validateListeleKriterler(tip)) {
+        if (tip === "BARKOD") {
+          if (!this.hasDepoKriter(this.verenDepo) || !this.hasDepoKriter(this.alanDepo)) {
+            notify("Depo Seçimi Zorunludur", "error", 1000);
+          }
+        } else if (!this.hasDepoKriter(this.verenDepo)) {
+          notify("Veren Depo Seçimi Boş Olamaz", "error", 1000);
+        }
         return;
       }
       this.$vs.loading();
@@ -535,6 +741,7 @@ export default {
                 .insert(or)
                 .then(() => this.dataSource.reload());
             });
+            this.updateGridHeight();
           }
         })
         .catch(error => {
@@ -545,6 +752,7 @@ export default {
             color: "red",
             position: "top-center"
           });
+          this.updateGridHeight();
         });
     },
     async alandepolariGetir() {
@@ -589,6 +797,7 @@ export default {
               this.butonyetkiBilgisi = "var";
             }
           });
+          this.updateListeleToolbarState();
         });
 
       return;
@@ -639,5 +848,120 @@ export default {
 <style type="text/css">
 .ColumnsAutomatic {
   background-color: #c8fbff;
+}
+
+.dinamic-table-listele-button.dx-button-mode-contained {
+  background-color: rgba(var(--vs-primary), 1) !important;
+  border-color: rgba(var(--vs-primary), 1) !important;
+}
+.dinamic-table-listele-button.dx-button-mode-contained .dx-button-text,
+.dinamic-table-listele-button.dx-button-mode-contained .dx-icon {
+  color: #fff !important;
+}
+.dinamic-table-listele-button.dx-button-mode-contained.dx-state-hover {
+  background-color: rgba(var(--vs-primary), 0.85) !important;
+  border-color: rgba(var(--vs-primary), 0.85) !important;
+}
+
+.depodan-transfer-okutulanlar-button.dx-button-mode-contained {
+  background-color: rgba(var(--vs-warning), 1) !important;
+  border-color: rgba(var(--vs-warning), 1) !important;
+}
+.depodan-transfer-okutulanlar-button.dx-button-mode-contained .dx-button-text,
+.depodan-transfer-okutulanlar-button.dx-button-mode-contained .dx-icon {
+  color: #fff !important;
+}
+.depodan-transfer-okutulanlar-button.dx-button-mode-contained.dx-state-hover {
+  background-color: rgba(var(--vs-warning), 0.85) !important;
+  border-color: rgba(var(--vs-warning), 0.85) !important;
+}
+
+.kriter-input-wrap {
+  position: relative;
+}
+
+#depodan-depoya-transfer-page {
+  --kriter-field-height: 36px;
+}
+
+#depodan-depoya-transfer-page .kriter-label {
+  display: block;
+  margin: 0 0 2px 0;
+  padding: 0;
+  line-height: 1.2;
+  font-size: 0.85rem;
+}
+
+#depodan-depoya-transfer-page .kriter-input-wrap .vs-con-input,
+#depodan-depoya-transfer-page .kriter-input-wrap .vs-con-input-label {
+  width: 100%;
+}
+
+#depodan-depoya-transfer-page .kriter-input-wrap .kriter-input .vs-input--input {
+  height: var(--kriter-field-height);
+  min-height: var(--kriter-field-height);
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  padding-left: 9px !important;
+  padding-right: 28px !important;
+  line-height: var(--kriter-field-height);
+  font-size: 14px;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+#depodan-depoya-transfer-page .kriter-input-wrap--icon .kriter-input .vs-input--input {
+  padding-left: 36px !important;
+}
+
+#depodan-depoya-transfer-page .kriter-select-wrap .con-select {
+  width: 100%;
+  height: var(--kriter-field-height);
+  min-height: var(--kriter-field-height);
+}
+
+#depodan-depoya-transfer-page .kriter-select-wrap .vs-select {
+  width: 100%;
+}
+
+#depodan-depoya-transfer-page .kriter-select-wrap .vs-select--input,
+#depodan-depoya-transfer-page .kriter-select-wrap input.vs-select--input {
+  height: var(--kriter-field-height) !important;
+  min-height: var(--kriter-field-height) !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  padding-left: 9px !important;
+  padding-right: 52px !important;
+  line-height: var(--kriter-field-height) !important;
+  font-size: 14px !important;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+.kriter-input-wrap .kriter-clear-btn {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: #b0b0b0;
+  font-size: 18px;
+  line-height: 1;
+  padding: 0 4px;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.kriter-input-wrap.kriter-select-wrap .kriter-clear-btn {
+  right: 28px;
+}
+
+.kriter-input-wrap .kriter-clear-btn:hover {
+  color: #ea5455;
+}
+
+.kriter-label-error {
+  color: #ea5455 !important;
 }
 </style>

@@ -48,45 +48,62 @@
         </div>
       </div>
     </div>
-    <div class="row no-gutters">          <!-- no-gutters: -margin’leri sıfırlar -->
-      <div class="col-12 px-0">  
+    <div class="row no-gutters">
+      <div class="col-12 px-0">
+        <div ref="contentWrapper" class="dinamic-pivot-content-wrapper">
+          <div
+            ref="listeleToolbar"
+            class="dinamic-pivot-toolbar"
+            v-if="isManualListPivot()"
+          >
+            <DxButton
+              text="Listele"
+              hint="Listele"
+              icon="bulletlist"
+              styling-mode="contained"
+              type="normal"
+              width="auto"
+              :element-attr="{ class: 'dinamic-pivot-listele-button' }"
+              @click="listele()"
+            />
+          </div>
+          <DxPivotGrid
+            id="sales"
+            :allow-sorting-by-summary="true"
+            :allow-sorting="true"
+            :allow-filtering="true"
+            :allow-expand-all="true"
+            :height="pivotHeight"
+            :word-wrap-enabled="true"
+            :show-borders="true"
+            :data-source="dataSource"
+            :show-totals-prior="showTotalsPrior"
+            :data-field-area="dataFieldArea"
+            :row-header-layout="rowHeaderLayout"
+            @content-ready="onPivotContentReady"
+          >
+            <DxStateStoring
+              :enabled="true"
+              type="custom"
+              storage-key="storage"
+              :customSave="saveLayout"
+            />
+            <DxExport :enabled="true" file-name="Sales" />
+            <DxFieldChooser :height="fieldChooserHeight" />
+            <DxFieldPanel
+              :show-column-fields="true"
+              :show-data-fields="true"
+              :show-filter-fields="true"
+              :show-row-fields="true"
+              :allow-field-dragging="true"
+              :visible="true"
+            />
+          </DxPivotGrid>
+        </div>
+      </div>
+    </div>
 
-
-    <DxPivotGrid
-      id="sales"
-      :allow-sorting-by-summary="true"
-      :allow-sorting="true"
-      :allow-filtering="true"
-      :allow-expand-all="true"
-      :height="520"
-      :word-wrap-enabled="true"
-      :show-borders="true"
-      :data-source="dataSource"
-      :show-totals-prior="showTotalsPrior"
-      :data-field-area="dataFieldArea"
-      :row-header-layout="rowHeaderLayout"
-    >
-      <DxStateStoring
-        :enabled="true"
-        type="custom"
-        storage-key="storage"
-        :customSave="saveLayout"
-      />
-      <DxExport :enabled="true" file-name="Sales" />
-      <DxFieldChooser :height="500" />
-      <DxFieldPanel
-        :show-column-fields="true"
-        :show-data-fields="true"
-        :show-filter-fields="true"
-        :show-row-fields="true"
-        :allow-field-dragging="true"
-        :visible="true"
-      />
-    </DxPivotGrid>
-  </div>
-</div>
-
-    <div class="options" style="visibility: hidden;">
+    <div class="dinamic-pivot-hidden-options">
       <div class="caption">Seçenekler</div>
       <div class="option">
         <DxCheckBox
@@ -125,10 +142,16 @@ import DxPivotGrid, {
 } from "devextreme-vue/pivot-grid";
 import PivotGridDataSource from "devextreme/ui/pivot_grid/data_source";
 import DxCheckBox from "devextreme-vue/check-box";
+import DxButton from "devextreme-vue/button";
 import moment from "moment";
 import * as lang from "vuejs-datepicker/src/locale";
 import Datepicker from "vuejs-datepicker";
 import vSelect from "vue-select";
+import {
+  setupContentAreaHeight,
+  teardownContentAreaHeight,
+  updateContentHeight,
+} from "./dinamicContentHeight";
 export default {
   props: ["url", "comp"],
   components: {
@@ -139,6 +162,7 @@ export default {
     DxFieldPanel,
     DxStateStoring,
     DxCheckBox,
+    DxButton,
     "v-select": vSelect
   },
   data() {
@@ -149,10 +173,146 @@ export default {
       dataFieldArea: "column",
       rowHeaderLayout: "tree",
       languages: lang,
-      filters: []
+      filters: [],
+      pivotHeight: 400,
     };
   },
+  computed: {
+    fieldChooserHeight() {
+      return Math.max(this.pivotHeight - 20, 200);
+    },
+  },
   methods: {
+    updatePivotHeight() {
+      updateContentHeight(this, "contentWrapper", "pivotHeight");
+      this.$nextTick(() => {
+        requestAnimationFrame(() => {
+          setTimeout(() => this.positionListeleToolbar(), 50);
+        });
+      });
+    },
+    isManualListPivot() {
+      return this.comp.componentType == 5 || this.comp.componentType == 13;
+    },
+    parseFieldSetting(text) {
+      if (!text) {
+        return null;
+      }
+      try {
+        return JSON.parse(text);
+      } catch (error) {
+        return eval(text);
+      }
+    },
+    buildEmptyDataSource() {
+      this.dataSource = new PivotGridDataSource({
+        fields: this.columns,
+        store: [],
+      });
+    },
+    async loadFieldsFromSetting() {
+      if (this.comp.settingText) {
+        this.columns = this.parseFieldSetting(this.comp.settingText) || [];
+        return;
+      }
+
+      try {
+        const response = await this.$http.get(
+          "v1/UserSetting/GetSettingByComponentKey?componentKey=" + this.comp.key
+        );
+        if (response.status == 200 && response.data.data.settingText) {
+          this.columns =
+            this.parseFieldSetting(response.data.data.settingText) || [];
+        }
+      } catch (error) {}
+    },
+    async loadFilterConfig() {
+      this.$vs.loading();
+      try {
+        const response = await this.$http.get(this.url);
+        if (response.data.data.userSetting != null) {
+          this.columns = eval(response.data.data.userSetting);
+        }
+        const fs = eval(response.data.data.componentFilters);
+        this.filters = fs.sort((a, b) => a.index - b.index);
+
+        for (let f of this.filters) {
+          if (f.dataUrl != undefined && f.dataUrl != null) {
+            const dataResponse = await this.$http.get(f.dataUrl);
+            f.data = JSON.parse(dataResponse.data.data.dataJson);
+          }
+        }
+      } finally {
+        this.$vs.loading.close();
+        this.updatePivotHeight();
+      }
+    },
+    async listele() {
+      if (this.comp.componentType == 13) {
+        await this.applyFilter();
+        return;
+      }
+      await this.initData();
+    },
+    onPivotContentReady() {
+      this.$nextTick(() => {
+        this.positionListeleToolbar();
+      });
+    },
+    positionListeleToolbar(retry = 0) {
+      if (!this.isManualListPivot()) {
+        return;
+      }
+
+      const wrapper = this.$refs.contentWrapper;
+      const bar = this.$refs.listeleToolbar;
+      if (!wrapper || !bar) return;
+
+      const toolbar = wrapper.querySelector(".dx-pivotgrid-toolbar");
+      if (!toolbar) {
+        if (retry < 8) {
+          setTimeout(() => this.positionListeleToolbar(retry + 1), 80);
+        }
+        return;
+      }
+
+      const wrapperRect = wrapper.getBoundingClientRect();
+      const toolbarRect = toolbar.getBoundingClientRect();
+      const iconBtn = toolbar.querySelector(".dx-button");
+
+      if (iconBtn) {
+        const iconRect = iconBtn.getBoundingClientRect();
+        bar.style.top = `${Math.max(iconRect.top - wrapperRect.top, 0)}px`;
+        bar.style.height = `${iconBtn.offsetHeight}px`;
+      } else {
+        bar.style.top = `${Math.max(toolbarRect.top - wrapperRect.top, 0)}px`;
+        bar.style.height = "";
+      }
+
+      bar.style.right = `${Math.max(
+        wrapperRect.right - toolbarRect.left + 8,
+        8
+      )}px`;
+    },
+    async initPage() {
+      if (this.isManualListPivot()) {
+        if (this.comp.componentType == 13) {
+          await this.loadFilterConfig();
+        } else {
+          await this.loadFieldsFromSetting();
+        }
+        this.buildEmptyDataSource();
+        this.$nextTick(() => this.updatePivotHeight());
+        return;
+      }
+
+      await this.initData();
+    },
+    async initData() {
+      this.$vs.loading();
+      var response = await this.$http.get(this.url);
+      await this.procData(response);
+    },
     async saveLayout(state) {
       var compId = this.comp.key; //this.$route.params.paramsId;
       state.fields.forEach(element => {
@@ -230,6 +390,7 @@ export default {
       }
 
       this.$vs.loading.close();
+      this.updatePivotHeight();
     },
     formatDate(newDate) {
       return moment(newDate).format("YYYY/MM/DD");
@@ -273,14 +434,47 @@ export default {
     }
   },
   async created() {
-    this.$vs.loading();
-    var response = await this.$http.get(this.url);
-    await this.procData(response);
-  }
+    await this.initPage();
+    this.updatePivotHeight();
+  },
+  mounted() {
+    setupContentAreaHeight(this, "contentWrapper", "pivotHeight", function () {
+      this.$nextTick(() => {
+        setTimeout(() => this.positionListeleToolbar(), 50);
+      });
+    });
+    this.$nextTick(() => {
+      setTimeout(() => this.positionListeleToolbar(), 100);
+    });
+  },
+  beforeDestroy() {
+    teardownContentAreaHeight(this);
+  },
+  updated() {
+    this.$nextTick(() => {
+      this.positionListeleToolbar();
+    });
+  },
 };
 </script>
 
 <style scoped>
+.dinamic-pivot-content-wrapper {
+  position: relative;
+}
+.dinamic-pivot-toolbar {
+  position: absolute;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+}
+.dinamic-pivot-toolbar ::v-deep .dx-button {
+  height: 30px;
+  min-height: 30px;
+}
+.dinamic-pivot-hidden-options {
+  display: none;
+}
 .options {
   padding: 20px;
   margin-top: 20px;
@@ -310,5 +504,20 @@ export default {
 }
 .req {
   color: red;
+}
+.dinamic-pivot-listele-button.dx-button-mode-contained {
+  background-color: rgba(var(--vs-primary), 1) !important;
+  border-color: rgba(var(--vs-primary), 1) !important;
+}
+.dinamic-pivot-listele-button.dx-button-mode-contained .dx-button-text,
+.dinamic-pivot-listele-button.dx-button-mode-contained .dx-icon {
+  color: #fff !important;
+}
+.dinamic-pivot-listele-button.dx-button-mode-contained .dx-button-content {
+  padding: 5px 8px !important;
+}
+.dinamic-pivot-listele-button.dx-button-mode-contained.dx-state-hover {
+  background-color: rgba(var(--vs-primary), 0.85) !important;
+  border-color: rgba(var(--vs-primary), 0.85) !important;
 }
 </style>

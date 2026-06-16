@@ -1,26 +1,22 @@
 <template>
-  <div class>
-    <div class="vx-row" style="margin: 0">
-      <div class="vx-col w-full lg:w-10/12" style="float: right !important"></div>
-      <div class="vx-col w-full lg:w-2/12" style="float: right !important">
-        <vs-button
-          style="margin-left: 5px; margin-top: 20px"
-          color="success"
-          class="w-full"
-          icon-pack="feather"
-          icon="icon-refresh-ccw"
-          @click="Listele()"
-        >Listele</vs-button>
-      </div>
-    </div>
-
-    <div class="vx-row w-full" style="width: 100%; margin: 0px; margin-top: 15px !important">
+  <div>
+    <div class="vx-row mb-0">
       <div class="vx-col w-full">
+        <div ref="gridWrapper">
         <DxDataGrid
+          ref="mainGrid"
           :data-source="dataSource"
+          :height="gridHeight"
           :show-row-lines="true"
           :show-borders="true"
           :column-auto-width="true"
+          :word-wrap-enabled="true"
+          :allow-column-reordering="true"
+          :allow-column-resizing="true"
+          :remote-operations="false"
+          column-resizing-mode="widget"
+          :column-min-width="50"
+          @toolbar-preparing="onToolbarPreparing"
         >
           <DxPager
             :show-page-size-selector="true"
@@ -102,6 +98,7 @@
             </div>
           </template>
         </DxDataGrid>
+        </div>
       </div>
     </div>
   </div>
@@ -172,6 +169,11 @@ import {
   DxAsyncRule
 } from "devextreme-vue/validator";
 import vSelect from "vue-select";
+import {
+  setupContentAreaHeight,
+  teardownContentAreaHeight,
+  updateContentHeight,
+} from "../dinamicviewer/dinamicContentHeight";
 
 export default {
   props: ["url", "comp"],
@@ -232,6 +234,7 @@ export default {
   data() {
     return {
       pageSizes: [50, 100, 200, 500],
+      gridHeight: 400,
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
@@ -249,7 +252,53 @@ export default {
     };
   },
 
+  mounted() {
+    setupContentAreaHeight(this, "gridWrapper", "gridHeight");
+    this.$nextTick(() => this.updateGridHeight());
+  },
+
+  beforeDestroy() {
+    teardownContentAreaHeight(this);
+  },
+
   methods: {
+    updateGridHeight() {
+      updateContentHeight(this, "gridWrapper", "gridHeight");
+    },
+
+    onToolbarPreparing(e) {
+      if (e.toolbarOptions.items.some((item) => item.name === "listeleButton")) {
+        return;
+      }
+
+      const exportIndex = e.toolbarOptions.items.findIndex(
+        (item) => item.name === "exportButton"
+      );
+      const listeleItem = {
+        location: "after",
+        locateInMenu: "never",
+        widget: "dxButton",
+        name: "listeleButton",
+        options: {
+          text: "Listele",
+          hint: "Listele",
+          icon: "bulletlist",
+          stylingMode: "contained",
+          type: "normal",
+          elementAttr: {
+            class: "dinamic-table-listele-button",
+          },
+          onClick: () => this.Listele(),
+        },
+      };
+
+      if (exportIndex >= 0) {
+        e.toolbarOptions.items.splice(exportIndex, 0, listeleItem);
+      } else {
+        e.toolbarOptions.items.push(listeleItem);
+      }
+    },
+
     async Listele() {
       // SECİLEN MUSTERİ MODELİ SECİLMESSE HATA MESAJI VE GRİD YAPISINI TEMİZLEME İÇİN
 
@@ -285,6 +334,7 @@ export default {
             });
 
             this.$vs.loading.close();
+            this.updateGridHeight();
           }
         })
         .catch(error => {
@@ -295,6 +345,7 @@ export default {
             color: "red",
             position: "top-center"
           });
+          this.updateGridHeight();
         });
     },
     /* klavyeden select işlemi için metod */
@@ -337,4 +388,19 @@ export default {
 
 <style lang="scss">
 @import "@/assets/scss/vuexy/pages/profile.scss";
+</style>
+
+<style type="text/css">
+.dinamic-table-listele-button.dx-button-mode-contained {
+  background-color: rgba(var(--vs-primary), 1) !important;
+  border-color: rgba(var(--vs-primary), 1) !important;
+}
+.dinamic-table-listele-button.dx-button-mode-contained .dx-button-text,
+.dinamic-table-listele-button.dx-button-mode-contained .dx-icon {
+  color: #fff !important;
+}
+.dinamic-table-listele-button.dx-button-mode-contained.dx-state-hover {
+  background-color: rgba(var(--vs-primary), 0.85) !important;
+  border-color: rgba(var(--vs-primary), 0.85) !important;
+}
 </style>

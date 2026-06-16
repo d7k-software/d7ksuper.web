@@ -25,8 +25,7 @@
 
       <div class="vx-row">
         <div class="vx-col sm:w-3/12 w-full">
-          <label
-            style="display: block; margin-bottom: 5px; font-size: 13px"
+          <label style="display: block; margin-bottom: 5px; font-size: 13px"
             >Başlangıç Tarih</label
           >
           <datepicker
@@ -38,8 +37,7 @@
         </div>
 
         <div class="vx-col sm:w-3/12 w-full">
-          <label
-            style="display: block; margin-bottom: 5px; font-size: 13px"
+          <label style="display: block; margin-bottom: 5px; font-size: 13px"
             >Bitiş Tarih</label
           >
           <datepicker
@@ -88,13 +86,7 @@
                     margin-bottom: 10px;
                   "
                 >
-                  <h3
-                    style="
-                      margin: 0;
-                      font-size: 18px;
-                      font-weight: 600;
-                    "
-                  >
+                  <h3 style="margin: 0; font-size: 18px; font-weight: 600">
                     Üretim Hurdaları: Hata türüne göre
                   </h3>
 
@@ -116,12 +108,7 @@
                   </div>
                 </div>
 
-                <div
-                  style="
-                    background: #ffffff;
-                    padding: 5px;
-                  "
-                >
+                <div style="background: #ffffff; padding: 5px">
                   <vue-apex-charts
                     type="bar"
                     height="350"
@@ -139,11 +126,15 @@
                   >
                     <template v-if="summaryData.toplamHurda > 0">
                       Ay içinde hurdaya ayrılan parça sayısı
-                      <b>{{ summaryData.toplamHurda.toLocaleString('tr-TR') }}</b> adettir.
-                      Bunların <b>%{{ summaryData.yuzde }}</b>'ini oluşturan hata
-                      türleri gösterilmektedir.
-                      <b>{{ summaryData.eklenmeyen.toLocaleString('tr-TR') }}</b> adet stok adet hatası
-                      grafiğe eklenmemiştir.
+                      <b>{{
+                        summaryData.toplamHurda.toLocaleString("tr-TR")
+                      }}</b>
+                      adettir. Bunların <b>%{{ summaryData.yuzde }}</b
+                      >'ini oluşturan hata türleri gösterilmektedir.
+                      <b>{{
+                        summaryData.eklenmeyen.toLocaleString("tr-TR")
+                      }}</b>
+                      adet hata grafiğe eklenmemiştir.
                     </template>
                   </div>
                 </div>
@@ -170,13 +161,7 @@
                     margin-bottom: 10px;
                   "
                 >
-                  <h3
-                    style="
-                      margin: 0;
-                      font-size: 18px;
-                      font-weight: 600;
-                    "
-                  >
+                  <h3 style="margin: 0; font-size: 18px; font-weight: 600">
                     Üretim Hurdaları: Hata kaynağına göre
                   </h3>
 
@@ -198,12 +183,7 @@
                   </div>
                 </div>
 
-                <div
-                  style="
-                    background: #ffffff;
-                    padding: 5px;
-                  "
-                >
+                <div style="background: #ffffff; padding: 5px">
                   <vue-apex-charts
                     type="pie"
                     height="350"
@@ -221,21 +201,24 @@
                   >
                     <template v-if="summaryData2.toplamHurda > 0">
                       Ay içinde hurdaya ayrılan
-                      <b>{{ summaryData2.toplamHurda.toLocaleString('tr-TR') }}</b>
-                      adet parçanın hataya neden olan bölüm bazındaki gösterimidir.
-                      Gösterilen dilimler toplamın
-                      <b>%{{ summaryData2.yuzde }}</b>'ini oluşturmaktadır.
-                      Kalan
-                      <b>{{ summaryData2.eklenmeyen.toLocaleString('tr-TR') }}</b>
-                      adet farklı kaynaklardan gelen hurda grafiğe eklenmemiştir.
+                      <b>{{
+                        summaryData2.toplamHurda.toLocaleString("tr-TR")
+                      }}</b>
+                      adet parçanın hataya neden olan bölüm bazındaki
+                      gösterimidir. Gösterilen dilimler toplamın
+                      <b>%{{ summaryData2.yuzde }}</b
+                      >'ini oluşturmaktadır. Kalan
+                      <b>{{
+                        summaryData2.eklenmeyen.toLocaleString("tr-TR")
+                      }}</b>
+                      adet farklı kaynaklardan gelen hurda grafiğe
+                      eklenmemiştir.
                     </template>
                   </div>
                 </div>
               </div>
             </div>
           </vs-tab>
-
-        
 
           <!-- TAB 3: Üretim Hurdaları - Tespit Edilen (Pasta Grafik) -->
           <vs-tab label="Tespit Yeri">
@@ -256,13 +239,7 @@
                     margin-bottom: 10px;
                   "
                 >
-                  <h3
-                    style="
-                      margin: 0;
-                      font-size: 18px;
-                      font-weight: 600;
-                    "
-                  >
+                  <h3 style="margin: 0; font-size: 18px; font-weight: 600">
                     Üretim Hurdaları: Tespit edilen yere göre
                   </h3>
 
@@ -284,12 +261,7 @@
                   </div>
                 </div>
 
-                <div
-                  style="
-                    background: #ffffff;
-                    padding: 5px;
-                  "
-                >
+                <div style="background: #ffffff; padding: 5px">
                   <vue-apex-charts
                     type="pie"
                     height="350"
@@ -307,13 +279,18 @@
                   >
                     <template v-if="summaryData3.toplamHurda > 0">
                       Ay içinde hurdaya ayrılan
-                      <b>{{ summaryData3.toplamHurda.toLocaleString('tr-TR') }}</b>
+                      <b>{{
+                        summaryData3.toplamHurda.toLocaleString("tr-TR")
+                      }}</b>
                       adet parçanın tespit edildiği noktalara göre dağılımıdır.
                       Gösterilen dilimler toplamın
-                      <b>%{{ summaryData3.yuzde }}</b>'ini oluşturmaktadır.
-                      Kalan
-                      <b>{{ summaryData3.eklenmeyen.toLocaleString('tr-TR') }}</b>
-                      adet hurda diğer tespit noktalarına aittir ve grafiğe eklenmemiştir.
+                      <b>%{{ summaryData3.yuzde }}</b
+                      >'ini oluşturmaktadır. Kalan
+                      <b>{{
+                        summaryData3.eklenmeyen.toLocaleString("tr-TR")
+                      }}</b>
+                      adet hurda diğer tespit noktalarına aittir ve grafiğe
+                      eklenmemiştir.
                     </template>
                   </div>
                 </div>
@@ -332,11 +309,7 @@
                 "
               >
                 <h3
-                  style="
-                    margin: 0 0 15px 0;
-                    font-size: 18px;
-                    font-weight: 600;
-                  "
+                  style="margin: 0 0 15px 0; font-size: 18px; font-weight: 600"
                 >
                   Hata Detayı
                 </h3>
@@ -368,9 +341,12 @@
                   <DxFilterRow :visible="true" />
                   <DxFilterPanel :visible="true" />
                   <DxGrouping :auto-expand-all="true" />
-                  <DxExport :enabled="true" :allow-export-selected-data="true" />
+                  <DxExport
+                    :enabled="true"
+                    :allow-export-selected-data="true"
+                  />
                   <DxScrolling mode="standard" />
-                  
+
                   <DxColumn
                     data-field="TUR"
                     caption="Tur"
@@ -408,7 +384,7 @@
                     caption="MPS No"
                     :allow-editing="false"
                   />
-              
+
                   <DxColumn
                     data-field="HATAKOD"
                     caption="Hata Kodu"
@@ -434,8 +410,7 @@
                     caption="Aşama"
                     :allow-editing="false"
                   />
-              
-               
+
                   <DxColumn
                     data-field="FIREMIK"
                     caption="Fire Miktar"
@@ -460,7 +435,6 @@
                     format="#,##0.00"
                     alignment="right"
                   />
-                   
                 </DxDataGrid>
               </div>
             </div>
@@ -485,13 +459,7 @@
                     margin-bottom: 10px;
                   "
                 >
-                  <h3
-                    style="
-                      margin: 0;
-                      font-size: 18px;
-                      font-weight: 600;
-                    "
-                  >
+                  <h3 style="margin: 0; font-size: 18px; font-weight: 600">
                     Müşteri İade: Hata adetleri
                   </h3>
 
@@ -525,26 +493,69 @@
                         overflow-y: auto;
                       "
                     >
-                      <table style="width: 100%; border-collapse: collapse;">
-                        <thead style="position: sticky; top: 0; z-index: 10; background-color: #f5f5f5;">
-                          <tr style="background-color: #f5f5f5; border-bottom: 2px solid #e0e0e0;">
-                            <th style="padding: 8px; text-align: left; font-weight: 600; background-color: #f5f5f5;">Hata Türü</th>
-                            <th style="padding: 8px; text-align: right; font-weight: 600; background-color: #f5f5f5;">Adet</th>
+                      <table style="width: 100%; border-collapse: collapse">
+                        <thead
+                          style="
+                            position: sticky;
+                            top: 0;
+                            z-index: 10;
+                            background-color: #f5f5f5;
+                          "
+                        >
+                          <tr
+                            style="
+                              background-color: #f5f5f5;
+                              border-bottom: 2px solid #e0e0e0;
+                            "
+                          >
+                            <th
+                              style="
+                                padding: 8px;
+                                text-align: left;
+                                font-weight: 600;
+                                background-color: #f5f5f5;
+                              "
+                            >
+                              Hata Türü
+                            </th>
+                            <th
+                              style="
+                                padding: 8px;
+                                text-align: right;
+                                font-weight: 600;
+                                background-color: #f5f5f5;
+                              "
+                            >
+                              Adet
+                            </th>
                           </tr>
                         </thead>
                         <tbody>
                           <tr
                             v-for="(item, index) in tableData4"
                             :key="index"
-                            style="border-bottom: 1px solid #e0e0e0;"
+                            style="border-bottom: 1px solid #e0e0e0"
                           >
-                            <td style="padding: 8px;">{{ item.Tanim }}</td>
-                            <td style="padding: 8px; text-align: right; font-weight: 500;">
-                              {{ item.FireMik.toLocaleString('tr-TR') }}
+                            <td style="padding: 8px">{{ item.Tanim }}</td>
+                            <td
+                              style="
+                                padding: 8px;
+                                text-align: right;
+                                font-weight: 500;
+                              "
+                            >
+                              {{ item.FireMik.toLocaleString("tr-TR") }}
                             </td>
                           </tr>
                           <tr v-if="tableData4.length === 0">
-                            <td colspan="2" style="padding: 20px; text-align: center; color: #999;">
+                            <td
+                              colspan="2"
+                              style="
+                                padding: 20px;
+                                text-align: center;
+                                color: #999;
+                              "
+                            >
                               Veri bulunamadı
                             </td>
                           </tr>
@@ -576,19 +587,59 @@
                         overflow-y: auto;
                       "
                     >
-                      <table style="width: 100%; border-collapse: collapse;">
-                        <thead style="position: sticky; top: 0; z-index: 10; background-color: #f5f5f5;">
-                          <tr style="background-color: #f5f5f5; border-bottom: 2px solid #e0e0e0;">
-                            <th style="padding: 8px; text-align: left; font-weight: 600; background-color: #f5f5f5;">
+                      <table style="width: 100%; border-collapse: collapse">
+                        <thead
+                          style="
+                            position: sticky;
+                            top: 0;
+                            z-index: 10;
+                            background-color: #f5f5f5;
+                          "
+                        >
+                          <tr
+                            style="
+                              background-color: #f5f5f5;
+                              border-bottom: 2px solid #e0e0e0;
+                            "
+                          >
+                            <th
+                              style="
+                                padding: 8px;
+                                text-align: left;
+                                font-weight: 600;
+                                background-color: #f5f5f5;
+                              "
+                            >
                               Müşteri
                             </th>
-                            <th style="padding: 8px; text-align: right; font-weight: 600; background-color: #f5f5f5;">
+                            <th
+                              style="
+                                padding: 8px;
+                                text-align: right;
+                                font-weight: 600;
+                                background-color: #f5f5f5;
+                              "
+                            >
                               İade Parça (çeşit)
                             </th>
-                            <th style="padding: 8px; text-align: right; font-weight: 600; background-color: #f5f5f5;">
+                            <th
+                              style="
+                                padding: 8px;
+                                text-align: right;
+                                font-weight: 600;
+                                background-color: #f5f5f5;
+                              "
+                            >
                               Toplam İade Parça(adet)
                             </th>
-                            <th style="padding: 8px; text-align: right; font-weight: 600; background-color: #f5f5f5;">
+                            <th
+                              style="
+                                padding: 8px;
+                                text-align: right;
+                                font-weight: 600;
+                                background-color: #f5f5f5;
+                              "
+                            >
                               Toplam Satış Fiyatı
                             </th>
                           </tr>
@@ -597,21 +648,30 @@
                           <tr
                             v-for="(item, index) in tableData5"
                             :key="index"
-                            style="border-bottom: 1px solid #e0e0e0;"
+                            style="border-bottom: 1px solid #e0e0e0"
                           >
-                            <td style="padding: 8px;">{{ item.CARIAD || "" }}</td>
-                            <td style="padding: 8px; text-align: right;">
+                            <td style="padding: 8px">
+                              {{ item.CARIAD || "" }}
+                            </td>
+                            <td style="padding: 8px; text-align: right">
                               {{ formatNumber(item.KOD_SAYISI) }}
                             </td>
-                            <td style="padding: 8px; text-align: right;">
+                            <td style="padding: 8px; text-align: right">
                               {{ formatNumber(item.MIKTAR) }}
                             </td>
-                            <td style="padding: 8px; text-align: right;">
+                            <td style="padding: 8px; text-align: right">
                               {{ formatNumber(item.TUTAR) }}
                             </td>
                           </tr>
                           <tr v-if="tableData5.length === 0">
-                            <td colspan="4" style="padding: 20px; text-align: center; color: #999;">
+                            <td
+                              colspan="4"
+                              style="
+                                padding: 20px;
+                                text-align: center;
+                                color: #999;
+                              "
+                            >
                               Veri bulunamadı
                             </td>
                           </tr>
@@ -643,13 +703,7 @@
                     margin-bottom: 10px;
                   "
                 >
-                  <h3
-                    style="
-                      margin: 0;
-                      font-size: 18px;
-                      font-weight: 600;
-                    "
-                  >
+                  <h3 style="margin: 0; font-size: 18px; font-weight: 600">
                     Müşteri Ücretsiz Değişim: Hata adetleri
                   </h3>
 
@@ -683,26 +737,69 @@
                         overflow-y: auto;
                       "
                     >
-                      <table style="width: 100%; border-collapse: collapse;">
-                        <thead style="position: sticky; top: 0; z-index: 10; background-color: #f5f5f5;">
-                          <tr style="background-color: #f5f5f5; border-bottom: 2px solid #e0e0e0;">
-                            <th style="padding: 8px; text-align: left; font-weight: 600; background-color: #f5f5f5;">Hata Türü</th>
-                            <th style="padding: 8px; text-align: right; font-weight: 600; background-color: #f5f5f5;">Adet</th>
+                      <table style="width: 100%; border-collapse: collapse">
+                        <thead
+                          style="
+                            position: sticky;
+                            top: 0;
+                            z-index: 10;
+                            background-color: #f5f5f5;
+                          "
+                        >
+                          <tr
+                            style="
+                              background-color: #f5f5f5;
+                              border-bottom: 2px solid #e0e0e0;
+                            "
+                          >
+                            <th
+                              style="
+                                padding: 8px;
+                                text-align: left;
+                                font-weight: 600;
+                                background-color: #f5f5f5;
+                              "
+                            >
+                              Hata Türü
+                            </th>
+                            <th
+                              style="
+                                padding: 8px;
+                                text-align: right;
+                                font-weight: 600;
+                                background-color: #f5f5f5;
+                              "
+                            >
+                              Adet
+                            </th>
                           </tr>
                         </thead>
                         <tbody>
                           <tr
                             v-for="(item, index) in tableData6"
                             :key="index"
-                            style="border-bottom: 1px solid #e0e0e0;"
+                            style="border-bottom: 1px solid #e0e0e0"
                           >
-                            <td style="padding: 8px;">{{ item.Tanim }}</td>
-                            <td style="padding: 8px; text-align: right; font-weight: 500;">
-                              {{ item.FireMik.toLocaleString('tr-TR') }}
+                            <td style="padding: 8px">{{ item.Tanim }}</td>
+                            <td
+                              style="
+                                padding: 8px;
+                                text-align: right;
+                                font-weight: 500;
+                              "
+                            >
+                              {{ item.FireMik.toLocaleString("tr-TR") }}
                             </td>
                           </tr>
                           <tr v-if="tableData6.length === 0">
-                            <td colspan="2" style="padding: 20px; text-align: center; color: #999;">
+                            <td
+                              colspan="2"
+                              style="
+                                padding: 20px;
+                                text-align: center;
+                                color: #999;
+                              "
+                            >
                               Veri bulunamadı
                             </td>
                           </tr>
@@ -734,19 +831,59 @@
                         overflow-y: auto;
                       "
                     >
-                      <table style="width: 100%; border-collapse: collapse;">
-                        <thead style="position: sticky; top: 0; z-index: 10; background-color: #f5f5f5;">
-                          <tr style="background-color: #f5f5f5; border-bottom: 2px solid #e0e0e0;">
-                            <th style="padding: 8px; text-align: left; font-weight: 600; background-color: #f5f5f5;">
+                      <table style="width: 100%; border-collapse: collapse">
+                        <thead
+                          style="
+                            position: sticky;
+                            top: 0;
+                            z-index: 10;
+                            background-color: #f5f5f5;
+                          "
+                        >
+                          <tr
+                            style="
+                              background-color: #f5f5f5;
+                              border-bottom: 2px solid #e0e0e0;
+                            "
+                          >
+                            <th
+                              style="
+                                padding: 8px;
+                                text-align: left;
+                                font-weight: 600;
+                                background-color: #f5f5f5;
+                              "
+                            >
                               Müşteri
                             </th>
-                            <th style="padding: 8px; text-align: right; font-weight: 600; background-color: #f5f5f5;">
+                            <th
+                              style="
+                                padding: 8px;
+                                text-align: right;
+                                font-weight: 600;
+                                background-color: #f5f5f5;
+                              "
+                            >
                               Değişim Parça (çeşit)
                             </th>
-                            <th style="padding: 8px; text-align: right; font-weight: 600; background-color: #f5f5f5;">
+                            <th
+                              style="
+                                padding: 8px;
+                                text-align: right;
+                                font-weight: 600;
+                                background-color: #f5f5f5;
+                              "
+                            >
                               Toplam Değişim Parça(adet)
                             </th>
-                            <th style="padding: 8px; text-align: right; font-weight: 600; background-color: #f5f5f5;">
+                            <th
+                              style="
+                                padding: 8px;
+                                text-align: right;
+                                font-weight: 600;
+                                background-color: #f5f5f5;
+                              "
+                            >
                               Toplam Satış Fiyatı
                             </th>
                           </tr>
@@ -755,21 +892,30 @@
                           <tr
                             v-for="(item, index) in tableData7"
                             :key="index"
-                            style="border-bottom: 1px solid #e0e0e0;"
+                            style="border-bottom: 1px solid #e0e0e0"
                           >
-                            <td style="padding: 8px;">{{ item.CARIAD || "" }}</td>
-                            <td style="padding: 8px; text-align: right;">
+                            <td style="padding: 8px">
+                              {{ item.CARIAD || "" }}
+                            </td>
+                            <td style="padding: 8px; text-align: right">
                               {{ formatNumber(item.KOD_SAYISI) }}
                             </td>
-                            <td style="padding: 8px; text-align: right;">
+                            <td style="padding: 8px; text-align: right">
                               {{ formatNumber(item.MIKTAR) }}
                             </td>
-                            <td style="padding: 8px; text-align: right;">
+                            <td style="padding: 8px; text-align: right">
                               {{ formatNumber(item.TUTAR) }}
                             </td>
                           </tr>
                           <tr v-if="tableData7.length === 0">
-                            <td colspan="4" style="padding: 20px; text-align: center; color: #999;">
+                            <td
+                              colspan="4"
+                              style="
+                                padding: 20px;
+                                text-align: center;
+                                color: #999;
+                              "
+                            >
                               Veri bulunamadı
                             </td>
                           </tr>
@@ -787,15 +933,19 @@
             <!-- Müşteri Butonları (Export dışında) -->
             <div class="vx-row mb-4 mt-4">
               <div class="vx-col w-full">
-                <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                <div style="display: flex; flex-wrap: wrap; gap: 8px">
                   <vs-button
                     v-for="(item, index) in distinctPpmMusteriler"
                     :key="index"
-                    :type="selectedPpmMusteri === item.CARIKOD ? 'filled' : 'border'"
-                    :color="selectedPpmMusteri === item.CARIKOD ? 'warning' : 'dark'"
+                    :type="
+                      selectedPpmMusteri === item.CARIKOD ? 'filled' : 'border'
+                    "
+                    :color="
+                      selectedPpmMusteri === item.CARIKOD ? 'warning' : 'dark'
+                    "
                     size="small"
                     @click="selectedPpmMusteri = item.CARIKOD"
-                    style="margin: 0;"
+                    style="margin: 0"
                   >
                     {{ item.CARIAD }}
                   </vs-button>
@@ -820,13 +970,7 @@
                     margin-bottom: 10px;
                   "
                 >
-                  <h3
-                    style="
-                      margin: 0;
-                      font-size: 18px;
-                      font-weight: 600;
-                    "
-                  >
+                  <h3 style="margin: 0; font-size: 18px; font-weight: 600">
                     Müşteri İade PPM
                   </h3>
 
@@ -867,24 +1011,72 @@
                         "
                       >
                         {{ selectedPpmMusteriInfo.CARIAD }}
-                        <span v-if="selectedPpmMusteriInfo.HEDEF" style="color: #666; font-weight: 400; margin-left: 10px;">
-                          Hedef: {{ formatNumber(selectedPpmMusteriInfo.HEDEF) }}
+                        <span
+                          v-if="selectedPpmMusteriInfo.HEDEF"
+                          style="
+                            color: #666;
+                            font-weight: 400;
+                            margin-left: 10px;
+                          "
+                        >
+                          Hedef:
+                          {{ formatNumber(selectedPpmMusteriInfo.HEDEF) }}
                         </span>
                       </h4>
-                      <div style="max-height: 500px; overflow-y: auto;">
-                        <table style="width: 100%; border-collapse: collapse;">
-                          <thead style="position: sticky; top: 0; z-index: 10; background-color: #f5f5f5;">
-                            <tr style="background-color: #f5f5f5; border-bottom: 2px solid #e0e0e0;">
-                              <th style="padding: 8px; text-align: left; font-weight: 600; background-color: #f5f5f5;">
+                      <div style="max-height: 500px; overflow-y: auto">
+                        <table style="width: 100%; border-collapse: collapse">
+                          <thead
+                            style="
+                              position: sticky;
+                              top: 0;
+                              z-index: 10;
+                              background-color: #f5f5f5;
+                            "
+                          >
+                            <tr
+                              style="
+                                background-color: #f5f5f5;
+                                border-bottom: 2px solid #e0e0e0;
+                              "
+                            >
+                              <th
+                                style="
+                                  padding: 8px;
+                                  text-align: left;
+                                  font-weight: 600;
+                                  background-color: #f5f5f5;
+                                "
+                              >
                                 Tarih
                               </th>
-                              <th style="padding: 8px; text-align: right; font-weight: 600; background-color: #f5f5f5;">
+                              <th
+                                style="
+                                  padding: 8px;
+                                  text-align: right;
+                                  font-weight: 600;
+                                  background-color: #f5f5f5;
+                                "
+                              >
                                 Sevkiyat Miktarı
                               </th>
-                              <th style="padding: 8px; text-align: right; font-weight: 600; background-color: #f5f5f5;">
+                              <th
+                                style="
+                                  padding: 8px;
+                                  text-align: right;
+                                  font-weight: 600;
+                                  background-color: #f5f5f5;
+                                "
+                              >
                                 İade
                               </th>
-                              <th style="padding: 8px; text-align: right; font-weight: 600; background-color: #f5f5f5;">
+                              <th
+                                style="
+                                  padding: 8px;
+                                  text-align: right;
+                                  font-weight: 600;
+                                  background-color: #f5f5f5;
+                                "
+                              >
                                 PPM
                               </th>
                             </tr>
@@ -893,38 +1085,67 @@
                             <tr
                               v-for="(item, index) in selectedPpmMusteriDetails"
                               :key="index"
-                              style="border-bottom: 1px solid #e0e0e0;"
+                              style="border-bottom: 1px solid #e0e0e0"
                             >
-                              <td style="padding: 8px;">{{ item.AY || '-' }}</td>
-                              <td style="padding: 8px; text-align: right;">
+                              <td style="padding: 8px">{{ item.AY || "-" }}</td>
+                              <td style="padding: 8px; text-align: right">
                                 {{ formatNumber(item.SEVK) }}
                               </td>
-                              <td style="padding: 8px; text-align: right;">
+                              <td style="padding: 8px; text-align: right">
                                 {{ formatNumber(item.IADE) }}
                               </td>
-                              <td style="padding: 8px; text-align: right; font-weight: 500;">
+                              <td
+                                style="
+                                  padding: 8px;
+                                  text-align: right;
+                                  font-weight: 500;
+                                "
+                              >
                                 {{ formatNumber(item.PPM) }}
                               </td>
                             </tr>
                             <tr v-if="selectedPpmMusteriDetails.length === 0">
-                              <td colspan="4" style="padding: 20px; text-align: center; color: #999;">
+                              <td
+                                colspan="4"
+                                style="
+                                  padding: 20px;
+                                  text-align: center;
+                                  color: #999;
+                                "
+                              >
                                 Bu müşteri için veri bulunamadı
                               </td>
                             </tr>
                             <!-- TOPLAM Satırı -->
                             <tr
                               v-if="selectedPpmMusteriDetails.length > 0"
-                              style="background-color: #f5f5f5; font-weight: 600; border-top: 2px solid #e0e0e0;"
+                              style="
+                                background-color: #f5f5f5;
+                                font-weight: 600;
+                                border-top: 2px solid #e0e0e0;
+                              "
                             >
-                              <td style="padding: 8px;">TOPLAM</td>
-                              <td style="padding: 8px; text-align: right;">
-                                {{ formatNumber(selectedPpmMusteriInfo.TOPLAM_SEVK) }}
+                              <td style="padding: 8px">TOPLAM</td>
+                              <td style="padding: 8px; text-align: right">
+                                {{
+                                  formatNumber(
+                                    selectedPpmMusteriInfo.TOPLAM_SEVK
+                                  )
+                                }}
                               </td>
-                              <td style="padding: 8px; text-align: right;">
-                                {{ formatNumber(selectedPpmMusteriInfo.TOPLAM_IADE) }}
+                              <td style="padding: 8px; text-align: right">
+                                {{
+                                  formatNumber(
+                                    selectedPpmMusteriInfo.TOPLAM_IADE
+                                  )
+                                }}
                               </td>
-                              <td style="padding: 8px; text-align: right;">
-                                {{ formatNumber(selectedPpmMusteriInfo.HESAPLANAN_PPM) }}
+                              <td style="padding: 8px; text-align: right">
+                                {{
+                                  formatNumber(
+                                    selectedPpmMusteriInfo.HESAPLANAN_PPM
+                                  )
+                                }}
                               </td>
                             </tr>
                           </tbody>
@@ -956,13 +1177,7 @@
                     margin-bottom: 10px;
                   "
                 >
-                  <h3
-                    style="
-                      margin: 0;
-                      font-size: 18px;
-                      font-weight: 600;
-                    "
-                  >
+                  <h3 style="margin: 0; font-size: 18px; font-weight: 600">
                     Üretim Tashihleri
                   </h3>
 
@@ -984,12 +1199,7 @@
                   </div>
                 </div>
 
-                <div
-                  style="
-                    display: flex;
-                    justify-content: center;
-                  "
-                >
+                <div style="display: flex; justify-content: center">
                   <div
                     style="
                       border: 1px solid #e0e0e0;
@@ -1001,7 +1211,7 @@
                       max-width: 600px;
                     "
                   >
-                    <table style="width: 100%; border-collapse: collapse;">
+                    <table style="width: 100%; border-collapse: collapse">
                       <thead
                         style="
                           position: sticky;
@@ -1066,9 +1276,9 @@
                         <tr
                           v-for="(item, index) in tahsisData"
                           :key="index"
-                          style="border-bottom: 1px solid #e0e0e0;"
+                          style="border-bottom: 1px solid #e0e0e0"
                         >
-                          <td style="padding: 8px;">
+                          <td style="padding: 8px">
                             {{ item.Tanim }}
                           </td>
                           <td
@@ -1130,16 +1340,12 @@
                     {{ formattedStartDate }} - {{ formattedEndDate }}
                     tarihleri arasında
                   </span>
-                  <b>{{ tahsisToplamMiktar.toLocaleString('tr-TR') }}</b>
+                  <b>{{ tahsisToplamMiktar.toLocaleString("tr-TR") }}</b>
                   adet parça tashih edilmiştir.
                 </div>
               </div>
             </div>
           </vs-tab>
-
-      
-
-
         </vs-tabs>
       </div>
     </div>
@@ -1467,8 +1673,9 @@ export default {
     selectedPpmMusteriInfo() {
       if (!this.selectedPpmMusteri) return {};
       return (
-        this.groupedPpmData.find((x) => x.CARIKOD === this.selectedPpmMusteri) ||
-        {}
+        this.groupedPpmData.find(
+          (x) => x.CARIKOD === this.selectedPpmMusteri
+        ) || {}
       );
     },
     selectedPpmMusteriDetails() {
@@ -1620,7 +1827,10 @@ export default {
       try {
         await this.loadHataTuruneGore(startDateFormatted, endDateFormatted);
         await this.loadHataKaynaginaGore(startDateFormatted, endDateFormatted);
-        await this.loadHataTespitYerineGore(startDateFormatted, endDateFormatted);
+        await this.loadHataTespitYerineGore(
+          startDateFormatted,
+          endDateFormatted
+        );
         await this.loadMusteriIade(startDateFormatted, endDateFormatted);
         await this.loadMusteriIade2(startDateFormatted, endDateFormatted);
         await this.loadMusteriDegisim(startDateFormatted, endDateFormatted);
@@ -1736,7 +1946,9 @@ export default {
       } catch (error) {
         this.$vs.notify({
           title: "Hata",
-          text: error.response ? error.response.data.Message : "Bir hata oluştu",
+          text: error.response
+            ? error.response.data.Message
+            : "Bir hata oluştu",
           color: "red",
           position: "top-center",
         });
@@ -1824,7 +2036,9 @@ export default {
       } catch (error) {
         this.$vs.notify({
           title: "Hata",
-          text: error.response ? error.response.data.Message : "Bir hata oluştu",
+          text: error.response
+            ? error.response.data.Message
+            : "Bir hata oluştu",
           color: "red",
           position: "top-center",
         });
@@ -1912,7 +2126,9 @@ export default {
       } catch (error) {
         this.$vs.notify({
           title: "Hata",
-          text: error.response ? error.response.data.Message : "Bir hata oluştu",
+          text: error.response
+            ? error.response.data.Message
+            : "Bir hata oluştu",
           color: "red",
           position: "top-center",
         });
@@ -1992,7 +2208,9 @@ export default {
       } catch (error) {
         this.$vs.notify({
           title: "Hata",
-          text: error.response ? error.response.data.Message : "Bir hata oluştu",
+          text: error.response
+            ? error.response.data.Message
+            : "Bir hata oluştu",
           color: "red",
           position: "top-center",
         });
@@ -2037,7 +2255,9 @@ export default {
       } catch (error) {
         this.$vs.notify({
           title: "Hata",
-          text: error.response ? error.response.data.Message : "Bir hata oluştu",
+          text: error.response
+            ? error.response.data.Message
+            : "Bir hata oluştu",
           color: "red",
           position: "top-center",
         });
@@ -2117,7 +2337,9 @@ export default {
       } catch (error) {
         this.$vs.notify({
           title: "Hata",
-          text: error.response ? error.response.data.Message : "Bir hata oluştu",
+          text: error.response
+            ? error.response.data.Message
+            : "Bir hata oluştu",
           color: "red",
           position: "top-center",
         });
@@ -2162,7 +2384,9 @@ export default {
       } catch (error) {
         this.$vs.notify({
           title: "Hata",
-          text: error.response ? error.response.data.Message : "Bir hata oluştu",
+          text: error.response
+            ? error.response.data.Message
+            : "Bir hata oluştu",
           color: "red",
           position: "top-center",
         });
@@ -2191,14 +2415,13 @@ export default {
 
         if (response.status === 200) {
           const raw = response.data.data.dataJson;
-          const parsed = JSON.parse(raw); 
-          
+          const parsed = JSON.parse(raw);
+
           const rows = Array.isArray(parsed) ? parsed : parsed.data || [];
           this.ppmRawData = rows;
 
           // Müşteri bazlı gruplama
-          if (Array.isArray(rows) && rows.length > 0) { 
-            
+          if (Array.isArray(rows) && rows.length > 0) {
             // CARIKOD'a göre grupla
             const grouped = {};
             rows.forEach((row) => {
@@ -2222,7 +2445,9 @@ export default {
                 // PPM = (IADE / SEVK) * 1000000
                 const hesaplananPpm =
                   item.TOPLAM_SEVK > 0
-                    ? Math.round((item.TOPLAM_IADE / item.TOPLAM_SEVK) * 1000000)
+                    ? Math.round(
+                        (item.TOPLAM_IADE / item.TOPLAM_SEVK) * 1000000
+                      )
                     : 0;
 
                 // Hedef ile karşılaştır (renk durumu)
@@ -2257,7 +2482,9 @@ export default {
       } catch (error) {
         this.$vs.notify({
           title: "Hata",
-          text: error.response ? error.response.data.Message : "Bir hata oluştu",
+          text: error.response
+            ? error.response.data.Message
+            : "Bir hata oluştu",
           color: "red",
           position: "top-center",
         });
@@ -2280,13 +2507,13 @@ export default {
 
         if (response.status === 200) {
           const raw = response.data.data.dataJson;
-          const parsed = JSON.parse(raw); 
+          const parsed = JSON.parse(raw);
 
           const rows = Array.isArray(parsed) ? parsed : parsed.data || [];
 
           // Şimdilik sadece datayı saklayıp konsola basıyoruz.
           // Tablo kolonlarını sen verdiğinde burayı detaylandıracağız.
-          this.tahsisData = rows; 
+          this.tahsisData = rows;
         } else {
           this.$vs.notify({
             title: "Hata",
@@ -2298,7 +2525,9 @@ export default {
       } catch (error) {
         this.$vs.notify({
           title: "Hata",
-          text: error.response ? error.response.data.Message : "Bir hata oluştu",
+          text: error.response
+            ? error.response.data.Message
+            : "Bir hata oluştu",
           color: "red",
           position: "top-center",
         });
@@ -2366,7 +2595,9 @@ export default {
         console.error("KaliteRpDetay error:", error);
         this.$vs.notify({
           title: "Hata",
-          text: error.response ? error.response.data.Message : "Bir hata oluştu",
+          text: error.response
+            ? error.response.data.Message
+            : "Bir hata oluştu",
           color: "red",
           position: "top-center",
         });

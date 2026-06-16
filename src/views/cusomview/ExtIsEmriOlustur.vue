@@ -53,24 +53,28 @@
     </div>
 
     <div class="ext-sections">
-      <div v-for="extKey in extKeys" :key="extKey" class="ext-section">
+      <div
+        v-for="section in extSections"
+        :key="section.key"
+        class="ext-section"
+      >
         <div class="vx-row items-center mb-2">
           <div class="vx-col w-full lg:w-6/12">
-            <h4 class="mb-2">{{ extKey }}</h4>
+            <h4 class="mb-2">{{ section.label }}</h4>
           </div>
           <div class="vx-col w-full lg:w-6/12 text-right">
             <vs-button
               color="primary"
               type="filled"
               size="small"
-              @click="hmEklePopupAc(extKey)"
+              @click="hmEklePopupAc(section.key)"
               >Kod Ekle (HM)</vs-button
             >
           </div>
         </div>
 
         <DxDataGrid
-          :data-source="extRows[extKey]"
+          :data-source="extRows[section.key]"
           :show-borders="true"
           :show-row-lines="true"
           :row-alternation-enabled="true"
@@ -79,7 +83,7 @@
           height="260"
           :remote-operations="false"
           :no-data-text="'Satır yok'"
-          @row-updating="(e) => oranRowUpdating(extKey, e)"
+          @row-updating="(e) => oranRowUpdating(section.key, e)"
         >
           <DxEditing mode="cell" :allow-updating="true" />
           <DxColumn data-field="KOD" caption="Kod" :allow-editing="false" />
@@ -104,7 +108,7 @@
               color="danger"
               type="border"
               size="small"
-              @click="satirSil(extKey, data.rowIndex)"
+              @click="satirSil(section.key, data.rowIndex)"
               >Sil</vs-button
             >
           </template>
@@ -114,7 +118,7 @@
 
     <vs-popup
       style="z-index: 50 !important"
-      :title="`Kod Ekle (HM) - ${hmTargetExt || ''}`"
+      :title="`Kod Ekle (HM) - ${hmTargetExtLabel}`"
       :active.sync="hmPopup"
     >
       <div class="vx-row mt-2 mb-6" style="height: 500px">
@@ -182,7 +186,11 @@ export default {
       plakaList: [],
       plakaSecim: null,
 
-      extKeys: ["EXT1", "EXT2", "EXT3"],
+      extSections: [
+        { key: "EXT1", label: "EXT1 (D120/1)" },
+        { key: "EXT2", label: "EXT2 (D120/2)" },
+        { key: "EXT3", label: "EXT3 (D60)" },
+      ],
       extRows: {
         EXT1: [],
         EXT2: [],
@@ -196,6 +204,11 @@ export default {
       hmOran: 0,
     };
   },
+  computed: {
+    hmTargetExtLabel() {
+      return this.extSectionLabel(this.hmTargetExt);
+    },
+  },
   created() {
     this.extMpsSablonGetir();
   },
@@ -205,6 +218,10 @@ export default {
     },
   },
   methods: {
+    extSectionLabel(extKey) {
+      const section = this.extSections.find((s) => s.key === extKey);
+      return section ? section.label : extKey || "";
+    },
     async extMpsSablonGetir() {
       this.$vs.loading();
       this.kriterler1 = {
@@ -302,7 +319,7 @@ export default {
         e.cancel = true;
         this.$vs.notify({
           title: "Uyarı",
-          text: `${extKey} oranların toplamı 100'ü geçemez..! (Mevcut: ${toplam})`,
+          text: `${this.extSectionLabel(extKey)} oranların toplamı 100'ü geçemez..! (Mevcut: ${toplam})`,
           color: "danger",
           position: "top-center",
           time: 5000,
@@ -414,7 +431,7 @@ export default {
       if (yeniToplam > 100) {
         this.$vs.notify({
           title: "Uyarı",
-          text: `${this.hmTargetExt} oranların toplamı 100'ü geçemez..! (Mevcut: ${mevcutToplam})`,
+          text: `${this.extSectionLabel(this.hmTargetExt)} oranların toplamı 100'ü geçemez..! (Mevcut: ${mevcutToplam})`,
           color: "danger",
           position: "top-center",
           time: 5000,
@@ -467,18 +484,26 @@ export default {
         return;
       }
 
-      for (const extKey of this.extKeys) {
-        const rows = this.extRows[extKey] || [];
-        if (rows.length === 0) continue;
+      for (const section of this.extSections) {
+        const rows = this.extRows[section.key] || [];
+        if (rows.length === 0) {
+          this.$vs.notify({
+            color: "warning",
+            title: "Uyarı",
+            text: `${section.label} tablosunda en az 1 satır olmalıdır.`,
+            position: "top-center",
+          });
+          return;
+        }
         let toplam = 0;
         for (let i = 0; i < rows.length; i++) {
           toplam += Number(rows[i].ORAN) || 0;
         }
-        if (toplam !== 100) {
+        if (Math.abs(toplam - 100) > 0.01) {
           this.$vs.notify({
             color: "danger",
             title: "Uyarı",
-            text: `${extKey} oranların toplamı 100 olmalıdır..!`,
+            text: `${section.label} oranların toplamı 100 olmalıdır..!`,
             position: "top-center",
           });
           return;

@@ -1,88 +1,75 @@
 <template>
-  <div class>
-    <div class="vx-row" style="margin: 0">
-      <div class="vx-col w-full lg:w-2/12 .custom-select">
-        <label style="color: red; font-size: 12px">Durum Bilgisi</label>
-        <!-- klavyeden select -->
-        <vs-select
-          :options="statusler"
-          autocomplete
-          class="selectExample"
-          style="margin-top: 1px"
-          v-model="krtstatus"
-          width="100%"
-        >
-          <vs-select-item
-            :key="index"
-            :value="item.KOD"
-            :text="item.AD"
-            v-for="(item, index) in statusler"
-          />
-        </vs-select>
-      </div>
+  <div id="fiyat-listesi-page">
+    <div class="vx-row mb-2">
       <div class="vx-col w-full lg:w-2/12">
-        <!-- Datetime costum olarak yazıldı tarih alanı bosaltma -->
-        <label>Seçili Tarihin Fiyatları</label>
-        <div class="vx-row">
-          <vs-input type="date" format="yyyy/MM/dd" v-model="seciliTarih"></vs-input>
-          <vx-input-group
-            class="border border-solid border-grey border-l-0 rounded"
-            v-if="seciliTarih!=''"
+        <label class="kriter-label">Durum Bilgisi</label>
+        <div class="kriter-input-wrap kriter-select-wrap">
+          <vs-select
+            :options="statusler"
+            autocomplete
+            class="selectExample kriter-select"
+            v-model="krtstatus"
+            width="100%"
           >
-            <template slot="prepend">
-              <div>
-                <vx-tooltip text="Tarihi Temizle">
-                  <feather-icon
-                    style="margin-top:50%"
-                    svgClasses="w-5 h-5"
-                    icon="XIcon"
-                    @click="temizle()"
-                  />
-                </vx-tooltip>
-              </div>
-            </template>
-          </vx-input-group>
+            <vs-select-item
+              :key="index"
+              :value="item.KOD"
+              :text="item.AD"
+              v-for="(item, index) in statusler"
+            />
+          </vs-select>
+          <button
+            v-if="hasStatusKriter(krtstatus)"
+            type="button"
+            class="kriter-clear-btn"
+            title="Temizle"
+            @click="clearKriter('krtstatus')"
+          >
+            ×
+          </button>
         </div>
       </div>
-
-      <div class="vx-col w-full lg:w-1/12">
-        <!-- <vs-button style="margin-top: 20px" color="danger" class="w-full" @click="temizle()">Temizle</vs-button> -->
-      </div>
-      <div class="vx-col w-full lg:w-3/12"></div>
-
       <div class="vx-col w-full lg:w-2/12">
-        <vs-button
-          style="margin-top: 20px"
-          color="orange"
-          class="w-full"
-          @click="satirEkle()"
-        >Yeni Fiyat Bilgisi Ekle</vs-button>
-      </div>
-
-      <div class="vx-col w-full lg:w-2/12" style="float: right !important">
-        <vs-button
-          style="margin-left: 5px; margin-top: 20px"
-          color="success"
-          class="w-full"
-          icon-pack="feather"
-          icon="icon-refresh-ccw"
-          @click="Listele()"
-        >Listele</vs-button>
+        <label class="kriter-label">Seçili Tarihin Fiyatları</label>
+        <div class="kriter-input-wrap">
+          <vs-input
+            type="date"
+            format="yyyy/MM/dd"
+            v-model="seciliTarih"
+            class="w-full kriter-input"
+          />
+          <button
+            v-if="hasTextKriter(seciliTarih)"
+            type="button"
+            class="kriter-clear-btn"
+            title="Temizle"
+            @click="clearKriter('seciliTarih')"
+          >
+            ×
+          </button>
+        </div>
       </div>
     </div>
 
-    <div class="vx-row" style="margin-top: 15px !important">
+    <div class="vx-row mb-0">
       <div class="vx-col w-full">
+        <div ref="gridWrapper">
         <DxDataGrid
+          ref="mainGrid"
           :data-source="dataSource"
+          :height="gridHeight"
           :show-row-lines="true"
           :show-borders="true"
           :column-auto-width="true"
           :row-alternation-enabled="true"
           :allow-column-resizing="true"
+          :allow-column-reordering="true"
           :remote-operations="false"
-          height="600px"
+          column-resizing-mode="widget"
+          :column-min-width="50"
+          :word-wrap-enabled="true"
           @context-menu-preparing="onContextMenuPreparing"
+          @toolbar-preparing="onToolbarPreparing"
         >
           <DxPager
             :show-page-size-selector="true"
@@ -277,6 +264,7 @@
             </div>
           </template>
         </DxDataGrid>
+        </div>
       </div>
     </div>
 
@@ -861,6 +849,12 @@ import * as lang from "vuejs-datepicker/src/locale";
 import Datepicker from "vuejs-datepicker";
 
 import contextMenu from "../ui-elements/MixingMenu";
+import {
+  setupContentAreaHeight,
+  teardownContentAreaHeight,
+  updateContentHeight,
+} from "../dinamicviewer/dinamicContentHeight";
+
 export default {
   props: ["url", "comp"],
   mixins: [contextMenu],
@@ -922,6 +916,7 @@ export default {
   data() {
     return {
       pageSizes: [50, 100, 200, 500],
+      gridHeight: 400,
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
@@ -998,7 +993,93 @@ export default {
       }
     }
   },
+
+  mounted() {
+    setupContentAreaHeight(this, "gridWrapper", "gridHeight");
+    this.$nextTick(() => this.updateGridHeight());
+  },
+
+  beforeDestroy() {
+    teardownContentAreaHeight(this);
+  },
+
   methods: {
+    updateGridHeight() {
+      updateContentHeight(this, "gridWrapper", "gridHeight");
+    },
+
+    hasTextKriter(value) {
+      return value != null && String(value).trim() !== "";
+    },
+
+    hasStatusKriter(value) {
+      return value != null && value !== "" && value !== "9";
+    },
+
+    clearKriter(field) {
+      if (field === "krtstatus") {
+        this.krtstatus = "9";
+      }
+      if (field === "seciliTarih") {
+        this.seciliTarih = "";
+      }
+    },
+
+    onToolbarPreparing(e) {
+      if (
+        e.toolbarOptions.items.some(
+          (item) =>
+            item.name === "listeleButton" || item.name === "yeniFiyatButton"
+        )
+      ) {
+        return;
+      }
+
+      const exportIndex = e.toolbarOptions.items.findIndex(
+        (item) => item.name === "exportButton"
+      );
+      const insertIndex =
+        exportIndex >= 0 ? exportIndex : e.toolbarOptions.items.length;
+
+      const listeleItem = {
+        location: "after",
+        locateInMenu: "never",
+        widget: "dxButton",
+        name: "listeleButton",
+        options: {
+          text: "Listele",
+          hint: "Listele",
+          icon: "bulletlist",
+          stylingMode: "contained",
+          type: "normal",
+          elementAttr: {
+            class: "dinamic-table-listele-button",
+          },
+          onClick: () => this.Listele(),
+        },
+      };
+
+      const yeniFiyatItem = {
+        location: "after",
+        locateInMenu: "never",
+        widget: "dxButton",
+        name: "yeniFiyatButton",
+        options: {
+          text: "Yeni Fiyat Bilgisi Ekle",
+          hint: "Yeni Fiyat Bilgisi Ekle",
+          icon: "plus",
+          stylingMode: "contained",
+          type: "normal",
+          elementAttr: {
+            class: "fiyat-listesi-yeni-btn",
+          },
+          onClick: () => this.satirEkle(),
+        },
+      };
+
+      e.toolbarOptions.items.splice(insertIndex, 0, yeniFiyatItem, listeleItem);
+    },
+
     async fiyatTarihiGuncelle() {
       const startDate = new Date(this.seciliSatir.KRI_TARIH_1);
       const endDate = new Date(this.seciliSatir.KRI_TARIH_2);
@@ -1341,10 +1422,6 @@ export default {
       this.secilenUrun.KOD = data.KOD.trim();
       this.popupTaslak = true;
     },
-    //
-    temizle() {
-      this.seciliTarih = "";
-    },
     async Listele() {
       this.dataSource = new DataSource({
         store: new ArrayStore({
@@ -1352,11 +1429,6 @@ export default {
           key: "ID"
         })
       });
-
-      // if (this.secilenMusteri == null) {
-      //   notify("Müşteri Seçimi Yapınız !!", "error", 2000);
-      //   return;
-      // }
 
       this.$vs.loading();
 
@@ -1379,7 +1451,6 @@ export default {
               title: "Başarılı",
               text: "İşlem Başarılı"
             });
-            // SATİRLARA BASMA İÇİN dataSource
             this.seciliTarih = "";
             var satirlar = JSON.parse(response.data.data.dataJson);
             satirlar.forEach(or => {
@@ -1390,6 +1461,7 @@ export default {
             });
 
             this.$vs.loading.close();
+            this.updateGridHeight();
           }
         })
         .catch(error => {
@@ -1400,6 +1472,7 @@ export default {
             color: "red",
             position: "top-center"
           });
+          this.updateGridHeight();
         });
     },
     // Fiyat ver Methodu
@@ -1967,4 +2040,115 @@ export default {
 
 <style lang="scss">
 @import "@/assets/scss/vuexy/pages/profile.scss";
+</style>
+
+<style type="text/css">
+.dinamic-table-listele-button.dx-button-mode-contained {
+  background-color: rgba(var(--vs-primary), 1) !important;
+  border-color: rgba(var(--vs-primary), 1) !important;
+}
+.dinamic-table-listele-button.dx-button-mode-contained .dx-button-text,
+.dinamic-table-listele-button.dx-button-mode-contained .dx-icon {
+  color: #fff !important;
+}
+.dinamic-table-listele-button.dx-button-mode-contained.dx-state-hover {
+  background-color: rgba(var(--vs-primary), 0.85) !important;
+  border-color: rgba(var(--vs-primary), 0.85) !important;
+}
+
+.fiyat-listesi-yeni-btn.dx-button-mode-contained {
+  background-color: rgba(var(--vs-warning), 1) !important;
+  border-color: rgba(var(--vs-warning), 1) !important;
+}
+.fiyat-listesi-yeni-btn.dx-button-mode-contained .dx-button-text,
+.fiyat-listesi-yeni-btn.dx-button-mode-contained .dx-icon {
+  color: #fff !important;
+}
+.fiyat-listesi-yeni-btn.dx-button-mode-contained.dx-state-hover {
+  background-color: rgba(var(--vs-warning), 0.85) !important;
+  border-color: rgba(var(--vs-warning), 0.85) !important;
+}
+
+.kriter-input-wrap {
+  position: relative;
+}
+
+#fiyat-listesi-page {
+  --kriter-field-height: 36px;
+}
+
+#fiyat-listesi-page .kriter-label {
+  display: block;
+  margin: 0 0 2px 0;
+  padding: 0;
+  line-height: 1.2;
+  font-size: 0.85rem;
+}
+
+#fiyat-listesi-page .kriter-input-wrap .vs-con-input,
+#fiyat-listesi-page .kriter-input-wrap .vs-con-input-label {
+  width: 100%;
+  margin-bottom: 0 !important;
+}
+
+#fiyat-listesi-page .kriter-input-wrap .kriter-input .vs-input--input {
+  height: var(--kriter-field-height) !important;
+  min-height: var(--kriter-field-height) !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  padding-left: 9px !important;
+  padding-right: 28px !important;
+  line-height: var(--kriter-field-height) !important;
+  font-size: 14px !important;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+#fiyat-listesi-page .kriter-select-wrap .con-select {
+  width: 100%;
+  height: var(--kriter-field-height);
+  min-height: var(--kriter-field-height);
+  margin-bottom: 0 !important;
+}
+
+#fiyat-listesi-page .kriter-select-wrap .vs-select {
+  width: 100%;
+}
+
+#fiyat-listesi-page .kriter-select-wrap .vs-select--input,
+#fiyat-listesi-page .kriter-select-wrap input.vs-select--input {
+  height: var(--kriter-field-height) !important;
+  min-height: var(--kriter-field-height) !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  padding-left: 9px !important;
+  padding-right: 52px !important;
+  line-height: var(--kriter-field-height) !important;
+  font-size: 14px !important;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+.kriter-input-wrap .kriter-clear-btn {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: #b0b0b0;
+  font-size: 18px;
+  line-height: 1;
+  padding: 0 4px;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.kriter-input-wrap.kriter-select-wrap .kriter-clear-btn {
+  right: 28px;
+}
+
+.kriter-input-wrap .kriter-clear-btn:hover {
+  color: #ea5455;
+}
 </style>
