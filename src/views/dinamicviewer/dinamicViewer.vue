@@ -1203,6 +1203,10 @@ export default {
       import(
         /*webpackChunkName:"StokKartiHiyerarsisi"*/ "../cusomview/StokKartiHiyerarsisi.vue"
       ),
+    "plaka-palet-yukleme": () =>
+      import(
+        /*webpackChunkName:"PlakaPaletYukleme"*/ "../cusomview/PlakaPaletYukleme.vue"
+      ),
   },
   props: {
     type: {
@@ -1679,6 +1683,10 @@ export default {
           MalKabulDuzeltme: { name: "mal-kabul-duzeltme", props: ["comp"] },
           LogoSatinAlmaSiparisi: {
             name: "satin-alma-siparis-logo",
+            props: ["comp"],
+          },
+          PlakaPaletYukleme: {
+            name: "plaka-palet-yukleme",
             props: ["comp"],
           },
           LogoSatisSiparisleri: {
