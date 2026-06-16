@@ -1,8 +1,8 @@
 <template>
-  <div class>
+  <div id="satinalma-siparisi-page">
     <div class="vx-row">
       <div class="vx-col w-full lg:w-3/12 pl-4">
-        <div class="vx-row">
+        <div class="vx-row satinalma-siparisi-kriter-row">
           <div class="vx-col w-full lg:w-2/12 pr-2">
             <div class="vx-row">
               <div class="vx-col w-full lg:w-6/12 pr-2">
@@ -127,64 +127,90 @@
           </div>
         </div>
       </div>
-      <div class="vx-col w-full sm:w-9/12" style="margin-top: -15px !important">
+      <div class="vx-col w-full sm:w-9/12 satinalma-siparisi-form-panel">
         <div class="vx-row">
-          <div class="vx-col w-full lg:w-2/12">
-            <vs-input
-              id="vsinputMethod"
-              disabled
-              label="Sipariş No"
-              class="w-full"
-              v-model="STOK46E.EVRAKNO"
-            />
+          <div class="vx-col w-full lg:w-3/12">
+            <div class="vx-row satinalma-siparisi-belge-row">
+              <div class="vx-col w-full lg:w-7/12">
+                <label class="kriter-label">Sipariş No</label>
+                <vs-input
+                  disabled
+                  class="w-full kriter-input"
+                  v-model="STOK46E.EVRAKNO"
+                />
+              </div>
+              <div class="vx-col w-full lg:w-5/12">
+                <label class="kriter-label">Tarih</label>
+                <vs-input
+                  disabled
+                  class="w-full kriter-input"
+                  v-model="STOK46E.TARIHG"
+                />
+              </div>
+            </div>
           </div>
-          <div class="vx-col w-full lg:w-2/12">
-            <vs-input
-              id="vsinputMethod"
-              disabled
-              label="Tarih"
-              class="w-full"
-              v-model="STOK46E.TARIHG"
-            />
-          </div>
-          <div class="vx-col w-full lg:w-6/12">
-            <label style="color: red; fontsize: 12px">Tedarikçi Seçiniz</label>
-            <v-select
-              :style="{ fontSize: '11px', padding: '0px' }"
-              @input="musteriCikis()"
-              :filterable="false"
-              :options="musteriler"
-              v-model="secilenMusteri"
-              :getOptionLabel="(musteriler) => musteriler.AD"
-              @search="musterionSearch"
-            >
-              <template slot="no-options">Müşteri ara..</template>
-              <template slot="option" slot-scope="option">
-                <div class="d-center">{{ option["AD"] }}</div>
-              </template>
-              <template slot="selected-option" slot-scope="option">
-                <div class="selected d-center">{{ option["AD"] }}</div>
-              </template>
-            </v-select>
+          <div class="vx-col w-full lg:w-5/12">
+            <label
+              class="kriter-label"
+              :class="{ 'kriter-label-error': isKriterLabelError('secilenMusteri') }"
+            >Tedarikçi Seçiniz</label>
+            <div class="kriter-input-wrap kriter-v-select-wrap">
+              <v-select
+                class="w-full kriter-v-select"
+                @input="musteriCikis()"
+                :filterable="false"
+                :options="musteriler"
+                v-model="secilenMusteri"
+                :getOptionLabel="(musteriler) => musteriler.AD"
+                @search="musterionSearch"
+              >
+                <template slot="no-options">Müşteri ara..</template>
+                <template slot="option" slot-scope="option">
+                  <div class="d-center">
+                    {{ option["KOD"] + " - " + option["AD"] }}
+                  </div>
+                </template>
+                <template slot="selected-option" slot-scope="option">
+                  <div class="selected d-center">
+                    {{ option["KOD"] + " - " + option["AD"] }}
+                  </div>
+                </template>
+              </v-select>
+            </div>
           </div>
 
-          <div class="vx-col w-full lg:w-1/12">
-            <label style="color: red; fontsize: 12px">Kur</label>
-            <vs-input
-              id="vsinputMethod"
-              class="w-full"
-              @input="kurCikis()"
-              type="number"
-              v-model="STOK46E.KUR"
-            />
+          <div class="vx-col w-full lg:w-2/12">
+            <label
+              class="kriter-label"
+              :class="{ 'kriter-label-error': isKriterLabelError('KUR') }"
+            >Kur</label>
+            <div class="kriter-input-wrap">
+              <vs-input
+                class="w-full kriter-input"
+                @input="kurCikis()"
+                type="number"
+                v-model="STOK46E.KUR"
+              />
+              <button
+                v-if="hasKurKriter(STOK46E.KUR)"
+                type="button"
+                class="kriter-clear-btn"
+                title="Temizle"
+                @click="clearKriter('KUR')"
+              >
+                ×
+              </button>
+            </div>
           </div>
-          <div class="vx-col w-full lg:w-1/12">
-            <div class="vx-col w-full">
-              <label style="color: red; fontsize: 12px">P.Birim</label>
+          <div class="vx-col w-full lg:w-2/12">
+            <label
+              class="kriter-label"
+              :class="{ 'kriter-label-error': isKriterLabelError('PRICEUNIT') }"
+            >P.Birim</label>
+            <div class="kriter-input-wrap kriter-select-wrap">
               <vs-select
-                id="vsselectMethod"
                 autocomplete
-                class="w-full"
+                class="w-full kriter-select"
                 v-model="STOK46E.PRICEUNIT"
                 @input="parabirimDegis()"
               >
@@ -195,101 +221,178 @@
                   v-for="(item, index) in parabirimleri"
                 />
               </vs-select>
+              <button
+                v-if="hasDepoKriter(STOK46E.PRICEUNIT)"
+                type="button"
+                class="kriter-clear-btn"
+                title="Temizle"
+                @click="clearKriter('PRICEUNIT')"
+              >
+                ×
+              </button>
             </div>
           </div>
         </div>
         <div class="vx-row">
-          <div class="vx-col w-full lg:w-4/12">
-            <vs-input
-              id="vsinputMethod"
-              label="Nakliye Koşulları"
-              class="w-full"
-              v-model="STOK46E.NAKLIYEKOSULLARI"
-            />
-          </div>
-          <div class="vx-col w-full lg:w-2/12">
-            <vs-input
-              id="vsinputMethod"
-              label="Vade Gün"
-              class="w-full"
-              v-model="STOK46E.VADE"
-            />
-          </div>
-          <div class="vx-col w-full lg:w-2/12">
-            <label style="color: red; font-size: 12px">Ödeme Türü</label>
-            <vs-select
-              id="vsselectMethod"
-              autocomplete
-              v-model="STOK46E.ODEMETURUKOD"
-              class="w-full"
-            >
-              <vs-select-item
-                :key="index"
-                :value="item.KOD"
-                :text="item.AD"
-                v-for="(item, index) in odemeTurleri"
+          <div class="vx-col w-full lg:w-3/12">
+            <label class="kriter-label">Nakliye Koşulları</label>
+            <div class="kriter-input-wrap">
+              <vs-input
+                class="w-full kriter-input"
+                v-model="STOK46E.NAKLIYEKOSULLARI"
               />
-            </vs-select>
+              <button
+                v-if="hasTextKriter(STOK46E.NAKLIYEKOSULLARI)"
+                type="button"
+                class="kriter-clear-btn"
+                title="Temizle"
+                @click="clearKriter('NAKLIYEKOSULLARI')"
+              >
+                ×
+              </button>
+            </div>
+          </div>
+          <div class="vx-col w-full lg:w-3/12">
+            <label class="kriter-label">Vade Gün</label>
+            <div class="kriter-input-wrap">
+              <vs-input
+                class="w-full kriter-input"
+                v-model="STOK46E.VADE"
+              />
+              <button
+                v-if="hasTextKriter(STOK46E.VADE)"
+                type="button"
+                class="kriter-clear-btn"
+                title="Temizle"
+                @click="clearKriter('VADE')"
+              >
+                ×
+              </button>
+            </div>
+          </div>
+          <div class="vx-col w-full lg:w-2/12">
+            <label class="kriter-label">Ödeme Türü</label>
+            <div class="kriter-input-wrap kriter-v-select-wrap">
+              <v-select
+                class="w-full kriter-v-select"
+                :filterable="false"
+                :options="odemeTurleri"
+                v-model="secilenOdemeTuru"
+                :getOptionLabel="(item) => item.AD"
+                @input="odemeTuruDegis"
+              >
+                <template slot="no-options">Ödeme türü seçiniz..</template>
+                <template slot="option" slot-scope="option">
+                  <div class="d-center">{{ option["AD"] }}</div>
+                </template>
+                <template slot="selected-option" slot-scope="option">
+                  <div class="selected d-center">{{ option["AD"] }}</div>
+                </template>
+              </v-select>
+            </div>
           </div>
         </div>
       </div>
     </div>
 
-    <div class="vx-row mt-0">
+    <div class="vx-row mt-0 satinalma-siparisi-kriter-row">
       <div class="vx-col sm:w-4/12 w-full">
         <div class="w-full">
-          <vs-input
-            id="vsinputMethod"
-            v-model="STOK46E.SIPLEILGILINOTLAR_1"
-            label="Not 1"
-            class="w-full"
-            autocomplete="nope"
-          />
+          <label class="kriter-label">Not 1</label>
+          <div class="kriter-input-wrap">
+            <vs-input
+              v-model="STOK46E.SIPLEILGILINOTLAR_1"
+              class="w-full kriter-input"
+              autocomplete="nope"
+            />
+            <button
+              v-if="hasTextKriter(STOK46E.SIPLEILGILINOTLAR_1)"
+              type="button"
+              class="kriter-clear-btn"
+              title="Temizle"
+              @click="clearKriter('SIPLEILGILINOTLAR_1')"
+            >
+              ×
+            </button>
+          </div>
         </div>
       </div>
       <div class="vx-col sm:w-4/12 w-full">
         <div class="w-full">
-          <vs-input
-            id="vsinputMethod"
-            v-model="STOK46E.SIPLEILGILINOTLAR_2"
-            label="Not 2"
-            class="w-full"
-            autocomplete="nope"
-          />
+          <label class="kriter-label">Not 2</label>
+          <div class="kriter-input-wrap">
+            <vs-input
+              v-model="STOK46E.SIPLEILGILINOTLAR_2"
+              class="w-full kriter-input"
+              autocomplete="nope"
+            />
+            <button
+              v-if="hasTextKriter(STOK46E.SIPLEILGILINOTLAR_2)"
+              type="button"
+              class="kriter-clear-btn"
+              title="Temizle"
+              @click="clearKriter('SIPLEILGILINOTLAR_2')"
+            >
+              ×
+            </button>
+          </div>
         </div>
       </div>
       <div class="vx-col sm:w-2/12 w-full">
         <div class="w-full">
-          <vs-input
-            id="vsinputMethod"
-            v-model="STOK46E.SIPIALAN"
-            label="Siparişi Alan"
-            class="w-full"
-            autocomplete="nope"
-          />
+          <label class="kriter-label">Siparişi Alan</label>
+          <div class="kriter-input-wrap">
+            <vs-input
+              v-model="STOK46E.SIPIALAN"
+              class="w-full kriter-input"
+              autocomplete="nope"
+            />
+            <button
+              v-if="hasTextKriter(STOK46E.SIPIALAN)"
+              type="button"
+              class="kriter-clear-btn"
+              title="Temizle"
+              @click="clearKriter('SIPIALAN')"
+            >
+              ×
+            </button>
+          </div>
         </div>
       </div>
       <div class="vx-col sm:w-2/12 w-full">
-        <label style="color: red; font-size: 12px">Siparişi Veren</label>
-
-        <vs-select
-          autocomplete
-          class="w-full"
-          v-model="STOK46E.SIPIVEREN"
-          id="vsselectMethod"
-        >
-          <vs-select-item
-            :key="index"
-            :value="item.KOD"
-            :text="item.AD"
-            v-for="(item, index) in sipiverenler"
-          />
-        </vs-select>
+        <label
+          class="kriter-label"
+          :class="{ 'kriter-label-error': isKriterLabelError('SIPIVEREN') }"
+        >Siparişi Veren</label>
+        <div class="kriter-input-wrap kriter-select-wrap">
+          <vs-select
+            autocomplete
+            class="w-full kriter-select"
+            v-model="STOK46E.SIPIVEREN"
+          >
+            <vs-select-item
+              :key="index"
+              :value="item.KOD"
+              :text="item.AD"
+              v-for="(item, index) in sipiverenler"
+            />
+          </vs-select>
+          <button
+            v-if="hasDepoKriter(STOK46E.SIPIVEREN)"
+            type="button"
+            class="kriter-clear-btn"
+            title="Temizle"
+            @click="clearKriter('SIPIVEREN')"
+          >
+            ×
+          </button>
+        </div>
       </div>
     </div>
 
-    <div class="vx-row mt-2">
+    <div class="vx-row mt-2 mb-0">
       <div class="vx-col w-full">
+        <div ref="gridWrapper">
         <DxDataGrid
           id="gridContainer"
           :data-source="dataSource"
@@ -301,7 +404,7 @@
           :allow-column-reordering="true"
           :allow-column-resizing="true"
           :word-wrap-enabled="true"
-          height="75vh"
+          :height="gridHeight"
           @row-updated="editRecord"
           @context-menu-preparing="onContextMenuPreparing"
           :columns="columns"
@@ -546,6 +649,7 @@
             />
           </DxSummary>
         </DxDataGrid>
+        </div>
       </div>
     </div>
 
@@ -1051,6 +1155,11 @@ import DxTextArea from "devextreme-vue/text-area";
 import DxTextBox from "devextreme-vue/text-box";
 import { DxDropDownOptions } from "devextreme-vue/lookup";
 import yaziciServisi from "../../yaziciServisi";
+import {
+  setupContentAreaHeight,
+  teardownContentAreaHeight,
+  updateContentHeight,
+} from "../dinamicviewer/dinamicContentHeight";
 var emitter = require("tiny-emitter/instance");
 import {
   DxValidator,
@@ -1124,6 +1233,7 @@ export default {
   },
   data() {
     return {
+      gridHeight: 400,
       columns: null,
       pageSizes: [50, 100, 200, 500],
       dataSource: new DataSource({
@@ -1143,6 +1253,8 @@ export default {
       popupAdd: false,
       silPopup: false,
       odemeTurleri: [],
+      kriterShowErrors: false,
+      kriterInvalidFields: [],
       STOK46E: {
         EVRAKNO: "",
         TARIH: "",
@@ -1195,6 +1307,7 @@ export default {
       secilenMusteri: null,
       secilenUrun: null,
       secilenSipiVeren: null,
+      secilenOdemeTuru: null,
 
       urunsearchInput: "",
       rowCount: 0,
@@ -1228,6 +1341,108 @@ export default {
     },
   },
   methods: {
+    updateGridHeight() {
+      updateContentHeight(this, "gridWrapper", "gridHeight");
+    },
+    hasTextKriter(value) {
+      return value != null && String(value).trim() !== "";
+    },
+    hasDepoKriter(value) {
+      return value != null && value !== "";
+    },
+    hasMusteriKriter(value) {
+      return value != null && this.hasTextKriter(value.KOD);
+    },
+    hasOdemeTuruKriter(value) {
+      return value != null && this.hasTextKriter(value.KOD);
+    },
+    hasKurKriter(value) {
+      return value != null && value !== "" && Number(value) !== 0;
+    },
+    setOdemeTuruByKod(kod) {
+      if (!this.hasTextKriter(kod) || !Array.isArray(this.odemeTurleri)) {
+        this.secilenOdemeTuru = null;
+        return;
+      }
+      const normalizedKod = String(kod).trim();
+      this.secilenOdemeTuru =
+        this.odemeTurleri.find(
+          (item) => item.KOD != null && String(item.KOD).trim() === normalizedKod
+        ) || null;
+    },
+    odemeTuruDegis(value) {
+      this.STOK46E.ODEMETURUKOD =
+        value && value.KOD != null ? value.KOD : "";
+    },
+    clearKriter(field) {
+      if (field === "secilenMusteri") {
+        this.secilenMusteri = { AD: "", KOD: "", PRICEUNIT: "" };
+        this.STOK46E.CH_KODU = "";
+        this.STOK46E.CH_KODU_AD = "";
+        return;
+      }
+
+      const stok46EFields = [
+        "KUR",
+        "PRICEUNIT",
+        "NAKLIYEKOSULLARI",
+        "VADE",
+        "ODEMETURUKOD",
+        "SIPLEILGILINOTLAR_1",
+        "SIPLEILGILINOTLAR_2",
+        "SIPIALAN",
+        "SIPIVEREN",
+      ];
+      if (stok46EFields.includes(field)) {
+        this.STOK46E[field] = field === "KUR" ? 0 : "";
+        if (field === "ODEMETURUKOD") {
+          this.secilenOdemeTuru = null;
+        }
+      }
+    },
+    isKriterEmpty(field) {
+      if (field === "secilenMusteri") {
+        return (
+          !this.hasMusteriKriter(this.secilenMusteri) ||
+          !this.hasTextKriter(this.STOK46E.CH_KODU) ||
+          !this.hasTextKriter(this.STOK46E.CH_KODU_AD)
+        );
+      }
+      if (field === "KUR") {
+        if (!this.hasKurKriter(this.STOK46E.KUR)) {
+          return true;
+        }
+        return (
+          this.hasDepoKriter(this.STOK46E.PRICEUNIT) &&
+          this.STOK46E.PRICEUNIT.trim() !== "TL" &&
+          Number(this.STOK46E.KUR) === 1
+        );
+      }
+      if (field === "PRICEUNIT") {
+        return !this.hasDepoKriter(this.STOK46E.PRICEUNIT);
+      }
+      if (field === "SIPIVEREN") {
+        return !this.hasDepoKriter(this.STOK46E.SIPIVEREN);
+      }
+      return false;
+    },
+    isKriterLabelError(field) {
+      if (!this.kriterShowErrors || !this.kriterInvalidFields.includes(field)) {
+        return false;
+      }
+      return this.isKriterEmpty(field);
+    },
+    getKaydetRequiredKriterler() {
+      return ["secilenMusteri", "KUR", "PRICEUNIT", "SIPIVEREN"];
+    },
+    validateKaydetKriterler() {
+      this.kriterShowErrors = true;
+      const required = this.getKaydetRequiredKriterler();
+      this.kriterInvalidFields = required.filter((field) =>
+        this.isKriterEmpty(field)
+      );
+      return this.kriterInvalidFields.length === 0;
+    },
     async onOptionChanged(e) {
       const keysToTrack = [
         "columns",
@@ -1777,6 +1992,7 @@ export default {
             this.STOK46E.VADE = degerT[0].VADE;
             this.STOK46E.PRICEUNIT = degerT[0].PRICEUNIT;
             this.STOK46E.ODEMETURUKOD = degerT[0].ODEMETURUKOD;
+            this.setOdemeTuruByKod(this.STOK46E.ODEMETURUKOD);
           } else {
             notify(
               "Tedarikçiye ait ödeme türü ve para birimi bulunamadı..!",
@@ -1802,6 +2018,7 @@ export default {
       this.EkranTemizle();
     },
     async kaydet() {
+      this.validateKaydetKriterler();
       if (
         this.STOK46E.CH_KODU == "" ||
         this.STOK46E.CH_KODU_AD == "" ||
@@ -2041,6 +2258,7 @@ export default {
 
       this.STOK46E.VADE = 0;
       this.STOK46E.ODEMETURUKOD = "";
+      this.secilenOdemeTuru = null;
       this.STOK46E.TARIH = "";
       this.STOK46E.TARIHG = "";
       this.STOK46E.KUR = 1;
@@ -2048,6 +2266,8 @@ export default {
       this.STOK46E.CH_KODU = "";
       this.STOK46E.CH_KODU_AD = "";
       this.STOK46E.SIPIALAN = "";
+      this.kriterShowErrors = false;
+      this.kriterInvalidFields = [];
 
       this.dataSource = new DataSource({
         store: new ArrayStore({
@@ -2056,6 +2276,7 @@ export default {
         }),
       });
       emitter.emit("EvrakDocumentNo", this.STOK46E.EVRAKNO);
+      this.$nextTick(() => this.updateGridHeight());
     },
     async IlkEvrakaGit() {
       this.EvrakYukle("", "ilkevrak");
@@ -2190,7 +2411,12 @@ export default {
               this.STOK46E.CH_KODU = evrak[0].CH_KODU;
               this.STOK46E.CH_KODU_AD = evrak[0].CH_KODU_AD;
 
-              this.STOK46E.ODEMETURUKOD = evrak[0].ODEMETURUKOD;
+              this.STOK46E.ODEMETURUKOD =
+                evrak[0].ODEMETURUKOD ||
+                evrak[0].ODEMETURU ||
+                evrak[0].ODEMETURU_KOD ||
+                "";
+              this.setOdemeTuruByKod(this.STOK46E.ODEMETURUKOD);
               this.STOK46E.VADE = evrak[0].VADE;
 
               //  console.log(evrak);
@@ -2207,7 +2433,10 @@ export default {
                     this.dataSource
                       .store()
                       .insert(or)
-                      .then(() => this.dataSource.reload());
+                      .then(() => {
+                        this.dataSource.reload();
+                        this.$nextTick(() => this.updateGridHeight());
+                      });
                   });
                 })
                 .catch((er) => {
@@ -2233,6 +2462,7 @@ export default {
       }
       emitter.emit("EvrakDocumentNo", this.STOK46E.EVRAKNO);
       yaziciServisi.evrakSec(this.STOK46E.EVRAKNO, this.comp.key, this.$http);
+      this.$nextTick(() => this.updateGridHeight());
     },
 
     // yeni satır ürün eklediği yer
@@ -2268,6 +2498,7 @@ export default {
       this.dataSource.reload();
       this.selectedRows = [];
       this.popupAdd = false;
+      this.$nextTick(() => this.updateGridHeight());
     },
     formatDate(newDate) {
       return moment(newDate).format("YYYY/MM/DD");
@@ -2286,6 +2517,7 @@ export default {
       );
 
       this.odemeTurleri = JSON.parse(response.data.data.dataJson);
+      this.setOdemeTuruByKod(this.STOK46E.ODEMETURUKOD);
     },
   },
   created() {
@@ -2298,6 +2530,13 @@ export default {
     emitter.on("EvragiYukleSTOK46", function (evrakno) {
       self.EvrakYukle(evrakno, "");
     });
+  },
+  mounted() {
+    setupContentAreaHeight(this, "gridWrapper", "gridHeight");
+    this.$nextTick(() => this.updateGridHeight());
+  },
+  beforeDestroy() {
+    teardownContentAreaHeight(this);
   },
 };
 </script>
@@ -2316,6 +2555,170 @@ export default {
 </style>
 
 <style>
+#satinalma-siparisi-page .kriter-input-wrap {
+  position: relative;
+}
+
+#satinalma-siparisi-page {
+  --kriter-field-height: 36px;
+}
+
+#satinalma-siparisi-page .satinalma-siparisi-form-panel {
+  padding-top: 0;
+}
+
+#satinalma-siparisi-page .satinalma-siparisi-belge-row {
+  margin-left: -4px;
+  margin-right: -4px;
+}
+
+#satinalma-siparisi-page .satinalma-siparisi-belge-row > .vx-col {
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#satinalma-siparisi-page .satinalma-siparisi-kriter-row {
+  margin-left: -4px;
+  margin-right: -4px;
+  margin-top: 2px;
+}
+
+#satinalma-siparisi-page .satinalma-siparisi-kriter-row > .vx-col {
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#satinalma-siparisi-page .kriter-label {
+  display: block;
+  margin: 0 0 2px 0;
+  padding: 0;
+  line-height: 1.2;
+  font-size: 0.85rem;
+}
+
+#satinalma-siparisi-page .kriter-label-error {
+  color: #ea5455 !important;
+}
+
+#satinalma-siparisi-page .kriter-input-wrap .vs-con-input,
+#satinalma-siparisi-page .kriter-input-wrap .vs-con-input-label,
+#satinalma-siparisi-page .vs-con-input.kriter-input,
+#satinalma-siparisi-page .vs-con-input-label.kriter-input {
+  width: 100%;
+  margin-bottom: 0 !important;
+}
+
+#satinalma-siparisi-page .kriter-input-wrap .kriter-input .vs-input--input,
+#satinalma-siparisi-page .vs-input.kriter-input .vs-input--input {
+  height: var(--kriter-field-height) !important;
+  min-height: var(--kriter-field-height) !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  padding-left: 9px !important;
+  padding-right: 22px !important;
+  line-height: var(--kriter-field-height) !important;
+  font-size: 14px !important;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+#satinalma-siparisi-page .vs-input.kriter-input[disabled] .vs-input--input {
+  padding-right: 9px !important;
+}
+
+#satinalma-siparisi-page .kriter-select-wrap .con-select {
+  width: 100%;
+  height: var(--kriter-field-height);
+  min-height: var(--kriter-field-height);
+  margin-bottom: 0 !important;
+}
+
+#satinalma-siparisi-page .kriter-select-wrap .vs-select {
+  width: 100%;
+}
+
+#satinalma-siparisi-page .kriter-select-wrap .vs-select--input,
+#satinalma-siparisi-page .kriter-select-wrap input.vs-select--input {
+  height: var(--kriter-field-height) !important;
+  min-height: var(--kriter-field-height) !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  padding-left: 9px !important;
+  padding-right: 52px !important;
+  line-height: var(--kriter-field-height) !important;
+  font-size: 14px !important;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+#satinalma-siparisi-page .kriter-v-select-wrap .kriter-v-select {
+  width: 100%;
+}
+
+#satinalma-siparisi-page .kriter-v-select-wrap .vs__dropdown-toggle {
+  min-height: var(--kriter-field-height);
+  height: var(--kriter-field-height);
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-right: 0;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+#satinalma-siparisi-page .kriter-v-select-wrap .vs__selected-options {
+  min-height: calc(var(--kriter-field-height) - 2px);
+  padding: 0 4px;
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+
+#satinalma-siparisi-page .kriter-v-select-wrap .vs__selected {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#satinalma-siparisi-page .kriter-v-select-wrap .vs__search {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+}
+
+#satinalma-siparisi-page .kriter-v-select-wrap .vs__actions {
+  padding: 0 6px 0 2px;
+}
+
+#satinalma-siparisi-page .kriter-input-wrap .kriter-clear-btn {
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border: none;
+  background: transparent;
+  color: #b0b0b0;
+  font-size: 12px;
+  line-height: 14px;
+  padding: 0;
+  cursor: pointer;
+  z-index: 2;
+}
+
+#satinalma-siparisi-page .kriter-input-wrap.kriter-select-wrap .kriter-clear-btn {
+  right: 24px;
+}
+
+#satinalma-siparisi-page .kriter-input-wrap .kriter-clear-btn:hover {
+  color: #ea5455;
+}
+
 #selectMethod {
   font-size: 11px;
   padding: 0px;
