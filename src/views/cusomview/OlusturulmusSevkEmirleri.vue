@@ -27,6 +27,7 @@
               :allowed-page-sizes="pageSizes"
               :show-info="true"
             />
+
             <DxColumnFixing :enabled="true" />
             <DxColumnChooser :enabled="true" />
             <DxGroupPanel :visible="true" />
@@ -35,12 +36,14 @@
             <DxFilterPanel :visible="true" />
             <DxGrouping :auto-expand-all="true" />
             <DxExport :enabled="true" :allow-export-selected-data="true" />
+
             <DxEditing
               :allow-updating="true"
               :allow-adding="false"
               :allow-deleting="false"
               mode="cell"
             />
+
             <DxSelection mode="multiple" :allowSelectAll="true" :width="40" />
 
             <DxColumn
@@ -57,12 +60,14 @@
               :allow-editing="false"
               :visible="true"
             />
+
             <DxColumn
               :width="120"
               data-field="CARIKODU"
               caption="Müşteri Kodu"
               :allow-editing="false"
             />
+
             <DxColumn
               data-field="CARIKODU_AD"
               caption="Müşteri Adı"
@@ -75,7 +80,7 @@
               caption="Art No"
               :visible="false"
               :allow-editing="false"
-            ></DxColumn>
+            />
 
             <DxColumn
               :width="90"
@@ -84,7 +89,7 @@
               caption="Sipariş Tarih"
               :allow-editing="false"
               data-type="date"
-            ></DxColumn>
+            />
 
             <DxColumn
               :width="120"
@@ -120,7 +125,7 @@
               caption="İşlemler"
               fixedPosition="right"
               cellTemplate="cariKartTemplate"
-            ></DxColumn>
+            />
 
             <template #cariKartTemplate="{ data }">
               <div class="vx-row">
@@ -146,6 +151,7 @@
                     </vx-tooltip>
                   </vs-button>
                 </div>
+
                 <div
                   class="vx-col sm:w-1/2 w-full"
                   style="margin-left: -5px"
@@ -187,9 +193,7 @@
     >
       <div class="text" style="margin: 5% !important">
         <p style="text-align: center !important">
-          <b
-            >Sevk Emrinin Tüm Bakiyesini Göndermek İstediğinize Eminmisiniz ?</b
-          >
+          <b>Sevk Emrinin Tüm Bakiyesini Göndermek İstediğinize Eminmisiniz ?</b>
         </p>
       </div>
 
@@ -200,17 +204,20 @@
             type="border"
             class="w-full"
             @click="aktarimKontrol('tumunuGonder')"
-            >Evet</vs-button
           >
+            Evet
+          </vs-button>
         </div>
+
         <div class="vx-col sm:w-1/2 w-full">
           <vs-button
             class="w-full"
             color="danger"
             type="border"
             @click="closePopup()"
-            >Hayır</vs-button
           >
+            Hayır
+          </vs-button>
         </div>
       </div>
     </vs-popup>
@@ -228,24 +235,30 @@
           <label>Açıklama Alanı</label>
           <vs-input class="w-full" size="big" disabled v-model="sevkaciklama" />
         </div>
+
         <div class="vx-col w-full lg:w-4/12">
           <div class="detay-popup-actions">
             <vs-button
               v-if="yazdirGorunmeYetkisi"
               color="warning"
               @click="yazdir()"
-              >Yazdır</vs-button
             >
+              Yazdır
+            </vs-button>
+
             <vs-button
               :style="`display: ${cevapVer}`"
               @click="aktarimKontrol('normal')"
-              >İrsaliye Oluştur
+            >
+              İrsaliye Oluştur
             </vs-button>
+
             <vs-button
               :style="`display: ${cevapVer}`"
               @click="aktarimKontrol('tumunuGonder')"
-              >TÜMÜNE SEVK VER VE GÖNDER</vs-button
             >
+              TÜMÜNE SEVK VER VE GÖNDER
+            </vs-button>
           </div>
         </div>
       </div>
@@ -257,7 +270,7 @@
               ref="detayGrid"
               :data-source="detaySource"
               :height="detayGridHeight"
-              :word-wrap-enabled="false"
+              :word-wrap-enabled="true"
               :show-borders="true"
               :show-row-lines="true"
               :row-alternation-enabled="false"
@@ -269,24 +282,23 @@
               @row-updated="sevkMikKontrol"
               @context-menu-preparing="onContextMenuPreparing"
               @toolbar-preparing="onDetayToolbarPreparing"
-              height="60vh"
             >
               <DxPaging :enabled="false" />
-              <DxFilterPanel :visible="true" style="z-index: 10 !important" />
               <DxPager
                 :show-page-size-selector="true"
                 :allowed-page-sizes="pageSizes"
                 :show-info="true"
               />
+
               <DxColumnFixing :enabled="true" />
               <DxHeaderFilter :visible="true" />
               <DxFilterRow :visible="true" />
               <DxFilterPanel :visible="true" />
-
               <DxColumnChooser :enabled="true" />
               <DxGroupPanel :visible="true" />
               <DxGrouping :auto-expand-all="true" />
               <DxExport :enabled="true" :allow-export-selected-data="true" />
+
               <DxEditing
                 :allow-updating="true"
                 :allow-adding="false"
@@ -295,14 +307,14 @@
               />
 
               <DxColumn
-                :width="120"
+                :width="90"
                 data-field="SEVKEMRINO"
                 caption="Sevk Emri No"
                 :allow-editing="false"
               />
 
               <DxColumn
-                :width="120"
+                :width="40"
                 data-field="EVRAKNO"
                 caption="Sipariş No"
                 :allow-editing="false"
@@ -314,29 +326,31 @@
                 caption="Art No"
                 :allow-editing="false"
                 :visible="false"
-              ></DxColumn>
+              />
 
               <DxColumn
-                :width="100"
+                :width="80"
                 data-field="KOD"
                 caption="Stok Kodu"
                 :allow-editing="false"
               />
 
               <DxColumn
+              :width="210"
                 data-field="AD"
                 caption="Stok Adı"
-                width="250"
                 :allow-editing="false"
               />
 
               <DxColumn
+              :width="80"
                 data-field="SEVKADRESI"
                 caption="Lokasyon"
                 :allow-editing="false"
               />
+
               <DxColumn
-                :width="130"
+                :width="60"
                 data-field="SIPARIS_MIKTAR"
                 caption="Sipariş Miktarı"
                 cssClass="ColumnsAutomatic3"
@@ -344,101 +358,139 @@
                 format="#,##0.###"
                 data-type="number"
                 :allow-editing="false"
-              ></DxColumn>
+              />
+
               <DxColumn
-                :width="120"
-                data-field="KP_MIKTAR"
-                caption="Kapanan Miktar"
+                :width="60"
+                data-field="SEVK_EDILEN_MIKTAR"
+                caption="Sevk Edilen Miktar"
                 cssClass="ColumnsAutomatic3"
                 alignment="right"
                 format="#,##0.###"
                 data-type="number"
                 :allow-editing="false"
-              ></DxColumn>
+              />
+
               <DxColumn
-                :width="120"
-                data-field="BAKIYE_MIKTAR"
-                caption="Bakiye Miktar"
+                :width="60"
+                data-field="SIPARIS_BAKIYE_MIKTAR"
+                caption="Sipariş Bakiyesi"
                 cssClass="ColumnsAutomatic3"
                 alignment="right"
                 format="#,##0.###"
                 data-type="number"
                 :allow-editing="false"
-              ></DxColumn>
+              />
 
               <DxColumn
-                :width="130"
-                data-field="SEVK_EMRI_MIKTAR"
-                caption="SE Miktarı"
+                :width="60"
+                data-field="TOPLAM_SEVK_EMRI_MIKTAR"
+                caption="Toplam SE Miktarı"
                 cssClass="ColumnsAutomatic"
                 alignment="right"
                 format="#,##0.###"
                 data-type="number"
                 :allow-editing="false"
-              ></DxColumn>
+              />
+
               <DxColumn
-                :width="130"
-                data-field="SEVK_EMRI_BAKIYE_MIKTAR"
-                caption="SE Bakiye Miktarı"
+                :width="60"
+                data-field="BU_SEVK_EMRI_MIKTAR"
+                caption="Bu SE Miktarı"
                 cssClass="ColumnsAutomatic"
                 alignment="right"
                 format="#,##0.###"
                 data-type="number"
                 :allow-editing="false"
-              ></DxColumn>
+              />
 
               <DxColumn
-                :width="90"
+                :width="60"
+                data-field="BU_SEVK_EMRI_SEVK_EDILEN_MIKTAR"
+                caption="Bu SE Sevk Edilen"
+                cssClass="ColumnsAutomatic"
+                alignment="right"
+                format="#,##0.###"
+                data-type="number"
+                :allow-editing="false"
+              />
+
+              <DxColumn
+                :width="60"
+                data-field="BU_SEVK_EMRI_BAKIYE_MIKTAR"
+                caption="Bu SE Bakiyesi"
+                cssClass="ColumnsAutomatic"
+                alignment="right"
+                format="#,##0.###"
+                data-type="number"
+                :allow-editing="false"
+              />
+
+              <DxColumn
+                :width="60"
+                data-field="GONDERILEBILIR_MIKTAR"
+                caption="Gönderile bilir Miktar"
+                cssClass="ColumnsAutomatic2"
+                alignment="right"
+                format="#,##0.###"
+                data-type="number"
+                :allow-editing="false"
+              />
+
+              <DxColumn
+                :width="30"
                 data-field="SF_SF_UNIT"
                 caption="Birim"
                 :allow-editing="false"
               />
 
               <DxColumn
-                :width="100"
-                data-field="EDIT_SEVK_MIKTAR"
+                :width="60"
+                data-field="YENI_SEVK_MIKTAR"
                 caption="Yeni Sevk Miktarı"
-                cssClass="ColumnsAutomatic"
+                cssClass="ColumnsAutomatic2"
                 alignment="right"
                 format="#,##0.###"
                 data-type="number"
-                width="150"
                 :allow-editing="true"
-              ></DxColumn>
+              />
 
               <DxColumn
-                :width="130"
+                :width="60"
                 data-field="ST_MIKTAR"
                 caption="ERP Stok Miktarı"
                 alignment="right"
                 format="#,##0.###"
                 data-type="number"
                 :allow-editing="false"
-              ></DxColumn>
+              />
 
               <DxColumn
-                :width="140"
+                :width="60"
                 data-field="D7K_STOK_MIKTAR"
                 caption="D7k Stok Miktarı"
                 alignment="right"
                 format="#,##0.###"
                 data-type="number"
                 :allow-editing="false"
-              ></DxColumn>
+              />
 
               <DxColumn
-                :width="140"
+                :width="60"
                 :fixed="true"
                 caption="İşlemler"
                 fixedPosition="right"
-                cellTemplate="cariKartTemplate"
-              ></DxColumn>
+                cellTemplate="detayIslemTemplate"
+              />
 
-              <template #cariKartTemplate="{ data }">
+              <template #detayIslemTemplate="{ data }">
                 <div class="flex flex-wrap">
                   <vx-tooltip
                     text="Sil"
-                    v-if="data.data.OLUSTURAN.trim() == olusturanEmail"
+                    v-if="
+                      data.data.OLUSTURAN &&
+                      data.data.OLUSTURAN.trim() == olusturanEmail
+                    "
                   >
                     <vs-button
                       style="margin-left: 5px"
@@ -453,7 +505,7 @@
                           selectedQuestion = data.data;
                         }
                       "
-                    ></vs-button>
+                    />
                   </vx-tooltip>
 
                   <vx-tooltip text="Güncelle">
@@ -465,7 +517,7 @@
                       icon-pack="feather"
                       icon="icon-edit"
                       @click="SevkEdit(data)"
-                    ></vs-button>
+                    />
                   </vx-tooltip>
                 </div>
               </template>
@@ -494,50 +546,59 @@
             type="border"
             class="w-full"
             @click="deleteQuestion()"
-            >Evet</vs-button
           >
+            Evet
+          </vs-button>
         </div>
+
         <div class="vx-col sm:w-1/2 w-full">
           <vs-button
             class="w-full"
             color="danger"
             type="border"
             @click="closePopup()"
-            >Hayır</vs-button
           >
+            Hayır
+          </vs-button>
         </div>
       </div>
     </vs-popup>
 
     <vs-popup
       class="holamundo"
-      title="Uyarı"
+      title="Sevk Emri Miktar Güncelle"
       height="auto"
       :active.sync="popupEdit"
     >
       <div class="vx-row" style="margin-top: 10px">
         <div class="vx-col w-full" style="margin-top: 7px; text-align: center">
-          <span style="color: red">Sipariş Miktarı: {{ maxSevkMiktar }}</span>
+          <span style="color: red">
+            Sipariş Miktarı: {{ maxSevkMiktar }}
+          </span>
         </div>
       </div>
+
       <div class="vx-row" style="margin-top: 10px">
         <div class="vx-col w-full" style="margin-top: 7px; text-align: center">
-          <span style="color: red"
-            >Sevk Edilen Miktar: {{ minSevkMiktar }}</span
-          >
+          <span style="color: red">
+            Bu SE Sevk Edilen Miktar: {{ minSevkMiktar }}
+          </span>
         </div>
       </div>
+
       <div class="vx-row" style="margin-top: 10px">
         <div class="vx-col sm:w-4/12" style="margin-top: 7px"></div>
+
         <div class="vx-col sm:w-4/12">
-          <span>Sevk Miktarı</span>
+          <span>Bu SE Miktarı</span>
           <vs-input
             class="w-full"
             type="number"
             v-model="sevkMiktar"
-            @change="sevkEmriSatırGuncelle()"
+            @change="sevkEmriSatirGuncelle()"
           />
         </div>
+
         <div class="vx-col sm:w-4/12"></div>
       </div>
     </vs-popup>
@@ -569,8 +630,9 @@
                       class="w-full"
                       width="120px"
                       @click="icPiyasa()"
-                      >Yazdır</vs-button
                     >
+                      Yazdır
+                    </vs-button>
                   </vs-td>
                 </vs-tr>
               </tbody>
@@ -590,6 +652,7 @@
         <p style="text-align: center !important">
           <b>Sevk Emirlerini Birleştirmek İstediğinize Eminmisiniz ?</b>
         </p>
+
         <p style="text-align: center !important">
           <b>{{ evraklar }}</b>
         </p>
@@ -602,17 +665,20 @@
             type="border"
             class="w-full"
             @click="evrakBirlestir()"
-            >Evet</vs-button
           >
+            Evet
+          </vs-button>
         </div>
+
         <div class="vx-col sm:w-1/2 w-full">
           <vs-button
             class="w-full"
             color="danger"
             type="border"
             @click="closePopup()"
-            >Hayır</vs-button
           >
+            Hayır
+          </vs-button>
         </div>
       </div>
     </vs-popup>
@@ -649,11 +715,13 @@
                       class="w-full"
                       width="120px"
                       @click="printExcelihracat()"
-                      >Yazdır</vs-button
                     >
+                      Yazdır
+                    </vs-button>
                   </vs-td>
                 </vs-tr>
               </tbody>
+
               <tbody style="border: 1px solid #f8f8f8">
                 <vs-tr style="border: 1px solid #f8f8f8">
                   <vs-td style="border: 1px solid #f8f8f8">
@@ -666,8 +734,9 @@
                       class="w-full"
                       width="120px"
                       @click="printExcelihrac()"
-                      >Yazdır</vs-button
                     >
+                      Yazdır
+                    </vs-button>
                   </vs-td>
                 </vs-tr>
               </tbody>
@@ -710,6 +779,7 @@ import {
   DxTotalItem,
   DxSummary,
 } from "devextreme-vue/data-grid";
+
 import contextMenu from "../ui-elements/MixingMenu";
 import moment from "moment";
 import notify from "devextreme/ui/notify";
@@ -724,7 +794,6 @@ import DxDateBox from "devextreme-vue/date-box";
 import { DxPopup } from "devextreme-vue/popup";
 import { DxScrollView } from "devextreme-vue/scroll-view";
 import * as lang from "vuejs-datepicker/src/locale";
-import _etiket from "../../components/etiket";
 import {
   setupContentAreaHeight,
   teardownContentAreaHeight,
@@ -734,6 +803,7 @@ import {
 
 export default {
   mixins: [contextMenu],
+
   components: {
     BTabs,
     BTab,
@@ -764,12 +834,8 @@ export default {
     DxEmailRule,
     DxPatternRule,
     DxAsyncRule,
-    ArrayStore,
-    DataSource,
     DxItem,
     DxButton,
-    notify,
-    moment,
     DxCheckBox,
     DxScrollView,
     DxDateBox,
@@ -782,47 +848,61 @@ export default {
     return {
       cevapVer: "none",
       yazdirGorunmeYetkisi: false,
+
       filterBuilderPopupPosition: {
         of: window,
         at: "top",
         my: "top",
         offset: { y: 10 },
       },
+
       pageSizes: [50, 100, 200, 500],
+
       gridHeight: 400,
       detayGridHeight: 400,
-      dataSource: new DataSource({
-        store: new ArrayStore({
-          data: null,
-        }),
-      }),
-      detaySource: new DataSource({
-        store: new ArrayStore({
-          data: null,
-        }),
-      }),
+
+dataSource: new DataSource({
+  store: new ArrayStore({
+    key: "SEVKEMRINO",
+    data: [],
+  }),
+}),
+
+detaySource: new DataSource({
+  store: new ArrayStore({
+    key: "SEVKEMRIID",
+    data: [],
+  }),
+}),
+
       kriterDateFormat: { year: "4-digit", month: "narrow", day: "2-digit" },
-      selectedRow: [],
+
+      selectedRow: {},
+      selectedRows: [],
+      selectedQuestion: {},
       aktarimKontrolSatirlari: [],
+      detaySeciliSatir: {},
+
       detayPopup: false,
       seciliPopup: false,
       popupEdit: false,
-      olusturanEmail: "",
-      selectedQuestion: [],
       popupDeleteQuestion: false,
+      yazdirPopup: false,
+      popupEvrakBirlestir: false,
+      proformayazdirPopup: false,
+
+      olusturanEmail: "",
+
       sevkMiktar: 0,
       minSevkMiktar: 0,
       maxSevkMiktar: 0,
-      detaySeciliSatir: [],
-      selectedRows: [],
+
       languages: lang,
-      yazdirPopup: false,
+
       buttonVisible: true,
-      popupEvrakBirlestir: false,
       evraklar: [],
       printRow: "",
       printRows: "",
-      proformayazdirPopup: false,
       acikkapali: "A",
       sevkaciklama: "",
     };
@@ -852,17 +932,83 @@ export default {
         this.teardownDetayGridHeight();
       }
     },
-    selectedRows: function () {
-      if (this.selectedRows.length > 1) {
-        this.buttonVisible = false;
-      } else {
-        this.buttonVisible = true;
-      }
+
+    selectedRows() {
+      this.buttonVisible = this.selectedRows.length <= 1;
       this.updateBirlestirToolbarState();
     },
   },
 
   methods: {
+createDataSource(data, keyField) {
+  return new DataSource({
+    store: new ArrayStore({
+      key: keyField,
+      data: data || [],
+    }),
+  });
+},
+
+    toNumber(value) {
+      var numberValue = Number(value || 0);
+      return isNaN(numberValue) ? 0 : numberValue;
+    },
+
+    hesaplaDetaySatirMiktarlari(satir) {
+      satir.SIPARIS_MIKTAR = this.toNumber(satir.SIPARIS_MIKTAR);
+      satir.SEVK_EDILEN_MIKTAR = this.toNumber(satir.SEVK_EDILEN_MIKTAR);
+      satir.SIPARIS_BAKIYE_MIKTAR = this.toNumber(
+        satir.SIPARIS_BAKIYE_MIKTAR
+      );
+
+      satir.TOPLAM_SEVK_EMRI_MIKTAR = this.toNumber(
+        satir.TOPLAM_SEVK_EMRI_MIKTAR
+      );
+
+      satir.BU_SEVK_EMRI_MIKTAR = this.toNumber(satir.BU_SEVK_EMRI_MIKTAR);
+
+      satir.BU_SEVK_EMRI_SEVK_EDILEN_MIKTAR = this.toNumber(
+        satir.BU_SEVK_EMRI_SEVK_EDILEN_MIKTAR
+      );
+
+      satir.BU_SEVK_EMRI_BAKIYE_MIKTAR =
+        satir.BU_SEVK_EMRI_MIKTAR -
+        satir.BU_SEVK_EMRI_SEVK_EDILEN_MIKTAR;
+
+      if (satir.BU_SEVK_EMRI_BAKIYE_MIKTAR < 0) {
+        satir.BU_SEVK_EMRI_BAKIYE_MIKTAR = 0;
+      }
+
+      if (satir.SIPARIS_BAKIYE_MIKTAR < 0) {
+        satir.SIPARIS_BAKIYE_MIKTAR = 0;
+      }
+
+      satir.GONDERILEBILIR_MIKTAR = Math.min(
+        satir.SIPARIS_BAKIYE_MIKTAR,
+        satir.BU_SEVK_EMRI_BAKIYE_MIKTAR
+      );
+
+      if (satir.GONDERILEBILIR_MIKTAR < 0) {
+        satir.GONDERILEBILIR_MIKTAR = 0;
+      }
+
+      satir.YENI_SEVK_MIKTAR = this.toNumber(satir.YENI_SEVK_MIKTAR);
+      satir.ST_MIKTAR = this.toNumber(satir.ST_MIKTAR);
+      satir.D7K_STOK_MIKTAR = this.toNumber(satir.D7K_STOK_MIKTAR);
+
+      return satir;
+    },
+
+    hesaplaTumDetaySatirlari() {
+      var satirlar = this.detaySource.store()._array || [];
+
+      satirlar.forEach((satir) => {
+        this.hesaplaDetaySatirMiktarlari(satir);
+      });
+
+      this.detaySource.reload();
+    },
+
     updateBirlestirToolbarState() {
       this.$nextTick(() => {
         const grid = this.$refs.mainGrid && this.$refs.mainGrid.instance;
@@ -1069,6 +1215,7 @@ export default {
 
     parseMacroResponse(response0) {
       const apiData = response0.data;
+
       if (!apiData || !apiData.data) {
         return {
           result: false,
@@ -1092,6 +1239,7 @@ export default {
             };
             return map[char] || "";
           });
+
           return JSON.parse(sanitized);
         } catch (e2) {
           return {
@@ -1111,35 +1259,41 @@ export default {
     async printExcelihracat() {
       this.$vs.loading();
 
-      var response = await this.$http.get(
-        "Import/ExcelExport?evrakNo=" +
-          this.printRow.SEVKEMRINO +
-          "&compKey=OlusturulmusSevkEmirleri" +
-          "&gkey=SevkGenelBilgileriihracat" +
-          "&ekey=SevkEvrakBilgileriihracat" +
-          "&skey=SevkSatirBilgileriihracat"
-      );
+      try {
+        var response = await this.$http.get(
+          "Import/ExcelExport?evrakNo=" +
+            this.printRow.SEVKEMRINO +
+            "&compKey=OlusturulmusSevkEmirleri" +
+            "&gkey=SevkGenelBilgileriihracat" +
+            "&ekey=SevkEvrakBilgileriihracat" +
+            "&skey=SevkSatirBilgileriihracat"
+        );
 
-      window.open(response.data, "_blank");
-      this.proformayazdirPopup = false;
-      this.$vs.loading.close();
+        window.open(response.data, "_blank");
+        this.proformayazdirPopup = false;
+      } finally {
+        this.$vs.loading.close();
+      }
     },
 
     async printExcelihrac() {
       this.$vs.loading();
 
-      var response = await this.$http.get(
-        "Import/ExcelExport?evrakNo=" +
-          this.printRow.SEVKEMRINO +
-          "&compKey=OlusturulmusSevkEmirleri" +
-          "&gkey=SevkGenelBilgileriihrac" +
-          "&ekey=SevkEvrakBilgileriihrac" +
-          "&skey=SevkSatirBilgileriihrac"
-      );
+      try {
+        var response = await this.$http.get(
+          "Import/ExcelExport?evrakNo=" +
+            this.printRow.SEVKEMRINO +
+            "&compKey=OlusturulmusSevkEmirleri" +
+            "&gkey=SevkGenelBilgileriihrac" +
+            "&ekey=SevkEvrakBilgileriihrac" +
+            "&skey=SevkSatirBilgileriihrac"
+        );
 
-      window.open(response.data, "_blank");
-      this.proformayazdirPopup = false;
-      this.$vs.loading.close();
+        window.open(response.data, "_blank");
+        this.proformayazdirPopup = false;
+      } finally {
+        this.$vs.loading.close();
+      }
     },
 
     async birlestir() {
@@ -1147,6 +1301,11 @@ export default {
       var evrakKontrol = [];
       this.evraklar = [];
       var say = 0;
+
+      if (!this.selectedRows || this.selectedRows.length <= 1) {
+        notify("Birleştirmek için en az iki sevk emri seçmelisiniz.", "error", 2000);
+        return;
+      }
 
       this.$vs.loading();
 
@@ -1166,7 +1325,7 @@ export default {
               if (cevap.length > 0) {
                 this.evraklar.push(s.SEVKEMRINO);
 
-                if (cevap[0].KP_MIKTAR > 0) {
+                if (Number(cevap[0].SEVK_EDILEN_MIKTAR || 0) > 0) {
                   miktarKontrol = "dolu";
                   evrakKontrol.push(s.SEVKEMRINO);
                 }
@@ -1182,7 +1341,10 @@ export default {
             this.$vs.loading.close();
             this.$vs.notify({
               title: "Hata",
-              text: error.response.data.Message,
+              text:
+                error.response && error.response.data
+                  ? error.response.data.Message
+                  : error.message,
               color: "red",
               position: "top-center",
             });
@@ -1197,7 +1359,7 @@ export default {
         this.$vs.dialog({
           color: "danger",
           title: "Hata",
-          text: evrakKontrol + " 'Nolu Evrak Birleştirilemez",
+          text: evrakKontrol + " Nolu Evrak Birleştirilemez",
           acceptText: "Kapat",
           accept: null,
         });
@@ -1236,18 +1398,12 @@ export default {
             this.$vs.loading.close();
 
             if (response.status == 200) {
-              this.dataSource.store().remove(s.ID);
+              this.dataSource.store().remove(s.SEVKEMRINO);
 
               if (this.selectedRows.length == say) {
                 this.$vs.loading.close();
                 this.popupEvrakBirlestir = false;
-
-                this.dataSource = new DataSource({
-                  store: new ArrayStore({
-                    data: null,
-                  }),
-                });
-
+                this.dataSource = this.createDataSource([], "SEVKEMRINO");
                 this.listele();
               }
             }
@@ -1256,7 +1412,10 @@ export default {
             this.$vs.loading.close();
             this.$vs.notify({
               title: "Hata",
-              text: error.response.data,
+              text:
+                error.response && error.response.data
+                  ? error.response.data
+                  : error.message,
               color: "danger",
               position: "top-center",
             });
@@ -1319,16 +1478,15 @@ export default {
             if (response.status == 200) {
               var gelensatir = JSON.parse(response.data.data.dataJson);
 
-              this.minSevkMiktar = gelensatir[0].SEVKMIKTAR;
-              this.maxSevkMiktar = gelensatir[0].SIPMIKTAR;
+              this.minSevkMiktar = Number(gelensatir[0].SEVKMIKTAR || 0);
+              this.maxSevkMiktar = Number(gelensatir[0].SIPMIKTAR || 0);
 
-              var satirdata = this.detaySource.store()._array;
+              var satirdata = this.detaySource.store()._array || [];
 
               satirdata.forEach((s) => {
                 if (s.SEVKEMRIID == this.detaySeciliSatir.SEVKEMRIID) {
-                  if (gelensatir[0].SEVKMIKTAR > 0) {
-                    s.KP_MIKTAR = gelensatir[0].SEVKMIKTAR;
-                  }
+                  s.BU_SEVK_EMRI_SEVK_EDILEN_MIKTAR = this.minSevkMiktar;
+                  this.hesaplaDetaySatirMiktarlari(s);
                 }
               });
 
@@ -1339,7 +1497,10 @@ export default {
             this.$vs.loading.close();
             this.$vs.notify({
               title: "Hata",
-              text: error.response.data.Message,
+              text:
+                error.response && error.response.data
+                  ? error.response.data.Message
+                  : error.message,
               color: "red",
               position: "top-center",
             });
@@ -1357,78 +1518,108 @@ export default {
       }
     },
 
-    async sevkEmriSatırGuncelle() {
-      if (this.sevkMiktar < this.minSevkMiktar) {
+    async sevkEmriSatirGuncelle() {
+      var yeniMiktar = Number(this.sevkMiktar || 0);
+      var sevkEdilenMiktar = Number(this.minSevkMiktar || 0);
+      var siparisMiktar = Number(this.maxSevkMiktar || 0);
+
+      if (yeniMiktar < sevkEdilenMiktar) {
         this.$vs.dialog({
           color: "danger",
           title: "Hata",
-          text: "Sevk Edilmiş Miktardan Az Olamaz !",
+          text: "Sevk edilmiş miktardan az olamaz !",
           acceptText: "Kapat",
           accept: null,
         });
 
         this.sevkMiktar = 0;
         return;
-      } else if (this.sevkMiktar > this.maxSevkMiktar) {
-        this.$vs.dialog({
-          color: "danger",
-          title: "Hata",
-          text: "Sipariş Miktarından Büyük Olamaz !",
-          acceptText: "Kapat",
-          accept: null,
-        });
-
-        this.sevkMiktar = 0;
-        return;
-      } else {
-        this.$vs.loading();
-
-        this.kriterler1 = {
-          metin1: this.detaySeciliSatir.SEVKEMRIID.toString(),
-          metin2: this.sevkMiktar.toString(),
-          queryKey: "OlusturulmusSevkEmirleriMiktarGuncelle",
-        };
-
-        await this.$http
-          .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-          .then(async (response) => {
-            this.$vs.loading.close();
-
-            if (response.status == 200) {
-              this.detaySource.store()._array.forEach((s) => {
-                if (s.SEVKEMRIID == this.detaySeciliSatir.SEVKEMRIID) {
-                  s.SEVK_EMRI_MIKTAR = this.sevkMiktar;
-                }
-              });
-
-              this.sevkMiktar = 0;
-              this.popupEdit = false;
-            }
-          })
-          .catch((error) => {
-            this.$vs.loading.close();
-            this.$vs.notify({
-              title: "Hata",
-              text: error.response.data.Message,
-              color: "red",
-              position: "top-center",
-            });
-          });
       }
+
+      if (yeniMiktar > siparisMiktar) {
+        this.$vs.dialog({
+          color: "danger",
+          title: "Hata",
+          text: "Sipariş miktarından büyük olamaz !",
+          acceptText: "Kapat",
+          accept: null,
+        });
+
+        this.sevkMiktar = 0;
+        return;
+      }
+
+      this.$vs.loading();
+
+      this.kriterler1 = {
+        metin1: this.detaySeciliSatir.SEVKEMRIID.toString(),
+        metin2: yeniMiktar.toString(),
+        queryKey: "OlusturulmusSevkEmirleriMiktarGuncelle",
+      };
+
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(async (response) => {
+          this.$vs.loading.close();
+
+          if (response.status == 200) {
+            var satirdata = this.detaySource.store()._array || [];
+
+            satirdata.forEach((s) => {
+              if (s.SEVKEMRIID == this.detaySeciliSatir.SEVKEMRIID) {
+                s.BU_SEVK_EMRI_MIKTAR = yeniMiktar;
+                this.hesaplaDetaySatirMiktarlari(s);
+              }
+            });
+
+            this.detaySource.reload();
+            this.sevkMiktar = 0;
+            this.popupEdit = false;
+          }
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text:
+              error.response && error.response.data
+                ? error.response.data.Message
+                : error.message,
+            color: "red",
+            position: "top-center",
+          });
+        });
     },
 
     async sevkMikKontrol(e) {
       var satir = e.data;
 
-      if (satir.SEVK_EMRI_MIKTAR - satir.KP_MIKTAR < satir.EDIT_SEVK_MIKTAR) {
+      this.hesaplaDetaySatirMiktarlari(satir);
+
+      var yeniSevkMiktar = Number(satir.YENI_SEVK_MIKTAR || 0);
+      var gonderilebilirMiktar = Number(satir.GONDERILEBILIR_MIKTAR || 0);
+
+      if (yeniSevkMiktar < 0) {
         this.$vs.notify({
           title: "Hata",
-          text: "Sevk Emri Bakiyesinden Büyük Giremezsiniz !",
+          text: "Sevk miktarı sıfırdan küçük olamaz !",
           color: "danger",
           position: "top-center",
         });
 
-        satir.EDIT_SEVK_MIKTAR = 0;
+        satir.YENI_SEVK_MIKTAR = 0;
+        return;
+      }
+
+      if (yeniSevkMiktar > gonderilebilirMiktar) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Gönderilebilir miktardan büyük sevk miktarı giremezsiniz !",
+          color: "danger",
+          position: "top-center",
+        });
+
+        satir.YENI_SEVK_MIKTAR = 0;
         return;
       }
     },
@@ -1489,6 +1680,7 @@ export default {
         var kod = s.KOD == null ? "" : s.KOD.toString().trim();
 
         s.D7K_STOK_MIKTAR = stokMap[kod] || 0;
+        this.hesaplaDetaySatirMiktarlari(s);
       });
 
       return satirlar;
@@ -1500,11 +1692,7 @@ export default {
       }
 
       this.$vs.loading();
-      this.detaySource = new DataSource({
-        store: new ArrayStore({
-          data: null,
-        }),
-      });
+      this.detaySource = this.createDataSource([], "SEVKEMRIID");
 
       try {
         this.kriterler1 = {
@@ -1521,20 +1709,19 @@ export default {
         if (response2.status == 200) {
           var satirlar = JSON.parse(response2.data.data.dataJson);
 
+          satirlar = satirlar.map((s) => this.hesaplaDetaySatirMiktarlari(s));
+
           var d7kStoklar = await this.d7kStokMiktarlariGetir(
             satirlar,
             this.selectedRow.AMBCODE.toString()
           );
+
           satirlar = this.d7kStokMiktarlariniSatirlaraEslestir(
             satirlar,
             d7kStoklar
           );
 
-          for (var i = 0; i < satirlar.length; i++) {
-            await this.detaySource.store().insert(satirlar[i]);
-          }
-
-          //this.updateDetayGridHeight();
+          this.detaySource = this.createDataSource(satirlar, "SEVKEMRIID");
           await this.detaySource.reload();
         }
       } catch (error) {
@@ -1581,6 +1768,7 @@ export default {
         if (eslesen) {
           const hata =
             eslesen.HATA == null ? "" : eslesen.HATA.toString().trim();
+
           const karsiEvrakNo =
             eslesen.KARSIEVRAKNO == null
               ? ""
@@ -1602,6 +1790,7 @@ export default {
         };
       });
     },
+
     async sevkEmirleriTopluSorgu(satirlar) {
       const sevkEmriNolari = [
         ...new Set(
@@ -1627,16 +1816,13 @@ export default {
         .then((response) => {
           if (response.status == 200) {
             const aktarimSatirlari = JSON.parse(response.data.data.dataJson);
+
             const guncelSatirlar = this.aktarimDurumlariniEslestir(
               satirlar,
               aktarimSatirlari
             );
 
-            this.dataSource = new DataSource({
-              store: new ArrayStore({
-                data: guncelSatirlar,
-              }),
-            });
+            this.dataSource = this.createDataSource(guncelSatirlar, "SEVKEMRINO");
             this.dataSource.reload();
             this.updateGridHeight();
           }
@@ -1644,18 +1830,18 @@ export default {
         .catch((error) => {
           this.$vs.notify({
             title: "Hata",
-            text: error.response.data.Message,
+            text:
+              error.response && error.response.data
+                ? error.response.data.Message
+                : error.message,
             color: "red",
             position: "top-center",
           });
         });
     },
+
     async listele() {
-      this.dataSource = new DataSource({
-        store: new ArrayStore({
-          data: null,
-        }),
-      });
+      this.dataSource = this.createDataSource([]);
 
       this.$vs.loading();
 
@@ -1679,15 +1865,13 @@ export default {
 
             var satirlar = JSON.parse(response.data.data.dataJson);
 
-            this.dataSource = new DataSource({
-              store: new ArrayStore({
-                data: satirlar,
-              }),
-            });
+            this.dataSource = this.createDataSource(satirlar, "SEVKEMRINO");
             this.dataSource.reload();
+
             if (satirlar.length > 0) {
               this.sevkEmirleriTopluSorgu(satirlar);
             }
+
             this.updateGridHeight();
           }
         })
@@ -1695,15 +1879,19 @@ export default {
           this.$vs.loading.close();
           this.$vs.notify({
             title: "Hata",
-            text: error.response.data.Message,
+            text:
+              error.response && error.response.data
+                ? error.response.data.Message
+                : error.message,
             color: "red",
             position: "top-center",
           });
           this.updateGridHeight();
         });
     },
+
     async aktarimKontrol(type) {
-      if (this.selectedRow.length == 0) {
+      if (!this.selectedRow || !this.selectedRow.SEVKEMRINO) {
         this.$vs.notify({
           title: "Hata",
           text: "Lütfen bir sevk emri seçiniz !",
@@ -1717,24 +1905,31 @@ export default {
         metin1: this.selectedRow.SEVKEMRINO,
         queryKey: "OlusturulmusSevkEmirleriAktarımKontrolu",
       };
+
       this.$vs.loading();
+
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then((response) => {
           this.$vs.loading.close();
+
           if (response.status == 200) {
             var satirlar = JSON.parse(response.data.data.dataJson);
+
             if (satirlar.length > 0) {
               this.detayPopup = false;
               this.listele();
+
               this.$vs.dialog({
                 title: "Dikkat",
                 text: "İrsaliye Logoya aktarılmayı bekliyor. !",
                 color: "warning",
                 acceptText: "Tamam",
               });
+
               return;
             }
+
             if (type == "tumunuGonder") {
               this.tumunuGonder();
             } else if (type == "normal") {
@@ -1744,14 +1939,72 @@ export default {
         })
         .catch((error) => {
           this.$vs.loading.close();
+
           this.$vs.notify({
             title: "Hata",
-            text: error.response.data.Message,
+            text:
+              error.response && error.response.data
+                ? error.response.data.Message
+                : error.message,
             color: "red",
             position: "top-center",
           });
         });
     },
+
+    buildIrsaliyeModelSatirlari(satirdata) {
+      const evraksatirlari = [];
+
+      satirdata.forEach((or) => {
+        this.hesaplaDetaySatirMiktarlari(or);
+
+        const yeniSevkMiktar = Number(or.YENI_SEVK_MIKTAR || 0);
+        const dnMiktar = Number(or.DN_MIKTAR) || 1;
+
+        const reqItem = {
+          Code: or.KOD,
+          NewUnit: yeniSevkMiktar / dnMiktar,
+          UnitType: or.SF_SF_UNIT,
+          ArtNo: or.ARTNO,
+          SevkEmriId: or.SEVKEMRIID.toString(),
+          SevkEmriNo: or.SEVKEMRINO,
+          Price: or.PRICEUNIT,
+          VatRate: or.KDV,
+          DN_MIKTAR: dnMiktar,
+        };
+
+        if (yeniSevkMiktar > 0) {
+          evraksatirlari.push(reqItem);
+        }
+      });
+
+      const satirToplamBilgileri = Object.values(
+        satirdata
+          .filter((or) => Number(or.YENI_SEVK_MIKTAR) > 0)
+          .reduce((acc, or) => {
+            const kod = or.KOD;
+            const dnMiktar = Number(or.DN_MIKTAR) || 1;
+            const sevkMiktar = Number(or.YENI_SEVK_MIKTAR) || 0;
+
+            if (!acc[kod]) {
+              acc[kod] = {
+                KOD: kod,
+                TOPLAMMIKTAR: 0,
+              };
+            }
+
+            acc[kod].TOPLAMMIKTAR += sevkMiktar / dnMiktar;
+
+            return acc;
+          }, {})
+      );
+
+      return {
+        evraksatirlari,
+        satirToplamBilgileri,
+      };
+    },
+
     async irsaliyeOlustur() {
       this.$vs.dialog({
         type: "confirm",
@@ -1761,49 +2014,11 @@ export default {
         acceptText: "Gönder",
         cancelText: "Vazgeç",
         accept: async () => {
-          var satirdata = this.detaySource.store()._array;
-          const evraksatirlari = [];
+          var satirdata = this.detaySource.store()._array || [];
 
-          satirdata.forEach((or) => {
-            const reqItem = {
-              Code: or.KOD,
-              NewUnit: or.EDIT_SEVK_MIKTAR / (or.DN_MIKTAR || 1),
-              UnitType: or.SF_SF_UNIT,
-              ArtNo: or.ARTNO,
-              SevkEmriId: or.SEVKEMRIID.toString(),
-              SevkEmriNo: or.SEVKEMRINO,
-              Price: or.PRICEUNIT,
-              VatRate: or.KDV,
-              DN_MIKTAR: or.DN_MIKTAR || 1,
-            };
+          const modelSatirlari = this.buildIrsaliyeModelSatirlari(satirdata);
 
-            if (or.EDIT_SEVK_MIKTAR > 0) {
-              evraksatirlari.push(reqItem);
-            }
-          });
-
-          const satirToplamBilgileri = Object.values(
-            satirdata
-              .filter((or) => Number(or.EDIT_SEVK_MIKTAR) > 0)
-              .reduce((acc, or) => {
-                const kod = or.KOD;
-                const dnMiktar = Number(or.DN_MIKTAR) || 1;
-                const sevkMiktar = Number(or.EDIT_SEVK_MIKTAR) || 0;
-
-                if (!acc[kod]) {
-                  acc[kod] = {
-                    KOD: kod,
-                    TOPLAMMIKTAR: 0,
-                  };
-                }
-
-                acc[kod].TOPLAMMIKTAR += sevkMiktar / dnMiktar;
-
-                return acc;
-              }, {})
-          );
-
-          if (evraksatirlari.length > 0) {
+          if (modelSatirlari.evraksatirlari.length > 0) {
             this.$vs.loading();
 
             var jsonmodel = {
@@ -1813,11 +2028,9 @@ export default {
                 AddressCode: this.selectedRow.AddressCode,
                 AMBCODE: this.selectedRow.AMBCODE.toString(),
               },
-              SatirBilgileri: evraksatirlari,
-              SatirToplamBilgileri: satirToplamBilgileri,
+              SatirBilgileri: modelSatirlari.evraksatirlari,
+              SatirToplamBilgileri: modelSatirlari.satirToplamBilgileri,
             };
-
-            var jsonconvert = JSON.stringify(jsonmodel);
 
             var request = {
               FunctionName: "d7kRun",
@@ -1830,9 +2043,11 @@ export default {
               .post("Com/RunMacroWithAuth", request)
               .then(async (response0) => {
                 var response = this.parseMacroResponse(response0);
+
                 if (response.result == true) {
                   this.detayPopup = false;
                   this.$vs.loading.close();
+
                   this.$vs.notify({
                     color: "success",
                     title: "Başarılı..",
@@ -1840,6 +2055,7 @@ export default {
                   });
                 } else {
                   this.$vs.loading.close();
+
                   this.$vs.dialog({
                     color: "danger",
                     title: "Hata..",
@@ -1850,6 +2066,7 @@ export default {
               })
               .catch((response) => {
                 this.$vs.loading.close();
+
                 this.$vs.dialog({
                   title: "Hata",
                   text: response.message,
@@ -1880,55 +2097,18 @@ export default {
         acceptText: "Gönder",
         cancelText: "Vazgeç",
         accept: async () => {
-          var satirdata = this.detaySource.store()._array;
-          const evraksatirlari = [];
+          var satirdata = this.detaySource.store()._array || [];
 
           satirdata.forEach((or) => {
-            or.EDIT_SEVK_MIKTAR = or.SEVK_EMRI_BAKIYE_MIKTAR;
+            this.hesaplaDetaySatirMiktarlari(or);
+            or.YENI_SEVK_MIKTAR = Number(or.GONDERILEBILIR_MIKTAR || 0);
           });
 
           this.seciliPopup = false;
 
-          satirdata.forEach((or) => {
-            const reqItem = {
-              Code: or.KOD,
-              NewUnit: or.EDIT_SEVK_MIKTAR / (or.DN_MIKTAR || 1),
-              UnitType: or.SF_SF_UNIT,
-              ArtNo: or.ARTNO,
-              SevkEmriId: or.SEVKEMRIID.toString(),
-              SevkEmriNo: or.SEVKEMRINO,
-              Price: or.PRICEUNIT,
-              VatRate: or.KDV,
-              DN_MIKTAR: or.DN_MIKTAR || 1,
-            };
+          const modelSatirlari = this.buildIrsaliyeModelSatirlari(satirdata);
 
-            if (or.EDIT_SEVK_MIKTAR > 0) {
-              evraksatirlari.push(reqItem);
-            }
-          });
-
-          const satirToplamBilgileri = Object.values(
-            satirdata
-              .filter((or) => Number(or.EDIT_SEVK_MIKTAR) > 0)
-              .reduce((acc, or) => {
-                const kod = or.KOD;
-                const dnMiktar = Number(or.DN_MIKTAR) || 1;
-                const sevkMiktar = Number(or.EDIT_SEVK_MIKTAR) || 0;
-
-                if (!acc[kod]) {
-                  acc[kod] = {
-                    KOD: kod,
-                    TOPLAMMIKTAR: 0,
-                  };
-                }
-
-                acc[kod].TOPLAMMIKTAR += sevkMiktar / dnMiktar;
-
-                return acc;
-              }, {})
-          );
-
-          if (evraksatirlari.length > 0) {
+          if (modelSatirlari.evraksatirlari.length > 0) {
             this.$vs.loading();
 
             var jsonmodel = {
@@ -1938,8 +2118,8 @@ export default {
                 AddressCode: this.selectedRow.AddressCode,
                 AMBCODE: this.selectedRow.AMBCODE.toString(),
               },
-              SatirBilgileri: evraksatirlari,
-              SatirToplamBilgileri: satirToplamBilgileri,
+              SatirBilgileri: modelSatirlari.evraksatirlari,
+              SatirToplamBilgileri: modelSatirlari.satirToplamBilgileri,
             };
 
             var request = {
@@ -1953,8 +2133,10 @@ export default {
               .post("Com/RunMacroWithAuth", request)
               .then(async (response0) => {
                 var response = this.parseMacroResponse(response0);
+
                 if (response.result == true) {
                   this.$vs.loading.close();
+
                   this.$vs.notify({
                     color: "success",
                     title: "Başarılı..",
@@ -1962,6 +2144,7 @@ export default {
                   });
                 } else {
                   this.$vs.loading.close();
+
                   this.$vs.dialog({
                     color: "danger",
                     title: "Hata..",
@@ -1972,6 +2155,7 @@ export default {
               })
               .catch((response) => {
                 this.$vs.loading.close();
+
                 this.$vs.dialog({
                   title: "Hata",
                   text: response.message,
@@ -1982,7 +2166,7 @@ export default {
           } else {
             this.$vs.notify({
               title: "Hata",
-              text: "Lütfen Sevk Miktarı Girdiğinize Emin Olun !",
+              text: "Gönderilebilir sevk miktarı bulunamadı !",
               color: "danger",
               position: "top-center",
             });
@@ -2041,12 +2225,11 @@ export default {
     },
 
     icyazdir(etiket) {
-      var satirlar = this.detaySource.store()._array;
-      var yenisatir = "";
+      var satirlar = this.detaySource.store()._array || [];
       var formSatir = [];
 
       satirlar.forEach((s) => {
-        yenisatir =
+        var yenisatir =
           " <tr><th>@REF01</th><th>@REF02</th><td>@REF03</td><td>@REF04</td><td>@REF05</td><td>@REF06</td></tr>";
 
         yenisatir = yenisatir.replaceAll("@REF01", this.selectedRow.SEVKEMRINO);
@@ -2058,9 +2241,9 @@ export default {
           "@REF03",
           this.selectedRow.AddressCode + " - " + s.SEVKADRESI
         );
-        yenisatir = yenisatir.replaceAll("@REF05", s.AD);
         yenisatir = yenisatir.replaceAll("@REF04", s.KOD);
-        yenisatir = yenisatir.replaceAll("@REF06", s.SEVK_EMRI_MIKTAR);
+        yenisatir = yenisatir.replaceAll("@REF05", s.AD);
+        yenisatir = yenisatir.replaceAll("@REF06", s.BU_SEVK_EMRI_MIKTAR);
 
         formSatir.push(yenisatir);
       });
@@ -2151,10 +2334,13 @@ export default {
               );
 
             if (seciliSatir.length > 0) {
-              if (gelensatir[0].SEVKMIKTAR > 0) {
+              var sevkEdilenMiktar = Number(gelensatir[0].SEVKMIKTAR || 0);
+
+              if (sevkEdilenMiktar > 0) {
                 this.detaySource.store()._array.forEach((s) => {
                   if (s.SEVKEMRIID == this.selectedQuestion.SEVKEMRIID) {
-                    s.KP_MIKTAR = gelensatir[0].SEVKMIKTAR;
+                    s.BU_SEVK_EMRI_SEVK_EDILEN_MIKTAR = sevkEdilenMiktar;
+                    this.hesaplaDetaySatirMiktarlari(s);
                   }
                 });
 
@@ -2163,11 +2349,11 @@ export default {
                 this.$vs.dialog({
                   color: "danger",
                   title: "Hata",
-                  text: "Silmek istediğiniz Satır Sevk Edilmiş.",
+                  text: "Silmek istediğiniz satır sevk edilmiş.",
                   acceptText: "Kapat",
                   accept: null,
                 });
-              } else if (gelensatir[0].SEVKMIKTAR == 0) {
+              } else if (sevkEdilenMiktar == 0) {
                 this.$vs.loading();
 
                 this.kriterler1 = {
@@ -2181,7 +2367,7 @@ export default {
                     this.$vs.loading.close();
 
                     if (response.status == 200) {
-                      this.detaySource.store().remove(seciliSatir[0].ID);
+                      this.detaySource.store().remove(seciliSatir[0].SEVKEMRIID);
                       this.detaySource.reload();
                       this.popupDeleteQuestion = false;
 
@@ -2196,9 +2382,13 @@ export default {
                   })
                   .catch((error) => {
                     this.$vs.loading.close();
+
                     this.$vs.notify({
                       title: "Hata",
-                      text: error.response.data.Message,
+                      text:
+                        error.response && error.response.data
+                          ? error.response.data.Message
+                          : error.message,
                       color: "red",
                       position: "top-center",
                     });
@@ -2209,7 +2399,7 @@ export default {
                 this.$vs.dialog({
                   color: "success",
                   title: "Başarılı",
-                  text: "Bir Sorun Oluştu Lütfen Daha Sonra Tekrar Deneyiniz !",
+                  text: "Bir sorun oluştu. Lütfen daha sonra tekrar deneyiniz !",
                   acceptText: "Kapat",
                   accept: null,
                 });
@@ -2219,9 +2409,13 @@ export default {
         })
         .catch((error) => {
           this.$vs.loading.close();
+
           this.$vs.notify({
             title: "Hata",
-            text: error.response.data.Message,
+            text:
+              error.response && error.response.data
+                ? error.response.data.Message
+                : error.message,
             color: "red",
             position: "top-center",
           });
@@ -2235,9 +2429,15 @@ export default {
 .ColumnsAutomatic {
   background-color: #b9ceff;
 }
+
+.ColumnsAutomatic2 {
+  background-color: #d7e4ff;
+}
+
 .ColumnsAutomatic3 {
   background-color: #e6ffb9;
 }
+
 .ColumnsColor {
   background-color: #f8f8ff;
 }
@@ -2246,10 +2446,12 @@ export default {
   background-color: rgba(var(--vs-primary), 1) !important;
   border-color: rgba(var(--vs-primary), 1) !important;
 }
+
 .dinamic-table-listele-button.dx-button-mode-contained .dx-button-text,
 .dinamic-table-listele-button.dx-button-mode-contained .dx-icon {
   color: #fff !important;
 }
+
 .dinamic-table-listele-button.dx-button-mode-contained.dx-state-hover {
   background-color: rgba(var(--vs-primary), 0.85) !important;
   border-color: rgba(var(--vs-primary), 0.85) !important;
@@ -2296,4 +2498,6 @@ export default {
   min-height: 52px;
   margin-top: 17px;
 }
+
+
 </style>
