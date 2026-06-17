@@ -1884,7 +1884,7 @@ export default {
           const evraksatirlari = [];
 
           satirdata.forEach((or) => {
-            or.EDIT_SEVK_MIKTAR = or.SEVK_EMRI_MIKTAR - or.KP_MIKTAR;
+            or.EDIT_SEVK_MIKTAR = or.SEVK_EMRI_BAKIYE_MIKTAR;
           });
 
           this.seciliPopup = false;
