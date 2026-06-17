@@ -2003,10 +2003,21 @@
 
     <vs-popup title="Hata Mesaj" :active.sync="ikazPopup">
       <div class="vx-row mt-2 mb-6" style="height: 30vh">
-        <div class="vx-col w-full mt-4">
+        <div class="vx-col w-full lg:w-8/12">
           <h4 style="color: red">{{ ikazHataMsg }}</h4>
         </div>
+        <div class="vx-col w-full lg:w-4/12">
+          <vs-button
+            style="height: 40px"
+            color="dark"
+            class="w-full"
+            @click="openIkazDokuman"
+          >
+            Döküman Aç
+          </vs-button>
+        </div>
       </div>
+
       <div class="vx-row mt-2 mb-6">
         <div class="vx-col w-full mt-4">
           <vs-button
@@ -2773,6 +2784,7 @@ export default {
       //
       ikazMusteriBut: false,
       ikazHataMsg: "",
+      ikazHataLink: "",
       ikazPopup: false,
       //
       otobakimMakine: null,
@@ -3815,10 +3827,16 @@ export default {
     async getHataGoster() {
       this.ikazPopup = true;
     },
+    openIkazDokuman() {
+      if (this.ikazHataLink) {
+        window.open(this.ikazHataLink, "_blank");
+      }
+    },
     async getHataGetir(tur) {
       var satirlar = this.dataSource.store()._array;
       this.$vs.loading();
       this.ikazHataMsg = "";
+      this.ikazHataLink = "";
       this.kriterler1 = {
         metin1: this.requestModel.TEZGAHKOD,
         metin2: satirlar[0].EVRAKNO,
@@ -3837,6 +3855,7 @@ export default {
                 if (satir.HATA != "") {
                   this.ikazMusteriBut = true;
                   this.ikazHataMsg = satir.HATA;
+                  this.ikazHataLink = satir.DOCYOL;
                   if (satir.TOMAIL != "" && satir.HATA != "") {
                     this.ikazPopup = true;
                     this.ikazHataMsg = satir.HATA;
