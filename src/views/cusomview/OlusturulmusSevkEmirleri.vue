@@ -193,7 +193,9 @@
     >
       <div class="text" style="margin: 5% !important">
         <p style="text-align: center !important">
-          <b>Sevk Emrinin Tüm Bakiyesini Göndermek İstediğinize Eminmisiniz ?</b>
+          <b
+            >Sevk Emrinin Tüm Bakiyesini Göndermek İstediğinize Eminmisiniz ?</b
+          >
         </p>
       </div>
 
@@ -336,14 +338,14 @@
               />
 
               <DxColumn
-              :width="210"
+                :width="210"
                 data-field="AD"
                 caption="Stok Adı"
                 :allow-editing="false"
               />
 
               <DxColumn
-              :width="80"
+                :width="80"
                 data-field="SEVKADRESI"
                 caption="Lokasyon"
                 :allow-editing="false"
@@ -391,6 +393,7 @@
                 format="#,##0.###"
                 data-type="number"
                 :allow-editing="false"
+                :visible="detaySeMiktarKolonlariGoster"
               />
 
               <DxColumn
@@ -402,6 +405,7 @@
                 format="#,##0.###"
                 data-type="number"
                 :allow-editing="false"
+                :visible="detaySeMiktarKolonlariGoster"
               />
 
               <DxColumn
@@ -413,6 +417,7 @@
                 format="#,##0.###"
                 data-type="number"
                 :allow-editing="false"
+                :visible="detaySeMiktarKolonlariGoster"
               />
 
               <DxColumn
@@ -424,6 +429,7 @@
                 format="#,##0.###"
                 data-type="number"
                 :allow-editing="false"
+                :visible="detaySeMiktarKolonlariGoster"
               />
 
               <DxColumn
@@ -572,9 +578,7 @@
     >
       <div class="vx-row" style="margin-top: 10px">
         <div class="vx-col w-full" style="margin-top: 7px; text-align: center">
-          <span style="color: red">
-            Sipariş Miktarı: {{ maxSevkMiktar }}
-          </span>
+          <span style="color: red"> Sipariş Miktarı: {{ maxSevkMiktar }} </span>
         </div>
       </div>
 
@@ -861,19 +865,19 @@ export default {
       gridHeight: 400,
       detayGridHeight: 400,
 
-dataSource: new DataSource({
-  store: new ArrayStore({
-    key: "SEVKEMRINO",
-    data: [],
-  }),
-}),
+      dataSource: new DataSource({
+        store: new ArrayStore({
+          key: "SEVKEMRINO",
+          data: [],
+        }),
+      }),
 
-detaySource: new DataSource({
-  store: new ArrayStore({
-    key: "SEVKEMRIID",
-    data: [],
-  }),
-}),
+      detaySource: new DataSource({
+        store: new ArrayStore({
+          key: "SEVKEMRIID",
+          data: [],
+        }),
+      }),
 
       kriterDateFormat: { year: "4-digit", month: "narrow", day: "2-digit" },
 
@@ -905,6 +909,7 @@ detaySource: new DataSource({
       printRows: "",
       acikkapali: "A",
       sevkaciklama: "",
+      detaySeMiktarKolonlariGoster: false,
     };
   },
 
@@ -940,14 +945,14 @@ detaySource: new DataSource({
   },
 
   methods: {
-createDataSource(data, keyField) {
-  return new DataSource({
-    store: new ArrayStore({
-      key: keyField,
-      data: data || [],
-    }),
-  });
-},
+    createDataSource(data, keyField) {
+      return new DataSource({
+        store: new ArrayStore({
+          key: keyField,
+          data: data || [],
+        }),
+      });
+    },
 
     toNumber(value) {
       var numberValue = Number(value || 0);
@@ -957,9 +962,7 @@ createDataSource(data, keyField) {
     hesaplaDetaySatirMiktarlari(satir) {
       satir.SIPARIS_MIKTAR = this.toNumber(satir.SIPARIS_MIKTAR);
       satir.SEVK_EDILEN_MIKTAR = this.toNumber(satir.SEVK_EDILEN_MIKTAR);
-      satir.SIPARIS_BAKIYE_MIKTAR = this.toNumber(
-        satir.SIPARIS_BAKIYE_MIKTAR
-      );
+      satir.SIPARIS_BAKIYE_MIKTAR = this.toNumber(satir.SIPARIS_BAKIYE_MIKTAR);
 
       satir.TOPLAM_SEVK_EMRI_MIKTAR = this.toNumber(
         satir.TOPLAM_SEVK_EMRI_MIKTAR
@@ -972,8 +975,7 @@ createDataSource(data, keyField) {
       );
 
       satir.BU_SEVK_EMRI_BAKIYE_MIKTAR =
-        satir.BU_SEVK_EMRI_MIKTAR -
-        satir.BU_SEVK_EMRI_SEVK_EDILEN_MIKTAR;
+        satir.BU_SEVK_EMRI_MIKTAR - satir.BU_SEVK_EMRI_SEVK_EDILEN_MIKTAR;
 
       if (satir.BU_SEVK_EMRI_BAKIYE_MIKTAR < 0) {
         satir.BU_SEVK_EMRI_BAKIYE_MIKTAR = 0;
@@ -1104,7 +1106,31 @@ createDataSource(data, keyField) {
         },
       };
 
-      e.toolbarOptions.items.splice(insertIndex, 0, listeleItem);
+      const gosterGizleItem = {
+        location: "after",
+        locateInMenu: "never",
+        sortIndex: 27,
+        widget: "dxButton",
+        name: "detaySeMiktarKolonToggleButton",
+        options: {
+          text: this.detaySeMiktarKolonlariGoster ? "Özet" : "Detay",
+          hint: "SE miktar kolonlarını göster/gizle",
+          icon: "columnchooser",
+          stylingMode: "contained",
+          type: "default",
+          onInitialized: (ev) => {
+            this._detaySeMiktarToggleBtn = ev.component;
+          },
+          onClick: () => this.toggleDetaySeMiktarKolonlari(),
+        },
+      };
+
+      e.toolbarOptions.items.splice(
+        insertIndex,
+        0,
+        gosterGizleItem,
+        listeleItem
+      );
     },
 
     onToolbarPreparing(e) {
@@ -1303,7 +1329,11 @@ createDataSource(data, keyField) {
       var say = 0;
 
       if (!this.selectedRows || this.selectedRows.length <= 1) {
-        notify("Birleştirmek için en az iki sevk emri seçmelisiniz.", "error", 2000);
+        notify(
+          "Birleştirmek için en az iki sevk emri seçmelisiniz.",
+          "error",
+          2000
+        );
         return;
       }
 
@@ -1745,9 +1775,23 @@ createDataSource(data, keyField) {
       await this.loadDetaySatirlar();
     },
 
+    toggleDetaySeMiktarKolonlari() {
+      this.detaySeMiktarKolonlariGoster = !this.detaySeMiktarKolonlariGoster;
+      if (this._detaySeMiktarToggleBtn) {
+        this._detaySeMiktarToggleBtn.option(
+          "text",
+          this.detaySeMiktarKolonlariGoster ? "Özet" : "Detay"
+        );
+      }
+    },
+
     async detayGetir(data) {
       this.selectedRow = data.data;
       this.sevkaciklama = this.selectedRow.ACIKLAMA;
+      this.detaySeMiktarKolonlariGoster = false;
+      if (this._detaySeMiktarToggleBtn) {
+        this._detaySeMiktarToggleBtn.option("text", "Detay");
+      }
       await this.loadDetaySatirlar();
       this.detayPopup = true;
     },
@@ -1822,7 +1866,10 @@ createDataSource(data, keyField) {
               aktarimSatirlari
             );
 
-            this.dataSource = this.createDataSource(guncelSatirlar, "SEVKEMRINO");
+            this.dataSource = this.createDataSource(
+              guncelSatirlar,
+              "SEVKEMRINO"
+            );
             this.dataSource.reload();
             this.updateGridHeight();
           }
@@ -2367,7 +2414,9 @@ createDataSource(data, keyField) {
                     this.$vs.loading.close();
 
                     if (response.status == 200) {
-                      this.detaySource.store().remove(seciliSatir[0].SEVKEMRIID);
+                      this.detaySource
+                        .store()
+                        .remove(seciliSatir[0].SEVKEMRIID);
                       this.detaySource.reload();
                       this.popupDeleteQuestion = false;
 
@@ -2498,6 +2547,4 @@ createDataSource(data, keyField) {
   min-height: 52px;
   margin-top: 17px;
 }
-
-
 </style>
