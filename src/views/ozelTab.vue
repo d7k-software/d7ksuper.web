@@ -61,6 +61,12 @@
                     </vs-dropdown-item>
                     <vs-divider style="margin: 0; padding: 0" />
 
+                    <vs-dropdown-item @click="pdfYazdir(tab)">
+                      Pdf Yazdır
+                    </vs-dropdown-item>
+
+                    <vs-divider style="margin: 0; padding: 0" />
+
                     <vs-dropdown-item @click="GridAyarlariniTemizle(tab.icon)">
                       Grid Ayarlarını Temizle
                     </vs-dropdown-item>
@@ -249,6 +255,7 @@ import "brace/theme/xcode";
 import "brace/theme/monokai";
 import "brace/mode/html";
 import EvrakDocument from "./cusomview/pageComponent/EvrakDocument.vue";
+import { exportActiveTabToPdf } from "../utils/dynamicPagePdfExport";
 // Bu satırı ekleyin
 var emitter = require("tiny-emitter/instance");
 export default {
@@ -634,6 +641,33 @@ export default {
       );
       this.$vs.loading.close();
       notify("Kullanıcı Grid Ayarları Temizlendi.", "success", 1500);
+    },
+    async pdfYazdir(tab) {
+      if (!tab || !tab.active) return;
+
+      this.$vs.loading({ text: "PDF oluşturuluyor..." });
+      try {
+        const safeTitle = (tab.title || tab.icon || "sayfa").trim();
+        await exportActiveTabToPdf(this.$refs.satirim, {
+          title: safeTitle,
+          fileName: `${safeTitle}.pdf`,
+        });
+        this.$vs.notify({
+          title: "Başarılı",
+          text: "PDF oluşturuldu.",
+          color: "success",
+          position: "top-center",
+        });
+      } catch (error) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: error.message || "PDF oluşturulamadı.",
+          color: "warning",
+          position: "top-center",
+        });
+      } finally {
+        this.$vs.loading.close();
+      }
     },
     async kriterlisorguGetir(sorguAnahtari, kriter1) {
       this.kriterler1 = {
