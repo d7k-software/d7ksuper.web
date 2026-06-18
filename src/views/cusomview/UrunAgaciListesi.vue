@@ -1,61 +1,8 @@
 <template>
-  <div class>
-    <div class="vx-row">
-      <div
-        class="vx-col w-full lg:w-2/12"
-        style="float: right; margin-top: 19px"
-      >
-        <vs-button
-          v-if="guncellemeyetkiBilgisi == 'var'"
-          class="w-full"
-          color="warning"
-          @click="hammaddeDegistir()"
-          >Seçilen Hammaddeleri Değiştir - {{ rowCountHammadde }}</vs-button
-        >
-      </div>
-      <div
-        class="vx-col w-full lg:w-2/12"
-        style="float: right; margin-top: 19px"
-      >
-        <vs-button
-          v-if="guncellemeyetkiBilgisi == 'var'"
-          class="w-full"
-          color="danger"
-          @click="tezgahOperasyonDegistir()"
-          >Seçilen Operasyonları Değiştir - {{ rowCountOperasyon }}</vs-button
-        >
-      </div>
-      <div
-        class="vx-col w-full lg:w-2/12"
-        style="float: right; margin-top: 19px"
-      >
-        <vs-button
-          class="w-full"
-          color="success"
-          @click="clearSelection()"
-          v-if="guncellemeyetkiBilgisi == 'var'"
-          >Seçilenleri Temizle</vs-button
-        >
-      </div>
-      <div class="vx-col w-full lg:w-4/12"></div>
-      <div class="vx-col w-full lg:w-2/12" style="float: right !important">
-        <vs-button
-          style="margin-top: 20px"
-          color="success"
-          class="w-full"
-          icon-pack="feather"
-          icon="icon-refresh-ccw"
-          @click="listele()"
-          >Listele</vs-button
-        >
-      </div>
-    </div>
-
-    <div
-      class="vx-row w-full"
-      style="width: 100%; margin: 0px; margin-top: 15px !important"
-    >
-      <div class="vx-col w-full" style="width: 100%; padding-left: 5px">
+  <div id="urun-agaci-listesi-page">
+    <div class="vx-row mb-0">
+      <div class="vx-col w-full">
+        <div ref="gridWrapper" class="w-full">
         <DxDataGrid
           :data-source="dataSource"
           :show-row-lines="true"
@@ -67,10 +14,11 @@
           :allow-column-resizing="true"
           :remote-operations="false"
           :columns="columns"
-          height="73vh"
+          :height="gridHeight"
           @selection-changed="onSelectionChanged"
           @row-updated="editRecord"
           @context-menu-preparing="onContextMenuPreparing"
+          @toolbar-preparing="onToolbarPreparing"
           ref="dataGrid"
         >
           <DxSelection mode="multiple" :fixed="true" fixedPosition="right" />
@@ -140,6 +88,7 @@
             </div>
           </template>
         </DxDataGrid>
+        </div>
       </div>
     </div>
     <vs-popup
@@ -306,6 +255,11 @@ import ArrayStore from "devextreme/data/array_store";
 import vSelect from "vue-select";
 import notify from "devextreme/ui/notify";
 import contextMenu from "../ui-elements/MixingMenu";
+import {
+  setupContentAreaHeight,
+  teardownContentAreaHeight,
+  updateContentHeight,
+} from "../dinamicviewer/dinamicContentHeight";
 var emitter = require("tiny-emitter/instance");
 export default {
   props: ["url", "comp"],
@@ -370,6 +324,7 @@ export default {
       operasyonlar: [],
       secilenOperasyon: null,
       guncellemeyetkiBilgisi: "yok",
+      gridHeight: 400,
       columns: [
         {
           visibleIndex: 0,
@@ -511,6 +466,103 @@ export default {
   },
 
   methods: {
+    updateGridHeight() {
+      updateContentHeight(this, "gridWrapper", "gridHeight");
+    },
+    onToolbarPreparing(e) {
+      if (
+        e.toolbarOptions.items.some(
+          (item) =>
+            item.name === "listeleButton" ||
+            item.name === "urunAgaciListesiActions"
+        )
+      ) {
+        return;
+      }
+
+      const exportIndex = e.toolbarOptions.items.findIndex(
+        (item) => item.name === "exportButton"
+      );
+      const insertIndex =
+        exportIndex >= 0 ? exportIndex : e.toolbarOptions.items.length;
+
+      const actionsItem = {
+        location: "after",
+        locateInMenu: "never",
+        sortIndex: 24,
+        name: "urunAgaciListesiActions",
+        template: (_, __, container) => {
+          this.renderToolbarActions(container);
+        },
+      };
+
+      const listeleItem = {
+        location: "after",
+        locateInMenu: "never",
+        sortIndex: 25,
+        widget: "dxButton",
+        name: "listeleButton",
+        options: {
+          text: "Listele",
+          hint: "Listele",
+          icon: "bulletlist",
+          stylingMode: "contained",
+          type: "normal",
+          elementAttr: {
+            class: "dinamic-table-listele-button",
+          },
+          onClick: () => this.listele(),
+        },
+      };
+
+      e.toolbarOptions.items.splice(insertIndex, 0, actionsItem, listeleItem);
+    },
+    renderToolbarActions(container) {
+      container.innerHTML = "";
+      this._toolbarActionsContainer = container;
+
+      const wrap = document.createElement("div");
+      wrap.className = "urun-agaci-listesi-toolbar-actions";
+
+      if (this.guncellemeyetkiBilgisi === "var") {
+        wrap.appendChild(
+          this.createToolbarActionButton(
+            `Seçilen Hammaddeleri Değiştir - ${this.rowCountHammadde}`,
+            "urun-agaci-listesi-toolbar-btn urun-agaci-listesi-toolbar-btn--warning",
+            () => this.hammaddeDegistir()
+          )
+        );
+        wrap.appendChild(
+          this.createToolbarActionButton(
+            `Seçilen Operasyonları Değiştir - ${this.rowCountOperasyon}`,
+            "urun-agaci-listesi-toolbar-btn urun-agaci-listesi-toolbar-btn--danger",
+            () => this.tezgahOperasyonDegistir()
+          )
+        );
+        wrap.appendChild(
+          this.createToolbarActionButton(
+            "Seçilenleri Temizle",
+            "urun-agaci-listesi-toolbar-btn urun-agaci-listesi-toolbar-btn--success",
+            () => this.clearSelection()
+          )
+        );
+      }
+
+      container.appendChild(wrap);
+    },
+    createToolbarActionButton(text, className, onClick) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = className;
+      button.textContent = text;
+      button.addEventListener("click", onClick);
+      return button;
+    },
+    syncToolbarActions() {
+      if (this._toolbarActionsContainer) {
+        this.renderToolbarActions(this._toolbarActionsContainer);
+      }
+    },
     async tezgahOperasyonDegistirSend() {
       if (
         this.operasyonSaat == 0 ||
@@ -590,6 +642,7 @@ export default {
       this.selectedRowsOperasyon = [];
       this.rowCountHammadde = this.selectedRowsHammadde.length;
       this.rowCountOperasyon = this.selectedRowsOperasyon.length;
+      this.syncToolbarActions();
     },
     // burada sepet mantıgı kullanıcam
     async onSelectionChanged(e) {
@@ -607,6 +660,7 @@ export default {
 
       this.rowCountHammadde = this.selectedRowsHammadde.length;
       this.rowCountOperasyon = this.selectedRowsOperasyon.length;
+      this.syncToolbarActions();
     },
     async hammaddeDegistirSend() {
       if (
@@ -700,6 +754,7 @@ export default {
                 this.$vs.loading.close();
                 this.dataSource.store().remove(satir.ID);
                 this.dataSource.reload();
+                this.$nextTick(() => this.updateGridHeight());
               }
             })
             .catch((error) => {
@@ -835,6 +890,7 @@ export default {
             });
 
             this.$vs.loading.close();
+            this.$nextTick(() => this.updateGridHeight());
           }
         })
         .catch((error) => {
@@ -928,6 +984,7 @@ export default {
               }
             }
           });
+          this.syncToolbarActions();
         });
 
       return;
@@ -937,5 +994,79 @@ export default {
     this.initTable();
     this.butonbasmaYetkisi();
   },
+  mounted() {
+    setupContentAreaHeight(this, "gridWrapper", "gridHeight");
+    this.$nextTick(() => this.updateGridHeight());
+  },
+  beforeDestroy() {
+    teardownContentAreaHeight(this);
+  },
 };
 </script>
+
+<style>
+#urun-agaci-listesi-page .dinamic-table-listele-button.dx-button-mode-contained {
+  background-color: #7367f0;
+  border-color: #7367f0;
+}
+
+#urun-agaci-listesi-page
+  .dinamic-table-listele-button.dx-button-mode-contained
+  .dx-button-text,
+#urun-agaci-listesi-page
+  .dinamic-table-listele-button.dx-button-mode-contained
+  .dx-icon {
+  color: #fff;
+}
+
+#urun-agaci-listesi-page
+  .dinamic-table-listele-button.dx-button-mode-contained.dx-state-hover {
+  background-color: #6258cc;
+  border-color: #6258cc;
+}
+
+#urun-agaci-listesi-page .urun-agaci-listesi-toolbar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 8px;
+  height: 36px;
+  white-space: nowrap;
+}
+
+#urun-agaci-listesi-page .urun-agaci-listesi-toolbar-btn {
+  height: 36px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 4px;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  color: #fff;
+  white-space: nowrap;
+}
+
+#urun-agaci-listesi-page .urun-agaci-listesi-toolbar-btn--warning {
+  background-color: #ff9f43;
+}
+
+#urun-agaci-listesi-page .urun-agaci-listesi-toolbar-btn--warning:hover {
+  background-color: #f08c2a;
+}
+
+#urun-agaci-listesi-page .urun-agaci-listesi-toolbar-btn--danger {
+  background-color: #ea5455;
+}
+
+#urun-agaci-listesi-page .urun-agaci-listesi-toolbar-btn--danger:hover {
+  background-color: #d84a4b;
+}
+
+#urun-agaci-listesi-page .urun-agaci-listesi-toolbar-btn--success {
+  background-color: #28c76f;
+}
+
+#urun-agaci-listesi-page .urun-agaci-listesi-toolbar-btn--success:hover {
+  background-color: #20b365;
+}
+</style>

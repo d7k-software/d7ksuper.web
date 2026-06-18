@@ -1,8 +1,8 @@
 <template>
-  <div @contextmenu.prevent="onMpsRootContextMenu">
+  <div id="mps-is-emri-page" @contextmenu.prevent="onMpsRootContextMenu">
     <div
-      class="vx-row"
-      style="margin: 0; margin-bottom: -15px; margin-top: -10px"
+      class="vx-row mps-is-emri-toolbar-row"
+      style="margin: 0; margin-bottom: 0; margin-top: 0"
     >
       <div class="vx-col w-full sm:w-1/12">
         <div class="vx-row mt-5">
@@ -150,146 +150,219 @@
         </div>
       </div>
 
-      <div class="vx-col w-full sm:w-9/12">
-        <div class="vx-row" style="margin-bottom: -25px !important">
-          <div class="vx-col w-full lg:w-2/12">
+      <div class="vx-col w-full sm:w-9/12 mps-is-emri-form-col">
+        <div class="vx-row mps-is-emri-kriter-row">
+          <div class="vx-col w-full lg:w-2/12 mps-is-emri-kriter-field">
             <evraklari-Ac
               :evrakNo="MMPS10E.EVRAKNO"
               :module="'MMPS10E'"
             ></evraklari-Ac>
-            <!-- <vs-input disabled label="Evrak No" class="w-full" v-model="MMPS10E.EVRAKNO" /> -->
           </div>
 
-          <div class="vx-col w-full lg:w-5/12">
-            <label style="color: red">Ürün Seçiniz</label>
-            <v-select
-              label="AD"
-              :filterable="false"
-              :options="urunler"
-              v-model="dissecilenUrun"
-              :getOptionLabel="(urunler) => urunler.AD"
-              @search="disurunonSearch"
-              @input="geldim()"
+          <div class="vx-col w-full lg:w-5/12 mps-is-emri-kriter-field">
+            <label
+              class="kriter-label"
+              :class="{ 'kriter-label-error': isKriterLabelError('dissecilenUrun') }"
+              >Ürün Seçiniz</label
             >
-              <template slot="no-options">Ürün ara..</template>
-              <template slot="option" slot-scope="option">
-                <div class="d-center">
-                  {{ option["KOD"] }} - {{ option["AD"] }}
-                </div>
-              </template>
-              <template slot="selected-option" slot-scope="option">
-                <div class="selected d-center">
-                  {{ option["KOD"] }} - {{ option["AD"] }}
-                </div>
-              </template>
-            </v-select>
-          </div>
-
-          <div class="vx-col w-full lg:w-2/12">
-            <div class="w-full">
-              <label style="color: red; font-size: 13px">Teslim Tarih</label>
-              <DxDateBox
-                :value="bugun"
-                type="date"
-                v-model="MMPS10E.URETIMDENTESTARIH"
-                :format="kriterDateFormat"
-              />
+            <div class="kriter-input-wrap kriter-v-select-wrap">
+              <v-select
+                class="kriter-v-select"
+                label="AD"
+                :filterable="false"
+                :clearable="true"
+                :options="urunler"
+                v-model="dissecilenUrun"
+                :getOptionLabel="(urunler) => urunler.AD"
+                @search="disurunonSearch"
+                @input="geldim()"
+              >
+                <template slot="no-options">Ürün ara..</template>
+                <template slot="option" slot-scope="option">
+                  <div class="d-center">
+                    {{ option["KOD"] }} - {{ option["AD"] }}
+                  </div>
+                </template>
+                <template slot="selected-option" slot-scope="option">
+                  <div class="selected d-center">
+                    {{ option["KOD"] }} - {{ option["AD"] }}
+                  </div>
+                </template>
+              </v-select>
             </div>
           </div>
-          <div class="vx-col w-full lg:w-3/12">
+
+          <div class="vx-col w-full lg:w-2/12 mps-is-emri-kriter-field">
+            <label
+              class="kriter-label"
+              :class="{
+                'kriter-label-error': isKriterLabelError('URETIMDENTESTARIH'),
+              }"
+              >Teslim Tarih</label
+            >
+            <DxDateBox
+              class="kriter-date-box"
+              :value="bugun"
+              type="date"
+              v-model="MMPS10E.URETIMDENTESTARIH"
+              :format="kriterDateFormat"
+              :show-clear-button="true"
+            />
+          </div>
+          <div class="vx-col w-full lg:w-3/12 mps-is-emri-kriter-field">
             <div class="vx-row">
-              <div class="vx-col w-full lg:w-7/12">
-                <label style="color: red; margin-left: 5px; font-size: 13px"
+              <div class="vx-col w-full lg:w-7/12 mps-is-emri-kriter-field">
+                <label
+                  class="kriter-label"
+                  :class="{ 'kriter-label-error': isKriterLabelError('MIKTAR') }"
                   >Miktar</label
                 >
-                <vs-input
-                  v-model="MMPS10E.MIKTAR"
-                  class="w-full"
-                  format="#,##0.00"
-                  autocomplete="nope"
-                  type="number"
-                />
+                <div class="kriter-input-wrap">
+                  <vs-input
+                    v-model="MMPS10E.MIKTAR"
+                    label
+                    class="w-full kriter-input"
+                    format="#,##0.00"
+                    autocomplete="nope"
+                    type="number"
+                  />
+                  <button
+                    v-if="hasSayiKriter(MMPS10E.MIKTAR)"
+                    type="button"
+                    class="kriter-clear-btn"
+                    title="Temizle"
+                    @click="clearKriter('MIKTAR')"
+                  >
+                    ×
+                  </button>
+                </div>
               </div>
-              <div class="vx-col w-full lg:w-5/12">
-                <label style="color: red; margin-left: 5px; font-size: 13px"
+              <div class="vx-col w-full lg:w-5/12 mps-is-emri-kriter-field">
+                <label
+                  class="kriter-label"
+                  :class="{
+                    'kriter-label-error': isKriterLabelError('ACIK_KAPALI'),
+                  }"
                   >A/K</label
                 >
-                <vs-select
-                  style="padding: 0px; margin: 0px"
-                  autocomplete
-                  class="w-full"
-                  v-model="MMPS10E.ACIK_KAPALI"
-                >
-                  <vs-select-item :value="'A'" text="A" />
-                  <vs-select-item :value="'K'" text="K" />
-                </vs-select>
+                <div class="kriter-input-wrap kriter-select-wrap">
+                  <vs-select
+                    autocomplete
+                    class="w-full kriter-select"
+                    v-model="MMPS10E.ACIK_KAPALI"
+                  >
+                    <vs-select-item :value="'A'" text="A" />
+                    <vs-select-item :value="'K'" text="K" />
+                  </vs-select>
+                  <button
+                    v-if="hasDepoKriter(MMPS10E.ACIK_KAPALI)"
+                    type="button"
+                    class="kriter-clear-btn"
+                    title="Temizle"
+                    @click="clearKriter('ACIK_KAPALI')"
+                  >
+                    ×
+                  </button>
+                </div>
               </div>
             </div>
           </div>
         </div>
-        <div class="vx-row">
-          <div class="vx-col w-full lg:w-2/12">
-            <small>Kaynak İş Emri</small>
-            <vs-input v-model="MMPS10E.KAYNAKMPS" class="w-full" disabled />
-          </div>
-          <div class="vx-col w-full lg:w-6/12">
-            <small>Müşteri Adı</small>
+        <div class="vx-row mps-is-emri-kriter-row mt-2">
+          <div class="vx-col w-full lg:w-2/12 mps-is-emri-kriter-field">
+            <label class="kriter-label">Kaynak İş Emri</label>
+            <div class="kriter-input-wrap kriter-input-wrap--readonly">
             <vs-input
-              v-model="MMPS10E.MUSTERIKODU_AD"
-              class="w-full"
+              v-model="MMPS10E.KAYNAKMPS"
+              class="w-full kriter-input"
               disabled
             />
+            </div>
           </div>
-          <div class="vx-col w-full lg:w-3/12">
-            <small>Müşteri Sipariş No</small>
-            <vx-input-group class="mb-base">
-              <vs-input title="URL" v-model="MMPS10E.MUSTERISIPINO" disabled />
-
-              <template slot="append">
-                <div class="append-text bg-primary" @click="siparisleriGetir()">
-                  <span>Seç</span>
-                </div>
-              </template>
-            </vx-input-group>
+          <div class="vx-col w-full lg:w-6/12 mps-is-emri-kriter-field">
+            <label class="kriter-label">Müşteri Adı</label>
+            <div class="kriter-input-wrap kriter-input-wrap--readonly">
+            <vs-input
+              v-model="MMPS10E.MUSTERIKODU_AD"
+              class="w-full kriter-input"
+              disabled
+            />
+            </div>
           </div>
-          <div class="vx-col w-full lg:w-1/12 mt-1">
+          <div class="vx-col w-full lg:w-3/12 mps-is-emri-kriter-field">
+            <label class="kriter-label">Müşteri Sipariş No</label>
+            <div class="kriter-input-wrap kriter-input-wrap--append">
+              <vx-input-group class="mb-0 w-full">
+                <vs-input
+                  title="URL"
+                  v-model="MMPS10E.MUSTERISIPINO"
+                  disabled
+                  class="w-full kriter-input"
+                />
+                <template slot="append">
+                  <div
+                    class="append-text bg-primary mps-is-emri-siparis-sec"
+                    @click="siparisleriGetir()"
+                  >
+                    <span>Seç</span>
+                  </div>
+                </template>
+              </vx-input-group>
+            </div>
+          </div>
+          <div class="vx-col w-full lg:w-1/12 mps-is-emri-kriter-field">
+            <label class="kriter-label kriter-label--spacer">&nbsp;</label>
             <vs-button
               color="danger"
-              style="padding: 5px !important; height: 41px !important"
-              class="w-full mt-5"
+              class="w-full mps-is-emri-inline-btn"
               @click="siparisTemizle()"
               >Temizle
             </vs-button>
           </div>
         </div>
+
+        <div class="vx-row mps-is-emri-kriter-row mt-2">
+          <div class="vx-col w-full lg:w-9/12 mps-is-emri-kriter-field">
+            <label class="kriter-label">Açıklama</label>
+            <div class="kriter-input-wrap">
+              <vs-input
+                v-model="MMPS10E.NOTLAR_1"
+                label
+                class="w-full kriter-input"
+                autocomplete="nope"
+              />
+              <button
+                v-if="hasTextKriter(MMPS10E.NOTLAR_1)"
+                type="button"
+                class="kriter-clear-btn"
+                title="Temizle"
+                @click="clearKriter('NOTLAR_1')"
+              >
+                ×
+              </button>
+            </div>
+          </div>
+          <div class="vx-col w-full lg:w-3/12 mps-is-emri-kriter-field">
+            <label class="kriter-label kriter-label--spacer">&nbsp;</label>
+            <vs-button
+              color="success"
+              class="w-full mps-is-emri-inline-btn"
+              icon-pack="feather"
+              icon="icon-refresh-ccw"
+              @click="secilenDeger(dissecilenUrun)"
+              >Seçilen Ürünü Bilgilerini Getir</vs-button
+            >
+          </div>
+        </div>
       </div>
     </div>
 
-    <div class="vx-row" style="margin: 0; margin-top: -45px !important">
-      <div class="vx-col w-full lg:w-9/12">
-        <vs-input
-          v-model="MMPS10E.NOTLAR_1"
-          label="Açıklama"
-          class="w-full"
-          autocomplete="nope"
-        />
-      </div>
-      <div class="vx-col w-full lg:w-3/12 mt-6">
-        <vs-button
-          color="success"
-          class="w-full mt-2"
-          icon-pack="feather"
-          icon="icon-refresh-ccw"
-          @click="secilenDeger(dissecilenUrun)"
-          >Seçilen Ürünü Bilgilerini Getir</vs-button
-        >
-      </div>
-    </div>
-
-    <div class="vx-row" style="margin: 0px; margin-top: 15px !important">
+    <div class="vx-row mb-0" style="margin: 0px; margin-top: 8px !important">
       <div class="vx-col w-full" style="padding-left: 5px">
+        <div ref="gridWrapper" class="w-full">
         <DxDataGrid
           :data-source="dataSource"
+          :height="gridHeight"
           :show-row-lines="true"
           :show-borders="true"
           :column-auto-width="true"
@@ -372,6 +445,7 @@
             </div>
           </template>
         </DxDataGrid>
+        </div>
       </div>
     </div>
 
@@ -699,7 +773,7 @@
 
     <vs-popup
       style="z-index: 52000 !important"
-      class="holamundo"
+      class="holamundo mps-is-emri-alt-popup"
       title="İhtiyaç planlama — Alt İş Emirlerini Oluştur"
       fullscreen
       :active.sync="popupAltMpsIhtiyac"
@@ -884,6 +958,11 @@ import Item from "./customSelect/Item";
 import DxDateBox from "devextreme-vue/date-box";
 import moment from "moment";
 import yaziciServisi from "../../yaziciServisi";
+import {
+  setupContentAreaHeight,
+  teardownContentAreaHeight,
+  updateContentHeight,
+} from "../dinamicviewer/dinamicContentHeight";
 import vSelect from "vue-select";
 var emitter = require("tiny-emitter/instance");
 import contextMenu from "../ui-elements/MixingMenu";
@@ -1082,6 +1161,9 @@ export default {
           key: "ID",
         }),
       }),
+      gridHeight: 400,
+      kriterShowErrors: false,
+      kriterInvalidFields: [],
     };
   },
   created() {
@@ -1122,13 +1204,19 @@ export default {
     },
   },
   mounted() {
+    setupContentAreaHeight(this, "gridWrapper", "gridHeight");
+    this.$nextTick(() => this.updateGridHeight());
     document.addEventListener("click", this.onMpsRootDocumentClick);
   },
   beforeDestroy() {
+    teardownContentAreaHeight(this);
     document.removeEventListener("click", this.onMpsRootDocumentClick);
   },
 
   methods: {
+    updateGridHeight() {
+      updateContentHeight(this, "gridWrapper", "gridHeight");
+    },
     onMpsRootContextMenu(e) {
       this.mpsRootContextMenuX = e.clientX;
       this.mpsRootContextMenuY = e.clientY;
@@ -1459,6 +1547,12 @@ export default {
     //
     async evrakAc(satir) {
       var evrakNo = satir.EVRAKNO;
+      this.dataSource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      });
       this.kriterler1 = {
         metin1: evrakNo,
         queryKey: "MMPS10EEvrakGetir" /* MMPS10E DEĞİŞECEK */,
@@ -1486,6 +1580,7 @@ export default {
             this.MMPS10E.MUSTERISIPINO = evrak[0].MUSTERISIPINO || "";
             this.MMPS10E.MUSTERISIPIARTNO = evrak[0].MUSTERISIPIARTNO || "";
             this.MMPS10E.KAYNAKMPS = evrak[0].KAYNAKMPS || "";
+            this.MMPS10E.EVRAKNO = ("          " + evrakNo).substr(-10);
 
             var kriterler1 = {
               metin1: this.MMPS10E.EVRAKNO,
@@ -1500,7 +1595,10 @@ export default {
                   this.dataSource
                     .store()
                     .insert(or)
-                    .then(() => this.dataSource.reload());
+                    .then(() => {
+                      this.dataSource.reload();
+                      this.$nextTick(() => this.updateGridHeight());
+                    });
                   this.$vs.loading.close();
                 });
               })
@@ -1591,31 +1689,94 @@ export default {
     async geldim() {
       this.MMPS10E.ACIK_KAPALI = "A";
     },
+    hasTextKriter(value) {
+      return value != null && String(value).trim() !== "";
+    },
+    hasDepoKriter(value) {
+      return value != null && value !== "";
+    },
+    hasSayiKriter(value) {
+      return value != null && value !== "" && Number(value) !== 0;
+    },
+    hasUrunKriter(value) {
+      return value != null && value !== "" && value.KOD;
+    },
+    hasDateKriter(value) {
+      return value != null && value !== "";
+    },
+    hasMiktarKriter(value) {
+      return value != null && value !== "" && Number(value) > 0;
+    },
+    clearKriter(field) {
+      if (field === "dissecilenUrun") {
+        this.dissecilenUrun = null;
+        return;
+      }
+      if (field === "MIKTAR") {
+        this.MMPS10E.MIKTAR = "";
+        return;
+      }
+      if (field === "ACIK_KAPALI") {
+        this.MMPS10E.ACIK_KAPALI = "";
+        return;
+      }
+      if (field === "URETIMDENTESTARIH") {
+        this.MMPS10E.URETIMDENTESTARIH = null;
+        return;
+      }
+      if (field === "NOTLAR_1") {
+        this.MMPS10E.NOTLAR_1 = "";
+      }
+    },
+    isKriterEmpty(field) {
+      if (field === "dissecilenUrun") {
+        return !this.hasUrunKriter(this.dissecilenUrun);
+      }
+      if (field === "MIKTAR") {
+        return !this.hasMiktarKriter(this.MMPS10E.MIKTAR);
+      }
+      if (field === "ACIK_KAPALI") {
+        return !this.hasDepoKriter(this.MMPS10E.ACIK_KAPALI);
+      }
+      if (field === "URETIMDENTESTARIH") {
+        return !this.hasDateKriter(this.MMPS10E.URETIMDENTESTARIH);
+      }
+      return false;
+    },
+    isKriterLabelError(field) {
+      if (!this.kriterShowErrors || !this.kriterInvalidFields.includes(field)) {
+        return false;
+      }
+      return this.isKriterEmpty(field);
+    },
+    getKaydetRequiredKriterler() {
+      return ["dissecilenUrun", "MIKTAR", "ACIK_KAPALI", "URETIMDENTESTARIH"];
+    },
+    validateKaydetKriterler() {
+      this.kriterShowErrors = true;
+      this.kriterInvalidFields = this.getKaydetRequiredKriterler().filter(
+        (field) => this.isKriterEmpty(field)
+      );
+      return this.kriterInvalidFields.length === 0;
+    },
     formatDate(newDate) {
       return moment(newDate).format("YYYY/MM/DD");
     },
     async kaydet() {
-      if (this.dissecilenUrun == "" || this.dissecilenUrun == null) {
-        notify("Ürün Seçimi Boş Olamaz!", "error", 2222);
-        return;
-      }
-      if (this.MMPS10E.MIKTAR == "" || this.MMPS10E.MIKTAR == null) {
-        notify("Miktar Boş Olamaz!", "error", 2222);
+      if (!this.validateKaydetKriterler()) {
+        if (this.isKriterEmpty("dissecilenUrun")) {
+          notify("Ürün Seçimi Boş Olamaz!", "error", 2222);
+        } else if (this.isKriterEmpty("MIKTAR")) {
+          notify("Miktar Boş Olamaz!", "error", 2222);
+        } else if (this.isKriterEmpty("ACIK_KAPALI")) {
+          notify("A/K Boş Olamaz!", "error", 2222);
+        } else if (this.isKriterEmpty("URETIMDENTESTARIH")) {
+          notify("Teslim Tarihi Boş Olamaz!", "error", 2222);
+        }
         return;
       }
       if (this.MMPS10E.MIKTAR == 0 || this.MMPS10E.MIKTAR < 0) {
         notify("Miktar 0 veya 0 dan küçük olamaz!", "error", 2222);
-        return;
-      }
-      if (this.MMPS10E.ACIK_KAPALI == "" || this.MMPS10E.ACIK_KAPALI == null) {
-        notify("A/K Boş Olamaz!", "error", 2222);
-        return;
-      }
-      if (
-        this.MMPS10E.URETIMDENTESTARIH == "" ||
-        this.MMPS10E.URETIMDENTESTARIH == null
-      ) {
-        notify("Teslim Tarihi Boş Olamaz!", "error", 2222);
         return;
       }
 
@@ -1764,6 +1925,8 @@ export default {
       this.ekranTemizle();
     },
     async ekranTemizle() {
+      this.kriterShowErrors = false;
+      this.kriterInvalidFields = [];
       this.MMPS10E.EVRAKNO = "";
       this.MMPS10E.NOTLAR_1 = "";
       this.MMPS10E.MIKTAR = "";
@@ -1783,6 +1946,7 @@ export default {
           key: "ID",
         }),
       });
+      this.$nextTick(() => this.updateGridHeight());
     },
     async ilkEvrakaGit() {
       this.evrakYukle("", "ilkevrak");
@@ -1927,7 +2091,10 @@ export default {
                     this.dataSource
                       .store()
                       .insert(or)
-                      .then(() => this.dataSource.reload());
+                      .then(() => {
+                        this.dataSource.reload();
+                        this.$nextTick(() => this.updateGridHeight());
+                      });
                     this.$vs.loading.close();
                   });
                 })
@@ -1953,6 +2120,7 @@ export default {
           });
       }
       yaziciServisi.evrakSec(this.MMPS10E.EVRAKNO, this.comp.key, this.$http);
+      this.$nextTick(() => this.updateGridHeight());
     },
     async evrakSil() {
       this.oncekievrakno = this.MMPS10E.EVRAKNO;
@@ -2014,8 +2182,7 @@ export default {
 
       this.kriterler1 = {
         metin1: this.dissecilenUrun.KOD,
-        queryKey:
-          "MPS10Bomu01TSatirlariGetir" /* mps10 için bomu01 t den gelen */,
+        queryKey: "MPS10Bomu01TSatirlariGetir",
       };
 
       await this.$http
@@ -2039,6 +2206,7 @@ export default {
             });
 
             this.$vs.loading.close();
+            this.$nextTick(() => this.updateGridHeight());
           }
         })
         .catch((error) => {
@@ -2050,12 +2218,6 @@ export default {
             position: "top-center",
           });
         });
-
-      /*
-      if (dissecilenUrun.EVRAKNO != "" && dissecilenUrun.EVRAKNO != null) {
-       // this.evrakYukle(dissecilenUrun.EVRAKNO, "");
-      }
-      */
     },
     urunonSearch(search, loading) {
       if (search.length >= 4) {
@@ -2219,15 +2381,227 @@ export default {
 };
 </script>
 <style>
-.ColumnsAutomatic {
+#mps-is-emri-page {
+  --kriter-field-height: 36px;
+}
+
+#mps-is-emri-page .mps-is-emri-form-col {
+  min-width: 0;
+}
+
+#mps-is-emri-page .mps-is-emri-kriter-field {
+  min-width: 0;
+}
+
+#mps-is-emri-page .mps-is-emri-kriter-row {
+  margin-left: -4px;
+  margin-right: -4px;
+  margin-bottom: 0;
+}
+
+#mps-is-emri-page .mps-is-emri-kriter-row > .vx-col {
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#mps-is-emri-page .kriter-label--spacer {
+  visibility: hidden;
+}
+
+#mps-is-emri-page .mps-is-emri-inline-btn {
+  height: var(--kriter-field-height) !important;
+  min-height: var(--kriter-field-height) !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+#mps-is-emri-page .kriter-input-wrap {
+  position: relative;
+  min-height: var(--kriter-field-height);
+}
+
+#mps-is-emri-page .kriter-input-wrap--readonly .vs-con-input,
+#mps-is-emri-page .kriter-input-wrap--readonly .vs-con-input-label {
+  width: 100%;
+  margin-bottom: 0 !important;
+}
+
+#mps-is-emri-page .kriter-input-wrap--readonly .vs-input--input {
+  height: var(--kriter-field-height) !important;
+  min-height: var(--kriter-field-height) !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  line-height: var(--kriter-field-height) !important;
+  font-size: 14px !important;
+  box-sizing: border-box;
+}
+
+#mps-is-emri-page .kriter-input-wrap--append .vx-input-group-default {
+  display: flex;
+  align-items: stretch;
+  min-height: var(--kriter-field-height);
+  width: 100%;
+}
+
+#mps-is-emri-page .kriter-input-wrap--append .append-text.bg-primary,
+#mps-is-emri-page .evraklari-ac-field .append-text.bg-primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--kriter-field-height);
+  min-height: var(--kriter-field-height);
+  cursor: pointer;
+  padding: 0 10px;
+  box-sizing: border-box;
+}
+
+#mps-is-emri-page .kriter-label {
+  display: block;
+  margin: 0 0 2px 0;
+  padding: 0;
+  line-height: 1.2;
+  font-size: 0.85rem;
+}
+
+#mps-is-emri-page .kriter-label-error {
+  color: #ea5455 !important;
+}
+
+#mps-is-emri-page .kriter-input-wrap .vs-con-input,
+#mps-is-emri-page .kriter-input-wrap .vs-con-input-label,
+#mps-is-emri-page .vs-con-input.kriter-input,
+#mps-is-emri-page .vs-con-input-label.kriter-input {
+  width: 100%;
+  margin-bottom: 0 !important;
+}
+
+#mps-is-emri-page .kriter-input-wrap .kriter-input .vs-input--input,
+#mps-is-emri-page .vs-input.kriter-input .vs-input--input {
+  height: var(--kriter-field-height) !important;
+  min-height: var(--kriter-field-height) !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  padding-left: 9px !important;
+  padding-right: 22px !important;
+  line-height: var(--kriter-field-height) !important;
+  font-size: 14px !important;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+#mps-is-emri-page .kriter-select-wrap .con-select {
+  width: 100%;
+  height: var(--kriter-field-height);
+  min-height: var(--kriter-field-height);
+  margin-bottom: 0 !important;
+}
+
+#mps-is-emri-page .kriter-select-wrap .vs-select {
+  width: 100%;
+}
+
+#mps-is-emri-page .kriter-select-wrap .vs-select--input,
+#mps-is-emri-page .kriter-select-wrap input.vs-select--input {
+  height: var(--kriter-field-height) !important;
+  min-height: var(--kriter-field-height) !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  padding-left: 9px !important;
+  padding-right: 52px !important;
+  line-height: var(--kriter-field-height) !important;
+  font-size: 14px !important;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+#mps-is-emri-page .kriter-v-select-wrap .kriter-v-select {
+  width: 100%;
+}
+
+#mps-is-emri-page .kriter-v-select-wrap .vs__dropdown-toggle {
+  min-height: var(--kriter-field-height);
+  height: var(--kriter-field-height);
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-right: 0;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+#mps-is-emri-page .kriter-v-select-wrap .vs__selected-options {
+  min-height: calc(var(--kriter-field-height) - 2px);
+  padding: 0 4px;
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+
+#mps-is-emri-page .kriter-v-select-wrap .vs__selected {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#mps-is-emri-page .kriter-v-select-wrap .vs__search {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+}
+
+#mps-is-emri-page .kriter-v-select-wrap .vs__actions {
+  padding: 0 6px 0 2px;
+}
+
+#mps-is-emri-page .kriter-date-box.dx-datebox.dx-texteditor {
+  width: 100%;
+  height: var(--kriter-field-height);
+  min-height: var(--kriter-field-height);
+}
+
+#mps-is-emri-page .kriter-v-select-wrap {
+  width: 100%;
+}
+
+#mps-is-emri-page .kriter-input-wrap .kriter-clear-btn {
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border: none;
+  background: transparent;
+  color: #b0b0b0;
+  font-size: 12px;
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+  z-index: 2;
+}
+
+#mps-is-emri-page .kriter-input-wrap.kriter-select-wrap .kriter-clear-btn {
+  right: 28px;
+}
+
+#mps-is-emri-page .kriter-input-wrap .kriter-clear-btn:hover {
+  color: #ea5455;
+}
+
+#mps-is-emri-page .ColumnsAutomatic {
   background-color: #ecf2ff !important;
 }
 
-.AltMpsToplamIhtiyacCol {
+#mps-is-emri-page .AltMpsToplamIhtiyacCol,
+.mps-is-emri-alt-popup .AltMpsToplamIhtiyacCol {
   background-color: #e3f2fd !important;
 }
 
-.mps-root-context-menu {
+#mps-is-emri-page .mps-root-context-menu {
   min-width: 180px;
   padding: 4px 0;
   background: #fff;
@@ -2236,7 +2610,7 @@ export default {
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
 }
 
-.mps-root-context-menu__item {
+#mps-is-emri-page .mps-root-context-menu__item {
   display: block;
   width: 100%;
   padding: 8px 14px;
@@ -2248,7 +2622,7 @@ export default {
   cursor: pointer;
 }
 
-.mps-root-context-menu__item:hover {
+#mps-is-emri-page .mps-root-context-menu__item:hover {
   background: #f8f8f8;
   color: #7367f0;
 }

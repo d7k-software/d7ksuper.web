@@ -1,119 +1,21 @@
 <template>
-  <div>
-    <div class="vx-row" style="margin: 0">
-      <!-- Sol Navigasyon Butonları -->
-      <div class="vx-col w-full md:w-1/12">
-        <div class="vx-row">
-          <div class="vx-col w-6/12 pr-1">
-            <vs-button color="orange" icon="icon-chevrons-left" icon-pack="feather" size="small"
-              style="width:100% !important;" @click="ilkEvrakaGit" />
-          </div>
-          <div class="vx-col w-6/12 pl-1">
-            <vs-button color="orange" icon="icon-chevrons-right" icon-pack="feather" size="small"
-              style="width:100% !important;" @click="sonEvrakaGit" />
-          </div>
-        </div>
-        <div class="vx-row mt-1">
-          <div class="vx-col w-6/12 pr-1">
-            <vs-button color="#ff7c00" icon="icon-chevron-left" icon-pack="feather" size="small"
-              style="width:100% !important;" @click="birOncekiEvrakaGit" />
-          </div>
-          <div class="vx-col w-6/12 pl-1">
-            <vs-button color="#ff7c00" icon="icon-chevron-right" icon-pack="feather" size="small"
-              style="width:100% !important;" @click="birSonrakiEvrakaGit" />
-          </div>
-        </div>
-      </div>
-
-      <!-- Kaydet / Sil Butonları -->
-      <div class="vx-col w-full md:w-2/12">
-        <div class="vx-row">
-          <div class="vx-col w-4/12 px-1">
-            <vs-button color="success" class="w-full h-full" size="small" @click="temizleTezgah">
-              <feather-icon icon="Trash2Icon" />
-              <br />Temizle
-            </vs-button>
-          </div>
-          <div class="vx-col w-4/12 px-1">
-            <vs-button color="success" class="w-full h-full" size="small" @click="kaydet">
-              <feather-icon icon="SaveIcon" />
-              <br />Kaydet
-            </vs-button>
-          </div>
-          <div class="vx-col w-4/12 px-1">
-            <vs-button color="danger" class="w-full h-full" size="small" @click="silPopup = true">
-              <feather-icon icon="Trash2Icon" />
-              <br />Sil
-            </vs-button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Form Alanları -->
-      <div class="vx-col w-full md:w-8/12">
-        <div class="vx-row">
-          <div class="vx-col w-full lg:w-2/12 mb-2">
-            <vs-input label="Tezgah No" v-model="IMLT00.KOD" class="w-full" size="small" />
-          </div>
-          <div class="vx-col w-full lg:w-5/12 mb-2">
-            <vs-input label="Tezgah Adı" v-model="IMLT00.AD" class="w-full" autocomplete="nope" size="small" />
-          </div>
-          <div class="vx-col w-full lg:w-5/12 mb-2">
-            <span class="text-danger text-sm ml-1">Grup Kodu 1</span>
-            <vx-input-group class="mt-1" prependClasses="border border-solid border-grey border-r-0"
-              style="height: 32px; font-size: 12px;">
-              <template #prepend>
-                <a href="#" @click="popupAc('GRUP KODLARI 1', 'GECOUST', 'I00GK1', grup1ler)"
-                  class="flex items-center text-sm">
-                  <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
-                </a>
-              </template>
-              <vs-select :options="grup1ler" class="selectExample" v-model="grupKOD.GK_1" width="100%">
-                <vs-select-item :key="index" :value="item.KOD" :text="item.KOD" v-for="(item, index) in grup1ler" />
-              </vs-select>
-            </vx-input-group>
-          </div>
-        </div>
-      </div>
-      <div class="vx-col w-full md:w-1/12">
-        <div class="vx-col px-1">
-
-          <vs-button color="success" class="w-full h-full" size="small" @click="listele()">
-            <feather-icon icon="ListIcon" />
-            <br />Listele
-          </vs-button>
-        </div>
-
-      </div>
-    </div>
-
-
-    <div class="vx-row" style="margin: 0">
-      <div class="vx-col w-full md:w-1/12"></div>
-      <div class="vx-col w-full md:w-2/12"></div>
-      <div class="vx-col w-full md:w-8/12">
-        <div class="vx-row">
-
-          <div class="vx-col w-full lg:w-2/12 mb-2">
-
-          </div>
-          <div class="vx-col w-full lg:w-2/12 mb-2">
-            <vs-input label="Operatör Sayısı" type="number" v-model="IMLT00.B_ISCILIKSAATI" class="w-full" autocomplete="nope" size="small"  />
-          </div>
-          <div class="vx-col w-full lg:w-2/12 mb-2">
-            <vs-input label="Tezgah Kapasitesi" type="number"v-model="IMLT00.REFNUM01" class="w-full" autocomplete="nope" size="small" />
-          </div>
-        </div>
-      </div>
-      <div class="vx-col w-full md:w-7/12"></div>
-    </div>
-
-
-    <div class="vx-row w-full" style="width: 100%; margin: 0px; margin-top: 15px !important">
-      <div class="vx-col w-full" style="width: 100%; padding-left: 5px">
-        <DxDataGrid :data-source="dataSource" :show-row-lines="true" :show-borders="true" :column-auto-width="true"
-          :word-wrap-enabled="false" :row-alternation-enabled="true" :allow-column-reordering="true"
-          :allow-column-resizing="true" :remote-operations="false">
+  <div id="tezgah-tanimlari-page">
+    <div class="vx-row w-full mb-0" style="width: 100%; margin: 0">
+      <div class="vx-col w-full">
+        <div ref="gridWrapper" class="w-full">
+        <DxDataGrid
+          :data-source="dataSource"
+          :height="gridHeight"
+          :show-row-lines="true"
+          :show-borders="true"
+          :column-auto-width="true"
+          :word-wrap-enabled="false"
+          :row-alternation-enabled="true"
+          :allow-column-reordering="true"
+          :allow-column-resizing="true"
+          :remote-operations="false"
+          @toolbar-preparing="onToolbarPreparing"
+        >
           <DxPager :show-page-size-selector="true" :allowed-page-sizes="pageSizes" :show-info="true" />
           <DxExport :enabled="true" :allow-export-selected-data="true" />
           <DxPaging :enabled="true" />
@@ -122,52 +24,242 @@
           <DxHeaderFilter :visible="true" />
           <DxFilterRow :visible="true" />
           <DxFilterPanel :visible="true" />
-          <DxEditing :allow-updating="true" :allow-adding="true" mode="cell" :allow-deleting="false"
-            :use-icons="true" />
+          <DxEditing
+            :allow-updating="false"
+            :allow-adding="false"
+            mode="cell"
+            :allow-deleting="false"
+            :use-icons="true"
+          />
           <DxGroupPanel :visible="true" />
           <DxGrouping :auto-expand-all="false" />
-          <DxColumn data-field="ID" caption="ID" :visible="false" />
           <DxColumn data-field="KOD" caption="Tezgah No" alignment="left" :allow-editing="false" />
           <DxColumn data-field="AD" caption="Tezgah Adı" alignment="left" :allow-editing="false" />
-          <DxColumn data-field="B_ISCILIKSAATI" caption="Operatör Sayısı" data-type="number" :allow-editing="false" :format="{ type: 'fixedPoint', precision: 0 }"
-          editor-type="dxNumberBox"/>
-          <DxColumn data-field="REFNUM01" caption="Tezgah Kapasitesi" data-type="number" :allow-editing="false" :format="{ type: 'fixedPoint', precision: 0 }"
-          editor-type="dxNumberBox"/>
-
+          <DxColumn
+            data-field="B_ISCILIKSAATI"
+            caption="Operatör Sayısı"
+            data-type="number"
+            :allow-editing="false"
+            :format="{ type: 'fixedPoint', precision: 0 }"
+          />
+          <DxColumn
+            data-field="REFNUM01"
+            caption="Tezgah Kapasitesi"
+            data-type="number"
+            :allow-editing="false"
+            :format="{ type: 'fixedPoint', precision: 0 }"
+          />
           <DxColumn data-field="GK_1" caption="Grup Kodu GK_1" :allow-editing="false" />
-          <DxColumn width="180px" caption="işlemler" :allow-editing="false" cell-template="istem" />
+          <DxColumn
+            width="auto"
+            :min-width="108"
+            caption="işlemler"
+            alignment="center"
+            cssClass="tezgah-actions-column"
+            :allow-resizing="false"
+            :allow-editing="false"
+            cell-template="istem"
+          />
 
           <template #istem="{ data }">
-            <div class="vx-row" style="margin: auto; width: 120px; float: left">
-              <!-- Stok Düzenle -->
-              <vx-tooltip text="Tezgah Bilgileri" style="margin-left: 5px; margin-right: 5px">
-                <vs-button radius size="small" color="warning" @click="evrakYukle(data.data.KOD, '')" type="filled"
-                  icon-pack="feather" icon="icon-arrow-up"></vs-button>
-              </vx-tooltip>
+            <div class="tezgah-tanimlari-grid-actions">
+              <vs-button
+                radius
+                size="small"
+                color="primary"
+                title="Yazdır"
+                type="filled"
+                icon-pack="feather"
+                icon="icon-printer"
+                @click="yazdirSatir(data.data)"
+              />
+              <vs-button
+                radius
+                size="small"
+                color="warning"
+                title="Düzenle"
+                type="filled"
+                icon-pack="feather"
+                icon="icon-edit"
+                @click="openDuzenlePopup(data.data)"
+              />
+              <vs-button
+                radius
+                size="small"
+                color="danger"
+                title="Sil"
+                type="filled"
+                icon-pack="feather"
+                icon="icon-trash-2"
+                @click="openSilPopup(data.data)"
+              />
             </div>
           </template>
         </DxDataGrid>
+        </div>
       </div>
     </div>
-    <grup-popup class="holamundo" :title="aktifPopupBaslik" :tabloAdi="aktifPopupTablo" :kosul="aktifPopupEvrakNo"
-      :veriler="aktifPopupVeriler" :active.sync="aktifPopupAc" @veridegisimiemit="veridegisimi" />
-    <!-- SİL POPUP -->
-    <vs-popup class="holamundo" title="Uyarı" height="auto" :active.sync="silPopup">
-      <div class="text" style="margin: 5% !important">
-        <p style="text-align: center !important">
-          <b>Evrakı Silmek İstediğinize Eminmisiniz ?</b>
-        </p>
+
+    <vs-popup
+      class="tezgah-detay-popup"
+      :title="tezgahPopupMode === 'add' ? 'Yeni Tezgah' : 'Tezgah Düzenle'"
+      height="auto"
+      :active.sync="tezgahPopup"
+    >
+      <div class="vx-row tezgah-detay-form">
+        <div class="vx-col w-full sm:w-4/12">
+          <label
+            class="kriter-label"
+            :class="{ 'kriter-label-error': isKriterLabelError('KOD') }"
+            >Tezgah No</label
+          >
+          <div class="kriter-input-wrap">
+            <vs-input
+              v-model="IMLT00.KOD"
+              label
+              class="w-full kriter-input"
+              :disabled="tezgahPopupMode === 'edit'"
+            />
+            <button
+              v-if="tezgahPopupMode === 'add' && hasTextKriter(IMLT00.KOD)"
+              type="button"
+              class="kriter-clear-btn"
+              title="Temizle"
+              @click="clearKriter('KOD')"
+            >
+              ×
+            </button>
+          </div>
+        </div>
+        <div class="vx-col w-full sm:w-8/12">
+          <label
+            class="kriter-label"
+            :class="{ 'kriter-label-error': isKriterLabelError('AD') }"
+            >Tezgah Adı</label
+          >
+          <div class="kriter-input-wrap">
+            <vs-input
+              v-model="IMLT00.AD"
+              label
+              class="w-full kriter-input"
+              autocomplete="nope"
+            />
+            <button
+              v-if="hasTextKriter(IMLT00.AD)"
+              type="button"
+              class="kriter-clear-btn"
+              title="Temizle"
+              @click="clearKriter('AD')"
+            >
+              ×
+            </button>
+          </div>
+        </div>
+        <div class="vx-col w-full sm:w-12/12 mt-2">
+          <label class="kriter-label">Grup Kodu 1</label>
+          <div class="kriter-input-wrap kriter-select-wrap kriter-select-wrap--prepend">
+            <vx-input-group prependClasses="border border-solid border-grey border-r-0">
+              <template #prepend>
+                <a
+                  href="#"
+                  @click.prevent="popupAc('GRUP KODLARI 1', 'GECOUST', 'I00GK1', grup1ler)"
+                  class="flex items-center text-sm"
+                >
+                  <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
+                </a>
+              </template>
+              <vs-select
+                :options="grup1ler"
+                class="selectExample kriter-select"
+                v-model="grupKOD.GK_1"
+                width="100%"
+              >
+                <vs-select-item
+                  :key="index"
+                  :value="item.KOD"
+                  :text="item.KOD"
+                  v-for="(item, index) in grup1ler"
+                />
+              </vs-select>
+            </vx-input-group>
+            <button
+              v-if="hasDepoKriter(grupKOD.GK_1)"
+              type="button"
+              class="kriter-clear-btn"
+              title="Temizle"
+              @click="clearKriter('GK_1')"
+            >
+              ×
+            </button>
+          </div>
+        </div>
+        <div class="vx-col w-full sm:w-6/12 mt-2">
+          <label class="kriter-label">Operatör Sayısı</label>
+          <div class="kriter-input-wrap">
+            <vs-input
+              type="number"
+              v-model="IMLT00.B_ISCILIKSAATI"
+              label
+              class="w-full kriter-input"
+              autocomplete="nope"
+            />
+            <button
+              v-if="hasSayiKriter(IMLT00.B_ISCILIKSAATI)"
+              type="button"
+              class="kriter-clear-btn"
+              title="Temizle"
+              @click="clearKriter('B_ISCILIKSAATI')"
+            >
+              ×
+            </button>
+          </div>
+        </div>
+        <div class="vx-col w-full sm:w-6/12 mt-2">
+          <label class="kriter-label">Tezgah Kapasitesi</label>
+          <div class="kriter-input-wrap">
+            <vs-input
+              type="number"
+              v-model="IMLT00.REFNUM01"
+              label
+              class="w-full kriter-input"
+              autocomplete="nope"
+            />
+            <button
+              v-if="hasSayiKriter(IMLT00.REFNUM01)"
+              type="button"
+              class="kriter-clear-btn"
+              title="Temizle"
+              @click="clearKriter('REFNUM01')"
+            >
+              ×
+            </button>
+          </div>
+        </div>
       </div>
 
-      <div class="vx-row" style="margin: 5% !important">
-        <div class="vx-col sm:w-1/2 w-full">
-          <vs-button color="success" type="border" class="w-full" @click="tezgahSil()">Evet</vs-button>
+      <div class="vx-row tezgah-detay-footer mt-4">
+        <div class="vx-col w-full sm:w-1/2">
+          <vs-button class="w-full" type="border" @click="closeTezgahPopup">
+            İptal
+          </vs-button>
         </div>
-        <div class="vx-col sm:w-1/2 w-full">
-          <vs-button class="w-full" color="danger" type="border" @click="closePopup()">Hayır</vs-button>
+        <div class="vx-col w-full sm:w-1/2">
+          <vs-button color="success" class="w-full" @click="kaydet">
+            Kaydet
+          </vs-button>
         </div>
       </div>
     </vs-popup>
+
+    <grup-popup
+      class="holamundo tezgah-detay-popup"
+      :title="aktifPopupBaslik"
+      :tabloAdi="aktifPopupTablo"
+      :kosul="aktifPopupEvrakNo"
+      :veriler="aktifPopupVeriler"
+      :active.sync="aktifPopupAc"
+      @veridegisimiemit="veridegisimi"
+    />
   </div>
 </template>
 <script>
@@ -181,22 +273,44 @@ import {
   DxColumnFixing,
   DxHeaderFilter,
   DxFilterPanel,
-  DxSelection,
   DxColumnChooser,
   DxPager,
   DxPaging,
-  DxEditing
+  DxEditing,
 } from "devextreme-vue/data-grid";
-import "vue-form-wizard/dist/vue-form-wizard.min.css";
-import "flatpickr/dist/flatpickr.css";
-import "vue2-datepicker/index.css";
 import notify from "devextreme/ui/notify";
 import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
 import yaziciServisi from "../../yaziciServisi";
-import GrupPopup from "../grupPopup.vue"; //gruplar için ekleniyor.
+import GrupPopup from "../grupPopup.vue";
+import {
+  setupContentAreaHeight,
+  teardownContentAreaHeight,
+  updateContentHeight,
+} from "../dinamicviewer/dinamicContentHeight";
+
+function createTezgahDataSource(data = null) {
+  return new DataSource({
+    store: new ArrayStore({
+      data,
+      key: "KOD",
+    }),
+  });
+}
+
+function normalizeTezgahRow(row, kod, ad) {
+  return {
+    ...row,
+    KOD: String(row.KOD || kod || "").trim(),
+    AD: String(row.AD != null ? row.AD : ad || "").trim(),
+    GK_1: row.GK_1 != null ? String(row.GK_1).trim() : "",
+    B_ISCILIKSAATI: Number(row.B_ISCILIKSAATI) || 0,
+    REFNUM01: Number(row.REFNUM01) || 0,
+  };
+}
+
 export default {
-  props: ["url", "comp"],
+  props: ["comp"],
   components: {
     DxDataGrid,
     DxColumn,
@@ -208,29 +322,18 @@ export default {
     DxHeaderFilter,
     DxFilterPanel,
     DxColumnChooser,
-    DxSelection,
     GrupPopup,
     DxPager,
     DxPaging,
-    DxEditing
+    DxEditing,
   },
   data() {
     return {
       pageSizes: [50, 100, 200, 500],
-
-      dataSource: new DataSource({
-        store: new ArrayStore({
-          data: null,
-          key: "ID"
-        })
-      }),
-
-      gruplar: [],
-      secilenGrup: null,
-      /* GK1 */
+      dataSource: createTezgahDataSource(),
       grup1ler: null,
       grupKOD: {
-        GK_1: ""
+        GK_1: "",
       },
       aktifPopupBaslik: "",
       aktifPopupTablo: "",
@@ -238,428 +341,768 @@ export default {
       aktifPopupVeriler: [],
       aktifPopupAc: false,
       kriterler1: {},
-      option: [],
       IMLT00: {
         KOD: "",
         AD: "",
-        GK_1: "",
         B_ISCILIKSAATI: 0,
-        REFNUM01:0
+        REFNUM01: 0,
       },
-      silPopup: false,
-      oncekievrakno: ""
+      tezgahPopup: false,
+      tezgahPopupMode: "add",
+      gridHeight: 400,
+      kriterShowErrors: false,
+      kriterInvalidFields: [],
     };
   },
 
   methods: {
-    async listele() {
-      this.dataSource = new DataSource({
-        store: new ArrayStore({
-          data: null,
-          key: "ID"
-        })
-      });
-
-      this.$vs.loading();
-      this.kriterler1 = {
-        queryKey: "TumTezgahBilgileriGetir"
-      };
-
-      await this.$http
-        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then(async response => {
-          if (response.status == 200) {
-            this.$vs.notify({
-              color: "success",
-              title: "Başarılı",
-              text: "İşlem Başarılı"
-            });
-
-            var satirlar = JSON.parse(response.data.data.dataJson);
-            satirlar.forEach(or => {
-              this.dataSource
-                .store()
-                .insert(or)
-                .then(() => this.dataSource.reload());
-            });
-
-            this.$vs.loading.close();
-          }
-        })
-        .catch(error => {
-          this.$vs.loading.close();
-          this.$vs.notify({
-            title: "Hata",
-            text: error.response.data.Message,
-            color: "red",
-            position: "top-center"
-          });
-        });
+    updateGridHeight() {
+      updateContentHeight(this, "gridWrapper", "gridHeight");
     },
+    onToolbarPreparing(e) {
+      const hasCustom = (name) =>
+        e.toolbarOptions.items.some((item) => item.name === name);
 
-    closePopup() {
-      this.silPopup = false;
-    },
-    async tezgahSil() {
-      if (this.IMLT00.KOD == "") {
-        notify(
-          "Silmek İstediğiniz Tezgah Değerlerini  Seçiniz ",
-          "error",
-          2000
+      if (!hasCustom("yeniTezgahButton")) {
+        const exportIndex = e.toolbarOptions.items.findIndex(
+          (item) => item.name === "exportButton"
         );
-        return;
-      }
-      this.oncekievrakno = this.IMLT00.KOD;
-      var kriterler2 = {
-        ModulName: "IMLT00",
-        DocNo: this.IMLT00.KOD
-      };
+        const insertIndex =
+          exportIndex >= 0 ? exportIndex : e.toolbarOptions.items.length;
 
-      var request = {
-        FunctionName: "d7kRun",
-        MacroName: "D7KSUP007",
-        JsonParams: JSON.stringify(kriterler2),
-        MacroKey: "EvrakSil"
-      };
-
-      this.$vs.loading();
-      var response0 = await this.$http.post("Com/RunMacroWithAuth", request);
-
-      var response = JSON.parse(response0.data.data);
-      this.$vs.loading.close();
-      if (response.result == false) {
-        this.$vs.dialog({
-          color: "danger",
-          title: "Hata",
-          text: response.message,
-          acceptText: "Kapat",
-          accept: null
+        e.toolbarOptions.items.splice(insertIndex, 0, {
+          location: "after",
+          locateInMenu: "never",
+          sortIndex: 20,
+          widget: "dxButton",
+          name: "yeniTezgahButton",
+          options: {
+            text: "Yeni",
+            hint: "Yeni Tezgah",
+            icon: "add",
+            stylingMode: "contained",
+            type: "default",
+            elementAttr: {
+              class: "tezgah-tanimlari-yeni-button",
+            },
+            onClick: () => this.openYeniPopup(),
+          },
         });
-      } else {
-        this.ekranTemizle();
-        this.closePopup();
+      }
+
+      if (!hasCustom("listeleButton")) {
+        const exportIndex = e.toolbarOptions.items.findIndex(
+          (item) => item.name === "exportButton"
+        );
+        const insertIndex =
+          exportIndex >= 0 ? exportIndex : e.toolbarOptions.items.length;
+
+        e.toolbarOptions.items.splice(insertIndex, 0, {
+          location: "after",
+          locateInMenu: "never",
+          sortIndex: 25,
+          widget: "dxButton",
+          name: "listeleButton",
+          options: {
+            text: "Listele",
+            hint: "Listele",
+            icon: "bulletlist",
+            stylingMode: "contained",
+            type: "normal",
+            elementAttr: {
+              class: "dinamic-table-listele-button",
+            },
+            onClick: () => this.listele(),
+          },
+        });
       }
     },
-    async kaydet() {
-      if (this.IMLT00.AD == "") {
-        notify("Tezgah Adı Boş Olamaz!", "error", 2222);
-        return;
-      }
-      if (this.IMLT00.KOD == "") {
-        notify("Tezgah No Boş Olamaz!", "error", 2222);
-        return;
-      }
-      console.log(this.grupKOD.GK_1);
-
-      var jsonmodel = {
-        KOD: this.IMLT00.KOD,
-        AD: this.IMLT00.AD,
-        B_ISCILIKSAATI: this.IMLT00.B_ISCILIKSAATI,
-        REFNUM01: this.IMLT00.REFNUM01,
-        GK_1: this.grupKOD.GK_1 == "" ? " " : this.grupKOD.GK_1
-      };
-      var jsonconvert = JSON.stringify(jsonmodel);
-
-      var request = {
-        FunctionName: "d7kRun",
-        MacroName: "D7KSUP007",
-        JsonParams: jsonconvert,
-        MacroKey: "IMLT00Olustur"
-      };
-
-      this.$vs.loading();
-      var response0 = await this.$http.post("Com/RunMacroWithAuth", request);
-      this.$vs.loading.close();
-      var response = JSON.parse(response0.data.data);
-      this.$vs.loading.close();
-      if (response == null) {
-        this.$vs.loading.close();
-        this.$vs.dialog({
-          color: "danger",
-          title: "Hata",
-          text: "Tezgah İşlenirken Hata Oluştu.!",
-          acceptText: "Kapat",
-          accept: null
-        });
-        return;
-      }
-
-      if (response.result == false) {
-        this.$vs.loading.close();
-        this.$vs.dialog({
-          color: "danger",
-          title: "Hata",
-          text: response.message,
-          acceptText: "Kapat",
-          accept: null
-        });
-      } else {
-        this.$vs.loading.close();
-        this.$vs.dialog({
-          color: "success",
-          title: "Başarılı",
-          text: "İşlem Başarılı Bir Şekilde Gerçekleştirildi",
-          acceptText: "Kapat",
-          accept: null
-        });
-        this.evrakYukle(response.data, "");
-      }
-    },
-    async temizleTezgah() {
-      this.ekranTemizle();
-    },
-    async ekranTemizle() {
-      this.dataSource = new DataSource({
-        store: new ArrayStore({
-          data: null,
-          key: "ID"
-        })
-      });
-      this.IMLT00.AD = "";
+    resetForm() {
+      this.kriterShowErrors = false;
+      this.kriterInvalidFields = [];
       this.IMLT00.KOD = "";
+      this.IMLT00.AD = "";
       this.grupKOD.GK_1 = "";
       this.IMLT00.B_ISCILIKSAATI = 0;
       this.IMLT00.REFNUM01 = 0;
     },
-
-    async ilkEvrakaGit() {
-      this.evrakYukle("", "ilkevrak");
+    openYeniPopup() {
+      this.resetForm();
+      this.tezgahPopupMode = "add";
+      this.tezgahPopup = true;
     },
-    async sonEvrakaGit() {
-      this.evrakYukle("", "sonevrak");
-    },
-    async birOncekiEvrakaGit() {
-      var evrakno = this.IMLT00.KOD;
-      if (this.IMLT00.KOD == "") {
-        evrakno = this.oncekievrakno;
-      }
-      this.evrakYukle(evrakno, "bironceki");
-    },
-    async birSonrakiEvrakaGit() {
-      var evrakno = this.IMLT00.KOD;
-      if (this.IMLT00.KOD == "") {
-        evrakno = this.oncekievrakno;
-      }
-      this.evrakYukle(evrakno, "birsonraki");
-    },
-    async evrakYukle(evrakno, islem) {
-      // this.ekranTemizle();
-      /*
-      this.dataSource = new DataSource({
-        store: new ArrayStore({
-          data: null,
-          key: "ID",
-        }),
-      });
-*/
-      if (islem == "sonevrak") {
-        this.kriterler1 = {
-          metin1: "IMLT00",
-          queryKey: "SonKodGetir" /* son evrak için */
-        };
-        var response = await this.$http.post(
-          "v1/Dynamic/GetQueryReplaceData",
-          this.kriterler1
-        );
-        var deger = JSON.parse(response.data.data.dataJson);
-        if (deger.length > 0) {
-          this.IMLT00.KOD = deger[0].KOD;
-        }
-      } else if (islem == "ilkevrak") {
-        this.kriterler1 = {
-          metin1: "IMLT00",
-          queryKey: "IlkKodGetir"
-        };
-        var response = await this.$http.post(
-          "v1/Dynamic/GetQueryReplaceData",
-          this.kriterler1
-        );
-
-        var deger = JSON.parse(response.data.data.dataJson);
-        if (deger.length > 0) {
-          this.IMLT00.KOD = deger[0].KOD;
-        }
-      } else if (islem == "bironceki") {
-        this.kriterler1 = {
-          metin1: "IMLT00",
-          metin2: evrakno,
-          queryKey: "BirOncekiKodGetir"
-        };
-        var response = await this.$http.post(
-          "v1/Dynamic/GetQueryReplaceData",
-          this.kriterler1
-        );
-        var deger = JSON.parse(response.data.data.dataJson);
-        if (deger.length > 0) {
-          this.IMLT00.KOD = deger[0].KOD;
-        }
-      } else if (islem == "birsonraki") {
-        this.kriterler1 = {
-          metin1: "IMLT00",
-          metin2: evrakno,
-          queryKey: "BirSonrakiKodGetir"
-        };
-        var response = await this.$http.post(
-          "v1/Dynamic/GetQueryReplaceData",
-          this.kriterler1
-        );
-        var deger = JSON.parse(response.data.data.dataJson);
-        if (deger.length > 0) {
-          this.IMLT00.KOD = deger[0].KOD;
-        }
-      } else if (islem == "") {
-        this.IMLT00.KOD = evrakno;
+    async openDuzenlePopup(row) {
+      if (!row || !row.KOD) {
+        return;
       }
 
-      if (evrakno != "" && this.IMLT00.KOD == "") {
-        this.IMLT00.KOD = evrakno;
-      }
+      this.resetForm();
+      this.tezgahPopupMode = "edit";
+      this.IMLT00.KOD = row.KOD;
 
-      if (this.IMLT00.KOD != "") {
-        this.kriterler1 = {
-          metin1: this.IMLT00.KOD,
-          queryKey: "TezgahBilgileriGetir"
-        };
-
-        await this.$http
-          .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-          .then(async response => {
-            this.$vs.loading.close();
-            if (response.status == 200) {
-              var evrak = JSON.parse(response.data.data.dataJson);
-              this.secilenGrup = {
-                AD: evrak[0].GK_1,
-                KOD: evrak[0].GK_1,
-                GK_1: evrak[0].GK_1
-              };
-
-              this.IMLT00.AD = evrak[0].AD;
-              this.grupKOD.GK_1 = evrak[0].GK_1;
-              this.IMLT00.B_ISCILIKSAATI = evrak[0].B_ISCILIKSAATI;
-              this.IMLT00.REFNUM01 = evrak[0].REFNUM01;
-            }
-          })
-          .catch(error => {
-            this.$vs.loading.close();
-            this.$vs.notify({
-              title: "Hata",
-              text: error.response.data.Message,
-              color: "red",
-              position: "top-center"
-            });
-          });
-      }
-
-      yaziciServisi.evrakSec(this.IMLT00.KOD, this.comp.key, this.$http);
-    },
-
-    gruponSearch(search, loading) {
-      if (search.length >= 4) {
-        loading(true);
-        this.grupsearch(loading, search, this);
-      }
-    },
-    grupsearch(loading, search, vm) {
-      this.kriterler1 = {
-        metin1: search,
-        queryKey: "TezgahkodAdSource"
-      };
-      this.$http
-        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then(res => {
-          vm.gruplar = JSON.parse(res.data.data.dataJson);
-          loading(false);
+      this.$vs.loading();
+      try {
+        const response = await this.$http.post("v1/Dynamic/GetQueryReplaceData", {
+          metin1: row.KOD,
+          queryKey: "TezgahBilgileriGetir",
         });
+
+        if (response.status === 200) {
+          const evrak = JSON.parse(response.data.data.dataJson);
+          if (evrak.length > 0) {
+            this.IMLT00.AD = evrak[0].AD;
+            this.grupKOD.GK_1 = evrak[0].GK_1 || "";
+            this.IMLT00.B_ISCILIKSAATI = evrak[0].B_ISCILIKSAATI || 0;
+            this.IMLT00.REFNUM01 = evrak[0].REFNUM01 || 0;
+          } else {
+            this.IMLT00.AD = row.AD || "";
+            this.grupKOD.GK_1 = row.GK_1 || "";
+            this.IMLT00.B_ISCILIKSAATI = row.B_ISCILIKSAATI || 0;
+            this.IMLT00.REFNUM01 = row.REFNUM01 || 0;
+          }
+          this.tezgahPopup = true;
+        }
+      } catch (error) {
+        this.$vs.notify({
+          title: "Hata",
+          text: error.response.data.Message,
+          color: "red",
+          position: "top-center",
+        });
+      } finally {
+        this.$vs.loading.close();
+      }
+    },
+    closeTezgahPopup() {
+      this.tezgahPopup = false;
+      this.resetForm();
+    },
+    openSilPopup(row) {
+      if (!row || !row.KOD) {
+        notify("Silmek istediğiniz tezgahı seçiniz", "error", 2000);
+        return;
+      }
+
+      const kod = row.KOD;
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: "Silme Onayı",
+        text: `${kod} numaralı tezgahı silmek istediğinize emin misiniz?`,
+        acceptText: "Evet, Sil",
+        cancelText: "Hayır",
+        accept: () => this.tezgahSil(kod),
+      });
+    },
+    yazdirSatir(row) {
+      const evrakNo = row && (row.EVRAKNO || row.KOD);
+      if (!evrakNo) {
+        notify("Yazdırılacak tezgahı seçiniz", "error", 2000);
+        return;
+      }
+      yaziciServisi.evrakSec(evrakNo, this.comp.key, this.$http);
+    },
+    hasTextKriter(value) {
+      return value != null && String(value).trim() !== "";
+    },
+    hasDepoKriter(value) {
+      return value != null && value !== "";
+    },
+    hasSayiKriter(value) {
+      return value != null && value !== "" && Number(value) !== 0;
+    },
+    clearKriter(field) {
+      if (field === "KOD") {
+        this.IMLT00.KOD = "";
+        return;
+      }
+      if (field === "AD") {
+        this.IMLT00.AD = "";
+        return;
+      }
+      if (field === "GK_1") {
+        this.grupKOD.GK_1 = "";
+        return;
+      }
+      if (field === "B_ISCILIKSAATI") {
+        this.IMLT00.B_ISCILIKSAATI = 0;
+        return;
+      }
+      if (field === "REFNUM01") {
+        this.IMLT00.REFNUM01 = 0;
+      }
+    },
+    isKriterEmpty(field) {
+      if (field === "KOD") {
+        return !this.hasTextKriter(this.IMLT00.KOD);
+      }
+      if (field === "AD") {
+        return !this.hasTextKriter(this.IMLT00.AD);
+      }
+      return false;
+    },
+    isKriterLabelError(field) {
+      if (!this.kriterShowErrors || !this.kriterInvalidFields.includes(field)) {
+        return false;
+      }
+      return this.isKriterEmpty(field);
+    },
+    getKaydetRequiredKriterler() {
+      return ["KOD", "AD"];
+    },
+    validateKaydetKriterler() {
+      this.kriterShowErrors = true;
+      this.kriterInvalidFields = this.getKaydetRequiredKriterler().filter(
+        (field) => this.isKriterEmpty(field)
+      );
+      return this.kriterInvalidFields.length === 0;
+    },
+    async listele() {
+      this.dataSource = createTezgahDataSource();
+
+      this.$vs.loading();
+
+      try {
+        const response = await this.$http.post("v1/Dynamic/GetQueryReplaceData", {
+          queryKey: "TumTezgahBilgileriGetir",
+        });
+
+        if (response.status === 200) {
+          const satirlar = JSON.parse(response.data.data.dataJson);
+          for (const or of satirlar) {
+            await this.dataSource
+              .store()
+              .insert(normalizeTezgahRow(or, or.KOD, or.AD));
+          }
+          await this.dataSource.reload();
+
+          this.$vs.notify({
+            color: "success",
+            title: "Başarılı",
+            text: "İşlem Başarılı",
+          });
+          this.$nextTick(() => this.updateGridHeight());
+        }
+      } catch (error) {
+        this.$vs.notify({
+          title: "Hata",
+          text: error.response.data.Message,
+          color: "red",
+          position: "top-center",
+        });
+      } finally {
+        this.$vs.loading.close();
+      }
+    },
+    async removeTezgahFromGrid(kod) {
+      const store = this.dataSource.store();
+      const items = (await store.load()) || [];
+      const item = items.find((row) => row.KOD === kod);
+
+      if (!item) {
+        return;
+      }
+
+      await store.remove(item.KOD);
+      await this.dataSource.reload();
+      this.$nextTick(() => this.updateGridHeight());
+    },
+    async tezgahSil(kod) {
+      if (!kod) {
+        notify("Silmek istediğiniz tezgahı seçiniz", "error", 2000);
+        return;
+      }
+
+      const request = {
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
+        JsonParams: JSON.stringify({
+          ModulName: "IMLT00",
+          DocNo: kod,
+        }),
+        MacroKey: "EvrakSil",
+      };
+
+      this.$vs.loading();
+      try {
+        const response0 = await this.$http.post("Com/RunMacroWithAuth", request);
+        const response = JSON.parse(response0.data.data);
+
+        if (response.result === false) {
+          this.$vs.dialog({
+            color: "danger",
+            title: "Hata",
+            text: response.message,
+            acceptText: "Kapat",
+            accept: null,
+          });
+          return;
+        }
+
+        if (this.tezgahPopup && this.IMLT00.KOD === kod) {
+          this.closeTezgahPopup();
+        }
+        await this.removeTezgahFromGrid(kod);
+
+        this.$vs.dialog({
+          color: "success",
+          title: "Başarılı",
+          text: "Tezgah başarıyla silindi",
+          acceptText: "Kapat",
+          accept: null,
+        });
+      } finally {
+        this.$vs.loading.close();
+      }
+    },
+    async kaydet() {
+      if (!this.validateKaydetKriterler()) {
+        if (this.isKriterEmpty("AD")) {
+          notify("Tezgah Adı Boş Olamaz!", "error", 2222);
+        } else if (this.isKriterEmpty("KOD")) {
+          notify("Tezgah No Boş Olamaz!", "error", 2222);
+        }
+        return;
+      }
+
+      const jsonmodel = {
+        KOD: this.IMLT00.KOD,
+        AD: this.IMLT00.AD,
+        B_ISCILIKSAATI: this.IMLT00.B_ISCILIKSAATI,
+        REFNUM01: this.IMLT00.REFNUM01,
+        GK_1: this.grupKOD.GK_1 === "" ? " " : this.grupKOD.GK_1,
+      };
+
+      const request = {
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
+        JsonParams: JSON.stringify(jsonmodel),
+        MacroKey: "IMLT00Olustur",
+      };
+
+      this.$vs.loading();
+      try {
+        const response0 = await this.$http.post("Com/RunMacroWithAuth", request);
+        const response = JSON.parse(response0.data.data);
+
+        if (response == null) {
+          this.$vs.dialog({
+            color: "danger",
+            title: "Hata",
+            text: "Tezgah işlenirken hata oluştu.",
+            acceptText: "Kapat",
+            accept: null,
+          });
+          return;
+        }
+
+        if (response.result === false) {
+          this.$vs.dialog({
+            color: "danger",
+            title: "Hata",
+            text: response.message,
+            acceptText: "Kapat",
+            accept: null,
+          });
+          return;
+        }
+
+        const savedKod = String(this.IMLT00.KOD || "").trim();
+        const savedAd = String(this.IMLT00.AD || "").trim();
+        const saveMode = this.tezgahPopupMode;
+
+        this.$vs.dialog({
+          color: "success",
+          title: "Başarılı",
+          text: "İşlem başarılı bir şekilde gerçekleştirildi",
+          acceptText: "Kapat",
+          accept: null,
+        });
+
+        this.closeTezgahPopup();
+        await this.upsertTezgahInGrid(savedKod, savedAd, saveMode);
+      } finally {
+        this.$vs.loading.close();
+      }
+    },
+    async fetchTezgahRow(kod, fallbackAd) {
+      const response = await this.$http.post("v1/Dynamic/GetQueryReplaceData", {
+        metin1: kod,
+        queryKey: "TezgahBilgileriGetir",
+      });
+
+      if (response.status !== 200) {
+        return normalizeTezgahRow(
+          {
+            GK_1: this.grupKOD.GK_1,
+            B_ISCILIKSAATI: this.IMLT00.B_ISCILIKSAATI,
+            REFNUM01: this.IMLT00.REFNUM01,
+          },
+          kod,
+          fallbackAd
+        );
+      }
+
+      const evrak = JSON.parse(response.data.data.dataJson);
+      if (evrak.length > 0) {
+        return normalizeTezgahRow(evrak[0], kod, fallbackAd);
+      }
+
+      return normalizeTezgahRow(
+        {
+          GK_1: this.grupKOD.GK_1,
+          B_ISCILIKSAATI: this.IMLT00.B_ISCILIKSAATI,
+          REFNUM01: this.IMLT00.REFNUM01,
+        },
+        kod,
+        fallbackAd
+      );
+    },
+    async upsertTezgahInGrid(kod, ad, mode) {
+      const row = await this.fetchTezgahRow(kod, ad);
+      const store = this.dataSource.store();
+      const items = (await store.load()) || [];
+      const existingIndex = items.findIndex((item) => item.KOD === kod);
+
+      if (existingIndex >= 0) {
+        await store.update(items[existingIndex].KOD, {
+          ...items[existingIndex],
+          ...row,
+        });
+      } else if (mode === "add") {
+        this.dataSource = createTezgahDataSource([row, ...items]);
+      }
+
+      await this.dataSource.reload();
+      this.$nextTick(() => this.updateGridHeight());
     },
 
     popupAc(popupBaslik, popupTablo, popupEvrakNo, popupVeriler) {
       this.aktifPopupBaslik = popupBaslik;
       this.aktifPopupTablo = popupTablo;
       this.aktifPopupEvrakNo = popupEvrakNo;
-      this.aktifPopupVeriler = JSON.parse(JSON.stringify(popupVeriler));
+      this.aktifPopupVeriler = JSON.parse(JSON.stringify(popupVeriler || []));
       this.aktifPopupAc = true;
     },
 
     veridegisimi(tablonunAdi, kosulu, verileri, basariDurumu) {
-      //grup popupdan sana gelen cevap
-      if (basariDurumu == true) {
-        if (kosulu == "I00GK1") {
+      if (basariDurumu === true) {
+        if (kosulu === "I00GK1") {
           this.grup1ler = verileri;
         }
       }
     },
-    /* grup1 kodları */
     async getGrupkod1(x) {
       if (this.grup1ler == null) {
         this.kriterler1 = {
           metin1: "GECOUST",
           metin2: "I00GK1",
-          queryKey: "DinamikGrupDataGetir"
+          queryKey: "DinamikGrupDataGetir",
         };
 
-        var response = await this.$http.post(
+        const response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
           this.kriterler1
         );
         this.grup1ler = JSON.parse(response.data.data.dataJson);
       }
-      if (x !== null) {
-        this.grupKOD.GK_1 = this.grup1ler.filter(s => s.KOD == x)[0].KOD;
+      if (x !== null && this.grup1ler) {
+        const found = this.grup1ler.filter((s) => s.KOD === x)[0];
+        if (found) {
+          this.grupKOD.GK_1 = found.KOD;
+        }
       }
-    }
+    },
   },
   created() {
     this.getGrupkod1(null);
-  }
+  },
+  mounted() {
+    setupContentAreaHeight(this, "gridWrapper", "gridHeight");
+    this.$nextTick(() => this.updateGridHeight());
+  },
+  beforeDestroy() {
+    teardownContentAreaHeight(this);
+  },
 };
 </script>
 <style>
-.vx-input-group-default {
-  height: 32px !important;
-  min-height: 32px !important;
+#tezgah-tanimlari-page .tezgah-tanimlari-grid-actions {
+  display: inline-flex;
   align-items: center;
+  gap: 4px;
+  width: fit-content;
+  margin: 0 auto;
 }
 
-.vx-input-group-prepend {
-  height: 32px !important;
-  min-height: 32px !important;
+#tezgah-tanimlari-page .tezgah-actions-column {
+  width: auto !important;
+  max-width: 112px !important;
+}
+
+#tezgah-tanimlari-page,
+.tezgah-detay-popup {
+  --kriter-field-height: 36px;
+}
+
+#tezgah-tanimlari-page .kriter-input-wrap,
+.tezgah-detay-popup .kriter-input-wrap {
+  position: relative;
+}
+
+#tezgah-tanimlari-page .kriter-label,
+.tezgah-detay-popup .kriter-label {
+  display: block;
+  margin: 0 0 2px 0;
+  padding: 0;
+  line-height: 1.2;
+  font-size: 0.85rem;
+}
+
+#tezgah-tanimlari-page .kriter-label-error,
+.tezgah-detay-popup .kriter-label-error {
+  color: #ea5455 !important;
+}
+
+#tezgah-tanimlari-page .kriter-input-wrap .vs-con-input,
+#tezgah-tanimlari-page .kriter-input-wrap .vs-con-input-label,
+#tezgah-tanimlari-page .vs-con-input.kriter-input,
+#tezgah-tanimlari-page .vs-con-input-label.kriter-input,
+.tezgah-detay-popup .kriter-input-wrap .vs-con-input,
+.tezgah-detay-popup .kriter-input-wrap .vs-con-input-label,
+.tezgah-detay-popup .vs-con-input.kriter-input,
+.tezgah-detay-popup .vs-con-input-label.kriter-input {
+  width: 100%;
+  margin-bottom: 0 !important;
+}
+
+#tezgah-tanimlari-page .kriter-input-wrap .kriter-input .vs-input--input,
+#tezgah-tanimlari-page .vs-input.kriter-input .vs-input--input,
+.tezgah-detay-popup .kriter-input-wrap .kriter-input .vs-input--input,
+.tezgah-detay-popup .vs-input.kriter-input .vs-input--input {
+  height: var(--kriter-field-height) !important;
+  min-height: var(--kriter-field-height) !important;
   padding-top: 0 !important;
   padding-bottom: 0 !important;
-  width: 30px;
-  padding: 0 !important;
+  padding-left: 9px !important;
+  padding-right: 22px !important;
+  line-height: var(--kriter-field-height) !important;
+  font-size: 14px !important;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+#tezgah-tanimlari-page .kriter-select-wrap .con-select,
+.tezgah-detay-popup .kriter-select-wrap .con-select {
+  width: 100%;
+  height: var(--kriter-field-height);
+  min-height: var(--kriter-field-height);
+  margin-bottom: 0 !important;
+}
+
+#tezgah-tanimlari-page .kriter-select-wrap .vs-select,
+.tezgah-detay-popup .kriter-select-wrap .vs-select {
+  width: 100%;
+}
+
+#tezgah-tanimlari-page .kriter-select-wrap .vs-select--input,
+#tezgah-tanimlari-page .kriter-select-wrap input.vs-select--input,
+.tezgah-detay-popup .kriter-select-wrap .vs-select--input,
+.tezgah-detay-popup .kriter-select-wrap input.vs-select--input {
+  height: var(--kriter-field-height) !important;
+  min-height: var(--kriter-field-height) !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  padding-left: 9px !important;
+  padding-right: 52px !important;
+  line-height: var(--kriter-field-height) !important;
+  font-size: 14px !important;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+#tezgah-tanimlari-page
+  .kriter-select-wrap--prepend
+  .vx-input-group
+  .vs-select--input,
+#tezgah-tanimlari-page
+  .kriter-select-wrap--prepend
+  .vx-input-group
+  input.vs-select--input,
+.tezgah-detay-popup
+  .kriter-select-wrap--prepend
+  .vx-input-group
+  .vs-select--input,
+.tezgah-detay-popup
+  .kriter-select-wrap--prepend
+  .vx-input-group
+  input.vs-select--input {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+#tezgah-tanimlari-page
+  .kriter-select-wrap--prepend
+  .vx-input-group-default,
+.tezgah-detay-popup
+  .kriter-select-wrap--prepend
+  .vx-input-group-default {
+  display: flex;
+  align-items: stretch;
+  min-height: var(--kriter-field-height);
+}
+
+#tezgah-tanimlari-page
+  .kriter-select-wrap--prepend
+  .vx-input-group-prepend,
+#tezgah-tanimlari-page
+  .kriter-select-wrap--prepend
+  .vx-input-group
+  .input-group-prepend,
+.tezgah-detay-popup
+  .kriter-select-wrap--prepend
+  .vx-input-group-prepend,
+.tezgah-detay-popup
+  .kriter-select-wrap--prepend
+  .vx-input-group
+  .input-group-prepend {
+  display: flex;
+  align-items: stretch;
+  flex-shrink: 0;
+  min-width: 44px;
+  width: 44px;
+  padding: 0;
+  margin: 0;
+  height: var(--kriter-field-height);
+  min-height: var(--kriter-field-height);
+}
+
+#tezgah-tanimlari-page
+  .kriter-select-wrap--prepend
+  .vx-input-group
+  .prepend-text,
+#tezgah-tanimlari-page
+  .kriter-select-wrap--prepend
+  .vx-input-group-default
+  .input-group-prepend
+  .flex,
+#tezgah-tanimlari-page
+  .kriter-select-wrap--prepend
+  .vx-input-group-prepend
+  .prepend-text,
+#tezgah-tanimlari-page
+  .kriter-select-wrap--prepend
+  .vx-input-group-prepend
+  a,
+.tezgah-detay-popup
+  .kriter-select-wrap--prepend
+  .vx-input-group
+  .prepend-text,
+.tezgah-detay-popup
+  .kriter-select-wrap--prepend
+  .vx-input-group-default
+  .input-group-prepend
+  .flex,
+.tezgah-detay-popup
+  .kriter-select-wrap--prepend
+  .vx-input-group-prepend
+  .prepend-text,
+.tezgah-detay-popup
+  .kriter-select-wrap--prepend
+  .vx-input-group-prepend
+  a {
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-height: var(--kriter-field-height);
+  padding: 0 10px;
+  box-sizing: border-box;
 }
 
-.selectExample {
-  height: 32px !important;
-  min-height: 32px !important;
-  font-size: 12px !important;
-  line-height: 1 !important;
-}
-
-.con-select.selectExample {
-  height: 32px !important;
-  min-height: 32px !important;
-
+#tezgah-tanimlari-page .kriter-input-wrap .kriter-clear-btn,
+.tezgah-detay-popup .kriter-input-wrap .kriter-clear-btn {
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
   align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border: none;
+  background: transparent;
+  color: #b0b0b0;
+  font-size: 12px;
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+  z-index: 2;
 }
 
-.input-select-con {
-  height: 32px !important;
-  min-height: 32px !important;
-
-
+#tezgah-tanimlari-page
+  .kriter-input-wrap.kriter-select-wrap
+  .kriter-clear-btn,
+.tezgah-detay-popup
+  .kriter-input-wrap.kriter-select-wrap
+  .kriter-clear-btn {
+  right: 28px;
 }
 
-input.vs-select--input {
-  height: 32px !important;
-  min-height: 32px !important;
-  font-size: 12px !important;
-  padding: 4px 10px !important;
-  line-height: 1.2 !important;
+#tezgah-tanimlari-page .kriter-input-wrap .kriter-clear-btn:hover,
+.tezgah-detay-popup .kriter-input-wrap .kriter-clear-btn:hover {
+  color: #ea5455;
+}
+
+.tezgah-detay-popup .tezgah-detay-form > .vx-col {
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+.tezgah-detay-popup .tezgah-detay-footer > .vx-col {
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+#tezgah-tanimlari-page .dinamic-table-listele-button.dx-button-mode-contained {
+  background-color: #7367f0;
+  border-color: #7367f0;
+}
+
+#tezgah-tanimlari-page
+  .dinamic-table-listele-button.dx-button-mode-contained
+  .dx-button-text,
+#tezgah-tanimlari-page
+  .dinamic-table-listele-button.dx-button-mode-contained
+  .dx-icon {
+  color: #fff;
+}
+
+#tezgah-tanimlari-page
+  .dinamic-table-listele-button.dx-button-mode-contained.dx-state-hover {
+  background-color: #6258cc;
+  border-color: #6258cc;
+}
+
+#tezgah-tanimlari-page .tezgah-tanimlari-yeni-button.dx-button-mode-contained {
+  background-color: #28c76f;
+  border-color: #28c76f;
+}
+
+#tezgah-tanimlari-page
+  .tezgah-tanimlari-yeni-button.dx-button-mode-contained
+  .dx-button-text,
+#tezgah-tanimlari-page
+  .tezgah-tanimlari-yeni-button.dx-button-mode-contained
+  .dx-icon {
+  color: #fff;
+}
+
+#tezgah-tanimlari-page
+  .tezgah-tanimlari-yeni-button.dx-button-mode-contained.dx-state-hover {
+  background-color: #20b05f;
+  border-color: #20b05f;
 }
 </style>
-
-

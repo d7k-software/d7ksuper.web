@@ -1,5 +1,5 @@
 <template>
-  <div class="vx-row">
+  <div id="urun-agaci-page" class="vx-row">
     <div class="vx-col w-full">
       <vs-tabs v-model="tabIndex">
         <vs-tab label="Ürün Ağacı">
@@ -152,8 +152,8 @@
               </div>
             </div>
 
-            <div class="vx-col w-full lg:w-8/12">
-              <div class="vx-row">
+            <div class="vx-col w-full lg:w-8/12 urun-agaci-form-panel">
+              <div class="vx-row urun-agaci-kriter-row">
                 <div class="vx-col w-full lg:w-2/12">
                   <evraklari-Ac
                     :evrakNo="BOMU01E.EVRAKNO"
@@ -161,79 +161,139 @@
                   ></evraklari-Ac>
                 </div>
 
-                <div class="vx-col w-full lg:w-7/12">
-                  <label style="color: red">Ürün Seçiniz</label>
-                  <v-select
-                    label="AD"
-                    :filterable="false"
-                    :options="urunler"
-                    v-model="dissecilenUrun"
-                    :getOptionLabel="(urunler) => urunler.AD"
-                    @search="disurunonSearch"
-                    @input="urunAgaci(dissecilenUrun)"
+                <div class="vx-col w-full lg:w-5/12">
+                  <label
+                    class="kriter-label"
+                    :class="{
+                      'kriter-label-error': isKriterLabelError('dissecilenUrun'),
+                    }"
+                    >Ürün Seçiniz</label
                   >
-                    <template slot="no-options">Ürün ara..</template>
-                    <template slot="option" slot-scope="option">
-                      <div class="d-center">
-                        <b>{{ option["KOD"] }}</b>
-                        - {{ option["AD"] }}- {{ option["IUNIT"] }}
-                      </div>
-                    </template>
-                    <template slot="selected-option" slot-scope="option">
-                      <div class="selected d-center">
-                        <b>{{ option["KOD"] }}</b>
-                        - {{ option["AD"] }} - {{ option["IUNIT"] }}
-                      </div>
-                    </template>
-                  </v-select>
+                  <div class="kriter-input-wrap kriter-v-select-wrap">
+                    <v-select
+                      class="kriter-v-select"
+                      label="AD"
+                      :filterable="false"
+                      :options="urunler"
+                      v-model="dissecilenUrun"
+                      :getOptionLabel="(urunler) => urunler.AD"
+                      @search="disurunonSearch"
+                      @input="urunAgaci(dissecilenUrun)"
+                    >
+                      <template slot="no-options">Ürün ara..</template>
+                      <template slot="option" slot-scope="option">
+                        <div class="d-center">
+                          <b>{{ option["KOD"] }}</b>
+                          - {{ option["AD"] }}- {{ option["IUNIT"] }}
+                        </div>
+                      </template>
+                      <template slot="selected-option" slot-scope="option">
+                        <div class="selected d-center">
+                          <b>{{ option["KOD"] }}</b>
+                          - {{ option["AD"] }} - {{ option["IUNIT"] }}
+                        </div>
+                      </template>
+                    </v-select>
+                  </div>
                 </div>
 
-                <div class="vx-col w-full lg:w-3/12">
+                <div class="vx-col w-full lg:w-5/12">
                   <div class="vx-row">
                     <div class="vx-col w-full lg:w-6/12">
-                      <vs-input
-                        v-model="BOMU01E.MAMULMIKTAR"
-                        label="Mamul Miktar"
-                        label-position="up"
-                        class="w-full"
-                        autocomplete="nope"
-                        type="number"
-                      />
+                      <label
+                        class="kriter-label"
+                        :class="{
+                          'kriter-label-error':
+                            isKriterLabelError('MAMULMIKTAR'),
+                        }"
+                        >Mamul Miktar</label
+                      >
+                      <div class="kriter-input-wrap">
+                        <vs-input
+                          v-model="BOMU01E.MAMULMIKTAR"
+                          label
+                          class="w-full kriter-input"
+                          autocomplete="nope"
+                          type="number"
+                        />
+                        <button
+                          v-if="hasMiktarKriter(BOMU01E.MAMULMIKTAR)"
+                          type="button"
+                          class="kriter-clear-btn"
+                          title="Temizle"
+                          @click="clearKriter('MAMULMIKTAR')"
+                        >
+                          ×
+                        </button>
+                      </div>
                     </div>
                     <div class="vx-col w-full lg:w-6/12">
-                      <vs-select
-                        :options="aktifpasif"
-                        width="100%"
-                        autocomplete
-                        label="A/P"
-                        class="w-full"
-                        v-model="BOMU01E.AKTIF_PASIF"
+                      <label
+                        class="kriter-label"
+                        :class="{
+                          'kriter-label-error':
+                            isKriterLabelError('AKTIF_PASIF'),
+                        }"
+                        >A/P</label
                       >
-                        <vs-select-item
-                          :key="index"
-                          :value="item.KOD"
-                          :text="item.KOD + ' ' + item.AD"
-                          v-for="(item, index) in aktifpasif"
-                        />
-                      </vs-select>
+                      <div class="kriter-input-wrap kriter-select-wrap">
+                        <vs-select
+                          :options="aktifpasif"
+                          width="100%"
+                          autocomplete
+                          label
+                          class="w-full kriter-select"
+                          v-model="BOMU01E.AKTIF_PASIF"
+                        >
+                          <vs-select-item
+                            :key="index"
+                            :value="item.KOD"
+                            :text="item.KOD + ' ' + item.AD"
+                            v-for="(item, index) in aktifpasif"
+                          />
+                        </vs-select>
+                        <button
+                          v-if="hasDepoKriter(BOMU01E.AKTIF_PASIF)"
+                          type="button"
+                          class="kriter-clear-btn"
+                          title="Temizle"
+                          @click="clearKriter('AKTIF_PASIF')"
+                        >
+                          ×
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
-              <div class="vx-row" style="margin-top: -20px">
+              <div class="vx-row urun-agaci-kriter-row">
                 <div class="vx-col w-full">
-                  <vs-input
-                    v-model="BOMU01E.ACIKLAMA"
-                    class="w-full"
-                    autocomplete="nope"
-                  />
+                  <label class="kriter-label">Açıklama</label>
+                  <div class="kriter-input-wrap">
+                    <vs-input
+                      v-model="BOMU01E.ACIKLAMA"
+                      label
+                      class="w-full kriter-input"
+                      autocomplete="nope"
+                    />
+                    <button
+                      v-if="hasTextKriter(BOMU01E.ACIKLAMA)"
+                      type="button"
+                      class="kriter-clear-btn"
+                      title="Temizle"
+                      @click="clearKriter('ACIKLAMA')"
+                    >
+                      ×
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
 
-          <div class="vx-row" style="margin-top: 15px !important">
+          <div class="vx-row mt-2">
             <div class="vx-col w-full">
+              <div ref="gridWrapper" class="w-full">
               <DxDataGrid
                 :data-source="dataSource"
                 :show-row-lines="true"
@@ -246,7 +306,7 @@
                 :remote-operations="false"
                 :columns="columns"
                 @context-menu-preparing="onContextMenuPreparing"
-                height="58vh"
+                :height="gridHeight"
               >
                 <DxStateStoring
                   :enabled="true"
@@ -331,27 +391,16 @@
                   </div>
                 </template>
               </DxDataGrid>
+              </div>
             </div>
           </div>
         </vs-tab>
-        <vs-tab label="Çok Seviyeli Ürün Ağacı" @click="cokSeviyeli()">
-          <div class="vx-row mt-1" v-if="BOMU01E.EVRAKNO != ''">
-            <div class="vx-col w-full lg:w-10/12"></div>
-            <div class="vx-col w-full lg:w-2/12">
-              <vs-button
-                style="margin-left: 5px; margin-top: 20px"
-                color="success"
-                class="w-full"
-                icon-pack="feather"
-                icon="icon-refresh-ccw"
-                @click="cokSeviyeli()"
-                >Listele</vs-button
-              >
-            </div>
-          </div>
+        <vs-tab label="Çok Seviyeli Ürün Ağacı">
           <div class="vx-row mt-1" v-if="BOMU01E.EVRAKNO != ''">
             <div class="vx-col w-full">
+              <div ref="cokSeviyeliGridWrapper" class="w-full">
               <DxDataGrid
+                ref="cokSeviyeliGrid"
                 :data-source="gelenData"
                 :show-borders="true"
                 :remote-operations="false"
@@ -363,7 +412,8 @@
                 :allow-column-resizing="true"
                 :column-auto-width="true"
                 column-resizing-mode="widget"
-                height="650px"
+                :height="cokSeviyeliGridHeight"
+                @toolbar-preparing="onCokSeviyeliToolbarPreparing"
               >
                 <DxEditing
                   :allow-updating="true"
@@ -508,6 +558,7 @@
                   :allow-editing="false"
                 />
               </DxDataGrid>
+              </div>
             </div>
           </div>
         </vs-tab>
@@ -940,6 +991,11 @@ var emitter = require("tiny-emitter/instance");
 import vSelect from "vue-select";
 import contextMenu from "../ui-elements/MixingMenu";
 import evraklariAc from "../cusomview/customSelect/EvraklariAc.vue";
+import {
+  setupContentAreaHeight,
+  teardownContentAreaHeight,
+  updateContentHeight,
+} from "../dinamicviewer/dinamicContentHeight";
 export default {
   props: ["url", "comp"],
   mixins: [contextMenu],
@@ -1102,6 +1158,10 @@ export default {
       }),
       Image: "",
       popupImage: false,
+      gridHeight: 400,
+      cokSeviyeliGridHeight: 400,
+      kriterShowErrors: false,
+      kriterInvalidFields: [],
     };
   },
   created() {
@@ -1140,6 +1200,15 @@ export default {
     }
   },
   watch: {
+    tabIndex() {
+      this.$nextTick(() => {
+        if (this.tabIndex === 0) {
+          this.updateGridHeight();
+        } else if (this.tabIndex === 1) {
+          this.updateCokSeviyeliGridHeight();
+        }
+      });
+    },
     urunsearchInput(newVal) {
       if (newVal.length > 3) {
         this.urunsearchlist(newVal);
@@ -1147,6 +1216,105 @@ export default {
     },
   },
   methods: {
+    updateGridHeight() {
+      updateContentHeight(this, "gridWrapper", "gridHeight");
+    },
+    updateCokSeviyeliGridHeight() {
+      updateContentHeight(
+        this,
+        "cokSeviyeliGridWrapper",
+        "cokSeviyeliGridHeight"
+      );
+    },
+    onCokSeviyeliToolbarPreparing(e) {
+      if (e.toolbarOptions.items.some((item) => item.name === "listeleButton")) {
+        return;
+      }
+
+      const exportIndex = e.toolbarOptions.items.findIndex(
+        (item) => item.name === "exportButton"
+      );
+      const insertIndex =
+        exportIndex >= 0 ? exportIndex : e.toolbarOptions.items.length;
+
+      const listeleItem = {
+        location: "after",
+        locateInMenu: "never",
+        sortIndex: 26,
+        widget: "dxButton",
+        name: "listeleButton",
+        options: {
+          text: "Listele",
+          hint: "Listele",
+          icon: "bulletlist",
+          stylingMode: "contained",
+          type: "normal",
+          elementAttr: {
+            class: "dinamic-table-listele-button",
+          },
+          onClick: () => this.cokSeviyeli(),
+        },
+      };
+
+      e.toolbarOptions.items.splice(insertIndex, 0, listeleItem);
+    },
+    hasTextKriter(value) {
+      return value != null && String(value).trim() !== "";
+    },
+    hasDepoKriter(value) {
+      return value != null && value !== "";
+    },
+    hasMusteriKriter(value) {
+      return value != null && this.hasTextKriter(value.KOD);
+    },
+    hasMiktarKriter(value) {
+      return value != null && value !== "" && Number(value) > 0;
+    },
+    clearKriter(field) {
+      if (field === "dissecilenUrun") {
+        this.dissecilenUrun = null;
+        return;
+      }
+      if (field === "MAMULMIKTAR") {
+        this.BOMU01E.MAMULMIKTAR = "";
+        return;
+      }
+      if (field === "AKTIF_PASIF") {
+        this.BOMU01E.AKTIF_PASIF = "";
+        return;
+      }
+      if (field === "ACIKLAMA") {
+        this.BOMU01E.ACIKLAMA = "";
+      }
+    },
+    isKriterEmpty(field) {
+      if (field === "dissecilenUrun") {
+        return !this.hasMusteriKriter(this.dissecilenUrun);
+      }
+      if (field === "MAMULMIKTAR") {
+        return !this.hasMiktarKriter(this.BOMU01E.MAMULMIKTAR);
+      }
+      if (field === "AKTIF_PASIF") {
+        return !this.hasDepoKriter(this.BOMU01E.AKTIF_PASIF);
+      }
+      return false;
+    },
+    isKriterLabelError(field) {
+      if (!this.kriterShowErrors || !this.kriterInvalidFields.includes(field)) {
+        return false;
+      }
+      return this.isKriterEmpty(field);
+    },
+    getKaydetRequiredKriterler() {
+      return ["dissecilenUrun", "MAMULMIKTAR", "AKTIF_PASIF"];
+    },
+    validateKaydetKriterler() {
+      this.kriterShowErrors = true;
+      this.kriterInvalidFields = this.getKaydetRequiredKriterler().filter(
+        (field) => this.isKriterEmpty(field)
+      );
+      return this.kriterInvalidFields.length === 0;
+    },
     async SelectProduct(e) {
       var satirlar = e.selectedRowsData;
       for (var i = 0; i < satirlar.length; i++) {
@@ -1236,6 +1404,7 @@ export default {
       this.dataSource.reload();
       this.selectedRows = [];
       this.popupAdd = false;
+      this.$nextTick(() => this.updateGridHeight());
     },
     async popupYanUrunGoster() {
       var satirlar = this.selectedRows;
@@ -1258,6 +1427,7 @@ export default {
       this.dataSource.reload();
       this.selectedRows = [];
       this.popupAdd2 = false;
+      this.$nextTick(() => this.updateGridHeight());
     },
 
     async cokSeviyeli() {
@@ -1332,6 +1502,7 @@ export default {
                   title: "Başarılı",
                   text: "İşlem Başarılı",
                 });
+                this.$nextTick(() => this.updateCokSeviyeliGridHeight());
               }
             } else {
               console.log(response);
@@ -1446,6 +1617,7 @@ export default {
         })
         .then(() => this.dataSource.reload());
       this.popup2Add = false;
+      this.$nextTick(() => this.updateGridHeight());
     },
     async yanUrunEkle() {    
       this.urunlerPop = new DataSource({
@@ -1512,6 +1684,8 @@ export default {
       this.ekranTemizle();
     },
     async ekranTemizle() {
+      this.kriterShowErrors = false;
+      this.kriterInvalidFields = [];
       this.BOMU01E.EVRAKNO = "";
       this.BOMU01E.ACIKLAMA = "";
       this.BOMU01E.MAMULMIKTAR = "";
@@ -1526,6 +1700,7 @@ export default {
           key: "ID",
         }),
       });
+      this.$nextTick(() => this.updateGridHeight());
     },
     async ilkEvrakaGit() {
       this.evrakYukle("", "ilkevrak");
@@ -1667,6 +1842,7 @@ export default {
                       .insert(or)
                       .then(() => this.dataSource.reload());
                   });
+                  this.$nextTick(() => this.updateGridHeight());
                 })
                 .catch((er) => {
                   this.$vs.loading.close();
@@ -1690,6 +1866,7 @@ export default {
           });
       }
       yaziciServisi.evrakSec(this.BOMU01E.EVRAKNO, this.comp.key, this.$http);
+      this.$nextTick(() => this.updateGridHeight());
     },
     async evrakSil() {
       this.oncekievrakno = this.BOMU01E.EVRAKNO;
@@ -1733,21 +1910,19 @@ export default {
         accept: async () => {
           this.dataSource.store().remove(data.ID);
           this.dataSource.reload();
+          this.$nextTick(() => this.updateGridHeight());
         },
       });
     },
     async kaydet() {
-      if (this.dissecilenUrun == "" || this.dissecilenUrun == null) {
-        notify("Ürün Seçimi Boş Olamaz!", "error", 2222);
-        return;
-      }
-      if (this.BOMU01E.MAMULMIKTAR == "" || this.BOMU01E.MAMULMIKTAR < "0") {
-        notify("Mamul Miktar 0 veya Boş Olamaz!", "error", 2222);
-        return;
-      }
-
-      if (this.BOMU01E.AKTIF_PASIF == "") {
-        notify("Aktif Pasif seçilmeli!", "error", 2222);
+      if (!this.validateKaydetKriterler()) {
+        if (this.isKriterEmpty("dissecilenUrun")) {
+          notify("Ürün Seçimi Boş Olamaz!", "error", 2222);
+        } else if (this.isKriterEmpty("MAMULMIKTAR")) {
+          notify("Mamul Miktar 0 veya Boş Olamaz!", "error", 2222);
+        } else if (this.isKriterEmpty("AKTIF_PASIF")) {
+          notify("Aktif Pasif seçilmeli!", "error", 2222);
+        }
         return;
       }
 
@@ -1950,10 +2125,196 @@ export default {
       }
     },
   },
+  mounted() {
+    setupContentAreaHeight(this, "gridWrapper", "gridHeight", function () {
+      updateContentHeight(
+        this,
+        "cokSeviyeliGridWrapper",
+        "cokSeviyeliGridHeight"
+      );
+    });
+    this.$nextTick(() => {
+      this.updateGridHeight();
+      this.updateCokSeviyeliGridHeight();
+    });
+  },
+  beforeDestroy() {
+    teardownContentAreaHeight(this);
+  },
 };
 </script>
 
 <style>
+#urun-agaci-page .kriter-input-wrap {
+  position: relative;
+}
+
+#urun-agaci-page {
+  --kriter-field-height: 36px;
+}
+
+#urun-agaci-page .urun-agaci-form-panel {
+  padding-top: 0;
+}
+
+#urun-agaci-page .urun-agaci-kriter-row {
+  margin-left: -4px;
+  margin-right: -4px;
+  margin-top: 2px;
+}
+
+#urun-agaci-page .urun-agaci-kriter-row > .vx-col {
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#urun-agaci-page .kriter-label {
+  display: block;
+  margin: 0 0 2px 0;
+  padding: 0;
+  line-height: 1.2;
+  font-size: 0.85rem;
+}
+
+#urun-agaci-page .kriter-label-error {
+  color: #ea5455 !important;
+}
+
+#urun-agaci-page .kriter-input-wrap .vs-con-input,
+#urun-agaci-page .kriter-input-wrap .vs-con-input-label,
+#urun-agaci-page .vs-con-input.kriter-input,
+#urun-agaci-page .vs-con-input-label.kriter-input {
+  width: 100%;
+  margin-bottom: 0 !important;
+}
+
+#urun-agaci-page .kriter-input-wrap .kriter-input .vs-input--input,
+#urun-agaci-page .vs-input.kriter-input .vs-input--input {
+  height: var(--kriter-field-height) !important;
+  min-height: var(--kriter-field-height) !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  padding-left: 9px !important;
+  padding-right: 22px !important;
+  line-height: var(--kriter-field-height) !important;
+  font-size: 14px !important;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+#urun-agaci-page .kriter-select-wrap .con-select {
+  width: 100%;
+  height: var(--kriter-field-height);
+  min-height: var(--kriter-field-height);
+  margin-bottom: 0 !important;
+}
+
+#urun-agaci-page .kriter-select-wrap .vs-select {
+  width: 100%;
+}
+
+#urun-agaci-page .kriter-select-wrap .vs-select--input,
+#urun-agaci-page .kriter-select-wrap input.vs-select--input {
+  height: var(--kriter-field-height) !important;
+  min-height: var(--kriter-field-height) !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  padding-left: 9px !important;
+  padding-right: 52px !important;
+  line-height: var(--kriter-field-height) !important;
+  font-size: 14px !important;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+#urun-agaci-page .kriter-v-select-wrap .kriter-v-select {
+  width: 100%;
+}
+
+#urun-agaci-page .kriter-v-select-wrap .vs__dropdown-toggle {
+  min-height: var(--kriter-field-height);
+  height: var(--kriter-field-height);
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-right: 0;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+#urun-agaci-page .kriter-v-select-wrap .vs__selected-options {
+  min-height: calc(var(--kriter-field-height) - 2px);
+  padding: 0 4px;
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+
+#urun-agaci-page .kriter-v-select-wrap .vs__selected {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#urun-agaci-page .kriter-v-select-wrap .vs__search {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+}
+
+#urun-agaci-page .kriter-v-select-wrap .vs__actions {
+  padding: 0 6px 0 2px;
+}
+
+#urun-agaci-page .kriter-input-wrap .kriter-clear-btn {
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border: none;
+  background: transparent;
+  color: #b0b0b0;
+  font-size: 12px;
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+  z-index: 2;
+}
+
+#urun-agaci-page .kriter-input-wrap.kriter-select-wrap .kriter-clear-btn {
+  right: 28px;
+}
+
+#urun-agaci-page .kriter-input-wrap .kriter-clear-btn:hover {
+  color: #ea5455;
+}
+
+#urun-agaci-page .dinamic-table-listele-button.dx-button-mode-contained {
+  background-color: #7367f0;
+  border-color: #7367f0;
+}
+
+#urun-agaci-page
+  .dinamic-table-listele-button.dx-button-mode-contained
+  .dx-button-text,
+#urun-agaci-page
+  .dinamic-table-listele-button.dx-button-mode-contained
+  .dx-icon {
+  color: #fff;
+}
+
+#urun-agaci-page
+  .dinamic-table-listele-button.dx-button-mode-contained.dx-state-hover {
+  background-color: #6258cc;
+  border-color: #6258cc;
+}
+
 .ColumnsAutomatic {
   background-color: #ecf2ff !important;
 }

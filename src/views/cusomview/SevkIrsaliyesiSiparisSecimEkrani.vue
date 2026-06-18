@@ -1,94 +1,79 @@
 <template>
-  <div id="profile-page">
-    <!-- COL AREA -->
-    <div class="vx-row">
-      <!-- COL 2 -->
+  <div id="sevk-irsaliyesi-siparis-secim-page">
+    <div class="vx-row w-full mb-0" style="width: 100%; margin: 0">
       <div class="vx-col w-full">
-        <vs-radio
-          color="success"
-          v-model="acikkapali"
-          vs-value="A"
-          style="width: 70px"
-          >Açık</vs-radio
-        >
-        <vs-radio
-          color="danger"
-          v-model="acikkapali"
-          vs-value="K"
-          style="width: 80px"
-          >Kapalı</vs-radio
-        >
-        <vs-radio
-          color="dark"
-          v-model="acikkapali"
-          vs-value="T"
-          style="width: 70px"
-          >Tümü</vs-radio
-        >
+        <div ref="gridWrapper" class="w-full">
+          <DxDataGrid
+            :data-source="dataSource"
+            :height="gridHeight"
+            width="100%"
+            :word-wrap-enabled="false"
+            :columns="columns"
+            :remote-operations="false"
+            column-resizing-mode="widget"
+            :column-min-width="50"
+            :selected-row-keys="selectedRowKeys"
+            :show-borders="true"
+            :show-row-lines="true"
+            :row-alternation-enabled="true"
+            @selection-changed="onSelectionChanged"
+            :allow-column-reordering="true"
+            :allow-column-resizing="true"
+            :column-auto-width="true"
+            @exporting="onExporting"
+            @toolbar-preparing="onToolbarPreparing"
+          >
+            <DxSelection
+              :select-all-mode="allMode"
+              :show-check-boxes-mode="checkBoxesMode"
+              mode="multiple"
+            />
+            <DxPaging :page-size="10" />
+            <DxScrolling column-rendering-mode="virtual" />
+            <DxPager
+              :show-page-size-selector="true"
+              :allowed-page-sizes="pageSizes"
+              :show-info="true"
+            />
+            <DxColumnFixing :enabled="true" />
+            <DxStateStoring
+              :enabled="true"
+              type="custom"
+              storage-key="sevk-irsaliyesi-siparis-secim-grid"
+              :customSave="saveLayout"
+            />
+            <DxColumnChooser :enabled="true" />
+            <DxGroupPanel :visible="true" />
+            <DxHeaderFilter :visible="true" />
+            <DxFilterRow :visible="true" />
+            <DxFilterPanel :visible="true" />
+            <DxGrouping :auto-expand-all="true" />
+            <DxExport :enabled="true" :allow-export-selected-data="true" />
 
-        <vs-button
-          style="margin-left: 5px; float: right; margin-top: -12px !important"
-          width="100%"
-          @click="ListeleClick()"
-          >LİSTELE</vs-button
-        >
-
-        <vs-button
-          color="orange"
-          style="margin-left: 5px; float: right; margin-top: -12px !important"
-          width="100%"
-          @click="AtamakIcinSecim()"
-          >SEVK İÇİN SEÇ</vs-button
-        >
-      </div>
-      <!-- COL 2 -->
-      <div class="vx-row options w-full">
-        <DxDataGrid
-          :data-source="dataSource"
-          width="100%"
-          :word-wrap-enabled="false"
-          :columns="columns"
-          :remote-operations="false"
-          column-resizing-mode="widget"
-          :column-min-width="50"
-          :selected-row-keys="selectedRowKeys"
-          :show-borders="true"
-          :show-row-lines="true"
-          :row-alternation-enabled="true"
-          @selection-changed="onSelectionChanged"
-          :allow-column-reordering="true"
-          :allow-column-resizing="true"
-          :column-auto-width="true"
-          @exporting="onExporting"
-        >
-          <DxSelection
-            :select-all-mode="allMode"
-            :show-check-boxes-mode="checkBoxesMode"
-            mode="multiple"
-          />
-          <DxPaging :page-size="10" />
-          <!-- <DxPaging :enabled="false" /> -->
-          <DxScrolling column-rendering-mode="virtual" />
-          <DxPager
-            :show-page-size-selector="true"
-            :allowed-page-sizes="pageSizes"
-            :show-info="true"
-          />
-          <DxColumnFixing :enabled="true" />
-          <DxStateStoring
-            :enabled="true"
-            type="custom"
-            storage-key="storage"
-            :customSave="saveLayout"
-          />
-          <DxColumnChooser :enabled="true" />
-          <DxGroupPanel :visible="true" />
-          <DxHeaderFilter :visible="true" />
-          <DxFilterRow :visible="true" />
-          <DxFilterPanel :visible="true" />
-          <DxGrouping :auto-expand-all="true" />
-          <DxExport :enabled="true" :allow-export-selected-data="true" />
-        </DxDataGrid>
+            <template #sevkSiparisToolbarRadios>
+              <div class="sevk-siparis-toolbar-radios" @click.stop>
+                <vs-radio
+                  color="success"
+                  v-model="acikkapali"
+                  vs-value="A"
+                  >Açık</vs-radio
+                >
+                <vs-radio
+                  color="danger"
+                  v-model="acikkapali"
+                  vs-value="K"
+                  >Kapalı</vs-radio
+                >
+                <vs-radio
+                  color="dark"
+                  v-model="acikkapali"
+                  vs-value="T"
+                  >Tümü</vs-radio
+                >
+              </div>
+            </template>
+          </DxDataGrid>
+        </div>
       </div>
     </div>
   </div>
@@ -113,7 +98,6 @@ import {
   DxPaging,
   DxScrolling,
 } from "devextreme-vue/data-grid";
-import notify from "devextreme/ui/notify";
 import { DxPopup } from "devextreme-vue/popup";
 import { DxScrollView } from "devextreme-vue/scroll-view";
 import { exportDataGrid } from "devextreme/excel_exporter";
@@ -124,12 +108,14 @@ import DxCheckBox from "devextreme-vue/check-box";
 import { VueContext } from "vue-context";
 import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
-import GrupPopup from "../grupPopup.vue"; //gruplar için ekleniyor.
+import GrupPopup from "../grupPopup.vue";
+import {
+  setupContentAreaHeight,
+  teardownContentAreaHeight,
+  updateContentHeight,
+} from "../dinamicviewer/dinamicContentHeight";
 var emitter = require("tiny-emitter/instance");
 
-function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
 export default {
   props: ["url", "comp"],
   components: {
@@ -164,74 +150,97 @@ export default {
       columns: null,
       dataSource: new DataSource({
         store: new ArrayStore({
-          data: null,
+          data: [],
           key: "ID",
         }),
       }),
       acikkapali: "A",
-      dataSub: null,
-      isMaster: false,
-      selected: "",
-      ulkelerPopupActive: false,
-      sehirlerPopupActive: false,
-      taskEndPopup: false,
-      selectedEndTask: [],
-      pageSizes: 10,
-      openPopup: false,
-      isShowType: false,
-      isNavOpen: false,
-      newsData: [],
-      details: [],
-      wasSidebarOpen: null,
+      gridHeight: 400,
       pageSizes: [50, 100, 200, 500],
-      filterBuilderPopupPosition: {
-        of: window,
-        at: "top",
-        my: "top",
-        offset: { y: 10 },
-      },
-      firmaTipleri: null,
-      ulkeler: null,
-      sehirler: null,
-      ilceler: null,
-      nakliyeSekilleri: null,
-      odemeTurleri: null,
-      paraBirimleri: null,
-      firmaTipiDisable: true,
-      firmaKoduDisable: false,
-      users: null,
-      requestKartAdd: {
-        firmaKodu: "",
-        firmaAdi: "",
-        firmaTipi: {},
-        ulke: {},
-        sehir: {},
-        ilce: {},
-        adres: "",
-        telefon: "",
-        ceptelefon: "",
-        fax: "",
-        firmaYetkilisi: "",
-        nakliyeSekli: {},
-        muhasebeCode: "",
-        odemeTuru: {},
-        paraBirimi: {},
-        veritipi: "",
-      },
-      popupActivo: false,
-      popupAdd: false,
       kriterler1: {},
-      aktifPopupBaslik: "",
-      aktifPopupTablo: "",
-      aktifPopupEvrakNo: "",
-      aktifPopupVeriler: [],
-      aktifPopupAc: false,
       selectedRowKeys: [],
       secilililer: [],
     };
   },
 
+  mounted() {
+    setupContentAreaHeight(this, "gridWrapper", "gridHeight");
+    this.$nextTick(() => this.updateGridHeight());
+  },
+
+  beforeDestroy() {
+    teardownContentAreaHeight(this);
+  },
+
   methods: {
+    updateGridHeight() {
+      updateContentHeight(this, "gridWrapper", "gridHeight");
+    },
+    onToolbarPreparing(e) {
+      if (e.toolbarOptions.items.some((item) => item.name === "listeleButton")) {
+        return;
+      }
+
+      const exportIndex = e.toolbarOptions.items.findIndex(
+        (item) => item.name === "exportButton"
+      );
+      const insertIndex =
+        exportIndex >= 0 ? exportIndex : e.toolbarOptions.items.length;
+
+      const listeleItem = {
+        location: "after",
+        locateInMenu: "never",
+        sortIndex: 25,
+        widget: "dxButton",
+        name: "listeleButton",
+        options: {
+          text: "Listele",
+          hint: "Listele",
+          icon: "bulletlist",
+          stylingMode: "contained",
+          type: "normal",
+          elementAttr: {
+            class: "dinamic-table-listele-button",
+          },
+          onClick: () => this.listele(),
+        },
+      };
+
+      const radiosItem = {
+        location: "after",
+        locateInMenu: "never",
+        sortIndex: 26,
+        name: "acikKapaliRadios",
+        template: "sevkSiparisToolbarRadios",
+      };
+
+      const sevkSecItem = {
+        location: "after",
+        locateInMenu: "never",
+        sortIndex: 27,
+        widget: "dxButton",
+        name: "sevkSecButton",
+        options: {
+          text: "SEVK İÇİN SEÇ",
+          hint: "SEVK İÇİN SEÇ",
+          icon: "check",
+          stylingMode: "contained",
+          type: "default",
+          elementAttr: {
+            class: "sevk-siparis-secim-action-button",
+          },
+          onClick: () => this.AtamakIcinSecim(),
+        },
+      };
+
+      e.toolbarOptions.items.splice(
+        insertIndex,
+        0,
+        sevkSecItem,
+        radiosItem,
+        listeleItem
+      );
+    },
     onExporting(e) {
       const workbook = new ExcelJS.Workbook();
       const worksheet = workbook.addWorksheet("Data");
@@ -281,39 +290,59 @@ export default {
         componentKey: compId,
         settingText: JSON.stringify(state.columns),
       };
-      var response = await this.$http.post(
+      await this.$http.post(
         "v1/UserSetting/AddSettingByComponent",
         request
       );
     },
-    async ListeleClick() {
-      this.$vs.loading();
-      var seciliKEy = localStorage.getItem("secilenFirmaKeyi");
-      var orgu = "";
-      if (this.acikkapali == "A") {
-        orgu = orgu + " and STOK40T.ACIKKAPALI <> 'K' ";
-      }
-
-      if (this.acikkapali == "K") {
-        orgu = orgu + " and STOK40T.ACIKKAPALI = 'K' ";
-      }
-      this.kriterler1 = {
-        metin1: orgu,
-        queryKey: "SevkIrsaliyesiStok40eSiparisBilgileriniGetirListele",
-      };
-      var response = await this.$http.post(
-        "v1/Dynamic/GetQueryReplaceData",
-        this.kriterler1
-      );
+    async listele() {
       this.dataSource = new DataSource({
         store: new ArrayStore({
-          data: JSON.parse(response.data.data.dataJson),
+          data: [],
           key: "ID",
         }),
       });
 
-      // this.dataSource.store( data = JSON.parse(response.data.data.dataJson));
-      this.$vs.loading.close();
+      this.$vs.loading();
+      try {
+        var orgu = "";
+        if (this.acikkapali == "A") {
+          orgu = orgu + " and STOK40T.ACIKKAPALI <> 'K' ";
+        }
+
+        if (this.acikkapali == "K") {
+          orgu = orgu + " and STOK40T.ACIKKAPALI = 'K' ";
+        }
+        this.kriterler1 = {
+          metin1: orgu,
+          queryKey: "SevkIrsaliyesiStok40eSiparisBilgileriniGetirListele",
+        };
+        var response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
+        );
+        const rows = JSON.parse(response.data.data.dataJson) || [];
+
+        for (const row of rows) {
+          await this.dataSource.store().insert(row);
+        }
+        await this.dataSource.reload();
+        this.$nextTick(() => this.updateGridHeight());
+      } catch (error) {
+        this.$vs.notify({
+          title: "Hata",
+          text:
+            (error.response &&
+              error.response.data &&
+              error.response.data.Message) ||
+            error.message ||
+            "Liste alınamadı",
+          color: "red",
+          position: "top-center",
+        });
+      } finally {
+        this.$vs.loading.close();
+      }
     },
     async initTable() {
       var settings = await this.$http.get(
@@ -330,64 +359,60 @@ export default {
   },
 };
 </script>
-<style lang="scss">
-@import "@/assets/scss/vuexy/pages/profile.scss";
+
+<style>
+#sevk-irsaliyesi-siparis-secim-page .sevk-siparis-toolbar-radios {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  height: 36px;
+  margin: 0 8px;
+  padding: 0 4px;
+  white-space: nowrap;
+}
+
+#sevk-irsaliyesi-siparis-secim-page .sevk-siparis-toolbar-radios .vs-radio {
+  margin: 0;
+}
+
+#sevk-irsaliyesi-siparis-secim-page .dinamic-table-listele-button.dx-button-mode-contained {
+  background-color: #7367f0;
+  border-color: #7367f0;
+}
+
+#sevk-irsaliyesi-siparis-secim-page
+  .dinamic-table-listele-button.dx-button-mode-contained
+  .dx-button-text,
+#sevk-irsaliyesi-siparis-secim-page
+  .dinamic-table-listele-button.dx-button-mode-contained
+  .dx-icon {
+  color: #fff;
+}
+
+#sevk-irsaliyesi-siparis-secim-page
+  .dinamic-table-listele-button.dx-button-mode-contained.dx-state-hover {
+  background-color: #6258cc;
+  border-color: #6258cc;
+}
+
+#sevk-irsaliyesi-siparis-secim-page
+  .sevk-siparis-secim-action-button.dx-button-mode-contained {
+  background-color: #ff9f43;
+  border-color: #ff9f43;
+}
+
+#sevk-irsaliyesi-siparis-secim-page
+  .sevk-siparis-secim-action-button.dx-button-mode-contained
+  .dx-button-text,
+#sevk-irsaliyesi-siparis-secim-page
+  .sevk-siparis-secim-action-button.dx-button-mode-contained
+  .dx-icon {
+  color: #fff;
+}
+
+#sevk-irsaliyesi-siparis-secim-page
+  .sevk-siparis-secim-action-button.dx-button-mode-contained.dx-state-hover {
+  background-color: #e68f3c;
+  border-color: #e68f3c;
+}
 </style>
-
-<style scoped>
-.options {
-  padding: 20px;
-  margin-top: 20px;
-  background-color: rgba(191, 191, 191, 0.15);
-}
-
-.caption {
-  font-size: 18px;
-  font-weight: 500;
-}
-
-.option {
-  width: 33%;
-  display: inline-block;
-  margin-top: 10px;
-}
-
-/* .dropbtn {
-  background-color: #04aa6d;
-  color: white;
-  padding: 16px;
-  font-size: 16px;
-  border: none;
-} */
-
-/* The container <div> - needed to position the dropdown content */
-.dropdown {
-  position: relative;
-  display: inline-block;
-}
-
-/* Dropdown Content (Hidden by Default) */
-.dropdown-content {
-  display: none;
-  position: absolute;
-  z-index: 1;
-}
-
-/* Links inside the dropdown */
-.dropdown-content a {
-  text-decoration: none;
-  display: block;
-}
-
-/* Change color of dropdown links on hover */
-
-/* Show the dropdown menu on hover */
-.dropdown:hover .dropdown-content {
-  display: block;
-}
-</style>
-
-
-
-
-

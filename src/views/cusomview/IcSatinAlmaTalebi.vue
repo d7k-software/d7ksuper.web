@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div id="ic-satin-alma-talebi-page">
     <div class="vx-row">
       <div class="vx-col w-full lg:w-1/12">
         <div class="vx-row">
@@ -115,28 +115,29 @@
           </div>
         </div>
       </div>
-      <div class="vx-col w-full lg:w-9/12" style="margin-top: -10px">
+      <div class="vx-col w-full lg:w-9/12 ic-satin-alma-talebi-form-panel">
         <div class="vx-row">
           <div class="vx-col w-full lg:w-3/12">
-            <vs-input
-              id="vsinputMethod"
-              disabled
-              label="Talep No"
-              class="w-full"
-              style="width: 100% !important"
-              v-model="STOK47E.EVRAKNO"
-            />
+            <label class="kriter-label">Talep No</label>
+            <div class="kriter-input-wrap kriter-input-wrap--readonly">
+              <vs-input
+                disabled
+                label
+                class="w-full kriter-input"
+                v-model="STOK47E.EVRAKNO"
+              />
+            </div>
           </div>
 
           <div class="vx-col w-full lg:w-4/12">
-            <div class="w-full">
-              <span
-                style="font-size: 12px; margin-left: 3px"
-                class="text-danger"
-                >Talep Eden Bölüm</span
-              >
-            </div>
-            <div class="w-full">
+            <label
+              class="kriter-label"
+              :class="{ 'kriter-label-error': isKriterLabelError('CODEDBOLUM') }"
+              >Talep Eden Bölüm</label
+            >
+            <div
+              class="kriter-input-wrap kriter-select-wrap kriter-select-wrap--prepend"
+            >
               <vx-input-group
                 prependClasses="border border-solid border-grey border-r-0"
               >
@@ -159,10 +160,9 @@
                   </div>
                 </template>
                 <vs-select
-                  id="vsselectMethod"
                   :options="talepEdenBolum"
                   autocomplete
-                  class="selectExample"
+                  class="selectExample kriter-select"
                   label
                   v-model="STOK47E.CODEDBOLUM"
                   width="100%"
@@ -175,43 +175,60 @@
                   />
                 </vs-select>
               </vx-input-group>
+              <button
+                v-if="hasDepoKriter(STOK47E.CODEDBOLUM)"
+                type="button"
+                class="kriter-clear-btn"
+                title="Temizle"
+                @click="clearKriter('CODEDBOLUM')"
+              >
+                ×
+              </button>
             </div>
           </div>
 
           <div class="vx-col w-full lg:w-5/12">
-            <div class="vx-col w-full">
-              <label style="color: red; fontsize: 12px"
-                >Talep Eden Personel</label
-              >
-            </div>
-            <v-select
-              id="selectMethod"
-              :filterable="false"
-              :options="personeller"
-              v-model="secilenPersonel"
-              :getOptionLabel="(personeller) => personeller.AD"
-              @search="personelonSearch"
+            <label
+              class="kriter-label"
+              :class="{
+                'kriter-label-error': isKriterLabelError('secilenPersonel'),
+              }"
+              >Talep Eden Personel</label
             >
-              <template slot="no-options">Personel ara..</template>
-              <template slot="option" slot-scope="option">
-                <div class="d-center m-0">
-                  {{ option["KOD"] + " - " + option["AD"] }}
-                </div>
-              </template>
-              <template slot="selected-option" slot-scope="option">
-                <div class="selected d-center m-0">
-                  {{ option["KOD"] + " - " + option["AD"] }}
-                </div>
-              </template>
-            </v-select>
+            <div class="kriter-input-wrap kriter-v-select-wrap">
+              <v-select
+                class="kriter-v-select"
+                :filterable="false"
+                :options="personeller"
+                v-model="secilenPersonel"
+                :getOptionLabel="(personeller) => personeller.AD"
+                @search="personelonSearch"
+              >
+                <template slot="no-options">Personel ara..</template>
+                <template slot="option" slot-scope="option">
+                  <div class="d-center m-0">
+                    {{ option["KOD"] + " - " + option["AD"] }}
+                  </div>
+                </template>
+                <template slot="selected-option" slot-scope="option">
+                  <div class="selected d-center m-0">
+                    {{ option["KOD"] + " - " + option["AD"] }}
+                  </div>
+                </template>
+              </v-select>
+            </div>
           </div>
         </div>
-        <div class="vx-row">
+        <div class="vx-row ic-satin-alma-talebi-kriter-row">
           <div class="vx-col sm:w-4/12 w-full">
-            <div class="w-full">
-              <span style="font-size: 12px; margin-left: 3px">Grup Kodu 1</span>
-            </div>
-            <div class="w-full">
+            <label
+              class="kriter-label"
+              :class="{ 'kriter-label-error': isKriterLabelError('GK_1') }"
+              >Grup Kodu 1</label
+            >
+            <div
+              class="kriter-input-wrap kriter-select-wrap kriter-select-wrap--prepend"
+            >
               <vx-input-group
                 prependClasses="border border-solid border-grey border-r-0"
               >
@@ -234,10 +251,9 @@
                   </div>
                 </template>
                 <vs-select
-                  id="vsselectMethod"
                   :options="talepCinsi"
                   autocomplete
-                  class="selectExample"
+                  class="selectExample kriter-select"
                   label
                   v-model="grupKodlar.GK_1"
                   width="100%"
@@ -250,13 +266,22 @@
                   />
                 </vs-select>
               </vx-input-group>
+              <button
+                v-if="hasDepoKriter(grupKodlar.GK_1)"
+                type="button"
+                class="kriter-clear-btn"
+                title="Temizle"
+                @click="clearKriter('GK_1')"
+              >
+                ×
+              </button>
             </div>
           </div>
           <div class="vx-col sm:w-4/12 w-full">
-            <div class="w-full">
-              <span style="font-size: 12px; margin-left: 3px">Grup Kodu 2</span>
-            </div>
-            <div class="w-full">
+            <label class="kriter-label">Grup Kodu 2</label>
+            <div
+              class="kriter-input-wrap kriter-select-wrap kriter-select-wrap--prepend"
+            >
               <vx-input-group
                 prependClasses="border border-solid border-grey border-r-0"
               >
@@ -268,10 +293,9 @@
                   </div>
                 </template>
                 <vs-select
-                  id="vsselectMethod"
                   :options="satinAlmaSorumlu"
                   autocomplete
-                  class="selectExample"
+                  class="selectExample kriter-select"
                   label
                   v-model="grupKodlar.GK_2"
                   width="100%"
@@ -284,15 +308,22 @@
                   />
                 </vs-select>
               </vx-input-group>
+              <button
+                v-if="hasDepoKriter(grupKodlar.GK_2)"
+                type="button"
+                class="kriter-clear-btn"
+                title="Temizle"
+                @click="clearKriter('GK_2')"
+              >
+                ×
+              </button>
             </div>
           </div>
           <div class="vx-col sm:w-4/12 w-full">
-            <div class="w-full">
-              <span style="font-size: 12px; margin-left: 3px" class
-                >Grup Kodu 3</span
-              >
-            </div>
-            <div class="w-full">
+            <label class="kriter-label">Grup Kodu 3</label>
+            <div
+              class="kriter-input-wrap kriter-select-wrap kriter-select-wrap--prepend"
+            >
               <vx-input-group
                 prependClasses="border border-solid border-grey border-r-0"
               >
@@ -315,10 +346,9 @@
                   </div>
                 </template>
                 <vs-select
-                  id="vsselectMethod"
                   :options="satinAlmaTalebi"
                   autocomplete
-                  class="selectExample"
+                  class="selectExample kriter-select"
                   v-model="grupKodlar.GK_3"
                   width="100%"
                 >
@@ -330,45 +360,67 @@
                   />
                 </vs-select>
               </vx-input-group>
+              <button
+                v-if="hasDepoKriter(grupKodlar.GK_3)"
+                type="button"
+                class="kriter-clear-btn"
+                title="Temizle"
+                @click="clearKriter('GK_3')"
+              >
+                ×
+              </button>
             </div>
           </div>
         </div>
       </div>
     </div>
 
-    <div class="vx-row mt-0">
+    <div class="vx-row mt-0 ic-satin-alma-talebi-kriter-row">
       <div class="vx-col sm:w-6/12 w-full">
-        <div class="vx-col w-full">
-          <span style="font-size: 12px; margin-left: 3px">Not 1</span>
-        </div>
-        <div class="w-full">
+        <label class="kriter-label">Not 1</label>
+        <div class="kriter-input-wrap">
           <vs-input
-            id="vsinputMethod"
             v-model="STOK47E.SIPLEILGILINOTLAR_1"
             label
-            class="w-full"
+            class="w-full kriter-input"
             autocomplete="nope"
           />
+          <button
+            v-if="hasTextKriter(STOK47E.SIPLEILGILINOTLAR_1)"
+            type="button"
+            class="kriter-clear-btn"
+            title="Temizle"
+            @click="clearKriter('SIPLEILGILINOTLAR_1')"
+          >
+            ×
+          </button>
         </div>
       </div>
       <div class="vx-col sm:w-6/12 w-full">
-        <div class="vx-col w-full">
-          <span style="font-size: 12px; margin-left: 3px">Not 2</span>
-        </div>
-        <div class="w-full">
+        <label class="kriter-label">Not 2</label>
+        <div class="kriter-input-wrap">
           <vs-input
-            id="vsinputMethod"
             v-model="STOK47E.SIPLEILGILINOTLAR_2"
             label
-            class="w-full"
+            class="w-full kriter-input"
             autocomplete="nope"
           />
+          <button
+            v-if="hasTextKriter(STOK47E.SIPLEILGILINOTLAR_2)"
+            type="button"
+            class="kriter-clear-btn"
+            title="Temizle"
+            @click="clearKriter('SIPLEILGILINOTLAR_2')"
+          >
+            ×
+          </button>
         </div>
       </div>
     </div>
 
     <div class="vx-row mt-2">
       <div class="vx-col w-full">
+        <div ref="gridWrapper" class="w-full">
         <DxDataGrid
           id="gridContainer"
           :data-source="dataSource"
@@ -382,7 +434,7 @@
           :word-wrap-enabled="true"
           :show-row-lines="true"
           @editorPreparing="onEditorPreparing"
-          height="75vh"
+          :height="gridHeight"
           :columns="columns"
           @option-changed="onOptionChanged"
           @context-menu-preparing="onContextMenuPreparing"
@@ -523,6 +575,7 @@
             </div>
           </template>
         </DxDataGrid>
+        </div>
       </div>
     </div>
 
@@ -754,6 +807,11 @@ import {
 import vSelect from "vue-select";
 
 import contextMenu from "../ui-elements/MixingMenu";
+import {
+  setupContentAreaHeight,
+  teardownContentAreaHeight,
+  updateContentHeight,
+} from "../dinamicviewer/dinamicContentHeight";
 
 export default {
   props: ["url", "comp"],
@@ -896,6 +954,9 @@ export default {
         min: today,
       },
       columns: [],
+      gridHeight: 400,
+      kriterShowErrors: false,
+      kriterInvalidFields: [],
     };
   },
   watch: {
@@ -907,6 +968,67 @@ export default {
     },
   },
   methods: {
+    updateGridHeight() {
+      updateContentHeight(this, "gridWrapper", "gridHeight");
+    },
+    hasTextKriter(value) {
+      return value != null && String(value).trim() !== "";
+    },
+    hasDepoKriter(value) {
+      return value != null && value !== "";
+    },
+    hasMusteriKriter(value) {
+      return value != null && this.hasTextKriter(value.KOD);
+    },
+    clearKriter(field) {
+      if (field === "secilenPersonel") {
+        this.secilenPersonel = null;
+        return;
+      }
+      if (field === "CODEDBOLUM") {
+        this.STOK47E.CODEDBOLUM = "";
+        return;
+      }
+      if (field === "GK_1" || field === "GK_2" || field === "GK_3") {
+        this.grupKodlar[field] = "";
+        return;
+      }
+      const emptyValues = {
+        SIPLEILGILINOTLAR_1: "",
+        SIPLEILGILINOTLAR_2: "",
+      };
+      if (Object.prototype.hasOwnProperty.call(emptyValues, field)) {
+        this.STOK47E[field] = emptyValues[field];
+      }
+    },
+    isKriterEmpty(field) {
+      if (field === "secilenPersonel") {
+        return !this.hasMusteriKriter(this.secilenPersonel);
+      }
+      if (field === "CODEDBOLUM") {
+        return !this.hasDepoKriter(this.STOK47E.CODEDBOLUM);
+      }
+      if (field === "GK_1") {
+        return !this.hasDepoKriter(this.grupKodlar.GK_1);
+      }
+      return false;
+    },
+    isKriterLabelError(field) {
+      if (!this.kriterShowErrors || !this.kriterInvalidFields.includes(field)) {
+        return false;
+      }
+      return this.isKriterEmpty(field);
+    },
+    getKaydetRequiredKriterler() {
+      return ["GK_1", "CODEDBOLUM", "secilenPersonel"];
+    },
+    validateKaydetKriterler() {
+      this.kriterShowErrors = true;
+      this.kriterInvalidFields = this.getKaydetRequiredKriterler().filter(
+        (field) => this.isKriterEmpty(field)
+      );
+      return this.kriterInvalidFields.length === 0;
+    },
     async onOptionChanged(e) {
       const keysToTrack = [
         "columns",
@@ -1061,6 +1183,7 @@ export default {
         accept: async () => {
           this.dataSource.store().remove(satir.ID);
           this.dataSource.reload();
+          this.$nextTick(() => this.updateGridHeight());
         },
       });
     },
@@ -1237,17 +1360,14 @@ export default {
       this.EkranTemizle();
     },
     async kaydet() {
-      if (this.grupKodlar.GK_1 == null || this.grupKodlar.GK_1 == "") {
-        notify("Grup Kodu 1 tanımlama boş olamaz..!", "error", 2222);
-        return;
-      }
-      if (this.STOK47E.CODEDBOLUM == "" || this.STOK47E.CODEDBOLUM == null) {
-        notify("Lütfen Talep Edilen Bölümü Seçiniz!", "error", 2222);
-        return;
-      }
-
-      if (this.secilenPersonel == "" || this.secilenPersonel == null) {
-        notify("Lütfen Talep Edilen Personeli Seçiniz!", "error", 2222);
+      if (!this.validateKaydetKriterler()) {
+        if (this.isKriterEmpty("GK_1")) {
+          notify("Grup Kodu 1 tanımlama boş olamaz..!", "error", 2222);
+        } else if (this.isKriterEmpty("CODEDBOLUM")) {
+          notify("Lütfen Talep Edilen Bölümü Seçiniz!", "error", 2222);
+        } else if (this.isKriterEmpty("secilenPersonel")) {
+          notify("Lütfen Talep Edilen Personeli Seçiniz!", "error", 2222);
+        }
         return;
       }
 
@@ -1429,6 +1549,8 @@ export default {
     },
 
     async EkranTemizle() {
+      this.kriterShowErrors = false;
+      this.kriterInvalidFields = [];
       this.STOK47E.EVRAKNO = "";
       this.secilenPersonel = null;
       this.STOK47E.CODEDBOLUM = "";
@@ -1445,6 +1567,7 @@ export default {
           key: "ID",
         }),
       });
+      this.$nextTick(() => this.updateGridHeight());
     },
     async IlkEvrakaGit() {
       this.EvrakYukle("", "ilkevrak");
@@ -1585,6 +1708,7 @@ export default {
                       .insert(or)
                       .then(() => this.dataSource.reload());
                   });
+                  this.$nextTick(() => this.updateGridHeight());
                 })
                 .catch((er) => {
                   this.$vs.loading.close();
@@ -1611,6 +1735,7 @@ export default {
       this.$vs.loading.close();
       yaziciServisi.evrakSec(this.STOK47E.EVRAKNO, this.comp.key, this.$http);
       emitter.emit("EvrakDocumentNo", this.STOK47E.EVRAKNO);
+      this.$nextTick(() => this.updateGridHeight());
     },
     disabledStartDate(date) {
       const today = new Date();
@@ -1650,6 +1775,7 @@ export default {
       this.dataSource.reload();
       this.selectedRows = [];
       this.popupAdd = false;
+      this.$nextTick(() => this.updateGridHeight());
     },
     formatDate(newDate) {
       return moment(newDate).format("YYYY/MM/DD");
@@ -1672,6 +1798,13 @@ export default {
     });
     emitter.emit("EvrakDocumentNo", this.STOK47E.EVRAKNO);
   },
+  mounted() {
+    setupContentAreaHeight(this, "gridWrapper", "gridHeight");
+    this.$nextTick(() => this.updateGridHeight());
+  },
+  beforeDestroy() {
+    teardownContentAreaHeight(this);
+  },
 };
 </script>
 <style lang="scss">
@@ -1686,16 +1819,189 @@ export default {
 }
 </style>
 <style>
-#selectMethod {
-  font-size: 11px;
-  padding: 0px;
-  margin: 0px;
+#ic-satin-alma-talebi-page .kriter-input-wrap {
+  position: relative;
 }
-#vsselectMethod {
-  font-size: 11px;
+
+#ic-satin-alma-talebi-page {
+  --kriter-field-height: 36px;
 }
-#vsinputMethod {
+
+#ic-satin-alma-talebi-page .ic-satin-alma-talebi-form-panel {
+  padding-top: 0;
+}
+
+#ic-satin-alma-talebi-page .ic-satin-alma-talebi-kriter-row {
+  margin-left: -4px;
+  margin-right: -4px;
+  margin-top: 2px;
+}
+
+#ic-satin-alma-talebi-page .ic-satin-alma-talebi-kriter-row > .vx-col {
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#ic-satin-alma-talebi-page .kriter-label {
+  display: block;
+  margin: 0 0 2px 0;
+  padding: 0;
+  line-height: 1.2;
+  font-size: 0.85rem;
+}
+
+#ic-satin-alma-talebi-page .kriter-label-error {
+  color: #ea5455 !important;
+}
+
+#ic-satin-alma-talebi-page .kriter-input-wrap .vs-con-input,
+#ic-satin-alma-talebi-page .kriter-input-wrap .vs-con-input-label,
+#ic-satin-alma-talebi-page .vs-con-input.kriter-input,
+#ic-satin-alma-talebi-page .vs-con-input-label.kriter-input {
+  width: 100%;
+  margin-bottom: 0 !important;
+}
+
+#ic-satin-alma-talebi-page .kriter-input-wrap .kriter-input .vs-input--input,
+#ic-satin-alma-talebi-page .vs-input.kriter-input .vs-input--input {
+  height: var(--kriter-field-height) !important;
+  min-height: var(--kriter-field-height) !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  padding-left: 9px !important;
+  padding-right: 22px !important;
+  line-height: var(--kriter-field-height) !important;
   font-size: 14px !important;
-  padding: 7px !important;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+#ic-satin-alma-talebi-page .vs-input.kriter-input[disabled] .vs-input--input {
+  padding-right: 9px !important;
+}
+
+#ic-satin-alma-talebi-page .kriter-select-wrap .con-select {
+  width: 100%;
+  height: var(--kriter-field-height);
+  min-height: var(--kriter-field-height);
+  margin-bottom: 0 !important;
+}
+
+#ic-satin-alma-talebi-page .kriter-select-wrap .vs-select {
+  width: 100%;
+}
+
+#ic-satin-alma-talebi-page .kriter-select-wrap .vs-select--input,
+#ic-satin-alma-talebi-page .kriter-select-wrap input.vs-select--input {
+  height: var(--kriter-field-height) !important;
+  min-height: var(--kriter-field-height) !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  padding-left: 9px !important;
+  padding-right: 52px !important;
+  line-height: var(--kriter-field-height) !important;
+  font-size: 14px !important;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+#ic-satin-alma-talebi-page
+  .kriter-select-wrap--prepend
+  .vx-input-group
+  .vs-select--input,
+#ic-satin-alma-talebi-page
+  .kriter-select-wrap--prepend
+  .vx-input-group
+  input.vs-select--input {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+#ic-satin-alma-talebi-page
+  .kriter-select-wrap--prepend
+  .vx-input-group
+  .input-group-prepend {
+  height: var(--kriter-field-height);
+  min-height: var(--kriter-field-height);
+}
+
+#ic-satin-alma-talebi-page
+  .kriter-select-wrap--prepend
+  .vx-input-group
+  .prepend-text {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 8px;
+}
+
+#ic-satin-alma-talebi-page .kriter-v-select-wrap .kriter-v-select {
+  width: 100%;
+}
+
+#ic-satin-alma-talebi-page .kriter-v-select-wrap .vs__dropdown-toggle {
+  min-height: var(--kriter-field-height);
+  height: var(--kriter-field-height);
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-right: 0;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+#ic-satin-alma-talebi-page .kriter-v-select-wrap .vs__selected-options {
+  min-height: calc(var(--kriter-field-height) - 2px);
+  padding: 0 4px;
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+
+#ic-satin-alma-talebi-page .kriter-v-select-wrap .vs__selected {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#ic-satin-alma-talebi-page .kriter-v-select-wrap .vs__search {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+}
+
+#ic-satin-alma-talebi-page .kriter-v-select-wrap .vs__actions {
+  padding: 0 6px 0 2px;
+}
+
+#ic-satin-alma-talebi-page .kriter-input-wrap .kriter-clear-btn {
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border: none;
+  background: transparent;
+  color: #b0b0b0;
+  font-size: 12px;
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+  z-index: 2;
+}
+
+#ic-satin-alma-talebi-page
+  .kriter-input-wrap.kriter-select-wrap
+  .kriter-clear-btn {
+  right: 28px;
+}
+
+#ic-satin-alma-talebi-page .kriter-input-wrap .kriter-clear-btn:hover {
+  color: #ea5455;
 }
 </style>

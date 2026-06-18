@@ -1,78 +1,70 @@
 <template>
-  <div id="profile-page">
-    <!-- COL AREA -->
-    <div class="vx-row">
-      <!-- COL 2 -->
+  <div id="sevk-irsaliyesi-listele-page">
+    <div class="vx-row w-full mb-0" style="width: 100%; margin: 0">
       <div class="vx-col w-full">
-        <vs-button
-          style="margin-left: 5px; float: right; margin-top: -12px !important"
-          width="100%"
-          @click="ListeleClick()"
-          >LİSTELE</vs-button
-        >
-      </div>
-      <!-- COL 2 -->
-      <div class="vx-row options w-full">
-        <DxDataGrid
-          :data-source="dataSource"
-          width="100%"
-          :remote-operations="false"
-          column-resizing-mode="widget"
-          :column-min-width="50"
-          :word-wrap-enabled="false"
-          :columns="columns"
-          :selected-row-keys="selectedRowKeys"
-          :show-borders="true"
-          :show-row-lines="true"
-          :row-alternation-enabled="true"
-          :allow-column-reordering="true"
-          :allow-column-resizing="true"
-          :column-auto-width="true"
-          @exporting="onExporting"
-        >
-          <DxPaging :page-size="10" />
-          <!-- <DxPaging :enabled="false" /> -->
-          <DxScrolling column-rendering-mode="virtual" />
-          <DxPager
-            :show-page-size-selector="true"
-            :allowed-page-sizes="pageSizes"
-            :show-info="true"
-          />
-          <DxColumnFixing :enabled="true" />
-          <DxStateStoring
-            :enabled="true"
-            type="custom"
-            storage-key="storage"
-            :customSave="saveLayout"
-          />
-          <DxColumnChooser :enabled="true" />
-          <DxGroupPanel :visible="true" />
-          <DxHeaderFilter :visible="true" />
-          <DxFilterRow :visible="true" />
-          <DxFilterPanel :visible="true" />
-          <DxGrouping :auto-expand-all="true" />
-          <DxExport :enabled="true" :allow-export-selected-data="true" />
+        <div ref="gridWrapper" class="w-full">
+          <DxDataGrid
+            :data-source="dataSource"
+            :height="gridHeight"
+            width="100%"
+            :remote-operations="false"
+            column-resizing-mode="widget"
+            :column-min-width="50"
+            :word-wrap-enabled="false"
+            :columns="columns"
+            :selected-row-keys="selectedRowKeys"
+            :show-borders="true"
+            :show-row-lines="true"
+            :row-alternation-enabled="true"
+            :allow-column-reordering="true"
+            :allow-column-resizing="true"
+            :column-auto-width="true"
+            @exporting="onExporting"
+            @toolbar-preparing="onToolbarPreparing"
+          >
+            <DxPaging :page-size="10" />
+            <DxScrolling column-rendering-mode="virtual" />
+            <DxPager
+              :show-page-size-selector="true"
+              :allowed-page-sizes="pageSizes"
+              :show-info="true"
+            />
+            <DxColumnFixing :enabled="true" />
+            <DxStateStoring
+              :enabled="true"
+              type="custom"
+              storage-key="sevk-irsaliyesi-listele-grid"
+              :customSave="saveLayout"
+            />
+            <DxColumnChooser :enabled="true" />
+            <DxGroupPanel :visible="true" />
+            <DxHeaderFilter :visible="true" />
+            <DxFilterRow :visible="true" />
+            <DxFilterPanel :visible="true" />
+            <DxGrouping :auto-expand-all="true" />
+            <DxExport :enabled="true" :allow-export-selected-data="true" />
 
-          <template #cariKartTemplate="{ data }">
-            <div class="flex flex-wrap">
-              <vs-button
-                color="warning"
-                style="
-                  padding: 0.15rem 2rem !important;
-                  padding-left: 0px !important;
-                  width: 40px;
-                "
-              >
-                <vs-avatar
-                  style="height: 100%"
-                  icon-pack="feather"
-                  icon="icon-edit"
-                  @click="EvragiYukle(data)"
-                />
-              </vs-button>
-            </div>
-          </template>
-        </DxDataGrid>
+            <template #cariKartTemplate="{ data }">
+              <div class="flex flex-wrap">
+                <vs-button
+                  color="warning"
+                  style="
+                    padding: 0.15rem 2rem !important;
+                    padding-left: 0px !important;
+                    width: 40px;
+                  "
+                >
+                  <vs-avatar
+                    style="height: 100%"
+                    icon-pack="feather"
+                    icon="icon-edit"
+                    @click="EvragiYukle(data)"
+                  />
+                </vs-button>
+              </div>
+            </template>
+          </DxDataGrid>
+        </div>
       </div>
     </div>
   </div>
@@ -95,8 +87,8 @@ import {
   DxColumnChooser,
   DxPager,
   DxPaging,
+  DxScrolling,
 } from "devextreme-vue/data-grid";
-import notify from "devextreme/ui/notify";
 import { DxPopup } from "devextreme-vue/popup";
 import { DxScrollView } from "devextreme-vue/scroll-view";
 import { exportDataGrid } from "devextreme/excel_exporter";
@@ -107,12 +99,47 @@ import DxCheckBox from "devextreme-vue/check-box";
 import { VueContext } from "vue-context";
 import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
-import GrupPopup from "../grupPopup.vue"; //gruplar için ekleniyor.
+import GrupPopup from "../grupPopup.vue";
+import {
+  setupContentAreaHeight,
+  teardownContentAreaHeight,
+  updateContentHeight,
+} from "../dinamicviewer/dinamicContentHeight";
 var emitter = require("tiny-emitter/instance");
 
-function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+function normalizeSevkListeleRows(rows) {
+  const seen = new Set();
+
+  return (rows || []).map((row, index) => {
+    const normalized = { ...row };
+    let id = normalized.ID != null ? String(normalized.ID).trim() : "";
+
+    if (!id || seen.has(id)) {
+      id = [
+        "sevk-list",
+        index,
+        normalized.EVRAKNO || "",
+        normalized.ARTNO || "",
+        normalized.KOD2 || "",
+        normalized.SIPNO || "",
+      ].join("|");
+    }
+
+    seen.add(id);
+    normalized.ID = id;
+    return normalized;
+  });
 }
+
+function createSevkListeleDataSource(rows = []) {
+  return new DataSource({
+    store: new ArrayStore({
+      data: normalizeSevkListeleRows(rows),
+      key: "ID",
+    }),
+  });
+}
+
 export default {
   props: ["url", "comp"],
   components: {
@@ -138,10 +165,10 @@ export default {
     DxColumnChooser,
     DxPager,
     DxPaging,
+    DxScrolling,
   },
   data() {
     return {
-      url: "",
       columns: [
         {
           visibleIndex: 0,
@@ -234,76 +261,57 @@ export default {
           cellTemplate: "cariKartTemplate",
         },
       ],
-      dataSource: new DataSource({
-        store: new ArrayStore({
-          data: null,
-          key: "ID",
-        }),
-      }),
-      acikkapali: "A",
-      dataSub: null,
-      isMaster: false,
-      selected: "",
-      ulkelerPopupActive: false,
-      sehirlerPopupActive: false,
-      taskEndPopup: false,
-      selectedEndTask: [],
-      pageSizes: 10,
-      openPopup: false,
-      isShowType: false,
-      isNavOpen: false,
-      newsData: [],
-      details: [],
-      wasSidebarOpen: null,
+      dataSource: createSevkListeleDataSource(),
+      gridHeight: 400,
       pageSizes: [50, 100, 200, 500],
-      filterBuilderPopupPosition: {
-        of: window,
-        at: "top",
-        my: "top",
-        offset: { y: 10 },
-      },
-      firmaTipleri: null,
-      ulkeler: null,
-      sehirler: null,
-      ilceler: null,
-      nakliyeSekilleri: null,
-      odemeTurleri: null,
-      paraBirimleri: null,
-      firmaTipiDisable: true,
-      firmaKoduDisable: false,
-      users: null,
-      requestKartAdd: {
-        firmaKodu: "",
-        firmaAdi: "",
-        firmaTipi: {},
-        ulke: {},
-        sehir: {},
-        ilce: {},
-        adres: "",
-        telefon: "",
-        ceptelefon: "",
-        fax: "",
-        firmaYetkilisi: "",
-        nakliyeSekli: {},
-        muhasebeCode: "",
-        odemeTuru: {},
-        paraBirimi: {},
-        veritipi: "",
-      },
-      popupActivo: false,
-      popupAdd: false,
       kriterler1: {},
-      aktifPopupBaslik: "",
-      aktifPopupTablo: "",
-      aktifPopupEvrakNo: "",
-      aktifPopupVeriler: [],
-      aktifPopupAc: false,
       selectedRowKeys: [],
-      secilililer: [],
     };
   },
 
+  mounted() {
+    setupContentAreaHeight(this, "gridWrapper", "gridHeight");
+    this.$nextTick(() => this.updateGridHeight());
+  },
+
+  beforeDestroy() {
+    teardownContentAreaHeight(this);
+  },
+
   methods: {
+    updateGridHeight() {
+      updateContentHeight(this, "gridWrapper", "gridHeight");
+    },
+    onToolbarPreparing(e) {
+      if (e.toolbarOptions.items.some((item) => item.name === "listeleButton")) {
+        return;
+      }
+
+      const exportIndex = e.toolbarOptions.items.findIndex(
+        (item) => item.name === "exportButton"
+      );
+      const insertIndex =
+        exportIndex >= 0 ? exportIndex : e.toolbarOptions.items.length;
+
+      e.toolbarOptions.items.splice(insertIndex, 0, {
+        location: "after",
+        locateInMenu: "never",
+        sortIndex: 25,
+        widget: "dxButton",
+        name: "listeleButton",
+        options: {
+          text: "Listele",
+          hint: "Listele",
+          icon: "bulletlist",
+          stylingMode: "contained",
+          type: "normal",
+          elementAttr: {
+            class: "dinamic-table-listele-button",
+          },
+          onClick: () => this.listele(),
+        },
+      });
+    },
     onExporting(e) {
       const workbook = new ExcelJS.Workbook();
       const worksheet = workbook.addWorksheet("Data");
@@ -350,30 +358,42 @@ export default {
         componentKey: compId,
         settingText: JSON.stringify(state.columns),
       };
-      var response = await this.$http.post(
+      await this.$http.post(
         "v1/UserSetting/AddSettingByComponent",
         request
       );
     },
-    async ListeleClick() {
+    async listele() {
       this.$vs.loading();
 
-      this.kriterler1 = {
-        queryKey: "SevkIrsaliyesiListele",
-      };
-      var response = await this.$http.post(
-        "v1/Dynamic/GetQueryReplaceData",
-        this.kriterler1
-      );
-      this.dataSource = new DataSource({
-        store: new ArrayStore({
-          data: JSON.parse(response.data.data.dataJson),
-          key: "ID",
-        }),
-      });
+      try {
+        this.kriterler1 = {
+          queryKey: "SevkIrsaliyesiListele",
+        };
+        var response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
+        );
+        const rows = JSON.parse(response.data.data.dataJson) || [];
 
-      // this.dataSource.store( data = JSON.parse(response.data.data.dataJson));
-      this.$vs.loading.close();
+        this.selectedRowKeys = [];
+        this.dataSource = createSevkListeleDataSource(rows);
+        this.$nextTick(() => this.updateGridHeight());
+      } catch (error) {
+        this.$vs.notify({
+          title: "Hata",
+          text:
+            (error.response &&
+              error.response.data &&
+              error.response.data.Message) ||
+            error.message ||
+            "Liste alınamadı",
+          color: "red",
+          position: "top-center",
+        });
+      } finally {
+        this.$vs.loading.close();
+      }
     },
     async initTable() {
       var settings = await this.$http.get(
@@ -390,64 +410,25 @@ export default {
   },
 };
 </script>
-<style lang="scss">
-@import "@/assets/scss/vuexy/pages/profile.scss";
-</style>
 
-<style scoped>
-.options {
-  padding: 20px;
-  margin-top: 20px;
-  background-color: rgba(191, 191, 191, 0.15);
+<style>
+#sevk-irsaliyesi-listele-page .dinamic-table-listele-button.dx-button-mode-contained {
+  background-color: #7367f0;
+  border-color: #7367f0;
 }
 
-.caption {
-  font-size: 18px;
-  font-weight: 500;
+#sevk-irsaliyesi-listele-page
+  .dinamic-table-listele-button.dx-button-mode-contained
+  .dx-button-text,
+#sevk-irsaliyesi-listele-page
+  .dinamic-table-listele-button.dx-button-mode-contained
+  .dx-icon {
+  color: #fff;
 }
 
-.option {
-  width: 33%;
-  display: inline-block;
-  margin-top: 10px;
-}
-
-/* .dropbtn {
-  background-color: #04aa6d;
-  color: white;
-  padding: 16px;
-  font-size: 16px;
-  border: none;
-} */
-
-/* The container <div> - needed to position the dropdown content */
-.dropdown {
-  position: relative;
-  display: inline-block;
-}
-
-/* Dropdown Content (Hidden by Default) */
-.dropdown-content {
-  display: none;
-  position: absolute;
-  z-index: 1;
-}
-
-/* Links inside the dropdown */
-.dropdown-content a {
-  text-decoration: none;
-  display: block;
-}
-
-/* Change color of dropdown links on hover */
-
-/* Show the dropdown menu on hover */
-.dropdown:hover .dropdown-content {
-  display: block;
+#sevk-irsaliyesi-listele-page
+  .dinamic-table-listele-button.dx-button-mode-contained.dx-state-hover {
+  background-color: #6258cc;
+  border-color: #6258cc;
 }
 </style>
-
-
-
-
-

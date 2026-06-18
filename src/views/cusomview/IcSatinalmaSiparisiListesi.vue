@@ -1,46 +1,13 @@
 <template>
-  <div id="profile-page">
-    <!-- COL AREA -->
-    <div class="vx-row">
-      <!-- COL 2 -->
+  <div id="ic-satinalma-siparisi-listesi-page">
+    <div class="vx-row mb-0">
       <div class="vx-col w-full">
-        <vs-radio
-          color="success"
-          v-model="acikkapali"
-          vs-value="A"
-          style="width: 70px"
-          >Açık</vs-radio
-        >
-        <vs-radio
-          color="danger"
-          v-model="acikkapali"
-          vs-value="K"
-          style="width: 80px"
-          >Kapalı</vs-radio
-        >
-        <vs-radio
-          color="dark"
-          v-model="acikkapali"
-          vs-value="T"
-          style="width: 70px"
-          >Tümü</vs-radio
-        >
-
-        <vs-button
-          style="margin-left: 5px; float: right; margin-top: -12px !important"
-          width="100%"
-          @click="ListeleClick()"
-          >LİSTELE</vs-button
-        >
-      </div>
-    </div>
-    <!-- COL 2 -->
-    <div class="vx-row" style="margin-top: 15px">
-      <!-- COL 2 -->
-      <div class="vx-col w-full">
+        <div ref="gridWrapper" class="w-full">
         <DxDataGrid
+          ref="mainGrid"
           :data-source="dataSource"
           width="100%"
+          :height="gridHeight"
           :remote-operations="false"
           column-resizing-mode="widget"
           :column-min-width="50"
@@ -52,7 +19,6 @@
           :allow-column-resizing="true"
           :column-auto-width="true"
           @exporting="onExporting"
-          height="650px"
           :word-wrap-enabled="true"
           @editorPreparing="onEditorPreparing"
           @option-changed="onOptionChanged"
@@ -60,6 +26,7 @@
           @selection-changed="selectionChanged"
           @cell-prepared="onCellPrepared"
           @context-menu-preparing="onContextMenuPreparing"
+          @toolbar-preparing="onToolbarPreparing"
         >
           <DxStateStoring
             :enabled="true"
@@ -108,6 +75,7 @@
             </div>
           </template>
         </DxDataGrid>
+        </div>
       </div>
     </div>
   </div>
@@ -143,6 +111,11 @@ import { VueContext } from "vue-context";
 import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
 import GrupPopup from "../grupPopup.vue"; //gruplar için ekleniyor.
+import {
+  setupContentAreaHeight,
+  teardownContentAreaHeight,
+  updateContentHeight,
+} from "../dinamicviewer/dinamicContentHeight";
 var emitter = require("tiny-emitter/instance");
 
 export default {
@@ -333,10 +306,102 @@ export default {
       aktifPopupEvrakNo: "",
       aktifPopupVeriler: [],
       aktifPopupAc: false,
+      gridHeight: 400,
     };
   },
 
   methods: {
+    updateGridHeight() {
+      updateContentHeight(this, "gridWrapper", "gridHeight");
+    },
+    onToolbarPreparing(e) {
+      if (
+        e.toolbarOptions.items.some(
+          (item) => item.name === "listeleButton" || item.name === "acikKapaliFilter"
+        )
+      ) {
+        return;
+      }
+
+      const exportIndex = e.toolbarOptions.items.findIndex(
+        (item) => item.name === "exportButton"
+      );
+      const insertIndex =
+        exportIndex >= 0 ? exportIndex : e.toolbarOptions.items.length;
+
+      const acikKapaliItem = {
+        location: "after",
+        locateInMenu: "never",
+        sortIndex: 25,
+        name: "acikKapaliFilter",
+        template: (_, __, container) => {
+          this.renderAcikKapaliFilter(container);
+        },
+      };
+
+      const listeleItem = {
+        location: "after",
+        locateInMenu: "never",
+        sortIndex: 26,
+        widget: "dxButton",
+        name: "listeleButton",
+        options: {
+          text: "Listele",
+          hint: "Listele",
+          icon: "bulletlist",
+          stylingMode: "contained",
+          type: "normal",
+          elementAttr: {
+            class: "dinamic-table-listele-button",
+          },
+          onClick: () => this.ListeleClick(),
+        },
+      };
+
+      e.toolbarOptions.items.splice(insertIndex, 0, acikKapaliItem);
+      e.toolbarOptions.items.splice(insertIndex + 1, 0, listeleItem);
+    },
+    renderAcikKapaliFilter(container) {
+      container.innerHTML = "";
+      this._acikKapaliFilterContainer = container;
+
+      const wrap = document.createElement("div");
+      wrap.className = "ic-satinalma-siparisi-listesi-acikkapali-filter";
+
+      [
+        { label: "Açık", value: "A" },
+        { label: "Kapalı", value: "K" },
+        { label: "Tümü", value: "T" },
+      ].forEach(({ label, value }) => {
+        const labelEl = document.createElement("label");
+        labelEl.className = "ic-satinalma-siparisi-listesi-acikkapali-radio";
+
+        const input = document.createElement("input");
+        input.type = "radio";
+        input.name = "icSatinalmaSiparisiListesiAcikKapaliFilter";
+        input.value = value;
+        input.checked = this.acikkapali === value;
+        input.addEventListener("change", () => this.setAcikKapaliFilter(value));
+
+        labelEl.appendChild(input);
+        labelEl.append(" " + label);
+        wrap.appendChild(labelEl);
+      });
+
+      container.appendChild(wrap);
+    },
+    setAcikKapaliFilter(value) {
+      this.acikkapali = value;
+      this.syncAcikKapaliRadios();
+    },
+    syncAcikKapaliRadios() {
+      const container = this._acikKapaliFilterContainer;
+      if (!container) return;
+
+      container.querySelectorAll('input[type="radio"]').forEach((input) => {
+        input.checked = input.value === this.acikkapali;
+      });
+    },
     onEditorPreparing(e) {
       // Bu gridde özel bir editor konfigürasyonu yok; yine de
       // event handler tanımlı olduğu için boş bırakılıyor.
@@ -472,6 +537,7 @@ export default {
       });
 
       this.$vs.loading.close();
+      this.$nextTick(() => this.updateGridHeight());
     },
     async initTable() {
       var settings = await this.$http.get(
@@ -486,8 +552,63 @@ export default {
   created() {
     //  this.initTable();
   },
+  mounted() {
+    setupContentAreaHeight(this, "gridWrapper", "gridHeight");
+    this.$nextTick(() => this.updateGridHeight());
+  },
+  beforeDestroy() {
+    teardownContentAreaHeight(this);
+  },
 };
 </script>
 <style lang="scss">
 @import "@/assets/scss/vuexy/pages/profile.scss";
+</style>
+
+<style>
+#ic-satinalma-siparisi-listesi-page .dinamic-table-listele-button.dx-button-mode-contained {
+  background-color: #7367f0;
+  border-color: #7367f0;
+}
+
+#ic-satinalma-siparisi-listesi-page
+  .dinamic-table-listele-button.dx-button-mode-contained
+  .dx-button-text,
+#ic-satinalma-siparisi-listesi-page
+  .dinamic-table-listele-button.dx-button-mode-contained
+  .dx-icon {
+  color: #fff;
+}
+
+#ic-satinalma-siparisi-listesi-page
+  .dinamic-table-listele-button.dx-button-mode-contained.dx-state-hover {
+  background-color: #6258cc;
+  border-color: #6258cc;
+}
+
+#ic-satinalma-siparisi-listesi-page .ic-satinalma-siparisi-listesi-acikkapali-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 10px 0 0;
+  padding: 0 4px;
+  height: 36px;
+  white-space: nowrap;
+}
+
+#ic-satinalma-siparisi-listesi-page .ic-satinalma-siparisi-listesi-acikkapali-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  font-size: 13px;
+  color: #626262;
+  cursor: pointer;
+  user-select: none;
+}
+
+#ic-satinalma-siparisi-listesi-page .ic-satinalma-siparisi-listesi-acikkapali-radio input {
+  margin: 0;
+  cursor: pointer;
+}
 </style>
