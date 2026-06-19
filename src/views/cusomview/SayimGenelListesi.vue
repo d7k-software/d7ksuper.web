@@ -1,78 +1,102 @@
 <template>
-  <div class="hello">
-    <div class="vx-row w-full">
-      <div class="vx-col w-full lg:w-8/12" style="float: right"></div>
-      <div class="vx-col w-full lg:w-3/12">
-        <vs-select
-          autocomplete
-          class="selectExample"
-          label="Sayım"
-          v-model="selectedSayim"
-          width="100%"
-        >
-          <vs-select-item
-            :key="index"
-            :value="item.ID"
-            :text="item.ID.trim() + ' - ' + item.AD.trim()"
-            v-for="(item, index) in sayimlar"
-          />
-        </vs-select>
-      </div>
-      <div class="vx-col w-full lg:w-1/12" style="float: right; margin-top: 19px">
-        <vs-button class="w-full" @click="listele()">LİSTELE</vs-button>
+  <div id="sayim-genel-listesi-page">
+    <div class="vx-row w-full mb-0">
+      <div class="vx-col w-full sayim-list-kriter-col">
+        <div class="sayim-list-kriter-field">
+          <label
+            class="kriter-label"
+            :class="{ 'kriter-label-error': isKriterLabelError('selectedSayim') }"
+            >Sayım</label
+          >
+          <div class="kriter-input-wrap kriter-select-wrap">
+            <vs-select
+              autocomplete
+              class="w-full kriter-select"
+              v-model="selectedSayim"
+              width="100%"
+            >
+              <vs-select-item
+                :key="index"
+                :value="item.ID"
+                :text="item.ID.trim() + ' - ' + item.AD.trim()"
+                v-for="(item, index) in sayimlar"
+              />
+            </vs-select>
+            <button
+              v-if="hasDepoKriter(selectedSayim)"
+              type="button"
+              class="kriter-clear-btn"
+              title="Temizle"
+              @click="clearKriter('selectedSayim')"
+            >
+              ×
+            </button>
+          </div>
+        </div>
       </div>
     </div>
-    <div class="vx-row w-full" style="margin-top: 10px">
+    <div class="vx-row w-full mb-0">
       <div class="vx-col w-full">
-        <DxDataGrid
-          :data-source="dataSource"
-          height="650px"
-          :word-wrap-enabled="true"
-          :show-borders="true"
-          :show-row-lines="true"
-          :row-alternation-enabled="true"
-          :allow-column-reordering="true"
-          :allow-column-resizing="true"
-          :column-auto-width="true"
-          :remote-operations="false"
-          column-resizing-mode="widget"
-          :column-min-width="50"
-        >
-          <DxPaging :enabled="true" />
+        <div ref="gridWrapper" class="w-full">
+          <DxDataGrid
+            :data-source="dataSource"
+            width="100%"
+            :height="gridHeight"
+            :word-wrap-enabled="true"
+            :show-borders="true"
+            :show-row-lines="true"
+            :row-alternation-enabled="true"
+            :allow-column-reordering="true"
+            :allow-column-resizing="true"
+            :column-auto-width="true"
+            :remote-operations="false"
+            column-resizing-mode="widget"
+            :column-min-width="50"
+            @toolbar-preparing="onToolbarPreparing"
+          >
+            <DxPaging :enabled="true" />
+            <DxPager
+              :show-page-size-selector="true"
+              :allowed-page-sizes="pageSizes"
+              :show-info="true"
+            />
+            <DxColumnFixing :enabled="true" />
+            <DxColumnChooser :enabled="true" />
+            <DxGroupPanel :visible="true" />
+            <DxHeaderFilter :visible="true" />
+            <DxFilterRow :visible="true" />
+            <DxFilterPanel :visible="true" />
+            <DxGrouping :auto-expand-all="true" />
+            <DxExport :enabled="true" :allow-export-selected-data="true" />
+            <DxEditing
+              :allow-updating="false"
+              :allow-adding="false"
+              :allow-deleting="false"
+            />
 
-          <DxPager
-            :show-page-size-selector="true"
-            :allowed-page-sizes="pageSizes"
-            :show-info="true"
-          />
-          <DxColumnFixing :enabled="true" />
-          <DxColumnChooser :enabled="true" />
-          <DxGroupPanel :visible="true" />
-          <DxHeaderFilter :visible="true" />
-          <DxFilterRow :visible="true" />
-          <DxFilterPanel :visible="true" />
-          <DxGrouping :auto-expand-all="true" />
-          <DxExport :enabled="true" :allow-export-selected-data="true" />
-          <DxEditing :allow-updating="false" :allow-adding="false" :allow-deleting="false" />
-
-          <DxColumn data-field="KOD" caption="Stok Kod" :allow-editing="false" />
-          <DxColumn data-field="AD" caption="Stok Ad" :allow-editing="false" />
-          <DxColumn
-            data-field="STOK_MIKTAR"
-            caption="Stok Miktar"
-            format="#,##0.###"
-            data-type="number"
-          />
-          <DxColumn
-            data-field="SAYIM_MIKTAR"
-            caption="Sayım Miktar"
-            format="#,##0.###"
-            data-type="number"
-          />
-
-          <DxColumn data-field="FARK" caption="Fark Miktar" format="#,##0.###" data-type="number" />
-          <DxColumn data-field="SF_UNIT" caption="Birim" :allow-editing="false" />
-        </DxDataGrid>
+            <DxColumn data-field="KOD" caption="Stok Kod" :allow-editing="false" />
+            <DxColumn data-field="AD" caption="Stok Ad" :allow-editing="false" />
+            <DxColumn
+              data-field="STOK_MIKTAR"
+              caption="Stok Miktar"
+              format="#,##0.###"
+              data-type="number"
+            />
+            <DxColumn
+              data-field="SAYIM_MIKTAR"
+              caption="Sayım Miktar"
+              format="#,##0.###"
+              data-type="number"
+            />
+            <DxColumn
+              data-field="FARK"
+              caption="Fark Miktar"
+              format="#,##0.###"
+              data-type="number"
+            />
+            <DxColumn data-field="SF_UNIT" caption="Birim" :allow-editing="false" />
+          </DxDataGrid>
+        </div>
       </div>
     </div>
   </div>
@@ -82,121 +106,126 @@ import {
   DxDataGrid,
   DxColumn,
   DxExport,
-  DxSelection,
   DxGroupPanel,
   DxGrouping,
   DxFilterRow,
-  DxLoadPanel,
-  DxMasterDetail,
   DxColumnFixing,
-  DxStateStoring,
   DxHeaderFilter,
   DxFilterPanel,
   DxColumnChooser,
   DxPager,
   DxEditing,
-  DxLookup,
-  DxForm,
   DxPaging,
-  DxSearchPanel,
-  DxFilterBuilderPopup,
-  DxScrolling,
-  DxRequiredRule,
-  DxEmailRule,
-  DxPatternRule,
-  DxAsyncRule,
-  DxTotalItem,
-  DxSummary,
-  DxGroupItem
 } from "devextreme-vue/data-grid";
-import moment from "moment";
 import notify from "devextreme/ui/notify";
-import { BTabs, BTab } from "bootstrap-vue";
-import DxButton from "devextreme-vue/button";
-import DxCheckBox from "devextreme-vue/check-box";
-import { DxItem } from "devextreme-vue/form";
 import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
-import DatePicker from "vue2-datepicker";
-import DxDateBox from "devextreme-vue/date-box";
-import { DxPopup } from "devextreme-vue/popup";
-import { DxScrollView } from "devextreme-vue/scroll-view";
-import * as lang from "vuejs-datepicker/src/locale";
+import {
+  setupContentAreaHeight,
+  teardownContentAreaHeight,
+  updateContentHeight,
+} from "../dinamicviewer/dinamicContentHeight";
 
 export default {
   components: {
-    DxGroupItem,
-    BTabs,
-    BTab,
     DxDataGrid,
     DxColumn,
     DxExport,
-    DxSelection,
     DxGroupPanel,
     DxGrouping,
     DxFilterRow,
-    DxLoadPanel,
-    DxMasterDetail,
     DxColumnFixing,
-    DxStateStoring,
     DxHeaderFilter,
     DxFilterPanel,
     DxColumnChooser,
     DxPager,
     DxEditing,
-    DxPopup,
-    DxLookup,
-    DxForm,
     DxPaging,
-    DxSearchPanel,
-    DxFilterBuilderPopup,
-    DxScrolling,
-    DxRequiredRule,
-    DxEmailRule,
-    DxPatternRule,
-    DxAsyncRule,
-    ArrayStore,
-    DataSource,
-    DxItem,
-    DxButton,
-    notify,
-    moment,
-    DxCheckBox,
-    DxScrollView,
-    DxDateBox,
-    DxSummary,
-    DxTotalItem,
-    DatePicker
   },
   data() {
     return {
-      filterBuilderPopupPosition: {
-        of: window,
-        at: "top",
-        my: "top",
-        offset: { y: 10 }
-      },
       pageSizes: [50, 100, 200, 500],
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       }),
-
-      languages: lang,
-      barcodeCode: "",
       sayimlar: [],
-      selectedSayim: ""
+      selectedSayim: "",
+      gridHeight: 400,
+      kriterShowErrors: false,
+      kriterInvalidFields: [],
     };
   },
   mounted() {
     this.sayimlariGetir();
+    setupContentAreaHeight(this, "gridWrapper", "gridHeight");
+    this.$nextTick(() => this.updateGridHeight());
   },
-
+  beforeDestroy() {
+    teardownContentAreaHeight(this);
+  },
   methods: {
+    updateGridHeight() {
+      updateContentHeight(this, "gridWrapper", "gridHeight");
+    },
+    onToolbarPreparing(e) {
+      if (e.toolbarOptions.items.some((item) => item.name === "listeleButton")) {
+        return;
+      }
+      const exportIndex = e.toolbarOptions.items.findIndex(
+        (item) => item.name === "exportButton"
+      );
+      const insertIndex =
+        exportIndex >= 0 ? exportIndex : e.toolbarOptions.items.length;
+      e.toolbarOptions.items.splice(insertIndex, 0, {
+        location: "after",
+        locateInMenu: "never",
+        widget: "dxButton",
+        name: "listeleButton",
+        options: {
+          text: "Listele",
+          hint: "Listele",
+          icon: "bulletlist",
+          stylingMode: "contained",
+          elementAttr: { class: "dinamic-table-listele-button" },
+          onClick: () => this.listele(),
+        },
+      });
+    },
+    hasDepoKriter(value) {
+      return value != null && value !== "";
+    },
+    clearKriter(field) {
+      if (field === "selectedSayim") {
+        this.selectedSayim = "";
+      }
+    },
+    isKriterEmpty(field) {
+      if (field === "selectedSayim") {
+        return !this.hasDepoKriter(this.selectedSayim);
+      }
+      return false;
+    },
+    isKriterLabelError(field) {
+      if (!this.kriterShowErrors || !this.kriterInvalidFields.includes(field)) {
+        return false;
+      }
+      return this.isKriterEmpty(field);
+    },
+    getListeleRequiredKriterler() {
+      return ["selectedSayim"];
+    },
+    validateListeleKriterler() {
+      this.kriterShowErrors = true;
+      this.kriterInvalidFields = this.getListeleRequiredKriterler().filter(
+        (field) => this.isKriterEmpty(field)
+      );
+      return this.kriterInvalidFields.length === 0;
+    },
     async listele() {
-      if (this.selectedSayim == null || this.selectedSayim == "") {
+      if (!this.validateListeleKriterler()) {
         notify("Sayım Boş Olamaz", "error", 1000);
         return;
       }
@@ -204,63 +233,127 @@ export default {
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       });
 
       this.kriterler1 = {
         metin1: this.selectedSayim,
-        queryKey: "Saym11GenelSonucRaporu"
+        queryKey: "Saym11GenelSonucRaporu",
       };
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then(response => {
+        .then((response) => {
           this.$vs.loading.close();
           if (response.status == 200) {
             this.$vs.notify({
               title: "Başarılı",
               text: "İşlem Başarılı.",
               color: "success",
-              position: "top-center"
+              position: "top-center",
             });
             var satirlar = JSON.parse(response.data.data.dataJson);
-
-            satirlar.forEach(or => {
+            satirlar.forEach((or) => {
               this.dataSource
                 .store()
                 .insert(or)
                 .then(() => this.dataSource.reload());
             });
+            this.$nextTick(() => this.updateGridHeight());
           }
         })
-        .catch(error => {
+        .catch((error) => {
           this.$vs.loading.close();
           this.$vs.notify({
             title: "Hata",
             text: error.response.data.Message,
             color: "red",
-            position: "top-center"
+            position: "top-center",
           });
         });
     },
     async sayimlariGetir() {
       this.kriterler1 = {
-        queryKey: "Saym11SayimListesi"
+        queryKey: "Saym11SayimListesi",
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
         this.kriterler1
       );
       this.sayimlar = JSON.parse(response.data.data.dataJson);
-    }
-  }
+    },
+  },
 };
-</script> 
+</script>
 <style type="text/css">
 .ColumnsAutomatic {
   background-color: #b9ceff;
 }
 .ColumnsColor {
   background-color: #f8f8ff;
+}
+</style>
+<style>
+#sayim-genel-listesi-page {
+  --kriter-field-height: 36px;
+}
+
+#sayim-genel-listesi-page .sayim-list-kriter-col {
+  min-width: 0;
+  max-width: 480px;
+}
+
+#sayim-genel-listesi-page .sayim-list-kriter-field {
+  min-width: 0;
+}
+
+#sayim-genel-listesi-page .kriter-label {
+  display: block;
+  margin: 0 0 2px 0;
+  padding: 0;
+  line-height: 1.2;
+  font-size: 0.85rem;
+}
+
+#sayim-genel-listesi-page .kriter-label-error {
+  color: #ea5455 !important;
+}
+
+#sayim-genel-listesi-page .kriter-input-wrap {
+  position: relative;
+  min-height: var(--kriter-field-height);
+}
+
+#sayim-genel-listesi-page .kriter-select-wrap .con-select {
+  width: 100%;
+  height: var(--kriter-field-height);
+  min-height: var(--kriter-field-height);
+  margin-bottom: 0 !important;
+}
+
+#sayim-genel-listesi-page .kriter-select-wrap .vs-select--input,
+#sayim-genel-listesi-page .kriter-select-wrap input.vs-select--input {
+  height: var(--kriter-field-height) !important;
+  min-height: var(--kriter-field-height) !important;
+  padding-right: 52px !important;
+  font-size: 14px !important;
+  box-sizing: border-box;
+}
+
+#sayim-genel-listesi-page .kriter-input-wrap.kriter-select-wrap .kriter-clear-btn {
+  position: absolute;
+  right: 28px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: #b0b0b0;
+  font-size: 12px;
+  cursor: pointer;
+  z-index: 2;
+}
+
+#sayim-genel-listesi-page .kriter-input-wrap .kriter-clear-btn:hover {
+  color: #ea5455;
 }
 </style>

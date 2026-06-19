@@ -1,5 +1,5 @@
 <template>
-  <div class>
+  <div id="satinalma-iade-irsaliyesi-page">
     <!-- butonlar grup -->
     <div class="vx-row">
       <div class="vx-col w-full lg:w-2/12">
@@ -92,51 +92,46 @@
           </div>
         </div>
       </div>
-      <div class="vx-col w-full lg:w-7/12">
-        <div class="vx-row">
-          <div class="vx-col w-full lg:w-2/12">
-            <div class="vx-col w-full">
-              <h4>Sevk No</h4>
-              <br />
+      <div class="vx-col w-full lg:w-7/12 satinalma-iade-form-col">
+        <div class="vx-row satinalma-iade-kriter-row">
+          <div class="vx-col w-full lg:w-2/12 satinalma-iade-kriter-field">
+            <label class="kriter-label">Sevk No</label>
+            <div class="kriter-input-wrap kriter-input-wrap--readonly">
+              <vs-input
+                disabled
+                class="w-full kriter-input"
+                v-model="STOK60E.EVRAKNO"
+              />
             </div>
-            <vs-input
-              disabled
-              class="w-full"
-              style="width: 100% !important"
-              v-model="STOK60E.EVRAKNO"
-            />
           </div>
 
-          <div class="vx-col w-full lg:w-2/12">
-            <div class="vx-col w-full">
-              <h4>Tarih</h4>
-              <br />
-            </div>
+          <div class="vx-col w-full lg:w-2/12 satinalma-iade-kriter-field">
+            <label
+              class="kriter-label"
+              :class="{ 'kriter-label-error': isKriterLabelError('TARIH') }"
+              >Tarih</label
+            >
             <DxDateBox
+              class="kriter-date-box"
               :value="bugun"
               type="date"
               v-model="STOK60E.TARIH"
               :format="kriterDateFormat"
+              :show-clear-button="true"
             />
-
-            <div
-              class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
-            >
-              <span class="span-text-validation">.</span>
-            </div>
           </div>
 
-          <div class="vx-col w-full lg:w-2/12">
-            <div class="vx-col w-full">
-              <h4>Depo</h4>
-              <br />
-            </div>
-            <div class="vx-col w-full" style="width: 100% !important">
+          <div class="vx-col w-full lg:w-2/12 satinalma-iade-kriter-field">
+            <label
+              class="kriter-label"
+              :class="{ 'kriter-label-error': isKriterLabelError('AMBCODE') }"
+              >Depo</label
+            >
+            <div class="kriter-input-wrap kriter-select-wrap">
               <vs-select
                 :options="AMBCODEler"
                 autocomplete
-                class="selectExample"
-                label
+                class="w-full kriter-select"
                 v-model="STOK60E.AMBCODE"
                 width="100%"
               >
@@ -147,49 +142,57 @@
                   v-for="(item, index) in AMBCODEler"
                 />
               </vs-select>
-              <div
-                class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
+              <button
+                v-if="hasDepoKriter(STOK60E.AMBCODE)"
+                type="button"
+                class="kriter-clear-btn"
+                title="Temizle"
+                @click="clearKriter('AMBCODE')"
               >
-                <span class="span-text-validation">.</span>
-              </div>
+                ×
+              </button>
             </div>
           </div>
 
-          <div class="vx-col w-full lg:w-6/12">
-            <div class="vx-col w-full">
-              <h4>Tedarikçi Seçiniz</h4>
-              <br />
-            </div>
-            <v-select
-              label="AD"
-              :filterable="false"
-              :options="musteriler"
-              v-model="secilenMusteri"
-              :getOptionLabel="(musteriler) => musteriler.AD"
-              @search="musterionSearch"
+          <div class="vx-col w-full lg:w-6/12 satinalma-iade-kriter-field">
+            <label
+              class="kriter-label"
+              :class="{ 'kriter-label-error': isKriterLabelError('secilenMusteri') }"
+              >Tedarikçi Seçiniz</label
             >
-              <template slot="no-options">Müşteri ara..</template>
-              <template slot="option" slot-scope="option">
-                <div class="d-center">{{ option["AD"] }}</div>
-              </template>
-              <template slot="selected-option" slot-scope="option">
-                <div class="selected d-center">{{ option["AD"] }}</div>
-              </template>
-            </v-select>
+            <div class="kriter-input-wrap kriter-v-select-wrap">
+              <v-select
+                class="w-full kriter-v-select"
+                label="AD"
+                :filterable="false"
+                :clearable="true"
+                :options="musteriler"
+                v-model="secilenMusteri"
+                :getOptionLabel="(musteriler) => musteriler.AD"
+                @search="musterionSearch"
+              >
+                <template slot="no-options">Tedarikçi ara..</template>
+                <template slot="option" slot-scope="option">
+                  <div class="d-center">{{ option["AD"] }}</div>
+                </template>
+                <template slot="selected-option" slot-scope="option">
+                  <div class="selected d-center">{{ option["AD"] }}</div>
+                </template>
+              </v-select>
+            </div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- <vs-divider />
-
-    <vs-divider />-->
-    <div class="vx-row">
+    <div class="vx-row mt-2">
       <div class="vx-col w-full">
+        <div ref="gridWrapper" class="w-full">
         <DxDataGrid
           id="gridContainer"
           :data-source="dataSource"
           width="100%"
+          :height="gridHeight"
           :show-borders="true"
           :remote-operations="false"
           column-resizing-mode="widget"
@@ -284,6 +287,7 @@
             />
           </DxSummary>
         </DxDataGrid>
+        </div>
       </div>
     </div>
     <vs-popup class="holamundo" title="Stok Kartı Seçim Ekranı" :active.sync="popupAdd">
@@ -358,7 +362,7 @@
                 :show-info="true"
               />
               <DxColumnFixing :enabled="true" />
-              <DxStateStoring :enabled="true" type="custom" storage-key="storage" />
+              <DxStateStoring :enabled="true" type="custom" storage-key="satinalma-iade-stok-secim-grid" />
               <DxColumnChooser :enabled="true" />
               <DxGroupPanel :visible="true" />
               <DxHeaderFilter :visible="true" />
@@ -453,6 +457,11 @@ import DxSelectBox from "devextreme-vue/select-box";
 import DxTextArea from "devextreme-vue/text-area";
 import DxTextBox from "devextreme-vue/text-box";
 import { DxDropDownOptions } from "devextreme-vue/lookup";
+import {
+  setupContentAreaHeight,
+  teardownContentAreaHeight,
+  updateContentHeight,
+} from "../dinamicviewer/dinamicContentHeight";
 
 var emitter = require("tiny-emitter/instance");
 import {
@@ -527,6 +536,9 @@ export default {
     return {
       checkBoxesMode: "always",
       allMode: "allPages",
+      gridHeight: 400,
+      kriterShowErrors: false,
+      kriterInvalidFields: [],
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
@@ -542,7 +554,7 @@ export default {
       STOK60E: {
         EVRAKNO: "",
         TARIH: null,
-        AMBCODE: {}
+        AMBCODE: ""
       },
       AMBCODEler: null,
 
@@ -636,11 +648,79 @@ export default {
         });
         this.selectedItemKeys = [];
         this.dataSource.reload();
+        this.$nextTick(() => this.updateGridHeight());
       }
     };
   },
 
+  mounted() {
+    setupContentAreaHeight(this, "gridWrapper", "gridHeight");
+    this.$nextTick(() => this.updateGridHeight());
+  },
+
+  beforeDestroy() {
+    teardownContentAreaHeight(this);
+  },
+
   methods: {
+    updateGridHeight() {
+      updateContentHeight(this, "gridWrapper", "gridHeight");
+    },
+    hasDepoKriter(value) {
+      return value != null && value !== "";
+    },
+    hasDateKriter(value) {
+      return value != null && value !== "";
+    },
+    hasMusteriKriter(value) {
+      return (
+        value != null &&
+        value !== "" &&
+        value.KOD &&
+        String(value.KOD).trim() !== ""
+      );
+    },
+    clearKriter(field) {
+      if (field === "AMBCODE") {
+        this.STOK60E.AMBCODE = "";
+        return;
+      }
+      if (field === "TARIH") {
+        this.STOK60E.TARIH = null;
+        return;
+      }
+      if (field === "secilenMusteri") {
+        this.secilenMusteri = null;
+      }
+    },
+    isKriterEmpty(field) {
+      if (field === "TARIH") {
+        return !this.hasDateKriter(this.STOK60E.TARIH);
+      }
+      if (field === "AMBCODE") {
+        return !this.hasDepoKriter(this.STOK60E.AMBCODE);
+      }
+      if (field === "secilenMusteri") {
+        return !this.hasMusteriKriter(this.secilenMusteri);
+      }
+      return false;
+    },
+    isKriterLabelError(field) {
+      if (!this.kriterShowErrors || !this.kriterInvalidFields.includes(field)) {
+        return false;
+      }
+      return this.isKriterEmpty(field);
+    },
+    getKaydetRequiredKriterler() {
+      return ["TARIH", "AMBCODE", "secilenMusteri"];
+    },
+    validateKaydetKriterler() {
+      this.kriterShowErrors = true;
+      this.kriterInvalidFields = this.getKaydetRequiredKriterler().filter(
+        (field) => this.isKriterEmpty(field)
+      );
+      return this.kriterInvalidFields.length === 0;
+    },
     onSelectionChanged({ selectedRowKeys, selectedRowsData }) {
       this.secilililer = selectedRowsData;
     },
@@ -692,7 +772,10 @@ export default {
             SIPARTNO: or.SIPARTNO,
             SIPARISNO: or.SIPARISNO
           })
-          .then(() => this.dataSource.reload());
+          .then(() => {
+            this.dataSource.reload();
+            this.$nextTick(() => this.updateGridHeight());
+          });
       });
 
       this.popupAdd2 = false;
@@ -820,6 +903,17 @@ export default {
       }
     },
     async kaydet() {
+      if (!this.validateKaydetKriterler()) {
+        if (this.isKriterEmpty("TARIH")) {
+          notify("Tarih boş olamaz!", "error", 2222);
+        } else if (this.isKriterEmpty("AMBCODE")) {
+          notify("Depo seçiniz!", "error", 2222);
+        } else if (this.isKriterEmpty("secilenMusteri")) {
+          notify("Tedarikçi seçiniz!", "error", 2222);
+        }
+        return;
+      }
+
       var satirdata = this.dataSource.store()._array;
       const req = [];
       satirdata.forEach(or => {
@@ -926,6 +1020,9 @@ export default {
           key: "ID"
         })
       });
+      this.kriterShowErrors = false;
+      this.kriterInvalidFields = [];
+      this.$nextTick(() => this.updateGridHeight());
     },
     async IlkEvrakaGit() {
       this.EvrakYukle("", "ilkevrak");
@@ -1059,11 +1156,15 @@ export default {
           this.dataSource
             .store()
             .insert(or)
-            .then(() => this.dataSource.reload());
+            .then(() => {
+              this.dataSource.reload();
+              this.$nextTick(() => this.updateGridHeight());
+            });
         });
       }
 
       this.$vs.loading.close();
+      this.$nextTick(() => this.updateGridHeight());
     },
     async satirEkle() {
       this.popupAdd = true;
@@ -1081,7 +1182,10 @@ export default {
           CH_KODU_AD: "",
           SIPARTNO: ""
         })
-        .then(() => this.dataSource.reload());
+        .then(() => {
+          this.dataSource.reload();
+          this.$nextTick(() => this.updateGridHeight());
+        });
       this.popupAdd = false;
     },
     formatDate(newDate) {
@@ -1127,7 +1231,10 @@ export default {
               SIPARTNO: or.ARTNO,
               SIPARISNO: or.ARTNO !== "" ? or.ARTNO.substr(1, 10) : ""
             })
-            .then(() => self.dataSource.reload());
+            .then(() => {
+              self.dataSource.reload();
+              self.$nextTick(() => self.updateGridHeight());
+            });
         });
       }
 
@@ -1225,6 +1332,189 @@ export default {
 .option {
   width: 33%;
   display: inline-block;
+}
+</style>
+
+<style>
+#satinalma-iade-irsaliyesi-page {
+  --kriter-field-height: 36px;
+}
+
+#satinalma-iade-irsaliyesi-page .satinalma-iade-form-col {
+  min-width: 0;
+}
+
+#satinalma-iade-irsaliyesi-page .satinalma-iade-kriter-field {
+  min-width: 0;
+}
+
+#satinalma-iade-irsaliyesi-page .satinalma-iade-kriter-row {
+  margin-left: -4px;
+  margin-right: -4px;
+  margin-bottom: 0;
+}
+
+#satinalma-iade-irsaliyesi-page .satinalma-iade-kriter-row > .vx-col {
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#satinalma-iade-irsaliyesi-page .kriter-label {
+  display: block;
+  margin: 0 0 2px 0;
+  padding: 0;
+  line-height: 1.2;
+  font-size: 0.85rem;
+}
+
+#satinalma-iade-irsaliyesi-page .kriter-label-error {
+  color: #ea5455 !important;
+}
+
+#satinalma-iade-irsaliyesi-page .kriter-input-wrap {
+  position: relative;
+  min-height: var(--kriter-field-height);
+}
+
+#satinalma-iade-irsaliyesi-page .kriter-input-wrap--readonly .vs-con-input,
+#satinalma-iade-irsaliyesi-page .kriter-input-wrap--readonly .vs-con-input-label {
+  width: 100%;
+  margin-bottom: 0 !important;
+}
+
+#satinalma-iade-irsaliyesi-page .kriter-input-wrap--readonly .vs-input--input {
+  height: var(--kriter-field-height) !important;
+  min-height: var(--kriter-field-height) !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  line-height: var(--kriter-field-height) !important;
+  font-size: 14px !important;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+#satinalma-iade-irsaliyesi-page .kriter-input-wrap .vs-con-input,
+#satinalma-iade-irsaliyesi-page .kriter-input-wrap .vs-con-input-label,
+#satinalma-iade-irsaliyesi-page .vs-con-input.kriter-input,
+#satinalma-iade-irsaliyesi-page .vs-con-input-label.kriter-input {
+  width: 100%;
+  margin-bottom: 0 !important;
+}
+
+#satinalma-iade-irsaliyesi-page .kriter-input-wrap .kriter-input .vs-input--input,
+#satinalma-iade-irsaliyesi-page .vs-input.kriter-input .vs-input--input {
+  height: var(--kriter-field-height) !important;
+  min-height: var(--kriter-field-height) !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  padding-left: 9px !important;
+  padding-right: 9px !important;
+  line-height: var(--kriter-field-height) !important;
+  font-size: 14px !important;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+#satinalma-iade-irsaliyesi-page .kriter-select-wrap .con-select {
+  width: 100%;
+  height: var(--kriter-field-height);
+  min-height: var(--kriter-field-height);
+  margin-bottom: 0 !important;
+}
+
+#satinalma-iade-irsaliyesi-page .kriter-select-wrap .vs-select {
+  width: 100%;
+}
+
+#satinalma-iade-irsaliyesi-page .kriter-select-wrap .vs-select--input,
+#satinalma-iade-irsaliyesi-page .kriter-select-wrap input.vs-select--input {
+  height: var(--kriter-field-height) !important;
+  min-height: var(--kriter-field-height) !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  padding-left: 9px !important;
+  padding-right: 52px !important;
+  line-height: var(--kriter-field-height) !important;
+  font-size: 14px !important;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+#satinalma-iade-irsaliyesi-page .kriter-v-select-wrap .kriter-v-select {
+  width: 100%;
+}
+
+#satinalma-iade-irsaliyesi-page .kriter-v-select-wrap .vs__dropdown-toggle {
+  min-height: var(--kriter-field-height);
+  height: var(--kriter-field-height);
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-right: 0;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+#satinalma-iade-irsaliyesi-page .kriter-v-select-wrap .vs__selected-options {
+  min-height: calc(var(--kriter-field-height) - 2px);
+  padding: 0 4px;
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+
+#satinalma-iade-irsaliyesi-page .kriter-v-select-wrap .vs__selected {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#satinalma-iade-irsaliyesi-page .kriter-v-select-wrap .vs__search {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+}
+
+#satinalma-iade-irsaliyesi-page .kriter-v-select-wrap .vs__actions {
+  padding: 0 6px 0 2px;
+}
+
+#satinalma-iade-irsaliyesi-page .kriter-v-select-wrap {
+  width: 100%;
+}
+
+#satinalma-iade-irsaliyesi-page .kriter-date-box.dx-datebox.dx-texteditor {
+  height: var(--kriter-field-height);
+  min-height: var(--kriter-field-height);
+}
+
+#satinalma-iade-irsaliyesi-page .kriter-input-wrap .kriter-clear-btn {
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border: none;
+  background: transparent;
+  color: #b0b0b0;
+  font-size: 12px;
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+  z-index: 2;
+}
+
+#satinalma-iade-irsaliyesi-page .kriter-input-wrap.kriter-select-wrap .kriter-clear-btn {
+  right: 28px;
+}
+
+#satinalma-iade-irsaliyesi-page .kriter-input-wrap .kriter-clear-btn:hover {
+  color: #ea5455;
 }
 </style>
 

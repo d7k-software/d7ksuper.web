@@ -1,14 +1,24 @@
 <template>
-  <div>
+  <div id="ihtiyac-planlama-page">
     <vs-tabs v-model="tabIndex" alignment="fixed">
       <vs-tab label="İhtiyaç Planlama">
-        <div class="vx-row mt-5">
+        <div class="vx-row mt-5 mb-0">
           <div class="vx-col w-full lg:w-4/12">
-            <div class="vx-row">
-              <div class="vx-col w-full lg:w-8/12">
-                <vs-input class="w-full" v-model="requestData.siparisNo" label="Sipariş No"></vs-input>
-              </div>
-              <div class="vx-col w-full lg:w-4/12 mt-6"></div>
+            <label class="kriter-label">Sipariş No</label>
+            <div class="kriter-input-wrap">
+              <vs-input
+                class="w-full kriter-input"
+                v-model="requestData.siparisNo"
+              />
+              <button
+                v-if="hasTextKriter(requestData.siparisNo)"
+                type="button"
+                class="kriter-clear-btn"
+                title="Temizle"
+                @click="clearKriter('siparisNo')"
+              >
+                ×
+              </button>
             </div>
           </div>
 
@@ -78,12 +88,13 @@
             </div>
           </div>
         </div>
-        <div class="vx-row mt-5">
+        <div class="vx-row mt-5 mb-0">
           <div class="vx-col w-full">
-            <DxDataGrid id="gridContainer" :data-source="dataSource" :show-borders="true" :remote-operations="false"
+            <div ref="gridWrapperMain" class="w-full">
+            <DxDataGrid id="gridContainer" ref="mainGrid" :data-source="dataSource" :show-borders="true" :remote-operations="false"
               column-resizing-mode="widget" :column-min-width="50" :row-alternation-enabled="false"
               :show-row-lines="true" :allow-column-reordering="true" :allow-column-resizing="true"
-              :word-wrap-enabled="true" height="78vh" :columns="columns" @selection-changed="onSelectionChanged"
+              :word-wrap-enabled="true" :height="gridHeight" :columns="columns" @selection-changed="onSelectionChanged"
               @context-menu-preparing="onContextMenuPreparing">
               <DxEditing :allow-updating="false" :allow-adding="false" :allow-deleting="false" mode="cell" />
               <DxFilterPanel :visible="true" />
@@ -130,24 +141,19 @@
                   alignment="right" />
               </DxSummary>
             </DxDataGrid>
+            </div>
           </div>
         </div>
       </vs-tab>
       <vs-tab label="Üretilecekler">
-        <div class="vx-row mt-5">
-          <div class="vx-col w-full lg:w-10/12"></div>
-          <div class="vx-col w-full lg:w-2/12">
-            <vs-button color="danger" class="w-full" icon-pack="feather" icon="icon-grid" @click="isEmriOlustur()">İş
-              Emri
-              Oluştur</vs-button>
-          </div>
-        </div>
-        <div class="vx-row mt-5">
+        <div class="vx-row mt-5 mb-0">
           <div class="vx-col w-full">
-            <DxDataGrid :data-source="uretilecekler" :show-row-lines="true" :show-borders="true"
+            <div ref="gridWrapperUretim" class="w-full">
+            <DxDataGrid ref="uretimGrid" :data-source="uretilecekler" :show-row-lines="true" :show-borders="true"
               :column-auto-width="true" :word-wrap-enabled="true" :row-alternation-enabled="true"
-              :allow-column-reordering="true" :allow-column-resizing="true" :remote-operations="false" height="75vh"
-              @selection-changed="changedUretilecekler" @context-menu-preparing="onContextMenuPreparing">
+              :allow-column-reordering="true" :allow-column-resizing="true" :remote-operations="false" :height="gridHeight"
+              @selection-changed="changedUretilecekler" @context-menu-preparing="onContextMenuPreparing"
+              @toolbar-preparing="onUretimToolbarPreparing">
               <DxPager :show-page-size-selector="true" :allowed-page-sizes="pageSizes" :show-info="true" />
               <DxSelection mode="multiple" :allowSelectAll="true" :width="40" />
               <DxExport :enabled="true" :allow-export-selected-data="true" />
@@ -173,35 +179,19 @@
                 data-type="number" :allow-editing="true"></DxColumn>
               <DxColumn data-field="musteri" :width="130" caption="Müşteri" :allow-editing="false" />
             </DxDataGrid>
+            </div>
           </div>
         </div>
       </vs-tab>
       <vs-tab label="Satınalınacaklar">
-        <div class="vx-row mt-5">
-          <div class="vx-col w-full lg:w-6/12"></div>
-          <div class="vx-col w-full lg:w-2/12">
-            <vs-select autocomplete label="Bölüm Seçimi" class="w-full" v-model="satinalmaBolum">
-              <vs-select-item :key="index" :value="item.KOD" :text="item.KOD + ' - ' + item.AD"
-                v-for="(item, index) in bolumler" />
-            </vs-select>
-          </div>
-          <div class="vx-col w-full lg:w-2/12">
-            <vs-select autocomplete label="Personel Seçimi" class="w-full" v-model="satinalmaPersonel">
-              <vs-select-item :key="index" :value="item.KOD" :text="item.KOD + ' - ' + item.AD"
-                v-for="(item, index) in personeller" />
-            </vs-select>
-          </div>
-          <div class="vx-col w-full lg:w-2/12">
-            <vs-button color="danger" class="w-full mt-6" icon-pack="feather" icon="icon-grid"
-              @click="satinalmatalepOlustur()">Satınalma Talebi Oluştur</vs-button>
-          </div>
-        </div>
-        <div class="vx-row mt-5">
+        <div class="vx-row mt-5 mb-0">
           <div class="vx-col w-full">
-            <DxDataGrid :data-source="satinalinacaklar" :show-row-lines="true" :show-borders="true"
+            <div ref="gridWrapperSatinalma" class="w-full">
+            <DxDataGrid ref="satinalmaGrid" :data-source="satinalinacaklar" :show-row-lines="true" :show-borders="true"
               :column-auto-width="true" :word-wrap-enabled="true" :row-alternation-enabled="true"
-              :allow-column-reordering="true" :allow-column-resizing="true" :remote-operations="false" height="75vh"
-              @selection-changed="changedSatinalinacaklar" @context-menu-preparing="onContextMenuPreparing">
+              :allow-column-reordering="true" :allow-column-resizing="true" :remote-operations="false" :height="gridHeight"
+              @selection-changed="changedSatinalinacaklar" @context-menu-preparing="onContextMenuPreparing"
+              @toolbar-preparing="onSatinalmaToolbarPreparing">
               <DxPager :show-page-size-selector="true" :allowed-page-sizes="pageSizes" :show-info="true" />
               <DxSelection mode="multiple" :allowSelectAll="true" :width="40" />
               <DxExport :enabled="true" :allow-export-selected-data="true" />
@@ -226,16 +216,76 @@
               <DxColumn :width="120" data-field="kalan" caption="Miktar" alignment="right" format="#,##0.###"
                 data-type="number" :allow-editing="false"></DxColumn>
               <DxColumn data-field="musteri" :width="130" caption="Müşteri" :allow-editing="false" />
+
+              <template #ihtiyacSatinalmaToolbarKriter>
+                <div class="ihtiyac-satinalma-toolbar-kriter" @click.stop>
+                  <div
+                    class="kriter-input-wrap kriter-select-wrap ihtiyac-satinalma-toolbar-field"
+                  >
+                    <vs-select
+                      autocomplete
+                      placeholder="Bölüm seçimi..."
+                      class="w-full kriter-select"
+                      v-model="satinalmaBolum"
+                    >
+                      <vs-select-item
+                        :key="index"
+                        :value="item.KOD"
+                        :text="item.KOD + ' - ' + item.AD"
+                        v-for="(item, index) in bolumler"
+                      />
+                    </vs-select>
+                    <button
+                      v-if="hasDepoKriter(satinalmaBolum)"
+                      type="button"
+                      class="kriter-clear-btn"
+                      title="Temizle"
+                      @click="clearKriter('satinalmaBolum')"
+                    >
+                      ×
+                    </button>
+                  </div>
+
+                  <div
+                    class="kriter-input-wrap kriter-select-wrap ihtiyac-satinalma-toolbar-field"
+                  >
+                    <vs-select
+                      autocomplete
+                      placeholder="Personel seçimi..."
+                      class="w-full kriter-select"
+                      v-model="satinalmaPersonel"
+                    >
+                      <vs-select-item
+                        :key="index"
+                        :value="item.KOD"
+                        :text="item.KOD + ' - ' + item.AD"
+                        v-for="(item, index) in personeller"
+                      />
+                    </vs-select>
+                    <button
+                      v-if="hasDepoKriter(satinalmaPersonel)"
+                      type="button"
+                      class="kriter-clear-btn"
+                      title="Temizle"
+                      @click="clearKriter('satinalmaPersonel')"
+                    >
+                      ×
+                    </button>
+                  </div>
+                </div>
+              </template>
             </DxDataGrid>
+            </div>
           </div>
         </div>
       </vs-tab>
       <vs-tab label="Hesaplama Analizi">
-        <div class="vx-row mt-5">
+        <div class="vx-row mt-5 mb-0">
           <div class="vx-col w-full">
-            <DxDataGrid :data-source="analizSource" :show-row-lines="true" :show-borders="true"
+            <div ref="gridWrapperAnaliz" class="w-full">
+            <DxDataGrid ref="analizGrid" :data-source="analizSource" :show-row-lines="true" :show-borders="true"
               :column-auto-width="true" :word-wrap-enabled="true" :row-alternation-enabled="true"
-              :allow-column-reordering="true" :allow-column-resizing="true" :remote-operations="false" height="75vh"
+              :allow-column-reordering="true" :allow-column-resizing="true" :remote-operations="false" :height="gridHeight"
               @context-menu-preparing="onContextMenuPreparing">
               <DxPager :show-page-size-selector="true" :allowed-page-sizes="pageSizes" :show-info="true" />
               <DxExport :enabled="true" :allow-export-selected-data="true" />
@@ -274,6 +324,7 @@
               <DxColumn :width="120" data-field="kalan" caption="Kalan" alignment="right" format="#,##0.###"
                 data-type="number" :allow-editing="false"></DxColumn>
             </DxDataGrid>
+            </div>
           </div>
         </div>
       </vs-tab>
@@ -367,6 +418,10 @@ import DxTextBox from "devextreme-vue/text-box";
 import { DxDropDownOptions } from "devextreme-vue/lookup";
 import contextMenu from "../ui-elements/MixingMenu";
 import {
+  calcContentAreaHeight,
+  teardownContentAreaHeight,
+} from "../dinamicviewer/dinamicContentHeight";
+import {
   DxValidator,
   DxRequiredRule,
   DxCompareRule,
@@ -433,6 +488,11 @@ export default {
     DxRangeRule,
     DxAsyncRule,
     moment
+  },
+  watch: {
+    tabIndex() {
+      this.updateGridHeight();
+    },
   },
   data() {
     return {
@@ -623,10 +683,131 @@ export default {
       satinalmaBolum: null,
       personeller: [],
       bolumler: [],
-      tabIndex: 0
+      tabIndex: 0,
+      gridHeight: 400,
     };
   },
   methods: {
+    getActiveGridWrapperRef() {
+      const refs = [
+        "gridWrapperMain",
+        "gridWrapperUretim",
+        "gridWrapperSatinalma",
+        "gridWrapperAnaliz",
+      ];
+      return refs[this.tabIndex] || "gridWrapperMain";
+    },
+    getActiveGridRef() {
+      const refs = ["mainGrid", "uretimGrid", "satinalmaGrid", "analizGrid"];
+      return refs[this.tabIndex] || "mainGrid";
+    },
+    updateGridHeight() {
+      this.$nextTick(() => {
+        requestAnimationFrame(() => {
+          const wrapperEl = this.$refs[this.getActiveGridWrapperRef()];
+          if (!wrapperEl) return;
+          this.gridHeight = Math.max(calcContentAreaHeight(wrapperEl), 200);
+          const grid = this.$refs[this.getActiveGridRef()];
+          if (grid && grid.instance) {
+            grid.instance.updateDimensions();
+          }
+        });
+      });
+    },
+    hasTextKriter(value) {
+      return value != null && String(value).trim() !== "";
+    },
+    hasDepoKriter(value) {
+      return value != null && value !== "";
+    },
+    clearKriter(field) {
+      if (field === "siparisNo") this.requestData.siparisNo = "";
+      if (field === "satinalmaBolum") this.satinalmaBolum = null;
+      if (field === "satinalmaPersonel") this.satinalmaPersonel = null;
+    },
+    onUretimToolbarPreparing(e) {
+      if (
+        e.toolbarOptions.items.some((item) => item.name === "isEmriOlusturButton")
+      ) {
+        return;
+      }
+      const exportIndex = e.toolbarOptions.items.findIndex(
+        (item) => item.name === "exportButton"
+      );
+      const insertIndex =
+        exportIndex >= 0 ? exportIndex : e.toolbarOptions.items.length;
+      e.toolbarOptions.items.splice(insertIndex, 0, {
+        location: "after",
+        locateInMenu: "never",
+        widget: "dxButton",
+        name: "isEmriOlusturButton",
+        options: {
+          text: "İş Emri Oluştur",
+          hint: "İş Emri Oluştur",
+          icon: "columnfield",
+          stylingMode: "contained",
+          disabled: !this.selectedUretilecekler.length,
+          elementAttr: { class: "ihtiyac-planlama-is-emri-button" },
+          onInitialized: (args) => {
+            this._uretimIsEmriToolbarBtn = args.component;
+          },
+          onClick: () => this.isEmriOlustur(),
+        },
+      });
+    },
+    updateUretimToolbarButton() {
+      const disabled = !this.selectedUretilecekler.length;
+      if (this._uretimIsEmriToolbarBtn) {
+        this._uretimIsEmriToolbarBtn.option("disabled", disabled);
+      }
+    },
+    onSatinalmaToolbarPreparing(e) {
+      if (
+        e.toolbarOptions.items.some(
+          (item) => item.name === "satinalmaKriterToolbar"
+        )
+      ) {
+        return;
+      }
+
+      e.toolbarOptions.items.push({
+        location: "center",
+        locateInMenu: "never",
+        name: "satinalmaKriterToolbar",
+        cssClass: "ihtiyac-satinalma-toolbar-kriter-item",
+        template: "ihtiyacSatinalmaToolbarKriter",
+      });
+
+      const exportIndex = e.toolbarOptions.items.findIndex(
+        (item) => item.name === "exportButton"
+      );
+      const insertIndex =
+        exportIndex >= 0 ? exportIndex : e.toolbarOptions.items.length;
+      e.toolbarOptions.items.splice(insertIndex, 0, {
+        location: "after",
+        locateInMenu: "never",
+        widget: "dxButton",
+        name: "satinalmaTalepButton",
+        options: {
+          text: "Satınalma Talebi Oluştur",
+          hint: "Satınalma Talebi Oluştur",
+          icon: "cart",
+          stylingMode: "contained",
+          disabled: !this.selectedSatinalinacaklar.length,
+          elementAttr: { class: "ihtiyac-planlama-satinalma-talep-button" },
+          onInitialized: (args) => {
+            this._satinalmaTalepToolbarBtn = args.component;
+          },
+          onClick: () => this.satinalmatalepOlustur(),
+        },
+      });
+    },
+    updateSatinalmaToolbarButton() {
+      const disabled = !this.selectedSatinalinacaklar.length;
+      if (this._satinalmaTalepToolbarBtn) {
+        this._satinalmaTalepToolbarBtn.option("disabled", disabled);
+      }
+    },
     async Listele() {
       this.satinalinacaklar = new DataSource({
         store: new ArrayStore({
@@ -726,6 +907,7 @@ export default {
                 .then(() => this.dataSource.reload());
             });
             this.$vs.loading.close();
+            this.$nextTick(() => this.updateGridHeight());
           } else {
             this.$vs.loading.close();
           }
@@ -742,9 +924,11 @@ export default {
     },
     async changedSatinalinacaklar(e) {
       this.selectedSatinalinacaklar = e.selectedRowsData;
+      this.updateSatinalmaToolbarButton();
     },
     async changedUretilecekler(e) {
       this.selectedUretilecekler = e.selectedRowsData;
+      this.updateUretimToolbarButton();
     },
     async onSelectionChanged(e) {
       this.selectedRows = e.selectedRowsData;
@@ -998,6 +1182,7 @@ export default {
                         .then(() => this.analizSource.reload());
                     }
                     notify("İşlem Başarılı..", "success", 2000);
+                    this.$nextTick(() => this.updateGridHeight());
                   }
                 }
               }
@@ -1052,15 +1237,167 @@ export default {
   created() {
     this.getPersoneller();
     this.getBolumler();
+  },
+  mounted() {
+    const handler = () => this.updateGridHeight();
+    this._contentHeightResizeHandler = handler;
+    window.addEventListener("resize", handler);
+    if (typeof ResizeObserver !== "undefined") {
+      this.$nextTick(() => {
+        const wrapperEl = this.$refs.gridWrapperMain;
+        if (!wrapperEl) return;
+        const contentArea = wrapperEl.closest(".content-area__content");
+        if (!contentArea) return;
+        this._contentAreaObserver = new ResizeObserver(handler);
+        this._contentAreaObserver.observe(contentArea);
+      });
+    }
+    handler();
+  },
+  beforeDestroy() {
+    teardownContentAreaHeight(this);
   }
 };
 </script>
 <style>
+#ihtiyac-planlama-page {
+  --kriter-field-height: 36px;
+  width: 100%;
+}
+
+#ihtiyac-planlama-page .kriter-label {
+  display: block;
+  margin: 0 0 2px 0;
+  line-height: 1.2;
+  font-size: 0.85rem;
+}
+
+#ihtiyac-planlama-page .kriter-label--spacer {
+  visibility: hidden;
+}
+
+#ihtiyac-planlama-page .kriter-input-wrap {
+  position: relative;
+  min-height: var(--kriter-field-height);
+}
+
+#ihtiyac-planlama-page .kriter-input-wrap .kriter-input .vs-input--input {
+  height: var(--kriter-field-height) !important;
+  min-height: var(--kriter-field-height) !important;
+  padding-right: 28px !important;
+  font-size: 14px !important;
+}
+
+#ihtiyac-planlama-page .kriter-input-wrap.kriter-select-wrap .vs-select {
+  min-height: var(--kriter-field-height);
+}
+
+#ihtiyac-planlama-page
+  .kriter-input-wrap.kriter-select-wrap
+  .vs-select
+  .vs-select--input {
+  min-height: var(--kriter-field-height) !important;
+  padding-right: 52px !important;
+}
+
+#ihtiyac-planlama-page .kriter-input-wrap .kriter-clear-btn {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: #b0b0b0;
+  font-size: 12px;
+  cursor: pointer;
+  z-index: 2;
+}
+
+#ihtiyac-planlama-page
+  .kriter-input-wrap.kriter-select-wrap
+  .kriter-clear-btn {
+  right: 28px;
+}
+
+#ihtiyac-planlama-page .kriter-input-wrap .kriter-clear-btn:hover {
+  color: #ea5455;
+}
+
+#ihtiyac-planlama-page
+  .dx-datagrid-header-panel
+  .dx-toolbar-items-container
+  .dx-toolbar-center {
+  flex: 1 1 auto !important;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+#ihtiyac-planlama-page
+  .dx-datagrid-header-panel
+  .dx-toolbar-items-container
+  .dx-toolbar-center
+  .ihtiyac-satinalma-toolbar-kriter-item {
+  flex: 1 1 auto !important;
+  min-width: 0;
+  max-width: none !important;
+  width: 100%;
+  padding-right: 8px;
+}
+
+#ihtiyac-planlama-page
+  .dx-datagrid-header-panel
+  .dx-toolbar-center
+  .ihtiyac-satinalma-toolbar-kriter-item
+  .dx-toolbar-item-content {
+  width: 100%;
+}
+
+#ihtiyac-planlama-page .ihtiyac-satinalma-toolbar-kriter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+#ihtiyac-planlama-page .ihtiyac-satinalma-toolbar-field {
+  flex: 1 1 0;
+  min-width: 0;
+  width: auto;
+}
+
+#ihtiyac-planlama-page
+  .kriter-input-wrap.kriter-select-wrap
+  .kriter-clear-btn {
+  right: 28px;
+}
+
 .ColumnsAutomatic {
   background-color: #ecf2ff !important;
 }
 
 .ColumnsAutomatic2 {
   background-color: #fbffec !important;
+}
+
+.ihtiyac-planlama-is-emri-button.dx-button-mode-contained {
+  background-color: #ea5455 !important;
+  border-color: #ea5455 !important;
+}
+
+.ihtiyac-planlama-is-emri-button.dx-button-mode-contained .dx-button-text,
+.ihtiyac-planlama-is-emri-button.dx-button-mode-contained .dx-icon {
+  color: #fff !important;
+}
+
+.ihtiyac-planlama-satinalma-talep-button.dx-button-mode-contained {
+  background-color: #ea5455 !important;
+  border-color: #ea5455 !important;
+}
+
+.ihtiyac-planlama-satinalma-talep-button.dx-button-mode-contained .dx-button-text,
+.ihtiyac-planlama-satinalma-talep-button.dx-button-mode-contained .dx-icon {
+  color: #fff !important;
 }
 </style>

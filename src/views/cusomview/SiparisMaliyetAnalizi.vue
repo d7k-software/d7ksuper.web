@@ -1,94 +1,121 @@
 <template>
-  <div class="vx-row">
-    <div class="vx-col w-full">
-      <div class="vx-row">
-        <!-- SİPARİŞ NUMARASI -->
-        <div class="vx-col w-full sm:w-2/12 md:w-2/12 lg:w-2/12">
-          <label class="font-semibold text-sm mb-1 block">Sipariş No</label>
-          <vs-input
-            v-model="siparisNo"
-            :disabled="stokKodu.trim() !== '' || Number(miktar) > 0"
-            icon-pack="feather"
-            icon="icon-hash"
-            placeholder="Sipariş numarası..."
-            class="w-full"
-          />
-        </div>
-
-        <!-- STOK KODU -->
-        <div class="vx-col w-full sm:w-2/12 md:w-2/12 lg:w-2/12">
-          <label class="font-semibold text-sm mb-1 block">Stok Kodu</label>
-          <vs-input
-            v-model="stokKodu"
-            :disabled="siparisNo.trim() !== ''"
-            icon-pack="feather"
-            icon="icon-package"
-            placeholder="Stok kodu..."
-            class="w-full"
-          />
-        </div>
-
-        <!-- MİKTAR -->
-        <div
-          class="vx-col w-full sm:w-2/12 md:w-2/12 lg:w-2/12"
-          style="text-align: center"
-        >
-          <label class="font-semibold block"> Miktar</label>
-          <vs-input-number
-            v-model="miktar"
-            :disabled="siparisNo.trim() !== ''"
-            min="0"
-            step="1"
-            class="w-full"
-          />
-        </div>
-
-        <div class="vx-col w-full lg:w-5/12 ml-auto">
-          <div class="vx-row items-end justify-end">
-            <!-- TOPLAM -->
-            <div
-              class="vx-col w-1/2 sm:w-6/12 md:w-6/12 lg:w-6/12"
-              style="text-align: center"
+  <div id="siparis-maliyet-analizi-page">
+    <div class="vx-row mb-0">
+      <div class="vx-col w-full">
+        <div class="siparis-maliyet-kriter-grid">
+          <div class="siparis-maliyet-kriter-field">
+            <label
+              class="kriter-label"
+              :class="{ 'kriter-label-error': isKriterLabelError('siparisNo') }"
+              >Sipariş No</label
             >
-              <label class="font-semibold block text-primary"
-                >Toplam Maliyet</label
+            <div
+              class="kriter-input-wrap"
+              :class="{
+                'kriter-input-wrap--readonly':
+                  stokKodu.trim() !== '' || Number(miktar) > 0,
+              }"
+            >
+              <vs-input
+                v-model="siparisNo"
+                :disabled="stokKodu.trim() !== '' || Number(miktar) > 0"
+                placeholder="Sipariş numarası..."
+                class="w-full kriter-input"
+              />
+              <button
+                v-if="
+                  hasTextKriter(siparisNo) &&
+                  stokKodu.trim() === '' &&
+                  !(Number(miktar) > 0)
+                "
+                type="button"
+                class="kriter-clear-btn"
+                title="Temizle"
+                @click="clearKriter('siparisNo')"
               >
-              <span class="text-lg font-bold text-success">
-                {{
-                  dipToplam
-                    ? dipToplam.toLocaleString("tr-TR", {
-                        minimumFractionDigits: dipToplam % 1 === 0 ? 0 : 2,
-                        maximumFractionDigits: 2,
-                      })
-                    : "-"
-                }}
-              </span>
+                ×
+              </button>
             </div>
+          </div>
 
-            <!-- LİSTELE -->
-            <div class="vx-col w-1/2 sm:w-6/12 md:w-6/12 lg:w-6/12 mt-6">
-              <vs-button
-                color="primary"
-                icon-pack="feather"
-                icon="icon-plus"
-                type="filled"
-                class="w-full"
-                @click="listele"
+          <div class="siparis-maliyet-kriter-field">
+            <label
+              class="kriter-label"
+              :class="{ 'kriter-label-error': isKriterLabelError('stokKodu') }"
+              >Stok Kodu</label
+            >
+            <div
+              class="kriter-input-wrap"
+              :class="{
+                'kriter-input-wrap--readonly': siparisNo.trim() !== '',
+              }"
+            >
+              <vs-input
+                v-model="stokKodu"
+                :disabled="siparisNo.trim() !== ''"
+                placeholder="Stok kodu..."
+                class="w-full kriter-input"
+              />
+              <button
+                v-if="hasTextKriter(stokKodu) && siparisNo.trim() === ''"
+                type="button"
+                class="kriter-clear-btn"
+                title="Temizle"
+                @click="clearKriter('stokKodu')"
               >
-                Listele
-              </vs-button>
+                ×
+              </button>
+            </div>
+          </div>
+
+          <div class="siparis-maliyet-kriter-field">
+            <label
+              class="kriter-label"
+              :class="{ 'kriter-label-error': isKriterLabelError('miktar') }"
+              >Miktar</label
+            >
+            <div
+              class="kriter-input-wrap kriter-input-wrap--number"
+              :class="{
+                'kriter-input-wrap--readonly': siparisNo.trim() !== '',
+              }"
+            >
+              <vs-input-number
+                v-model="miktar"
+                :disabled="siparisNo.trim() !== ''"
+                min="0"
+                step="1"
+                class="w-full"
+              />
+            </div>
+          </div>
+
+          <div class="siparis-maliyet-kriter-field siparis-maliyet-kriter-field--toplam">
+            <label class="kriter-label">Toplam Maliyet</label>
+            <div class="siparis-maliyet-toplam-value">
+              {{
+                dipToplam
+                  ? dipToplam.toLocaleString("tr-TR", {
+                      minimumFractionDigits: dipToplam % 1 === 0 ? 0 : 2,
+                      maximumFractionDigits: 2,
+                    })
+                  : "-"
+              }}
             </div>
           </div>
         </div>
       </div>
-      <div class="vx-row">
-        <div class="vx-col w-full">
-          <!-- GRID -->
+    </div>
+
+    <div class="vx-row mb-0">
+      <div class="vx-col w-full">
+        <div ref="gridWrapper" class="w-full">
           <dx-data-grid
             ref="gridRef"
-            class="mt-6"
             :data-source="dataSource"
             :key-expr="'KOD'"
+            width="100%"
+            :height="gridHeight"
             :show-borders="true"
             :column-auto-width="true"
             :row-alternation-enabled="true"
@@ -101,7 +128,8 @@
             :loading-timeout="0"
             :repaint-changes-only="true"
             @content-ready="onGridContentReady"
-            @context-menu-preparing="onContextMenuPreparing" 
+            @context-menu-preparing="onContextMenuPreparing"
+            @toolbar-preparing="onToolbarPreparing"
           >
             <dx-load-panel :enabled="loading" />
             <dx-filter-row :visible="true" />
@@ -117,11 +145,8 @@
               :show-info="true"
             />
 
-            <!-- Kolonlar -->
             <dx-column data-field="KOD" caption="Alt Kod" />
             <dx-column data-field="AD" caption="Alt Ad" />
-
-            <!-- A) SQL’DEN STRING GELİYORSA (virgüllü): sadece sağa hizala -->
             <dx-column
               data-field="BIRIM_MALIYET"
               caption="Birim Maliyet"
@@ -176,8 +201,14 @@ import {
   DxExport,
   DxLoadPanel,
 } from "devextreme-vue/data-grid";
+import {
+  setupContentAreaHeight,
+  teardownContentAreaHeight,
+  updateContentHeight,
+} from "../dinamicviewer/dinamicContentHeight";
+
 export default {
-    mixins: [contextMenu],
+  mixins: [contextMenu],
   components: {
     DxDataGrid,
     DxColumn,
@@ -197,17 +228,86 @@ export default {
       stokKodu: "",
       miktar: 0,
       loading: false,
-      rows: [], // Grid datası
-      dipToplam: 0, // buraya eklendi
+      dipToplam: 0,
+      gridHeight: 400,
+      kriterShowErrors: false,
+      kriterInvalidFields: [],
     };
   },
+  mounted() {
+    setupContentAreaHeight(this, "gridWrapper", "gridHeight");
+    this.$nextTick(() => this.updateGridHeight());
+  },
+  beforeDestroy() {
+    teardownContentAreaHeight(this);
+  },
   methods: {
+    updateGridHeight() {
+      updateContentHeight(this, "gridWrapper", "gridHeight");
+    },
+    onToolbarPreparing(e) {
+      if (e.toolbarOptions.items.some((item) => item.name === "listeleButton")) {
+        return;
+      }
+      const exportIndex = e.toolbarOptions.items.findIndex(
+        (item) => item.name === "exportButton"
+      );
+      const insertIndex =
+        exportIndex >= 0 ? exportIndex : e.toolbarOptions.items.length;
+      e.toolbarOptions.items.splice(insertIndex, 0, {
+        location: "after",
+        locateInMenu: "never",
+        widget: "dxButton",
+        name: "listeleButton",
+        options: {
+          text: "Listele",
+          hint: "Listele",
+          icon: "bulletlist",
+          stylingMode: "contained",
+          elementAttr: { class: "dinamic-table-listele-button" },
+          onClick: () => this.listele(),
+        },
+      });
+    },
+    hasTextKriter(value) {
+      return value != null && String(value).trim() !== "";
+    },
+    clearKriter(field) {
+      if (field === "siparisNo") this.siparisNo = "";
+      if (field === "stokKodu") this.stokKodu = "";
+      if (field === "miktar") this.miktar = 0;
+    },
+    isKriterLabelError(field) {
+      if (!this.kriterShowErrors || !this.kriterInvalidFields.includes(field)) {
+        return false;
+      }
+      return true;
+    },
+    setKriterErrorsFromValidation(v) {
+      this.kriterShowErrors = true;
+      if (!v.ok) {
+        const no = String(this.siparisNo || "").trim();
+        const kod = String(this.stokKodu || "").trim();
+        const mikt = Number(this.miktar);
+        if (!no && !kod && !(mikt > 0)) {
+          this.kriterInvalidFields = ["siparisNo", "stokKodu", "miktar"];
+        } else if (no && (kod || mikt > 0)) {
+          this.kriterInvalidFields = ["siparisNo", "stokKodu", "miktar"];
+        } else if (!no) {
+          this.kriterInvalidFields = [];
+          if (!kod) this.kriterInvalidFields.push("stokKodu");
+          if (!(mikt > 0)) this.kriterInvalidFields.push("miktar");
+        }
+        return;
+      }
+      this.kriterInvalidFields = [];
+    },
     onGridContentReady(e) {
-      // Grid ilk kez boş data ile render edildiğinde summary henüz hazır olmayabilir
       try {
-        const dataSource = e.component && e.component.getDataSource
-          ? e.component.getDataSource()
-          : null;
+        const dataSource =
+          e.component && e.component.getDataSource
+            ? e.component.getDataSource()
+            : null;
 
         if (!dataSource || !dataSource.isLoaded || !dataSource.isLoaded()) {
           return;
@@ -220,15 +320,13 @@ export default {
           return;
         }
       } catch (err) {
-        // DevExtreme iç hatası oluşursa fallback'e geç
-        // console.error("onGridContentReady error:", err);
+        // fallback
       }
 
-      // Fallback: eldeki data’dan topla (string geliyorsa parse et)
-      const toNum = (v) => {
-        if (typeof v === "number") return v;
-        if (!v) return 0;
-        const n = parseFloat(String(v).replace(/\./g, "").replace(",", "."));
+      const toNum = (val) => {
+        if (typeof val === "number") return val;
+        if (!val) return 0;
+        const n = parseFloat(String(val).replace(/\./g, "").replace(",", "."));
         return isNaN(n) ? 0 : n;
       };
 
@@ -236,13 +334,13 @@ export default {
         (acc, r) => acc + toNum(r.TOPLAM_MALIYET),
         0
       );
+      this.$nextTick(() => this.updateGridHeight());
     },
     _validateInputs() {
       const no = String(this.siparisNo || "").trim();
       const kod = String(this.stokKodu || "").trim();
       const mikt = Number(this.miktar);
 
-      // Aynı anda ikisi de kullanılmışsa
       if (no && (kod || mikt > 0)) {
         notify(
           "Ya Sipariş No girin ya da Stok Kodu + Miktar girin. Aynı anda kullanılamaz.",
@@ -252,14 +350,12 @@ export default {
         return { ok: false };
       }
 
-      // Hiçbiri dolu değilse
       if (!no && !kod && !(mikt > 0)) {
         notify("Sipariş No veya Stok Kodu + Miktar giriniz.", "error", 2000);
         return { ok: false };
       }
 
-      // Seçenek-1: Sipariş No
-      if (no)
+      if (no) {
         return {
           ok: true,
           mode: "siparis",
@@ -267,8 +363,8 @@ export default {
           metin2: "",
           metin3: "",
         };
+      }
 
-      // Seçenek-2: Stok + Miktar (miktar > 0 şart)
       if (!kod) {
         notify("Stok Kodu giriniz.", "error", 2000);
         return { ok: false };
@@ -287,6 +383,7 @@ export default {
     },
     async listele() {
       const v = this._validateInputs();
+      this.setKriterErrorsFromValidation(v);
       if (!v.ok) return;
 
       this.dataSource = null;
@@ -305,9 +402,96 @@ export default {
         this.kriterler1
       );
       this.dataSource = JSON.parse(response.data.data.dataJson);
-
-      // BURADA nextTick ile çağırmaya gerek yok; content-ready tetiklenecek ve dipToplam güncellenecek
+      this.$nextTick(() => this.updateGridHeight());
     },
   },
 };
 </script>
+
+<style>
+#siparis-maliyet-analizi-page {
+  --kriter-field-height: 36px;
+  width: 100%;
+}
+
+#siparis-maliyet-analizi-page .siparis-maliyet-kriter-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(
+      0,
+      1.2fr
+    );
+  gap: 12px;
+  align-items: end;
+  margin-bottom: 8px;
+}
+
+#siparis-maliyet-analizi-page .siparis-maliyet-kriter-field {
+  min-width: 0;
+}
+
+#siparis-maliyet-analizi-page .kriter-label {
+  display: block;
+  margin: 0 0 2px 0;
+  line-height: 1.2;
+  font-size: 0.85rem;
+}
+
+#siparis-maliyet-analizi-page .kriter-label-error {
+  color: #ea5455 !important;
+}
+
+#siparis-maliyet-analizi-page .kriter-input-wrap {
+  position: relative;
+  min-height: var(--kriter-field-height);
+}
+
+#siparis-maliyet-analizi-page .kriter-input-wrap .kriter-input .vs-input--input {
+  height: var(--kriter-field-height) !important;
+  min-height: var(--kriter-field-height) !important;
+  padding-right: 28px !important;
+  font-size: 14px !important;
+}
+
+#siparis-maliyet-analizi-page
+  .kriter-input-wrap--readonly
+  .kriter-input
+  .vs-input--input {
+  padding-right: 9px !important;
+}
+
+#siparis-maliyet-analizi-page .kriter-input-wrap .kriter-clear-btn {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: #b0b0b0;
+  font-size: 12px;
+  cursor: pointer;
+  z-index: 2;
+}
+
+#siparis-maliyet-analizi-page .kriter-input-wrap .kriter-clear-btn:hover {
+  color: #ea5455;
+}
+
+#siparis-maliyet-analizi-page .siparis-maliyet-toplam-value {
+  min-height: var(--kriter-field-height);
+  display: flex;
+  align-items: center;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #28c76f;
+}
+
+.dinamic-table-listele-button.dx-button-mode-contained {
+  background-color: rgba(var(--vs-primary), 1) !important;
+  border-color: rgba(var(--vs-primary), 1) !important;
+}
+
+.dinamic-table-listele-button.dx-button-mode-contained .dx-button-text,
+.dinamic-table-listele-button.dx-button-mode-contained .dx-icon {
+  color: #fff !important;
+}
+</style>

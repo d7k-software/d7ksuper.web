@@ -94,28 +94,15 @@
               />
             </div>
           </div>
-          <div class="vx-col sm:w-1/6 w-full" style="float: right">
-            <div class="w-full">
-              <span> . </span>
-            </div>
-            <vs-button
-              style="
-                margin-left: 5px;
-                float: right;
-                margin-top: -12px !important;
-              "
-              width="100%"
-              @click="ListeleClick()"
-              >LİSTELE</vs-button
-            >
-          </div>
         </div>
       </div>
 
-      <div class="vx-row options w-full">
+      <div class="vx-row options w-full mb-0">
+        <div ref="gridWrapper" class="w-full">
         <DxDataGrid
           :data-source="dataSource"
           width="100%"
+          :height="gridHeight"
           :remote-operations="false"
           column-resizing-mode="widget"
           :column-min-width="50"
@@ -129,6 +116,7 @@
           :allow-column-resizing="true"
           :column-auto-width="true"
           @exporting="onExporting"
+          @toolbar-preparing="onToolbarPreparing"
         >
           <DxPaging :page-size="10" />
           <!-- <DxPaging :enabled="false" /> -->
@@ -173,6 +161,7 @@
             </div>
           </template>
         </DxDataGrid>
+        </div>
       </div>
     </div>
   </div>
@@ -195,6 +184,7 @@ import {
   DxColumnChooser,
   DxPager,
   DxPaging,
+  DxScrolling,
 } from "devextreme-vue/data-grid";
 import notify from "devextreme/ui/notify";
 import { DxPopup } from "devextreme-vue/popup";
@@ -216,6 +206,11 @@ import DatePicker from "vue2-datepicker";
 import "vue2-datepicker/index.css";
 import DateBox from "devextreme/ui/date_box";
 import moment from "moment";
+import {
+  setupContentAreaHeight,
+  teardownContentAreaHeight,
+  updateContentHeight,
+} from "../dinamicviewer/dinamicContentHeight";
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -249,6 +244,7 @@ export default {
     DxColumnChooser,
     DxPager,
     DxPaging,
+    DxScrolling,
   },
   data() {
     return {
@@ -326,10 +322,45 @@ export default {
       selectedRowKeys: [],
       secilililer: [],
       languages: lang,
+      gridHeight: 400,
     };
   },
 
   methods: {
+    updateGridHeight() {
+      updateContentHeight(this, "gridWrapper", "gridHeight");
+    },
+    listele() {
+      this.ListeleClick();
+    },
+    onToolbarPreparing(e) {
+      if (e.toolbarOptions.items.some((item) => item.name === "listeleButton")) {
+        return;
+      }
+
+      const exportIndex = e.toolbarOptions.items.findIndex(
+        (item) => item.name === "exportButton"
+      );
+      const insertIndex =
+        exportIndex >= 0 ? exportIndex : e.toolbarOptions.items.length;
+
+      e.toolbarOptions.items.splice(insertIndex, 0, {
+        location: "after",
+        locateInMenu: "never",
+        widget: "dxButton",
+        name: "listeleButton",
+        options: {
+          text: "Listele",
+          hint: "Listele",
+          icon: "bulletlist",
+          stylingMode: "contained",
+          elementAttr: {
+            class: "dinamic-table-listele-button",
+          },
+          onClick: () => this.listele(),
+        },
+      });
+    },
     onExporting(e) {
       const workbook = new ExcelJS.Workbook();
       const worksheet = workbook.addWorksheet("Data");
@@ -418,6 +449,7 @@ export default {
 
       // this.dataSource.store( data = JSON.parse(response.data.data.dataJson));
       this.$vs.loading.close();
+      this.$nextTick(() => this.updateGridHeight());
     },
     async initTable() {
       var settings = await this.$http.get(
@@ -431,6 +463,13 @@ export default {
   },
   created() {
     this.initTable();
+  },
+  mounted() {
+    setupContentAreaHeight(this, "gridWrapper", "gridHeight");
+    this.$nextTick(() => this.updateGridHeight());
+  },
+  beforeDestroy() {
+    teardownContentAreaHeight(this);
   },
 };
 
@@ -521,6 +560,23 @@ function dateConvert(deger) {
 
 .dropdown:hover .dropdown-content {
   display: block;
+}
+</style>
+
+<style>
+.dinamic-table-listele-button.dx-button-mode-contained {
+  background-color: rgba(var(--vs-primary), 1) !important;
+  border-color: rgba(var(--vs-primary), 1) !important;
+}
+
+.dinamic-table-listele-button.dx-button-mode-contained .dx-button-text,
+.dinamic-table-listele-button.dx-button-mode-contained .dx-icon {
+  color: #fff !important;
+}
+
+.dinamic-table-listele-button.dx-button-mode-contained.dx-state-hover {
+  background-color: rgba(var(--vs-primary), 0.85) !important;
+  border-color: rgba(var(--vs-primary), 0.85) !important;
 }
 </style>
 

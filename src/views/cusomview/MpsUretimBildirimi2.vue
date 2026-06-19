@@ -1,115 +1,137 @@
 <template>
-  <div>
-    <div class="vx-row">
-      <div class="vx-col w-full sm:w-3/12">
-        <div class="vx-row">
-          <div class="vx-col w-full" v-if="barkodyetkiBilgisi == 'yok'">
-            <vs-input
-              placeholder="Barkod"
-              label="Barkod Okut"
-              v-model="barcodeCode"
-              @input="listele()"
-              icon-no-border
-              class="w-full"
-            />
-          </div>
-          <div class="vx-col w-full" v-if="barkodyetkiBilgisi == 'var'">
-            <vs-input
-              placeholder="Barkod"
-              label="Barkod Okut"
-              v-model="barcodeCode"
-              @input="listele10()"
-              icon-no-border
-              class="w-full"
-            />
-          </div>
-        </div>
-        <div class="vx-row mt-2">
-          <div class="vx-col w-full">
-            <label>Müşteri</label>
-            <vs-input
-              disabled
-              class="w-full"
-              autocomplete="nope"
-              v-model="this.MMPS10E.MUSTERIAD"
-            />
-          </div>
-        </div>
-      </div>
-      <div class="vx-col w-full sm:w-3/12">
-        <div class="vx-row">
-          <div class="vx-col w-full lg:w-7/12">
-            <vs-input
-              disabled
-              class="w-full"
-              label="Evrak No"
-              v-model="this.MMPS10E.EVRAKNO"
-            />
-          </div>
-          <div class="vx-col w-full lg:w-5/12 mt-1">
-            <vs-button
-              class="mt-6 w-full"
-              icon="icon-list"
-              icon-pack="feather"
-              @click="sipGetir()"
-              >MPS NO</vs-button
-            >
-          </div>
-        </div>
-        <div class="vx-row mt-2">
-          <div class="vx-col w-full">
-            <vs-input
-              disabled
-              class="w-full"
-              label="Üretimden Teslim Tarihi"
-              v-model="this.MMPS10E.URETIMDENTESTARIH"
-            />
-          </div>
-        </div>
-      </div>
-      <div class="vx-col w-full sm:w-6/12">
-        <div class="vx-row w-full">
-          <div class="vx-col sm:w-6/12 w-full">
-            <div class="w-full">
-              <label>Not1</label>
-              <vs-textarea
-                height="90px"
-                class="w-full"
-                disabled
-                v-model="this.MMPS10E.NOTLAR_1"
+  <div id="mps-uretim-bildirimi2-page">
+    <div class="mps-uretim-align-block">
+      <div class="mps-uretim-header-row">
+        <div class="mps-uretim-form-col mps-uretim-form-col--left">
+          <div class="mps-uretim-kriter-field" v-if="barkodyetkiBilgisi == 'yok'">
+            <label class="kriter-label">Barkod Okut</label>
+            <div class="kriter-input-wrap">
+              <vs-input
+                placeholder="Barkod"
+                v-model="barcodeCode"
+                @input="listele()"
+                icon-no-border
+                class="w-full kriter-input"
               />
+              <button
+                v-if="hasTextKriter(barcodeCode)"
+                type="button"
+                class="kriter-clear-btn"
+                title="Temizle"
+                @click="clearKriter('barcodeCode')"
+              >
+                ×
+              </button>
             </div>
           </div>
-          <div class="vx-col sm:w-6/12 w-full">
-            <div class="w-full">
-              <label>Not2</label>
-              <vs-textarea
-                class="w-full"
-                height="90px"
+          <div class="mps-uretim-kriter-field" v-if="barkodyetkiBilgisi == 'var'">
+            <label class="kriter-label">Barkod Okut</label>
+            <div class="kriter-input-wrap">
+              <vs-input
+                placeholder="Barkod"
+                v-model="barcodeCode"
+                @input="listele10()"
+                icon-no-border
+                class="w-full kriter-input"
+              />
+              <button
+                v-if="hasTextKriter(barcodeCode)"
+                type="button"
+                class="kriter-clear-btn"
+                title="Temizle"
+                @click="clearKriter('barcodeCode')"
+              >
+                ×
+              </button>
+            </div>
+          </div>
+          <div class="mps-uretim-kriter-field mps-uretim-kriter-field--spaced">
+            <label class="kriter-label">Müşteri</label>
+            <div class="kriter-input-wrap kriter-input-wrap--readonly">
+              <vs-input
                 disabled
-                v-model="this.MMPS10E.NOTLAR_1"
+                class="w-full kriter-input"
+                autocomplete="nope"
+                v-model="MMPS10E.MUSTERIAD"
               />
             </div>
           </div>
         </div>
+        <div class="mps-uretim-form-col mps-uretim-form-col--mid">
+          <div class="vx-row mps-uretim-kriter-row">
+            <div class="vx-col w-full lg:w-7/12 mps-uretim-kriter-field">
+              <label class="kriter-label">Evrak No</label>
+              <div class="kriter-input-wrap kriter-input-wrap--readonly">
+                <vs-input
+                  disabled
+                  class="w-full kriter-input"
+                  v-model="MMPS10E.EVRAKNO"
+                />
+              </div>
+            </div>
+            <div class="vx-col w-full lg:w-5/12 mps-uretim-mps-btn-col">
+              <span class="kriter-label kriter-label--spacer" aria-hidden="true">&nbsp;</span>
+              <vs-button
+                class="w-full mps-uretim-action-btn"
+                icon="icon-list"
+                icon-pack="feather"
+                @click="sipGetir()"
+                >MPS NO</vs-button
+              >
+            </div>
+          </div>
+          <div class="mps-uretim-kriter-field mps-uretim-kriter-field--spaced">
+            <label class="kriter-label">Üretimden Teslim Tarihi</label>
+            <div class="kriter-input-wrap kriter-input-wrap--readonly">
+              <vs-input
+                disabled
+                class="w-full kriter-input"
+                v-model="MMPS10E.URETIMDENTESTARIH"
+              />
+            </div>
+          </div>
+        </div>
+        <div class="mps-uretim-form-col mps-uretim-form-col--notes">
+          <div class="mps-uretim-notes-row">
+            <div class="mps-uretim-note-field">
+              <label class="kriter-label">Not1</label>
+              <vs-textarea
+                height="90px"
+                class="w-full mps-uretim-not-textarea"
+                disabled
+                v-model="MMPS10E.NOTLAR_1"
+              />
+            </div>
+            <div class="mps-uretim-note-field">
+              <label class="kriter-label">Not2</label>
+              <vs-textarea
+                class="w-full mps-uretim-not-textarea"
+                height="90px"
+                disabled
+                v-model="MMPS10E.NOTLAR_2"
+              />
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
 
-    <div class="vx-row mt-3">
-      <div class="vx-col w-full">
+      <div ref="gridWrapper" class="mps-uretim-grid-wrap mps-uretim-grid-section">
         <DxDataGrid
+          ref="mainGrid"
           id="gridContainer"
           :data-source="dataSource"
           :columns="columns"
+          width="100%"
           :show-borders="true"
           :remote-operations="false"
           column-resizing-mode="widget"
           :column-min-width="50"
+          :column-auto-width="true"
           :row-alternation-enabled="true"
           :show-row-lines="true"
           :allow-column-reordering="true"
           :allow-column-resizing="true"
-          height="65vh"
+          :height="gridHeight"
         >
           <DxEditing
             :allow-updating="false"
@@ -176,6 +198,7 @@
         </DxDataGrid>
       </div>
     </div>
+
     <vs-popup
       fullscreen
       title="Sipariş Seç"
@@ -814,6 +837,11 @@ import { Base64 } from "js-base64";
 import etiketServisi from "../../etiketServisi.js";
 import vSelect from "vue-select";
 import axios from "axios";
+import {
+  setupContentAreaHeight,
+  teardownContentAreaHeight,
+  updateContentHeight,
+} from "../dinamicviewer/dinamicContentHeight";
 export default {
   props: ["url", "comp"],
   components: {
@@ -855,6 +883,7 @@ export default {
       barkodyetkiBilgisi: "yok",
       fasonbutonyetkisi: false,
       manuelEtiketYazdir: false,
+      gridHeight: 400,
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
@@ -1035,6 +1064,13 @@ export default {
     this.getPersonel();
     this.fasonbutonbasmaYetkisi();
   },
+  mounted() {
+    setupContentAreaHeight(this, "gridWrapper", "gridHeight");
+    this.$nextTick(() => this.updateGridHeight());
+  },
+  beforeDestroy() {
+    teardownContentAreaHeight(this);
+  },
   computed: {
     toplamMik() {
       this.request.toplamMiktar =
@@ -1044,6 +1080,23 @@ export default {
     },
   },
   methods: {
+    updateGridHeight() {
+      updateContentHeight(this, "gridWrapper", "gridHeight");
+      this.$nextTick(() => {
+        const grid = this.$refs.mainGrid;
+        if (grid && grid.instance) {
+          grid.instance.updateDimensions();
+        }
+      });
+    },
+    hasTextKriter(value) {
+      return value != null && String(value).trim() !== "";
+    },
+    clearKriter(field) {
+      if (field === "barcodeCode") {
+        this.barcodeCode = "";
+      }
+    },
     async uretimKaydet() {
       // console.log("uretimKaydet çağrıldı, selectedRow:", this.selectedRow);
       //console.log("stok20TISatirlariSource:", this.stok20TISatirlariSource.store()._array);
@@ -1639,7 +1692,10 @@ export default {
                         this.dataSource
                           .store()
                           .insert(or)
-                          .then(() => this.dataSource.reload());
+                          .then(() => {
+                            this.dataSource.reload();
+                            this.$nextTick(() => this.updateGridHeight());
+                          });
                       });
                     })
                     .catch((er) => {
@@ -1749,7 +1805,10 @@ export default {
                       this.dataSource
                         .store()
                         .insert(or)
-                        .then(() => this.dataSource.reload());
+                        .then(() => {
+                          this.dataSource.reload();
+                          this.$nextTick(() => this.updateGridHeight());
+                        });
                     });
                   })
                   .catch((er) => {
@@ -1895,7 +1954,10 @@ export default {
                       this.dataSource
                         .store()
                         .insert(or)
-                        .then(() => this.dataSource.reload());
+                        .then(() => {
+                          this.dataSource.reload();
+                          this.$nextTick(() => this.updateGridHeight());
+                        });
                     });
                   })
                   .catch((er) => {
@@ -2393,4 +2455,199 @@ export default {
 };
 </script>
 
-<style></style>
+<style>
+#mps-uretim-bildirimi2-page {
+  --kriter-field-height: 36px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+#mps-uretim-bildirimi2-page .mps-uretim-align-block {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+#mps-uretim-bildirimi2-page .mps-uretim-align-block .vx-row {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+#mps-uretim-bildirimi2-page .mps-uretim-header-row {
+  display: grid;
+  grid-template-columns: 25% 25% minmax(0, 1fr);
+  align-items: start;
+  width: 100%;
+  max-width: 100%;
+  gap: 8px;
+  box-sizing: border-box;
+}
+
+#mps-uretim-bildirimi2-page .mps-uretim-form-col {
+  min-width: 0;
+}
+
+#mps-uretim-bildirimi2-page .mps-uretim-kriter-field {
+  min-width: 0;
+}
+
+#mps-uretim-bildirimi2-page .mps-uretim-kriter-field--spaced {
+  margin-top: 8px;
+}
+
+#mps-uretim-bildirimi2-page .mps-uretim-notes-row {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  gap: 8px;
+}
+
+#mps-uretim-bildirimi2-page .mps-uretim-note-field {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+#mps-uretim-bildirimi2-page .mps-uretim-kriter-row {
+  margin-left: 0;
+  margin-right: 0;
+  margin-bottom: 0;
+}
+
+#mps-uretim-bildirimi2-page .mps-uretim-align-block .mps-uretim-kriter-row > .vx-col {
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#mps-uretim-bildirimi2-page .mps-uretim-align-block .mps-uretim-form-col--left .mps-uretim-kriter-field:first-child .kriter-input-wrap {
+  padding-left: 0;
+}
+
+#mps-uretim-bildirimi2-page .mps-uretim-grid-section {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin-top: 8px;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+#mps-uretim-bildirimi2-page .mps-uretim-grid-wrap {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+#mps-uretim-bildirimi2-page .mps-uretim-grid-wrap .dx-datagrid,
+#mps-uretim-bildirimi2-page .mps-uretim-grid-wrap .dx-datagrid-rowsview,
+#mps-uretim-bildirimi2-page .mps-uretim-grid-wrap .dx-datagrid-headers {
+  width: 100% !important;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+#mps-uretim-bildirimi2-page .kriter-label {
+  display: block;
+  margin: 0 0 2px 0;
+  padding: 0;
+  line-height: 1.2;
+  font-size: 0.85rem;
+}
+
+#mps-uretim-bildirimi2-page .kriter-label--spacer {
+  visibility: hidden;
+  user-select: none;
+}
+
+#mps-uretim-bildirimi2-page .kriter-input-wrap {
+  position: relative;
+  min-height: var(--kriter-field-height);
+}
+
+#mps-uretim-bildirimi2-page .kriter-input-wrap--readonly .vs-con-input,
+#mps-uretim-bildirimi2-page .kriter-input-wrap--readonly .vs-con-input-label {
+  width: 100%;
+  margin-bottom: 0 !important;
+}
+
+#mps-uretim-bildirimi2-page .kriter-input-wrap--readonly .vs-input--input,
+#mps-uretim-bildirimi2-page .kriter-input-wrap .kriter-input .vs-input--input,
+#mps-uretim-bildirimi2-page .vs-input.kriter-input .vs-input--input {
+  height: var(--kriter-field-height) !important;
+  min-height: var(--kriter-field-height) !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  padding-left: 9px !important;
+  padding-right: 28px !important;
+  line-height: var(--kriter-field-height) !important;
+  font-size: 14px !important;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+#mps-uretim-bildirimi2-page .kriter-input-wrap .vs-con-input,
+#mps-uretim-bildirimi2-page .kriter-input-wrap .vs-con-input-label {
+  width: 100%;
+  margin-bottom: 0 !important;
+}
+
+#mps-uretim-bildirimi2-page .kriter-input-wrap .kriter-clear-btn {
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border: none;
+  background: transparent;
+  color: #b0b0b0;
+  font-size: 12px;
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+  z-index: 2;
+}
+
+#mps-uretim-bildirimi2-page .kriter-input-wrap .kriter-clear-btn:hover {
+  color: #ea5455;
+}
+
+#mps-uretim-bildirimi2-page .mps-uretim-action-btn,
+#mps-uretim-bildirimi2-page .mps-uretim-action-btn.vs-button {
+  height: var(--kriter-field-height) !important;
+  min-height: var(--kriter-field-height) !important;
+  max-height: var(--kriter-field-height) !important;
+  padding: 0 6px !important;
+  border-radius: 4px;
+  box-sizing: border-box;
+  font-size: 12px !important;
+}
+
+#mps-uretim-bildirimi2-page .mps-uretim-action-btn .vs-button-text {
+  padding: 0 !important;
+  line-height: 1 !important;
+}
+
+#mps-uretim-bildirimi2-page .mps-uretim-not-textarea,
+#mps-uretim-bildirimi2-page .mps-uretim-not-textarea .vs-textarea {
+  width: 100%;
+}
+
+#mps-uretim-bildirimi2-page .mps-uretim-not-textarea .vs-textarea {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+@media (max-width: 991px) {
+  #mps-uretim-bildirimi2-page .mps-uretim-header-row {
+    grid-template-columns: 1fr;
+  }
+}
+</style>

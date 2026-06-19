@@ -1,107 +1,129 @@
 <template>
-  <div class="hello">
-    <div class="vx-row w-full">
-      <div class="vx-col w-full lg:w-4/12" style="float: right"></div>
-      <div class="vx-col w-full lg:w-4/12" style="float: right">
-        <span>Hangi Tarihteki Stokla Karşılaştırma yapmak istiyorsanız Seçiniz</span>
-        <datepicker
-          style="margin-bottom: 20px"
-          v-model="workDate"
-          :language="languages.tr"
-          :format="format"
-          monday-first
-        ></datepicker>
-      </div>
-      <div class="vx-col w-full lg:w-3/12">
-        <vs-select
-          autocomplete
-          class="selectExample"
-          label="Sayım"
-          v-model="selectedSayim"
-          width="100%"
-        >
-          <vs-select-item
-            :key="index"
-            :value="item.ID"
-            :text="item.ID.trim() + ' - ' + item.AD.trim()"
-            v-for="(item, index) in sayimlar"
-          />
-        </vs-select>
-      </div>
-      <div class="vx-col w-full lg:w-1/12" style="float: right; margin-top: 19px">
-        <vs-button class="w-full" @click="listele()">LİSTELE</vs-button>
+  <div id="sayim-mukayese-raporu-page">
+    <div class="vx-row w-full mb-0 sayim-mukayese-kriter-row">
+      <div class="vx-col w-full sayim-mukayese-kriter-col">
+        <div class="sayim-mukayese-kriter-grid">
+          <div class="sayim-mukayese-kriter-field">
+            <label
+              class="kriter-label"
+              :class="{ 'kriter-label-error': isKriterLabelError('workDate') }"
+              >Karşılaştırma Tarihi</label
+            >
+            <DxDateBox
+              class="kriter-date-box"
+              v-model="workDate"
+              type="date"
+              display-format="yyyy/MM/dd"
+              :show-clear-button="true"
+            />
+          </div>
+          <div class="sayim-mukayese-kriter-field">
+            <label
+              class="kriter-label"
+              :class="{ 'kriter-label-error': isKriterLabelError('selectedSayim') }"
+              >Sayım</label
+            >
+            <div class="kriter-input-wrap kriter-select-wrap">
+              <vs-select
+                autocomplete
+                class="w-full kriter-select"
+                v-model="selectedSayim"
+                width="100%"
+              >
+                <vs-select-item
+                  :key="index"
+                  :value="item.ID"
+                  :text="item.ID.trim() + ' - ' + item.AD.trim()"
+                  v-for="(item, index) in sayimlar"
+                />
+              </vs-select>
+              <button
+                v-if="hasDepoKriter(selectedSayim)"
+                type="button"
+                class="kriter-clear-btn"
+                title="Temizle"
+                @click="clearKriter('selectedSayim')"
+              >
+                ×
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
-    <div class="vx-row w-full" style="margin-top: 10px">
+    <div class="vx-row w-full mb-0">
       <div class="vx-col w-full">
-        <DxDataGrid
-          :data-source="dataSource"
-          height="650px"
-          :word-wrap-enabled="true"
-          :show-borders="true"
-          :show-row-lines="true"
-          :row-alternation-enabled="true"
-          :allow-column-reordering="true"
-          :allow-column-resizing="true"
-          :column-auto-width="true"
-          :remote-operations="false"
-          column-resizing-mode="widget"
-          :column-min-width="50"
-        >
-          <DxPaging :enabled="true" />
+        <div ref="gridWrapper" class="w-full">
+          <DxDataGrid
+            :data-source="dataSource"
+            width="100%"
+            :height="gridHeight"
+            :word-wrap-enabled="true"
+            :show-borders="true"
+            :show-row-lines="true"
+            :row-alternation-enabled="true"
+            :allow-column-reordering="true"
+            :allow-column-resizing="true"
+            :column-auto-width="true"
+            :remote-operations="false"
+            column-resizing-mode="widget"
+            :column-min-width="50"
+            @toolbar-preparing="onToolbarPreparing"
+          >
+            <DxPaging :enabled="true" />
+            <DxPager
+              :show-page-size-selector="true"
+              :allowed-page-sizes="pageSizes"
+              :show-info="true"
+            />
+            <DxColumnFixing :enabled="true" />
+            <DxColumnChooser :enabled="true" />
+            <DxGroupPanel :visible="true" />
+            <DxHeaderFilter :visible="true" />
+            <DxFilterRow :visible="true" />
+            <DxFilterPanel :visible="true" />
+            <DxGrouping :auto-expand-all="true" />
+            <DxExport :enabled="true" :allow-export-selected-data="true" />
+            <DxEditing
+              :allow-updating="false"
+              :allow-adding="false"
+              :allow-deleting="false"
+            />
 
-          <DxPager
-            :show-page-size-selector="true"
-            :allowed-page-sizes="pageSizes"
-            :show-info="true"
-          />
-          <DxColumnFixing :enabled="true" />
-          <DxColumnChooser :enabled="true" />
-          <DxGroupPanel :visible="true" />
-          <DxHeaderFilter :visible="true" />
-          <DxFilterRow :visible="true" />
-          <DxFilterPanel :visible="true" />
-          <DxGrouping :auto-expand-all="true" />
-          <DxExport :enabled="true" :allow-export-selected-data="true" />
-          <DxEditing :allow-updating="false" :allow-adding="false" :allow-deleting="false" />
-
-          <DxColumn data-field="AMBCODE" caption="Depo Kod" :allow-editing="false" />
-
-          <DxColumn data-field="AD" caption="Stok Ad" :allow-editing="false" />
-          <DxColumn data-field="KOD" caption="Stok Kod" :allow-editing="false" />
-          <DxColumn
-            data-field="STOK_MIKTAR"
-            caption="Stok Miktar"
-            format="#,##0.000"
-            data-type="number"
-          />
-          <DxColumn
-            data-field="SAYIM_MIKTAR"
-            caption="Sayım Miktar"
-            format="#,##0.000"
-            data-type="number"
-          />
-          <DxColumn data-field="FARK" caption="Fark" format="#,##0.000" data-type="number" />
-
-          <DxColumn data-field="GIRIS" caption="Giriş" format="#,##0.000" data-type="number" />
-          <DxColumn data-field="CIKIS" caption="Çıkış" format="#,##0.000" data-type="number" />
-
-          <DxColumn data-field="BIRIM" caption="Birim" :allow-editing="false" />
-          <DxColumn
-            data-field="BIRIM_FIYAT"
-            caption="Birim Fİyat"
-            format="#,##0.000"
-            data-type="number"
-          />
-          <DxColumn
-            data-field="TOPLAM_TUTAR"
-            caption="Toplam Tutar"
-            format="#,##0.000"
-            data-type="number"
-          />
-
-          <DxColumn data-field="AKSIYON" caption="Aksiyon" :allow-editing="false" />
-        </DxDataGrid>
+            <DxColumn data-field="AMBCODE" caption="Depo Kod" :allow-editing="false" />
+            <DxColumn data-field="AD" caption="Stok Ad" :allow-editing="false" />
+            <DxColumn data-field="KOD" caption="Stok Kod" :allow-editing="false" />
+            <DxColumn
+              data-field="STOK_MIKTAR"
+              caption="Stok Miktar"
+              format="#,##0.000"
+              data-type="number"
+            />
+            <DxColumn
+              data-field="SAYIM_MIKTAR"
+              caption="Sayım Miktar"
+              format="#,##0.000"
+              data-type="number"
+            />
+            <DxColumn data-field="FARK" caption="Fark" format="#,##0.000" data-type="number" />
+            <DxColumn data-field="GIRIS" caption="Giriş" format="#,##0.000" data-type="number" />
+            <DxColumn data-field="CIKIS" caption="Çıkış" format="#,##0.000" data-type="number" />
+            <DxColumn data-field="BIRIM" caption="Birim" :allow-editing="false" />
+            <DxColumn
+              data-field="BIRIM_FIYAT"
+              caption="Birim Fİyat"
+              format="#,##0.000"
+              data-type="number"
+            />
+            <DxColumn
+              data-field="TOPLAM_TUTAR"
+              caption="Toplam Tutar"
+              format="#,##0.000"
+              data-type="number"
+            />
+            <DxColumn data-field="AKSIYON" caption="Aksiyon" :allow-editing="false" />
+          </DxDataGrid>
+        </div>
       </div>
     </div>
     <vs-popup class="holamundo" title="Uyarı" height="auto" :active.sync="popupUpdate">
@@ -116,7 +138,9 @@
           <vs-button color="success" type="border" class="w-full">Evet</vs-button>
         </div>
         <div class="vx-col sm:w-1/2 w-full">
-          <vs-button class="w-full" color="danger" type="border" @click="closePopup()">Hayır</vs-button>
+          <vs-button class="w-full" color="danger" type="border" @click="closePopup()"
+            >Hayır</vs-button
+          >
         </div>
       </div>
     </vs-popup>
@@ -127,185 +151,198 @@ import {
   DxDataGrid,
   DxColumn,
   DxExport,
-  DxSelection,
   DxGroupPanel,
   DxGrouping,
   DxFilterRow,
-  DxLoadPanel,
-  DxMasterDetail,
   DxColumnFixing,
-  DxStateStoring,
   DxHeaderFilter,
   DxFilterPanel,
   DxColumnChooser,
   DxPager,
   DxEditing,
-  DxLookup,
-  DxForm,
   DxPaging,
-  DxSearchPanel,
-  DxFilterBuilderPopup,
-  DxScrolling,
-  DxRequiredRule,
-  DxEmailRule,
-  DxPatternRule,
-  DxAsyncRule,
-  DxTotalItem,
-  DxSummary,
-  DxGroupItem
 } from "devextreme-vue/data-grid";
 import moment from "moment";
 import notify from "devextreme/ui/notify";
-import { BTabs, BTab } from "bootstrap-vue";
-import DxButton from "devextreme-vue/button";
-import DxCheckBox from "devextreme-vue/check-box";
-import { DxItem } from "devextreme-vue/form";
 import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
-
 import DxDateBox from "devextreme-vue/date-box";
-import { DxPopup } from "devextreme-vue/popup";
-import { DxScrollView } from "devextreme-vue/scroll-view";
+import {
+  setupContentAreaHeight,
+  teardownContentAreaHeight,
+  updateContentHeight,
+} from "../dinamicviewer/dinamicContentHeight";
 
-import * as lang from "vuejs-datepicker/src/locale";
-import Datepicker from "vuejs-datepicker";
 export default {
   components: {
-    DxGroupItem,
-    BTabs,
-    BTab,
     DxDataGrid,
     DxColumn,
     DxExport,
-    DxSelection,
     DxGroupPanel,
     DxGrouping,
     DxFilterRow,
-    DxLoadPanel,
-    DxMasterDetail,
     DxColumnFixing,
-    DxStateStoring,
     DxHeaderFilter,
     DxFilterPanel,
     DxColumnChooser,
     DxPager,
     DxEditing,
-    DxPopup,
-    DxLookup,
-    DxForm,
     DxPaging,
-    DxSearchPanel,
-    DxFilterBuilderPopup,
-    DxScrolling,
-    DxRequiredRule,
-    DxEmailRule,
-    DxPatternRule,
-    DxAsyncRule,
-    ArrayStore,
-    DataSource,
-    DxItem,
-    DxButton,
-    notify,
-    moment,
-    DxCheckBox,
-    DxScrollView,
     DxDateBox,
-    DxSummary,
-    DxTotalItem,
-    Datepicker
   },
   data() {
     return {
-      filterBuilderPopupPosition: {
-        of: window,
-        at: "top",
-        my: "top",
-        offset: { y: 10 }
-      },
       pageSizes: [50, 100, 200, 500],
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       }),
-      workDate: "",
-      format: "dd/MM/yyyy",
-      languages: lang,
-      barcodeCode: "",
+      workDate: null,
       sayimlar: [],
       selectedSayim: "",
-      yetkiBilgisi: "yok",
       popupUpdate: false,
-      selectedRow: []
+      gridHeight: 400,
+      kriterShowErrors: false,
+      kriterInvalidFields: [],
     };
   },
   mounted() {
     this.sayimlariGetir();
+    setupContentAreaHeight(this, "gridWrapper", "gridHeight");
+    this.$nextTick(() => this.updateGridHeight());
   },
-
+  beforeDestroy() {
+    teardownContentAreaHeight(this);
+  },
   methods: {
-    async listele() {
-      if (this.workDate == null || this.workDate == "") {
-        notify(
-          "Hangi Tarihteki Stokla Karşılaştırma yapmak istiyorsanız Seçiniz !",
-          "error",
-          2000
-        );
+    updateGridHeight() {
+      updateContentHeight(this, "gridWrapper", "gridHeight");
+    },
+    onToolbarPreparing(e) {
+      if (e.toolbarOptions.items.some((item) => item.name === "listeleButton")) {
         return;
       }
-      if (this.selectedSayim == null || this.selectedSayim == "") {
-        notify("Sayım Boş Olamaz", "error", 2000);
+      const exportIndex = e.toolbarOptions.items.findIndex(
+        (item) => item.name === "exportButton"
+      );
+      const insertIndex =
+        exportIndex >= 0 ? exportIndex : e.toolbarOptions.items.length;
+      e.toolbarOptions.items.splice(insertIndex, 0, {
+        location: "after",
+        locateInMenu: "never",
+        widget: "dxButton",
+        name: "listeleButton",
+        options: {
+          text: "Listele",
+          hint: "Listele",
+          icon: "bulletlist",
+          stylingMode: "contained",
+          elementAttr: { class: "dinamic-table-listele-button" },
+          onClick: () => this.listele(),
+        },
+      });
+    },
+    hasDepoKriter(value) {
+      return value != null && value !== "";
+    },
+    hasDateKriter(value) {
+      return value != null && value !== "";
+    },
+    clearKriter(field) {
+      if (field === "selectedSayim") {
+        this.selectedSayim = "";
+      } else if (field === "workDate") {
+        this.workDate = null;
+      }
+    },
+    isKriterEmpty(field) {
+      if (field === "workDate") {
+        return !this.hasDateKriter(this.workDate);
+      }
+      if (field === "selectedSayim") {
+        return !this.hasDepoKriter(this.selectedSayim);
+      }
+      return false;
+    },
+    isKriterLabelError(field) {
+      if (!this.kriterShowErrors || !this.kriterInvalidFields.includes(field)) {
+        return false;
+      }
+      return this.isKriterEmpty(field);
+    },
+    getListeleRequiredKriterler() {
+      return ["workDate", "selectedSayim"];
+    },
+    validateListeleKriterler() {
+      this.kriterShowErrors = true;
+      this.kriterInvalidFields = this.getListeleRequiredKriterler().filter(
+        (field) => this.isKriterEmpty(field)
+      );
+      return this.kriterInvalidFields.length === 0;
+    },
+    async listele() {
+      if (!this.validateListeleKriterler()) {
+        if (this.isKriterEmpty("workDate")) {
+          notify(
+            "Hangi Tarihteki Stokla Karşılaştırma yapmak istiyorsanız Seçiniz !",
+            "error",
+            2000
+          );
+        } else if (this.isKriterEmpty("selectedSayim")) {
+          notify("Sayım Boş Olamaz", "error", 2000);
+        }
         return;
       }
       this.$vs.loading();
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       });
 
       this.kriterler1 = {
         metin1: this.selectedSayim,
         metin2: moment(this.workDate).format("YYYY/MM/DD"),
-        queryKey: "SayimListesiMukayeseRaporu"
+        queryKey: "SayimListesiMukayeseRaporu",
       };
 
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then(response => {
+        .then((response) => {
           this.$vs.loading.close();
           if (response.status == 200) {
             this.$vs.notify({
               title: "Başarılı",
               text: "İşlem Başarılı.",
               color: "success",
-              position: "top-center"
+              position: "top-center",
             });
             var satirlar = JSON.parse(response.data.data.dataJson);
-
-            satirlar.forEach(or => {
+            satirlar.forEach((or) => {
               this.dataSource
                 .store()
                 .insert(or)
                 .then(() => this.dataSource.reload());
             });
+            this.$nextTick(() => this.updateGridHeight());
           }
         })
-        .catch(error => {
+        .catch((error) => {
           this.$vs.loading.close();
           this.$vs.notify({
             title: "Hata",
             text: error.response.data.Message,
             color: "red",
-            position: "top-center"
+            position: "top-center",
           });
         });
     },
     async sayimlariGetir() {
       this.kriterler1 = {
-        queryKey: "Saym11SayimListesi"
+        queryKey: "Saym11SayimListesi",
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -313,17 +350,92 @@ export default {
       );
       this.sayimlar = JSON.parse(response.data.data.dataJson);
     },
-    closePupop() {
-      this.popupUpdate = true;
-    }
-  }
+    closePopup() {
+      this.popupUpdate = false;
+    },
+  },
 };
-</script> 
+</script>
 <style type="text/css">
 .ColumnsAutomatic {
   background-color: #b9ceff;
 }
 .ColumnsColor {
   background-color: #f8f8ff;
+}
+</style>
+<style>
+#sayim-mukayese-raporu-page {
+  --kriter-field-height: 36px;
+}
+
+#sayim-mukayese-raporu-page .sayim-mukayese-kriter-col {
+  min-width: 0;
+}
+
+#sayim-mukayese-raporu-page .sayim-mukayese-kriter-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 12px;
+  max-width: 720px;
+}
+
+#sayim-mukayese-raporu-page .sayim-mukayese-kriter-field {
+  min-width: 0;
+}
+
+#sayim-mukayese-raporu-page .kriter-label {
+  display: block;
+  margin: 0 0 2px 0;
+  padding: 0;
+  line-height: 1.2;
+  font-size: 0.85rem;
+}
+
+#sayim-mukayese-raporu-page .kriter-label-error {
+  color: #ea5455 !important;
+}
+
+#sayim-mukayese-raporu-page .kriter-input-wrap {
+  position: relative;
+  min-height: var(--kriter-field-height);
+}
+
+#sayim-mukayese-raporu-page .kriter-date-box.dx-datebox.dx-texteditor {
+  height: var(--kriter-field-height);
+  min-height: var(--kriter-field-height);
+}
+
+#sayim-mukayese-raporu-page .kriter-select-wrap .con-select {
+  width: 100%;
+  height: var(--kriter-field-height);
+  min-height: var(--kriter-field-height);
+  margin-bottom: 0 !important;
+}
+
+#sayim-mukayese-raporu-page .kriter-select-wrap .vs-select--input,
+#sayim-mukayese-raporu-page .kriter-select-wrap input.vs-select--input {
+  height: var(--kriter-field-height) !important;
+  min-height: var(--kriter-field-height) !important;
+  padding-right: 52px !important;
+  font-size: 14px !important;
+  box-sizing: border-box;
+}
+
+#sayim-mukayese-raporu-page .kriter-input-wrap.kriter-select-wrap .kriter-clear-btn {
+  position: absolute;
+  right: 28px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: #b0b0b0;
+  font-size: 12px;
+  cursor: pointer;
+  z-index: 2;
+}
+
+#sayim-mukayese-raporu-page .kriter-input-wrap .kriter-clear-btn:hover {
+  color: #ea5455;
 }
 </style>

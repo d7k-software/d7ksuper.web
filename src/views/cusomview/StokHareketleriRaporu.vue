@@ -1,71 +1,101 @@
 <template>
-  <div id="profile-page" style="z-index: 8 !important">
-    <!-- COL AREA -->
-
+  <div id="stok-hareketleri-raporu-page">
     <div class="vx-row">
       <div class="vx-col w-full">
-        <div class="vx-row">
-          <div class="vx-col sm:w-1/6 w-full">
-            <div class="w-full">
-              <span>Stok Kodu</span>
-            </div>
-            <div class="w-full">
-              <vs-input v-model="stokkodu" label class="w-full" autocomplete="nope" />
-            </div>
-          </div>
-          <div class="vx-col sm:w-1/6 w-full">
-            <div class="w-full">
-              <span>Stok Adı</span>
-            </div>
-            <div class="w-full">
-              <vs-input v-model="stokadi" label class="w-full" autocomplete="nope" />
-            </div>
-          </div>
-          <div class="vx-col sm:w-1/6 w-full">
-            <!--Ödeme Türü -->
-            <div class="vx-col w-full">
-              <span>Başlangıç Tarihi</span>
-            </div>
-
-            <div class="vx-col w-full">
-              <DxDateBox :value="now" type="date" v-model="tarih1" style="width: 85% !important"
-                :format="kriterDateFormat" />
+        <div class="vx-row stok-hareket-kriter-row">
+          <div class="vx-col sm:w-1/6 w-full stok-hareket-kriter-field">
+            <label class="kriter-label">Stok Kodu</label>
+            <div class="kriter-input-wrap">
+              <vs-input
+                v-model="stokkodu"
+                label
+                class="w-full kriter-input"
+                autocomplete="nope"
+              />
+              <button
+                v-if="hasTextKriter(stokkodu)"
+                type="button"
+                class="kriter-clear-btn"
+                title="Temizle"
+                @click="clearKriter('stokkodu')"
+              >
+                ×
+              </button>
             </div>
           </div>
-          <div class="vx-col sm:w-1/6 w-full">
-            <!--Ödeme Türü -->
-            <div class="vx-col w-full">
-              <span>Bitiş Tarihi</span>
-            </div>
-
-            <div class="vx-col w-full">
-              <DxDateBox :value="now" type="date" v-model="tarih2" style="width: 85% !important"
-                :format="kriterDateFormat" />
+          <div class="vx-col sm:w-1/6 w-full stok-hareket-kriter-field">
+            <label class="kriter-label">Stok Adı</label>
+            <div class="kriter-input-wrap">
+              <vs-input
+                v-model="stokadi"
+                label
+                class="w-full kriter-input"
+                autocomplete="nope"
+              />
+              <button
+                v-if="hasTextKriter(stokadi)"
+                type="button"
+                class="kriter-clear-btn"
+                title="Temizle"
+                @click="clearKriter('stokadi')"
+              >
+                ×
+              </button>
             </div>
           </div>
-          <div class="vx-col sm:w-1/6 w-full" style="float: right">
-            <vs-button v-if="maliyetAktif == true" class="w-full mt-6" color="danger" @click="maliyetCalistir()">
-              Maliyet Çalıştır
-            </vs-button>
+          <div class="vx-col sm:w-1/6 w-full stok-hareket-kriter-field">
+            <label class="kriter-label">Başlangıç Tarihi</label>
+            <DxDateBox
+              class="kriter-date-box"
+              :value="now"
+              type="date"
+              v-model="tarih1"
+              :format="kriterDateFormat"
+              :show-clear-button="true"
+            />
           </div>
-          <div class="vx-col sm:w-1/6 w-full" style="float: right">
-            <vs-button class="w-full mt-6" @click="ListeleClick2()">Listele</vs-button>
+          <div class="vx-col sm:w-1/6 w-full stok-hareket-kriter-field">
+            <label class="kriter-label">Bitiş Tarihi</label>
+            <DxDateBox
+              class="kriter-date-box"
+              :value="now"
+              type="date"
+              v-model="tarih2"
+              :format="kriterDateFormat"
+              :show-clear-button="true"
+            />
           </div>
         </div>
 
-        <!-- COL 2 -->
-
-        <!-- COL 2 -->
-        <div class="vx-row mt-3">
+        <div class="vx-row mt-2">
           <div class="vx-col w-full">
-            <DxDataGrid :data-source="dataSource" width="100%" height="85vh" :word-wrap-enabled="true"
-              :columns="columns" :show-borders="true" :remote-operations="false" column-resizing-mode="widget"
-              :column-min-width="50" :allow-column-reordering="true" :allow-column-resizing="true"
-              :column-auto-width="true" @context-menu-preparing="onContextMenuPreparing">
+            <div ref="gridWrapper" class="w-full">
+            <DxDataGrid
+              :key="gridRenderKey"
+              :data-source="dataSource"
+              width="100%"
+              :height="gridHeight"
+              :word-wrap-enabled="true"
+              :columns="columns"
+              :show-borders="true"
+              :remote-operations="false"
+              column-resizing-mode="widget"
+              :column-min-width="50"
+              :allow-column-reordering="true"
+              :allow-column-resizing="true"
+              :column-auto-width="true"
+              @context-menu-preparing="onContextMenuPreparing"
+              @toolbar-preparing="onToolbarPreparing"
+            >
               <DxPaging :page-size="20" />
               <DxPager :show-page-size-selector="true" :allowed-page-sizes="pageSizes" :show-info="true" />
               <DxColumnFixing :enabled="true" />
-              <DxStateStoring :enabled="true" type="custom" storage-key="storage" :customSave="saveLayout" />
+              <DxStateStoring
+                :enabled="true"
+                type="custom"
+                storage-key="stok-hareketleri-raporu-grid"
+                :customSave="saveLayout"
+              />
               <DxColumnChooser :enabled="true" />
               <DxGroupPanel :visible="true" />
               <DxHeaderFilter :visible="true" />
@@ -102,6 +132,7 @@
                 </div>
               </template>
             </DxDataGrid>
+            </div>
           </div>
         </div>
       </div>
@@ -149,6 +180,11 @@ import moment from "moment";
 import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
 import contextMenu from "../ui-elements/MixingMenu";
+import {
+  setupContentAreaHeight,
+  teardownContentAreaHeight,
+  updateContentHeight,
+} from "../dinamicviewer/dinamicContentHeight";
 export default {
   props: ["url", "comp"],
   mixins: [contextMenu],
@@ -188,7 +224,14 @@ export default {
     return {
       now: null,
       kriterDateFormat: { year: "4-digit", month: "narrow", day: "2-digit" },
-      dataSource: null,
+      gridHeight: 400,
+      gridRenderKey: 0,
+      dataSource: new DataSource({
+        store: new ArrayStore({
+          data: [],
+          key: "ID",
+        }),
+      }),
       selected: "",
       taskEndPopup: false,
       selectedEndTask: [],
@@ -384,6 +427,81 @@ export default {
   },
 
   methods: {
+    updateGridHeight() {
+      updateContentHeight(this, "gridWrapper", "gridHeight");
+    },
+    hasTextKriter(value) {
+      return value != null && String(value).trim() !== "";
+    },
+    clearKriter(field) {
+      const emptyValues = {
+        stokkodu: "",
+        stokadi: "",
+        tarih1: null,
+        tarih2: null,
+      };
+      if (Object.prototype.hasOwnProperty.call(emptyValues, field)) {
+        this[field] = emptyValues[field];
+      }
+    },
+    listele() {
+      this.ListeleClick2();
+    },
+    onToolbarPreparing(e) {
+      if (e.toolbarOptions.items.some((item) => item.name === "listeleButton")) {
+        return;
+      }
+
+      const exportIndex = e.toolbarOptions.items.findIndex(
+        (item) => item.name === "exportButton"
+      );
+      const insertIndex =
+        exportIndex >= 0 ? exportIndex : e.toolbarOptions.items.length;
+
+      const toolbarItems = [];
+
+      if (this.maliyetAktif) {
+        toolbarItems.push({
+          location: "after",
+          locateInMenu: "never",
+          sortIndex: 25,
+          widget: "dxButton",
+          name: "maliyetButton",
+          options: {
+            text: "Maliyet Çalıştır",
+            hint: "Maliyet Çalıştır",
+            icon: "money",
+            stylingMode: "contained",
+            type: "danger",
+            elementAttr: {
+              class: "stok-hareket-maliyet-button",
+            },
+            onClick: () => this.maliyetCalistir(),
+          },
+        });
+      }
+
+      toolbarItems.push({
+        location: "after",
+        locateInMenu: "never",
+        sortIndex: 26,
+        widget: "dxButton",
+        name: "listeleButton",
+        options: {
+          text: "Listele",
+          hint: "Listele",
+          icon: "bulletlist",
+          stylingMode: "contained",
+          type: "normal",
+          elementAttr: {
+            class: "dinamic-table-listele-button",
+          },
+          onClick: () => this.listele(),
+        },
+      });
+
+      e.toolbarOptions.items.splice(insertIndex, 0, ...toolbarItems);
+    },
     async maliyetCalistir() {
       const uData = JSON.parse(localStorage.getItem("UserData"));
       var json = {
@@ -510,9 +628,8 @@ export default {
           .insert(or)
           .then(() => this.dataSource.reload());
       });
-      //console.log(this.columns);
-      // this.dataSource.store( data = JSON.parse(response.data.data.dataJson));
       this.$vs.loading.close();
+      this.$nextTick(() => this.updateGridHeight());
     },
     async saveLayout(state) {
       state.columns.forEach((element) => {
@@ -586,7 +703,7 @@ export default {
     async maliyetCalistirmaYetkisi() {
       var userData = JSON.parse(localStorage.getItem("UserData"));
       var customerIdCode = userData.companies[0].customerId;
-      this.$http
+      await this.$http
         .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
         .then((cevapYetkisi) => {
           var yetkiKontrol = cevapYetkisi.data.data;
@@ -594,18 +711,29 @@ export default {
             if (or.key == "MaliyetCalistiraBilenKullanicilar") {
               if (or.value.includes(userData.email)) {
                 this.maliyetAktif = true;
+                this.gridRenderKey += 1;
               }
             }
           });
         });
-
-      return;
     },
   },
-  created() {
+  async created() {
     this.initTable();
-    this.maliyetCalistirmaYetkisi();
+    await this.maliyetCalistirmaYetkisi();
     this.evrakSilmeYetkiKontrol();
+  },
+  mounted() {
+    setupContentAreaHeight(this, "gridWrapper", "gridHeight");
+    this.$nextTick(() => this.updateGridHeight());
+  },
+  watch: {
+    gridRenderKey() {
+      this.$nextTick(() => this.updateGridHeight());
+    },
+  },
+  beforeDestroy() {
+    teardownContentAreaHeight(this);
   },
 };
 
@@ -657,4 +785,115 @@ function dateConvert(deger) {
 </script>
 <style lang="scss">
 @import "@/assets/scss/vuexy/pages/profile.scss";
+</style>
+<style>
+#stok-hareketleri-raporu-page {
+  --kriter-field-height: 36px;
+}
+
+#stok-hareketleri-raporu-page .stok-hareket-kriter-field {
+  min-width: 0;
+}
+
+#stok-hareketleri-raporu-page .stok-hareket-kriter-row {
+  margin-left: -4px;
+  margin-right: -4px;
+  margin-bottom: 0;
+}
+
+#stok-hareketleri-raporu-page .stok-hareket-kriter-row > .vx-col {
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#stok-hareketleri-raporu-page .kriter-label {
+  display: block;
+  margin: 0 0 2px 0;
+  padding: 0;
+  line-height: 1.2;
+  font-size: 0.85rem;
+}
+
+#stok-hareketleri-raporu-page .kriter-label-error {
+  color: #ea5455 !important;
+}
+
+#stok-hareketleri-raporu-page .kriter-input-wrap {
+  position: relative;
+  min-height: var(--kriter-field-height);
+}
+
+#stok-hareketleri-raporu-page .kriter-input-wrap .vs-con-input,
+#stok-hareketleri-raporu-page .kriter-input-wrap .vs-con-input-label {
+  width: 100%;
+  margin-bottom: 0 !important;
+}
+
+#stok-hareketleri-raporu-page .kriter-input-wrap .kriter-input .vs-input--input {
+  height: var(--kriter-field-height) !important;
+  min-height: var(--kriter-field-height) !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  padding-left: 9px !important;
+  padding-right: 28px !important;
+  line-height: var(--kriter-field-height) !important;
+  font-size: 14px !important;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+#stok-hareketleri-raporu-page .kriter-date-box.dx-datebox.dx-texteditor {
+  width: 100%;
+  height: var(--kriter-field-height);
+  min-height: var(--kriter-field-height);
+}
+
+#stok-hareketleri-raporu-page .kriter-input-wrap .kriter-clear-btn {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: #b0b0b0;
+  font-size: 18px;
+  line-height: 1;
+  padding: 0 4px;
+  cursor: pointer;
+  z-index: 2;
+}
+
+#stok-hareketleri-raporu-page .kriter-input-wrap .kriter-clear-btn:hover {
+  color: #ea5455;
+}
+
+.dinamic-table-listele-button.dx-button-mode-contained {
+  background-color: rgba(var(--vs-primary), 1) !important;
+  border-color: rgba(var(--vs-primary), 1) !important;
+}
+
+.dinamic-table-listele-button.dx-button-mode-contained .dx-button-text,
+.dinamic-table-listele-button.dx-button-mode-contained .dx-icon {
+  color: #fff !important;
+}
+
+.dinamic-table-listele-button.dx-button-mode-contained.dx-state-hover {
+  background-color: rgba(var(--vs-primary), 0.85) !important;
+  border-color: rgba(var(--vs-primary), 0.85) !important;
+}
+
+.stok-hareket-maliyet-button.dx-button-mode-contained {
+  background-color: #ea5455 !important;
+  border-color: #ea5455 !important;
+}
+
+.stok-hareket-maliyet-button.dx-button-mode-contained .dx-button-text,
+.stok-hareket-maliyet-button.dx-button-mode-contained .dx-icon {
+  color: #fff !important;
+}
+
+.stok-hareket-maliyet-button.dx-button-mode-contained.dx-state-hover {
+  background-color: #d63031 !important;
+  border-color: #d63031 !important;
+}
 </style>

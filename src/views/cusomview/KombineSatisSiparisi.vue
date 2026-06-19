@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div id="kombine-satis-siparisi-page">
     <div class="vx-row" style="margin: 0">
       <div class="vx-col w-full sm:w-1/12">
         <div class="vx-row">
@@ -103,47 +103,53 @@
           </div>
         </div>
       </div>
-      <div class="vx-col w-full sm:w-9/12">
-        <div class="vx-row" style="margin: 0 !important">
-          <div class="vx-col w-full lg:w-2/12">
-            <vs-input
-              disabled
-              label="Öngörü No"
-              class="w-full"
-              v-model="OTOSP1E.EVRAKNO"
-            />
+      <div class="vx-col w-full sm:w-9/12 kombine-form-col">
+        <div class="vx-row kombine-kriter-row" style="margin: 0 !important">
+          <div class="vx-col w-full lg:w-2/12 kombine-kriter-field">
+            <label class="kriter-label">Öngörü No</label>
+            <div class="kriter-input-wrap kriter-input-wrap--readonly">
+              <vs-input
+                disabled
+                class="w-full kriter-input"
+                v-model="OTOSP1E.EVRAKNO"
+              />
+            </div>
           </div>
-          <div class="vx-col w-full lg:w-2/12">
-            <vs-input
-              disabled
-              label="Tarih"
-              class="w-full"
-              v-model="OTOSP1E.TARIHG"
-            />
+          <div class="vx-col w-full lg:w-2/12 kombine-kriter-field">
+            <label class="kriter-label">Tarih</label>
+            <div class="kriter-input-wrap kriter-input-wrap--readonly">
+              <vs-input
+                disabled
+                class="w-full kriter-input"
+                v-model="OTOSP1E.TARIHG"
+              />
+            </div>
           </div>
-          <div class="vx-col w-full lg:w-6/12">
-            <label style="color: red">Müşteri</label>
-
-            <vs-input
-              disabled
-              class="w-full"
-              :value="secilenMusteri ? secilenMusteri.AD : secilenMusteri"
-            />
-            <template slot="no-options">Müşteri ara..</template>
-            <template slot="option" slot-scope="option">
-              <div class="d-center">{{ option["AD"] }}</div>
-            </template>
-            <template slot="selected-option" slot-scope="option">
-              <div class="selected d-center">{{ option["AD"] }}</div>
-            </template>
-            <!-- </v-select> -->
+          <div class="vx-col w-full lg:w-8/12 kombine-kriter-field">
+            <label
+              class="kriter-label"
+              :class="{ 'kriter-label-error': isKriterLabelError('secilenMusteri') }"
+              >Müşteri</label
+            >
+            <div class="kriter-input-wrap kriter-input-wrap--readonly">
+              <vs-input
+                disabled
+                class="w-full kriter-input"
+                :value="secilenMusteri ? secilenMusteri.AD : ''"
+              />
+            </div>
           </div>
         </div>
       </div>
     </div>
 
-    <div id="div-with-loading" class="vs-con-loading__container">
-      <table class="w-full mt-8" v-if="allRows.length > 0">
+    <div
+      ref="gridWrapper"
+      class="kombine-table-scroll vs-con-loading__container"
+      id="div-with-loading"
+      :style="{ height: gridHeight + 'px' }"
+    >
+      <table class="w-full mt-2" v-if="allRows.length > 0">
         <tr>
           <th>Stok Kodu</th>
           <th>Stok Adı</th>
@@ -379,6 +385,11 @@ import DxTextArea from "devextreme-vue/text-area";
 import DxTextBox from "devextreme-vue/text-box";
 import { DxDropDownOptions } from "devextreme-vue/lookup";
 import yaziciServisi from "../../yaziciServisi";
+import {
+  setupContentAreaHeight,
+  teardownContentAreaHeight,
+  updateContentHeight,
+} from "../dinamicviewer/dinamicContentHeight";
 var emitter = require("tiny-emitter/instance");
 import {
   DxValidator,
@@ -503,6 +514,9 @@ export default {
       addressPopUp: false,
       addressList: [],
       pageSizes: [50, 100, 200, 500],
+      gridHeight: 400,
+      kriterShowErrors: false,
+      kriterInvalidFields: [],
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
@@ -576,6 +590,39 @@ export default {
   },
 
   methods: {
+    updateGridHeight() {
+      updateContentHeight(this, "gridWrapper", "gridHeight");
+    },
+    hasMusteriKriter(value) {
+      return (
+        value != null &&
+        value !== "" &&
+        value.KOD &&
+        String(value.KOD).trim() !== ""
+      );
+    },
+    isKriterEmpty(field) {
+      if (field === "secilenMusteri") {
+        return !this.hasMusteriKriter(this.secilenMusteri);
+      }
+      return false;
+    },
+    isKriterLabelError(field) {
+      if (!this.kriterShowErrors || !this.kriterInvalidFields.includes(field)) {
+        return false;
+      }
+      return this.isKriterEmpty(field);
+    },
+    getKaydetRequiredKriterler() {
+      return ["secilenMusteri"];
+    },
+    validateKaydetKriterler() {
+      this.kriterShowErrors = true;
+      this.kriterInvalidFields = this.getKaydetRequiredKriterler().filter(
+        (field) => this.isKriterEmpty(field)
+      );
+      return this.kriterInvalidFields.length === 0;
+    },
     editAdress(adres) {
       this.collapseAdress = true;
       this.address.name = adres.AD;
@@ -623,6 +670,10 @@ export default {
     },
 
     async ongoruKaydet() {
+      if (!this.validateKaydetKriterler()) {
+        notify("Lütfen Önce Evrak Seçiniz", "error", 1500);
+        return;
+      }
       this.$vs.loading({
         background: this.backgroundLoading,
         color: this.colorLoading,
@@ -793,6 +844,7 @@ export default {
       this.addressPopUp = false;
 
       notify("Adres Eklendi", "success", 1000);
+      this.$nextTick(() => this.updateGridHeight());
     },
     openAddressPopUp() {
       if (this.secilenMusteri && this.secilenMusteri.KOD) {
@@ -1194,6 +1246,11 @@ export default {
           key: "ID",
         }),
       });
+      this.allRows = [];
+      this.selectedAddressList = [];
+      this.kriterShowErrors = false;
+      this.kriterInvalidFields = [];
+      this.$nextTick(() => this.updateGridHeight());
     },
     async IlkEvrakaGit() {
       this.EvrakYukle("", "ilkevrak");
@@ -1403,6 +1460,8 @@ export default {
                     });
                   // seçili adresler için sorgu
 
+                  this.$nextTick(() => this.updateGridHeight());
+
                   var degerT = JSON.parse(resX.data.data.dataJson);
                   degerT.forEach((or) => {
                     this.dataSource
@@ -1484,6 +1543,13 @@ export default {
       this.fetchAddress();
     },
   },
+  mounted() {
+    setupContentAreaHeight(this, "gridWrapper", "gridHeight");
+    this.$nextTick(() => this.updateGridHeight());
+  },
+  beforeDestroy() {
+    teardownContentAreaHeight(this);
+  },
   computed: {
     isActive() {
       return (address) => {
@@ -1519,8 +1585,100 @@ export default {
   text-align: center;
 }
 
-.ColumnsColor {
+#kombine-satis-siparisi-page {
+  --kriter-field-height: 36px;
+}
+
+#kombine-satis-siparisi-page .kombine-form-col {
+  min-width: 0;
+}
+
+#kombine-satis-siparisi-page .kombine-kriter-field {
+  min-width: 0;
+}
+
+#kombine-satis-siparisi-page .kombine-kriter-row {
+  margin-left: -4px;
+  margin-right: -4px;
+  margin-bottom: 0;
+}
+
+#kombine-satis-siparisi-page .kombine-kriter-row > .vx-col {
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#kombine-satis-siparisi-page .kombine-table-scroll {
+  overflow: auto;
+  width: 100%;
+}
+
+#kombine-satis-siparisi-page .kriter-label {
+  display: block;
+  margin: 0 0 2px 0;
+  padding: 0;
+  line-height: 1.2;
+  font-size: 0.85rem;
+}
+
+#kombine-satis-siparisi-page .kriter-label-error {
+  color: #ea5455 !important;
+}
+
+#kombine-satis-siparisi-page .kriter-input-wrap {
+  position: relative;
+  min-height: var(--kriter-field-height);
+}
+
+#kombine-satis-siparisi-page .kriter-input-wrap--readonly .vs-con-input,
+#kombine-satis-siparisi-page .kriter-input-wrap--readonly .vs-con-input-label {
+  width: 100%;
+  margin-bottom: 0 !important;
+}
+
+#kombine-satis-siparisi-page .kriter-input-wrap--readonly .vs-input--input {
+  height: var(--kriter-field-height) !important;
+  min-height: var(--kriter-field-height) !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  line-height: var(--kriter-field-height) !important;
+  font-size: 14px !important;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+#kombine-satis-siparisi-page .kriter-input-wrap .vs-con-input,
+#kombine-satis-siparisi-page .kriter-input-wrap .vs-con-input-label,
+#kombine-satis-siparisi-page .vs-con-input.kriter-input,
+#kombine-satis-siparisi-page .vs-con-input-label.kriter-input {
+  width: 100%;
+  margin-bottom: 0 !important;
+}
+
+#kombine-satis-siparisi-page .kriter-input-wrap .kriter-input .vs-input--input,
+#kombine-satis-siparisi-page .vs-input.kriter-input .vs-input--input {
+  height: var(--kriter-field-height) !important;
+  min-height: var(--kriter-field-height) !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  padding-left: 9px !important;
+  padding-right: 9px !important;
+  line-height: var(--kriter-field-height) !important;
+  font-size: 14px !important;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+#kombine-satis-siparisi-page .ColumnsColor {
   background-color: #f8f8ff;
+}
+
+#kombine-satis-siparisi-page table tr:nth-child(even) {
+  background-color: #e6f7ff;
+}
+
+#kombine-satis-siparisi-page .addressCol {
+  background-color: rgb(139 142 227 / 12%);
 }
 </style>
 <style scoped>
@@ -1620,11 +1778,6 @@ table input {
   line-height: 0;
 }
 
-table tr:nth-child(even) {
-  background-color: #e6f7ff;
-  /* Açık mavi arka plan */
-}
-
 .options {
   padding: 20px;
   background-color: rgba(191, 191, 191, 0.15);
@@ -1656,9 +1809,5 @@ table tr:nth-child(even) {
 
 .collapse-leave-active {
   transition: all 0.1s;
-}
-
-.addressCol {
-  background-color: rgb(139 142 227 / 12%);
 }
 </style>

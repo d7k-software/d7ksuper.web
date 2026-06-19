@@ -1,5 +1,5 @@
 <template>
-  <div class>
+  <div id="stok-acilis-fisi-page">
     <!-- butonlar grup -->
     <div class="vx-row">
       <div class="vx-col w-full lg:w-2/12">
@@ -92,74 +92,74 @@
           </div>
         </div>
       </div>
-      <div class="vx-col w-full lg:w-7/12">
-        <div class="vx-row" style="margin: 0px !important">
-          <div class="vx-col w-full lg:w-2/12" style="padding: 0px; margin-left: 1% !important">
-            <div class="vx-col w-full">
-              <h4>Evrak No</h4>
-              <br />
+      <div class="vx-col w-full lg:w-7/12 stok-acilis-form-col">
+        <div class="vx-row stok-acilis-kriter-row">
+          <div class="vx-col w-full lg:w-2/12 stok-acilis-kriter-field">
+            <label class="kriter-label">Evrak No</label>
+            <div class="kriter-input-wrap kriter-input-wrap--readonly">
+              <vs-input
+                disabled
+                class="w-full kriter-input"
+                v-model="TBLE.EVRAKNO"
+              />
             </div>
-            <vs-input
-              disabled
-              class="w-full"
-              style="width: 100% !important"
-              v-model="TBLE.EVRAKNO"
+          </div>
+
+          <div class="vx-col w-full lg:w-2/12 stok-acilis-kriter-field">
+            <label
+              class="kriter-label"
+              :class="{ 'kriter-label-error': isKriterLabelError('TARIH') }"
+              >Tarih</label
+            >
+            <DxDateBox
+              class="kriter-date-box"
+              :value="bugun"
+              type="date"
+              v-model="TBLE.TARIH"
+              :format="kriterDateFormat"
+              :show-clear-button="true"
             />
           </div>
 
-          <div class="vx-col w-full lg:w-2/12" style="margin-left: 1% !important">
-            <div class="vx-col w-full">
-              <h4>Tarih</h4>
-              <br />
-            </div>
-            <DxDateBox :value="bugun" type="date" v-model="TBLE.TARIH" :format="kriterDateFormat" />
-
-            <div
-              class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
+          <div class="vx-col w-full lg:w-8/12 stok-acilis-kriter-field">
+            <label
+              class="kriter-label"
+              :class="{ 'kriter-label-error': isKriterLabelError('AMBCODE') }"
+              >Depo</label
             >
-              <span class="span-text-validation">.</span>
-            </div>
-          </div>
-
-          <div class="vx-col w-full lg:w-5/12" style="padding: 0px; margin-left: 1% !important">
-            <div class="vx-col w-full">
-              <h4>Depo</h4>
-              <br />
-            </div>
-            <div class="vx-col w-full" style="width: 100% !important">
+            <div class="kriter-input-wrap kriter-select-wrap">
               <vs-select
                 :options="AMBCODEler"
                 autocomplete
-                class="selectExample"
-                label
+                class="w-full kriter-select"
                 v-model="TBLE.AMBCODE"
                 width="100%"
               >
                 <vs-select-item
                   :key="index"
                   :value="item.KOD"
-                  :text="item.KOD +' - '+ item.AD"
+                  :text="item.KOD + ' - ' + item.AD"
                   v-for="(item, index) in AMBCODEler"
                 />
               </vs-select>
-              <div
-                class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
+              <button
+                v-if="hasDepoKriter(TBLE.AMBCODE)"
+                type="button"
+                class="kriter-clear-btn"
+                title="Temizle"
+                @click="clearKriter('AMBCODE')"
               >
-                <span class="span-text-validation">.</span>
-              </div>
+                ×
+              </button>
             </div>
           </div>
-
-          <div
-            class="vx-col w-full lg:w-4/12"
-            style="float: right; padding: 0px; margin-left: 1% !important"
-          ></div>
         </div>
       </div>
     </div>
 
-    <div class="vx-row mt-3">
+    <div class="vx-row mt-2">
       <div class="vx-col w-full">
+        <div ref="gridWrapper" class="w-full">
         <DxDataGrid
           id="gridContainer"
           :columns="columns"
@@ -177,11 +177,12 @@
           :selected-row-keys="selectedItemKeys"
           @selection-changed="selectionChanged"
           @context-menu-preparing="onContextMenuPreparing"
+          :height="gridHeight"
         >
           <DxStateStoring
             :enabled="true"
             type="custom"
-            storage-key="storage"
+            storage-key="stok-acilis-fisi-grid"
             :customSave="saveLayout"
           />
           <DxEditing
@@ -289,6 +290,7 @@
             />
           </DxSummary>
         </DxDataGrid>
+        </div>
       </div>
     </div>
     <vs-popup class="holamundo" title="Stok Kartı Seçim Ekranı" :active.sync="popupAdd">
@@ -391,6 +393,11 @@ var emitter = require("tiny-emitter/instance");
 
 import etiketServisi from "../../etiketServisi.js";
 import {
+  setupContentAreaHeight,
+  teardownContentAreaHeight,
+  updateContentHeight,
+} from "../dinamicviewer/dinamicContentHeight";
+import {
   DxValidator,
   DxRequiredRule,
   DxCompareRule,
@@ -461,6 +468,9 @@ export default {
     return {
       checkBoxesMode: "always",
       allMode: "allPages",
+      gridHeight: 400,
+      kriterShowErrors: false,
+      kriterInvalidFields: [],
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
@@ -476,7 +486,7 @@ export default {
       TBLE: {
         EVRAKNO: "",
         TARIH: moment(new Date()).format("YYYY/MM/DD"),
-        AMBCODE: {}
+        AMBCODE: ""
       },
       AMBCODEler: null,
 
@@ -750,11 +760,55 @@ export default {
         });
         this.selectedItemKeys = [];
         this.dataSource.reload();
+        this.$nextTick(() => this.updateGridHeight());
       }
     };
   },
 
   methods: {
+    updateGridHeight() {
+      updateContentHeight(this, "gridWrapper", "gridHeight");
+    },
+    hasDepoKriter(value) {
+      return value != null && value !== "";
+    },
+    hasDateKriter(value) {
+      return value != null && value !== "";
+    },
+    clearKriter(field) {
+      if (field === "AMBCODE") {
+        this.TBLE.AMBCODE = "";
+        return;
+      }
+      if (field === "TARIH") {
+        this.TBLE.TARIH = null;
+      }
+    },
+    isKriterEmpty(field) {
+      if (field === "TARIH") {
+        return !this.hasDateKriter(this.TBLE.TARIH);
+      }
+      if (field === "AMBCODE") {
+        return !this.hasDepoKriter(this.TBLE.AMBCODE);
+      }
+      return false;
+    },
+    isKriterLabelError(field) {
+      if (!this.kriterShowErrors || !this.kriterInvalidFields.includes(field)) {
+        return false;
+      }
+      return this.isKriterEmpty(field);
+    },
+    getKaydetRequiredKriterler() {
+      return ["TARIH", "AMBCODE"];
+    },
+    validateKaydetKriterler() {
+      this.kriterShowErrors = true;
+      this.kriterInvalidFields = this.getKaydetRequiredKriterler().filter(
+        (field) => this.isKriterEmpty(field)
+      );
+      return this.kriterInvalidFields.length === 0;
+    },
     async initTable() {
       try {
         var settings = await this.$http.get(
@@ -865,7 +919,10 @@ export default {
             SF_MIKTAR: or.SF_MIKTAR,
             SF_SF_UNIT: or.SF_SF_UNIT
           })
-          .then(() => this.dataSource.reload());
+          .then(() => {
+            this.dataSource.reload();
+            this.$nextTick(() => this.updateGridHeight());
+          });
       });
 
       this.popupAdd2 = false;
@@ -918,18 +975,19 @@ export default {
       this.EkranTemizle();
     },
     async kaydet() {
+      if (!this.validateKaydetKriterler()) {
+        if (this.isKriterEmpty("TARIH")) {
+          notify("Tarih Seçimi Boş Olamaz !", "error", 2000);
+        } else if (this.isKriterEmpty("AMBCODE")) {
+          notify("Depo Seçimi Boş Olamaz !", "error", 2000);
+        }
+        return;
+      }
+
       var satirdata = this.dataSource.store()._array;
 
       if (satirdata.length == 0) {
         notify("Satırlar Boş Olamaz !", "error", 2000);
-        return;
-      }
-      if (this.TBLE.TARIH == null || this.TBLE.TARIH == "") {
-        notify("Tarih Seçimi Boş Olamaz !", "error", 2000);
-        return;
-      }
-      if (this.TBLE.AMBCODE == null || this.TBLE.AMBCODE == "") {
-        notify("Depo Seçimi Boş Olamaz !", "error", 2000);
         return;
       }
       const req = [];
@@ -1063,6 +1121,9 @@ export default {
           key: "ID"
         })
       });
+      this.kriterShowErrors = false;
+      this.kriterInvalidFields = [];
+      this.$nextTick(() => this.updateGridHeight());
     },
     async IlkEvrakaGit() {
       this.EvrakYukle("", "ilkevrak");
@@ -1192,11 +1253,15 @@ export default {
           this.dataSource
             .store()
             .insert(or)
-            .then(() => this.dataSource.reload());
+            .then(() => {
+              this.dataSource.reload();
+              this.$nextTick(() => this.updateGridHeight());
+            });
         });
       }
 
       this.$vs.loading.close();
+      this.$nextTick(() => this.updateGridHeight());
 
       etiketServisi.evrakSec(
         "",
@@ -1238,7 +1303,10 @@ export default {
           SF_VRI_VR_R1: "",
           SF_VRI_VR_C: ""
         })
-        .then(() => this.dataSource.reload());
+        .then(() => {
+          this.dataSource.reload();
+          this.$nextTick(() => this.updateGridHeight());
+        });
       this.popupAdd = false;
     },
     formatDate(newDate) {
@@ -1340,6 +1408,13 @@ export default {
       "pasif",
       ""
     );
+  },
+  mounted() {
+    setupContentAreaHeight(this, "gridWrapper", "gridHeight");
+    this.$nextTick(() => this.updateGridHeight());
+  },
+  beforeDestroy() {
+    teardownContentAreaHeight(this);
   }
 };
 </script>
@@ -1347,8 +1422,145 @@ export default {
 @import "@/assets/scss/vuexy/pages/profile.scss";
 </style>
 
-<style >
-.ColumnsAutomatic {
+<style>
+#stok-acilis-fisi-page {
+  --kriter-field-height: 36px;
+}
+
+#stok-acilis-fisi-page .stok-acilis-form-col {
+  min-width: 0;
+}
+
+#stok-acilis-fisi-page .stok-acilis-kriter-field {
+  min-width: 0;
+}
+
+#stok-acilis-fisi-page .stok-acilis-kriter-row {
+  margin-left: -4px;
+  margin-right: -4px;
+  margin-bottom: 0;
+}
+
+#stok-acilis-fisi-page .stok-acilis-kriter-row > .vx-col {
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#stok-acilis-fisi-page .kriter-label {
+  display: block;
+  margin: 0 0 2px 0;
+  padding: 0;
+  line-height: 1.2;
+  font-size: 0.85rem;
+}
+
+#stok-acilis-fisi-page .kriter-label-error {
+  color: #ea5455 !important;
+}
+
+#stok-acilis-fisi-page .kriter-input-wrap {
+  position: relative;
+  min-height: var(--kriter-field-height);
+}
+
+#stok-acilis-fisi-page .kriter-input-wrap--readonly .vs-con-input,
+#stok-acilis-fisi-page .kriter-input-wrap--readonly .vs-con-input-label {
+  width: 100%;
+  margin-bottom: 0 !important;
+}
+
+#stok-acilis-fisi-page .kriter-input-wrap--readonly .vs-input--input {
+  height: var(--kriter-field-height) !important;
+  min-height: var(--kriter-field-height) !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  line-height: var(--kriter-field-height) !important;
+  font-size: 14px !important;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+#stok-acilis-fisi-page .kriter-input-wrap .vs-con-input,
+#stok-acilis-fisi-page .kriter-input-wrap .vs-con-input-label,
+#stok-acilis-fisi-page .vs-con-input.kriter-input,
+#stok-acilis-fisi-page .vs-con-input-label.kriter-input {
+  width: 100%;
+  margin-bottom: 0 !important;
+}
+
+#stok-acilis-fisi-page .kriter-input-wrap .kriter-input .vs-input--input,
+#stok-acilis-fisi-page .vs-input.kriter-input .vs-input--input {
+  height: var(--kriter-field-height) !important;
+  min-height: var(--kriter-field-height) !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  padding-left: 9px !important;
+  padding-right: 9px !important;
+  line-height: var(--kriter-field-height) !important;
+  font-size: 14px !important;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+#stok-acilis-fisi-page .kriter-select-wrap .con-select {
+  width: 100%;
+  height: var(--kriter-field-height);
+  min-height: var(--kriter-field-height);
+  margin-bottom: 0 !important;
+}
+
+#stok-acilis-fisi-page .kriter-select-wrap .vs-select {
+  width: 100%;
+}
+
+#stok-acilis-fisi-page .kriter-select-wrap .vs-select--input,
+#stok-acilis-fisi-page .kriter-select-wrap input.vs-select--input {
+  height: var(--kriter-field-height) !important;
+  min-height: var(--kriter-field-height) !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  padding-left: 9px !important;
+  padding-right: 52px !important;
+  line-height: var(--kriter-field-height) !important;
+  font-size: 14px !important;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+#stok-acilis-fisi-page .kriter-date-box.dx-datebox.dx-texteditor {
+  height: var(--kriter-field-height);
+  min-height: var(--kriter-field-height);
+}
+
+#stok-acilis-fisi-page .kriter-input-wrap .kriter-clear-btn {
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border: none;
+  background: transparent;
+  color: #b0b0b0;
+  font-size: 12px;
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+  z-index: 2;
+}
+
+#stok-acilis-fisi-page .kriter-input-wrap.kriter-select-wrap .kriter-clear-btn {
+  right: 28px;
+}
+
+#stok-acilis-fisi-page .kriter-input-wrap .kriter-clear-btn:hover {
+  color: #ea5455;
+}
+
+#stok-acilis-fisi-page .ColumnsAutomatic {
   background-color: #ecf2ff !important;
 }
 </style>

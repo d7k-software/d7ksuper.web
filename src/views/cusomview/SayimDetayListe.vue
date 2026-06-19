@@ -1,65 +1,82 @@
 <template>
-  <div class="hello">
-    <div class="vx-row w-full">
-      <div class="vx-col w-full lg:w-8/12" style="float: right"></div>
-
-      <div class="vx-col w-full lg:w-3/12 flex items-end">
-        <vx-tooltip text="Sayım Oluştur">
-          <vs-button
-            icon-pack="feather"
-            icon="icon-edit"
-            size="medium"
-            color="primary"
-            type="filled"
-            @click="sayimOlusturPopupAc()"
-            class="mr-2 mb-1"
-          ></vs-button>
-        </vx-tooltip>
-        <vx-tooltip :text="sayimStatus ? 'Sayımı Durdur' : 'Sayımı Başlat'">
-          <vs-button
-            icon-pack="feather"
-            :icon="sayimStatus ? 'icon-stop-circle' : 'icon-play-circle'"
-            size="medium"
-            :color="sayimStatus ? 'danger' : 'success'"
-            type="filled"
-            @click="sayimStatuDegistir()"
-            class="mr-2 mb-1"
-          >
-          </vs-button>
-        </vx-tooltip>
-        <vs-select
-          autocomplete
-          class="selectExample w-full"
-          label="Sayım"
-          v-model="selectedSayim"
-          width="100%"
-          @input="sayimSecildi"
-        >
-          <vs-select-item
-            v-for="item in sayimlar"
-            :key="item.ID"
-            :value="item.ID"
-            :text="
-              item.ID.trim() +
-              ' - ' +
-              item.AD.trim() +
-              ' (' +
-              (item.Baslamis == 1 ? 'Başlamış 🟢' : 'Başlamamış 🔴') +
-              ')'
-            "
-          />
-        </vs-select>
-      </div>
-
-      <div class="vx-col w-full lg:w-1/12 flex items-end">
-        <vs-button class="w-full" @click="listele()">LİSTELE</vs-button>
+  <div id="sayim-detay-liste-page">
+    <div class="vx-row w-full mb-0">
+      <div class="vx-col w-full sayim-detay-kriter-col">
+        <div class="sayim-detay-kriter-flex">
+          <div class="sayim-detay-actions">
+            <vx-tooltip text="Sayım Oluştur">
+              <vs-button
+                icon-pack="feather"
+                icon="icon-edit"
+                size="small"
+                color="primary"
+                type="filled"
+                class="sayim-detay-action-btn"
+                @click="sayimOlusturPopupAc()"
+              ></vs-button>
+            </vx-tooltip>
+            <vx-tooltip :text="sayimStatus ? 'Sayımı Durdur' : 'Sayımı Başlat'">
+              <vs-button
+                icon-pack="feather"
+                :icon="sayimStatus ? 'icon-stop-circle' : 'icon-play-circle'"
+                size="small"
+                :color="sayimStatus ? 'danger' : 'success'"
+                type="filled"
+                class="sayim-detay-action-btn"
+                @click="sayimStatuDegistir()"
+              >
+              </vs-button>
+            </vx-tooltip>
+          </div>
+          <div class="sayim-detay-kriter-field">
+            <label
+              class="kriter-label"
+              :class="{ 'kriter-label-error': isKriterLabelError('selectedSayim') }"
+              >Sayım</label
+            >
+            <div class="kriter-input-wrap kriter-select-wrap">
+              <vs-select
+                autocomplete
+                class="w-full kriter-select"
+                v-model="selectedSayim"
+                width="100%"
+                @input="sayimSecildi"
+              >
+                <vs-select-item
+                  v-for="item in sayimlar"
+                  :key="item.ID"
+                  :value="item.ID"
+                  :text="
+                    item.ID.trim() +
+                    ' - ' +
+                    item.AD.trim() +
+                    ' (' +
+                    (item.Baslamis == 1 ? 'Başlamış 🟢' : 'Başlamamış 🔴') +
+                    ')'
+                  "
+                />
+              </vs-select>
+              <button
+                v-if="hasDepoKriter(selectedSayim)"
+                type="button"
+                class="kriter-clear-btn"
+                title="Temizle"
+                @click="clearKriter('selectedSayim')"
+              >
+                ×
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
-    <div class="vx-row w-full" style="margin-top: 10px">
+    <div class="vx-row w-full mb-0">
       <div class="vx-col w-full">
+        <div ref="gridWrapper" class="w-full">
         <DxDataGrid
           :data-source="dataSource"
-          height="650px"
+          width="100%"
+          :height="gridHeight"
           :word-wrap-enabled="true"
           :show-borders="true"
           :show-row-lines="true"
@@ -70,6 +87,7 @@
           :remote-operations="false"
           column-resizing-mode="widget"
           :column-min-width="50"
+          @toolbar-preparing="onToolbarPreparing"
         >
           <DxPaging :enabled="true" />
 
@@ -198,6 +216,7 @@
             </div>
           </template>
         </DxDataGrid>
+        </div>
       </div>
     </div>
     <vs-popup
@@ -307,6 +326,11 @@ import DxDateBox from "devextreme-vue/date-box";
 import { DxPopup } from "devextreme-vue/popup";
 import { DxScrollView } from "devextreme-vue/scroll-view";
 import * as lang from "vuejs-datepicker/src/locale";
+import {
+  setupContentAreaHeight,
+  teardownContentAreaHeight,
+  updateContentHeight,
+} from "../dinamicviewer/dinamicContentHeight";
 export default {
   components: {
     DxGroupItem,
@@ -380,19 +404,85 @@ export default {
       selectedRow: [],
       sayimOlusturPopupVisible: false,
       sayimStatus: false,
+      gridHeight: 400,
+      kriterShowErrors: false,
+      kriterInvalidFields: [],
     };
   },
   mounted() {
     this.sayimlariGetir();
     this.silmeYetkisi();
+    setupContentAreaHeight(this, "gridWrapper", "gridHeight");
+    this.$nextTick(() => this.updateGridHeight());
+  },
+  beforeDestroy() {
+    teardownContentAreaHeight(this);
   },
 
   methods: {
+    updateGridHeight() {
+      updateContentHeight(this, "gridWrapper", "gridHeight");
+    },
+    onToolbarPreparing(e) {
+      if (e.toolbarOptions.items.some((item) => item.name === "listeleButton")) {
+        return;
+      }
+      const exportIndex = e.toolbarOptions.items.findIndex(
+        (item) => item.name === "exportButton"
+      );
+      const insertIndex =
+        exportIndex >= 0 ? exportIndex : e.toolbarOptions.items.length;
+      e.toolbarOptions.items.splice(insertIndex, 0, {
+        location: "after",
+        locateInMenu: "never",
+        widget: "dxButton",
+        name: "listeleButton",
+        options: {
+          text: "Listele",
+          hint: "Listele",
+          icon: "bulletlist",
+          stylingMode: "contained",
+          elementAttr: { class: "dinamic-table-listele-button" },
+          onClick: () => this.listele(),
+        },
+      });
+    },
+    hasDepoKriter(value) {
+      return value != null && value !== "";
+    },
+    clearKriter(field) {
+      if (field === "selectedSayim") {
+        this.selectedSayim = "";
+        this.sayimStatus = false;
+      }
+    },
+    isKriterEmpty(field) {
+      if (field === "selectedSayim") {
+        return !this.hasDepoKriter(this.selectedSayim);
+      }
+      return false;
+    },
+    isKriterLabelError(field) {
+      if (!this.kriterShowErrors || !this.kriterInvalidFields.includes(field)) {
+        return false;
+      }
+      return this.isKriterEmpty(field);
+    },
+    getListeleRequiredKriterler() {
+      return ["selectedSayim"];
+    },
+    validateListeleKriterler() {
+      this.kriterShowErrors = true;
+      this.kriterInvalidFields = this.getListeleRequiredKriterler().filter(
+        (field) => this.isKriterEmpty(field)
+      );
+      return this.kriterInvalidFields.length === 0;
+    },
     closePopup() {
       this.popupDelete = false;
     },
     async listele() {
-      if (this.selectedSayim == null || this.selectedSayim == "") {
+      if (!this.validateListeleKriterler()) {
         notify("Sayım Boş Olamaz", "error", 1000);
         return;
       }
@@ -427,6 +517,7 @@ export default {
                 .insert(or)
                 .then(() => this.dataSource.reload());
             });
+            this.$nextTick(() => this.updateGridHeight());
           }
         })
         .catch((error) => {
@@ -464,6 +555,7 @@ export default {
           if (response.status == 200) {
             this.dataSource.store().remove(this.selectedRow.ID);
             this.dataSource.reload();
+            this.$nextTick(() => this.updateGridHeight());
             this.popupDelete = false;
             this.$vs.dialog({
               color: "success",
@@ -688,5 +780,90 @@ export default {
 }
 .ColumnsColor {
   background-color: #f8f8ff;
+}
+</style>
+<style>
+#sayim-detay-liste-page {
+  --kriter-field-height: 36px;
+}
+
+#sayim-detay-liste-page .sayim-detay-kriter-col {
+  min-width: 0;
+}
+
+#sayim-detay-liste-page .sayim-detay-kriter-flex {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: 640px;
+}
+
+#sayim-detay-liste-page .sayim-detay-actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+  padding-bottom: 0;
+}
+
+#sayim-detay-liste-page .sayim-detay-action-btn {
+  width: var(--kriter-field-height) !important;
+  height: var(--kriter-field-height) !important;
+  min-width: var(--kriter-field-height) !important;
+  padding: 0 !important;
+}
+
+#sayim-detay-liste-page .sayim-detay-kriter-field {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+#sayim-detay-liste-page .kriter-label {
+  display: block;
+  margin: 0 0 2px 0;
+  padding: 0;
+  line-height: 1.2;
+  font-size: 0.85rem;
+}
+
+#sayim-detay-liste-page .kriter-label-error {
+  color: #ea5455 !important;
+}
+
+#sayim-detay-liste-page .kriter-input-wrap {
+  position: relative;
+  min-height: var(--kriter-field-height);
+}
+
+#sayim-detay-liste-page .kriter-select-wrap .con-select {
+  width: 100%;
+  height: var(--kriter-field-height);
+  min-height: var(--kriter-field-height);
+  margin-bottom: 0 !important;
+}
+
+#sayim-detay-liste-page .kriter-select-wrap .vs-select--input,
+#sayim-detay-liste-page .kriter-select-wrap input.vs-select--input {
+  height: var(--kriter-field-height) !important;
+  min-height: var(--kriter-field-height) !important;
+  padding-right: 52px !important;
+  font-size: 14px !important;
+  box-sizing: border-box;
+}
+
+#sayim-detay-liste-page .kriter-input-wrap.kriter-select-wrap .kriter-clear-btn {
+  position: absolute;
+  right: 28px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: #b0b0b0;
+  font-size: 12px;
+  cursor: pointer;
+  z-index: 2;
+}
+
+#sayim-detay-liste-page .kriter-input-wrap .kriter-clear-btn:hover {
+  color: #ea5455;
 }
 </style>

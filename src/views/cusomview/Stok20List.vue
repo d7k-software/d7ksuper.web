@@ -1,7 +1,7 @@
 <template>
-  <div>
+  <div id="stok20-list-page">
     <div class="vx-row mb-2">
-      <div class="vx-col w-full md:w-1/2 flex items-center">
+      <div class="vx-col w-full flex items-center stok20-list-kriter-row">
         <div class="mr-4">
           <label class="text-sm font-semibold mb-1 block">Başlangıç Tarihi</label>
           <DxDateBox
@@ -21,24 +21,16 @@
           />
         </div>
       </div>
-      <div class="vx-col w-full md:w-1/2 flex items-end justify-end">
-        <vs-button
-          color="primary"
-          type="filled"
-          icon-pack="feather"
-          icon="icon-refresh-ccw"
-          @click="listele"
-        >
-          Listele
-        </vs-button>
-      </div>
     </div>
 
-    <div class="vx-row mt-3">
+    <div class="vx-row mb-0">
       <div class="vx-col w-full">
+        <div ref="gridWrapper" class="w-full">
         <DxDataGrid
           id="gridUretimEvrakSatirlariList"
           :data-source="uretimEvrakSatirlariSource"
+          width="100%"
+          :height="gridHeight"
           :show-borders="true"
           :remote-operations="false"
           column-resizing-mode="widget"
@@ -49,7 +41,7 @@
           :word-wrap-enabled="false"
           :show-row-lines="true"
           :column-auto-width="true"
-           height="67vh"
+          @toolbar-preparing="onToolbarPreparing"
         >
           <DxEditing
             :allow-updating="false"
@@ -117,6 +109,7 @@
             </div>
           </template>
         </DxDataGrid>
+        </div>
       </div>
     </div>
   </div>
@@ -139,6 +132,11 @@ import {
 import DxDateBox from "devextreme-vue/date-box";
 import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
+import {
+  setupContentAreaHeight,
+  teardownContentAreaHeight,
+  updateContentHeight,
+} from "../dinamicviewer/dinamicContentHeight";
 var emitter = require("tiny-emitter/instance");
 
 export default {
@@ -173,10 +171,42 @@ export default {
         store: new ArrayStore({
           data: null
         })
-      })
+      }),
+      gridHeight: 400,
     };
   },
   methods: {
+    updateGridHeight() {
+      updateContentHeight(this, "gridWrapper", "gridHeight");
+    },
+    onToolbarPreparing(e) {
+      if (e.toolbarOptions.items.some((item) => item.name === "listeleButton")) {
+        return;
+      }
+
+      const exportIndex = e.toolbarOptions.items.findIndex(
+        (item) => item.name === "exportButton"
+      );
+      const insertIndex =
+        exportIndex >= 0 ? exportIndex : e.toolbarOptions.items.length;
+
+      e.toolbarOptions.items.splice(insertIndex, 0, {
+        location: "after",
+        locateInMenu: "never",
+        widget: "dxButton",
+        name: "listeleButton",
+        options: {
+          text: "Listele",
+          hint: "Listele",
+          icon: "bulletlist",
+          stylingMode: "contained",
+          elementAttr: {
+            class: "dinamic-table-listele-button",
+          },
+          onClick: () => this.listele(),
+        },
+      });
+    },
     formatDateForQuery(date) {
       if (!date) return "";
       const d = date instanceof Date ? date : new Date(date);
@@ -226,6 +256,7 @@ export default {
                 })
               });
               this.uretimEvrakSatirlariSource.reload();
+              this.$nextTick(() => this.updateGridHeight());
             } else {
               this.$vs.notify({
                 title: "Uyarı",
@@ -268,6 +299,30 @@ export default {
           emitter.emit("SayfaDegis", tabIndex);
         });
     }
-  }
+  },
+  mounted() {
+    setupContentAreaHeight(this, "gridWrapper", "gridHeight");
+    this.$nextTick(() => this.updateGridHeight());
+  },
+  beforeDestroy() {
+    teardownContentAreaHeight(this);
+  },
 };
 </script>
+
+<style>
+.dinamic-table-listele-button.dx-button-mode-contained {
+  background-color: rgba(var(--vs-primary), 1) !important;
+  border-color: rgba(var(--vs-primary), 1) !important;
+}
+
+.dinamic-table-listele-button.dx-button-mode-contained .dx-button-text,
+.dinamic-table-listele-button.dx-button-mode-contained .dx-icon {
+  color: #fff !important;
+}
+
+.dinamic-table-listele-button.dx-button-mode-contained.dx-state-hover {
+  background-color: rgba(var(--vs-primary), 0.85) !important;
+  border-color: rgba(var(--vs-primary), 0.85) !important;
+}
+</style>

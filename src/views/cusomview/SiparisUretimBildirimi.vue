@@ -1,159 +1,164 @@
 <template>
-  <div class="vx-row">
-    <div class="vx-col w-full">
-      <div class="vx-row">
-        <div class="vx-col w-full lg:w-2/12">
-          <div class="vx-row">
-            <div class="vx-col w-full">
-              <div class="vx-row mt-3">
-                <div class="vx-col w-full sm:w-6/12">
-                  <vs-button
-                    color="orange"
-                    icon="icon-chevrons-left"
-                    icon-pack="feather"
-                    style="height: 52px !important"
-                    class="w-full"
-                    @click="IlkEvrakaGit"
-                  ></vs-button>
-                </div>
-                <div class="vx-col w-full lg:w-6/12">
-                  <vs-button
-                    color="orange"
-                    icon="icon-chevrons-right"
-                    icon-pack="feather"
-                    style="height: 52px !important"
-                    class="w-full"
-                    @click="SonEvrakaGit"
-                  ></vs-button>
-                </div>
-              </div>
-              <div class="vx-row mt-4">
-                <div class="vx-col w-full lg:w-6/12">
-                  <vs-button
-                    color="#ff7c00"
-                    icon="icon-chevron-left"
-                    icon-pack="feather"
-                    style="height: 52px !important"
-                    class="w-full"
-                    @click="BirOncekiEvrakaGit"
-                  ></vs-button>
-                </div>
-                <div class="vx-col w-full lg:w-6/12">
-                  <vs-button
-                    color="#ff7c00"
-                    icon="icon-chevron-right"
-                    icon-pack="feather"
-                    style="height: 52px !important"
-                    class="w-full"
-                    @click="BirSonrakiEvrakaGit"
-                  ></vs-button>
-                </div>
-              </div>
+  <div id="siparis-uretim-bildirimi-page">
+    <div class="siparis-uretim-align-block">
+      <div class="siparis-uretim-header-row">
+        <div class="siparis-uretim-nav-col">
+          <div class="vx-row siparis-uretim-kriter-row">
+            <div class="vx-col w-full sm:w-6/12">
+              <span class="kriter-label kriter-label--spacer" aria-hidden="true">&nbsp;</span>
+              <vs-button
+                color="orange"
+                icon="icon-chevrons-left"
+                icon-pack="feather"
+                class="w-full siparis-uretim-nav-btn"
+                @click="IlkEvrakaGit"
+              ></vs-button>
+            </div>
+            <div class="vx-col w-full sm:w-6/12">
+              <span class="kriter-label kriter-label--spacer" aria-hidden="true">&nbsp;</span>
+              <vs-button
+                color="orange"
+                icon="icon-chevrons-right"
+                icon-pack="feather"
+                class="w-full siparis-uretim-nav-btn"
+                @click="SonEvrakaGit"
+              ></vs-button>
+            </div>
+          </div>
+          <div class="vx-row siparis-uretim-kriter-row">
+            <div class="vx-col w-full sm:w-6/12">
+              <span class="kriter-label kriter-label--spacer" aria-hidden="true">&nbsp;</span>
+              <vs-button
+                color="#ff7c00"
+                icon="icon-chevron-left"
+                icon-pack="feather"
+                class="w-full siparis-uretim-nav-btn"
+                @click="BirOncekiEvrakaGit"
+              ></vs-button>
+            </div>
+            <div class="vx-col w-full sm:w-6/12">
+              <span class="kriter-label kriter-label--spacer" aria-hidden="true">&nbsp;</span>
+              <vs-button
+                color="#ff7c00"
+                icon="icon-chevron-right"
+                icon-pack="feather"
+                class="w-full siparis-uretim-nav-btn"
+                @click="BirSonrakiEvrakaGit"
+              ></vs-button>
             </div>
           </div>
         </div>
-        <div class="vx-col w-full sm:w-3/12">
-          <div class="vx-row">
-            <div class="vx-col w-full lg:w-6/12">
-              <span>Sipariş No</span>
-              <vs-input disabled class="w-full" v-model="STOK40E.EVRAKNO" />
+        <div class="siparis-uretim-form-col siparis-uretim-form-col--mid">
+          <div class="vx-row siparis-uretim-kriter-row">
+            <div class="vx-col w-full lg:w-6/12 siparis-uretim-kriter-field">
+              <label class="kriter-label">Sipariş No</label>
+              <div class="kriter-input-wrap kriter-input-wrap--readonly">
+                <vs-input
+                  disabled
+                  class="w-full kriter-input"
+                  v-model="STOK40E.EVRAKNO"
+                />
+              </div>
             </div>
-            <div class="vx-col w-full lg:w-1/12">
+            <div class="vx-col w-full lg:w-1/12 siparis-uretim-list-btn-col">
+              <span class="kriter-label kriter-label--spacer" aria-hidden="true">&nbsp;</span>
               <vs-button
                 color="success"
                 icon="icon-list"
                 icon-pack="feather"
-                class="w-full"
-                style="margin-top: 25px; padding: 18px"
+                class="w-full siparis-uretim-list-btn"
                 @click="sipGetir()"
               ></vs-button>
             </div>
-            <div class="vx-col w-full lg:w-5/12">
-              <span>Tarih</span>
-              <vs-input disabled class="w-full" v-model="STOK40E.TARIHG" />
+            <div class="vx-col w-full lg:w-5/12 siparis-uretim-kriter-field">
+              <label class="kriter-label">Tarih</label>
+              <div class="kriter-input-wrap kriter-input-wrap--readonly">
+                <vs-input
+                  disabled
+                  class="w-full kriter-input"
+                  v-model="STOK40E.TARIHG"
+                />
+              </div>
             </div>
           </div>
-          <div class="vx-row">
-            <div class="vx-col w-full">
-              <span>Müşteri</span>
-              <vs-input
-                v-model="secilenMusteri.AD"
-                disabled
-                class="w-full"
-                autocomplete="nope"
-              />
+          <div class="vx-row siparis-uretim-kriter-row">
+            <div class="vx-col w-full siparis-uretim-kriter-field">
+              <label class="kriter-label">Müşteri</label>
+              <div class="kriter-input-wrap kriter-input-wrap--readonly">
+                <vs-input
+                  v-model="secilenMusteri.AD"
+                  disabled
+                  class="w-full kriter-input"
+                  autocomplete="nope"
+                />
+              </div>
             </div>
           </div>
         </div>
-        <div class="vx-col w-full sm:w-7/12">
-          <div class="vx-row w-full"  >
-            <div class="vx-col sm:w-5/12 w-full">
-           
-                <span>Not1</span>
-                <vs-textarea
-                  v-model="STOK40E.SIPLEILGILINOTLAR_1"
-                  height="90px"
-                  class="w-full"
-                  disabled
-                />
-             
+        <div class="siparis-uretim-form-col siparis-uretim-form-col--notes">
+          <div class="siparis-uretim-notes-row">
+            <div class="siparis-uretim-note-field">
+              <label class="kriter-label">Not1</label>
+              <vs-textarea
+                v-model="STOK40E.SIPLEILGILINOTLAR_1"
+                height="90px"
+                class="w-full siparis-uretim-not-textarea"
+                disabled
+              />
             </div>
-            <div class="vx-col sm:w-5/12 w-full">
-               
-                <span>Not2</span>
-                <vs-textarea
-                  v-model="STOK40E.SIPLEILGILINOTLAR_2"
-                  class="w-full"
-                  disabled
-                  height="90px"
-                />
-        
+            <div class="siparis-uretim-note-field">
+              <label class="kriter-label">Not2</label>
+              <vs-textarea
+                v-model="STOK40E.SIPLEILGILINOTLAR_2"
+                class="w-full siparis-uretim-not-textarea"
+                disabled
+                height="90px"
+              />
             </div>
-            <div class="vx-col sm:w-2/12 w-full">
-              <div class="vx-row mt-4">
-                <div class="vx-col w-full">
+            <div class="siparis-uretim-tart-col" v-if="masaustu == true">
+              <div class="siparis-uretim-kriter-field">
+                <label class="kriter-label">Tartım Sonucu</label>
+                <div class="kriter-input-wrap kriter-input-wrap--readonly">
                   <vs-input
-                    label="Tartım Sonucu"
-                    v-if="masaustu == true"
                     disabled
                     v-model="tartimSonucu"
                     color="danger"
-                    class="w-full"
-                  ></vs-input>
+                    class="w-full kriter-input"
+                  />
                 </div>
               </div>
-              <div class="vx-row mt-2">
-                <div class="vx-col w-full">
-                  <vs-button
-                    v-if="masaustu == true"
-                    color="danger"
-                    class="w-full"
-                    @click="tart()"
-                    >Tart</vs-button
-                  >
-                </div>
+              <div class="siparis-uretim-tart-btn-wrap">
+                <span class="kriter-label kriter-label--spacer" aria-hidden="true">&nbsp;</span>
+                <vs-button
+                  color="danger"
+                  class="w-full siparis-uretim-tart-btn"
+                  @click="tart()"
+                  >Tart</vs-button
+                >
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="vx-row mt-3">
-        <div class="vx-col w-full">
-          <DxDataGrid 
+      <div ref="gridWrapper" class="siparis-uretim-grid-wrap siparis-uretim-grid-section">
+          <DxDataGrid
+            ref="mainGrid"
             :data-source="dataSource"
             :columns="columns"
+            width="100%"
             :show-borders="true"
             :remote-operations="false"
             column-resizing-mode="widget"
             :column-min-width="50"
+            :column-auto-width="true"
             :row-alternation-enabled="true"
             :show-row-lines="true"
             :allow-column-reordering="true"
             :allow-column-resizing="true"
             :selected-row-keys="selectedItemKeys"
             @selection-changed="selectionChanged"
-            height="67vh"
+            :height="gridHeight"
             @cell-prepared="onCellPrepared"
             @context-menu-preparing="onContextMenuPreparing"
           >
@@ -170,7 +175,7 @@
             <DxStateStoring
               :enabled="true"
               type="custom"
-              storage-key="storage"
+              storage-key="siparis-uretim-bildirimi-grid"
               :customSave="saveLayout"
             />
             <template #stokTemplate="{ data }">
@@ -280,8 +285,8 @@
               </div>
             </template>
           </DxDataGrid>
-        </div>
       </div>
+    </div>
 
       <vs-popup
         class="holamundo"
@@ -942,7 +947,6 @@
           </div>
         </div>
       </vs-popup>
-    </div>
   </div>
 </template>
 
@@ -1016,6 +1020,11 @@ import { Base64 } from "js-base64";
 import axios from "axios";
 import DxDateBox from "devextreme-vue/date-box";
 import Datepicker from "vuejs-datepicker";
+import {
+  setupContentAreaHeight,
+  teardownContentAreaHeight,
+  updateContentHeight,
+} from "../dinamicviewer/dinamicContentHeight";
 export default {
   props: ["url", "comp"],
   mixins: [contextMenu],
@@ -1078,6 +1087,7 @@ export default {
     return {
       format: "yyyy/MM/dd",
       kriterDateFormat: { year: "numeric", month: "2-digit", day: "2-digit" },
+      gridHeight: 400,
       pageSizes: [50, 100, 200, 500],
       dataSource: new DataSource({
         store: new ArrayStore({
@@ -1419,6 +1429,8 @@ export default {
     window.history.replaceState({ path: url }, "", url);
   },
   mounted() {
+    setupContentAreaHeight(this, "gridWrapper", "gridHeight");
+    this.$nextTick(() => this.updateGridHeight());
     if (
       typeof window !== "undefined" &&
       window.chrome &&
@@ -1432,7 +1444,19 @@ export default {
       );
     }
   },
+  beforeDestroy() {
+    teardownContentAreaHeight(this);
+  },
   methods: {
+    updateGridHeight() {
+      updateContentHeight(this, "gridWrapper", "gridHeight");
+      this.$nextTick(() => {
+        const grid = this.$refs.mainGrid;
+        if (grid && grid.instance) {
+          grid.instance.updateDimensions();
+        }
+      });
+    },
     changeDateUrt() {
       this.urtSktModel.sktTarih = new Date(this.urtSktModel.urtTarih);
       this.urtSktModel.sktTarih.setMonth(
@@ -1950,7 +1974,10 @@ export default {
               this.dataSource
                 .store()
                 .insert(or)
-                .then(() => this.dataSource.reload());
+                .then(() => {
+                  this.dataSource.reload();
+                  this.$nextTick(() => this.updateGridHeight());
+                });
             });
             this.urtKaydetYazdir(response.data);
             this.popupAdd = false;
@@ -2290,7 +2317,10 @@ export default {
               this.dataSource
                 .store()
                 .insert(or)
-                .then(() => this.dataSource.reload());
+                .then(() => {
+                  this.dataSource.reload();
+                  this.$nextTick(() => this.updateGridHeight());
+                });
             });
             this.urtKaydetYazdir(response.data);
             this.popupAddNew = false;
@@ -2541,6 +2571,7 @@ export default {
           key: "ID",
         }),
       });
+      this.$nextTick(() => this.updateGridHeight());
     },
     async IlkEvrakaGit() {
       this.EvrakYukle("", "ilkevrak");
@@ -2688,7 +2719,10 @@ export default {
                     this.dataSource
                       .store()
                       .insert(or)
-                      .then(() => this.dataSource.reload());
+                      .then(() => {
+                        this.dataSource.reload();
+                        this.$nextTick(() => this.updateGridHeight());
+                      });
                   });
                 })
                 .catch((er) => {
@@ -2722,6 +2756,7 @@ export default {
         "pasif",
         ""
       );
+      this.$nextTick(() => this.updateGridHeight());
     },
     async satirEkle() {
       this.popupAdd = true;
@@ -3407,5 +3442,230 @@ export default {
 .blue-row {
   background-color: blue !important;
   color: white;
+}
+</style>
+
+<style>
+#siparis-uretim-bildirimi-page {
+  --kriter-field-height: 36px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+#siparis-uretim-bildirimi-page .siparis-uretim-align-block {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+#siparis-uretim-bildirimi-page .siparis-uretim-align-block .vx-row {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+#siparis-uretim-bildirimi-page .siparis-uretim-header-row {
+  display: grid;
+  grid-template-columns: 16.666667% 25% minmax(0, 1fr);
+  align-items: start;
+  width: 100%;
+  max-width: 100%;
+  margin-left: 0;
+  margin-right: 0;
+  gap: 8px;
+  box-sizing: border-box;
+}
+
+#siparis-uretim-bildirimi-page .siparis-uretim-nav-col {
+  min-width: 0;
+}
+
+#siparis-uretim-bildirimi-page .siparis-uretim-form-col--mid {
+  min-width: 0;
+}
+
+#siparis-uretim-bildirimi-page .siparis-uretim-form-col--notes {
+  min-width: 0;
+}
+
+#siparis-uretim-bildirimi-page .siparis-uretim-notes-row {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  gap: 8px;
+}
+
+#siparis-uretim-bildirimi-page .siparis-uretim-note-field {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+#siparis-uretim-bildirimi-page .siparis-uretim-tart-col {
+  flex: 0 0 150px;
+  max-width: 150px;
+  min-width: 120px;
+}
+
+#siparis-uretim-bildirimi-page .siparis-uretim-tart-btn-wrap {
+  margin-top: 8px;
+}
+
+@media (max-width: 991px) {
+  #siparis-uretim-bildirimi-page .siparis-uretim-header-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+#siparis-uretim-bildirimi-page .siparis-uretim-grid-section {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin-top: 8px;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+#siparis-uretim-bildirimi-page .siparis-uretim-grid-wrap {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+#siparis-uretim-bildirimi-page .siparis-uretim-grid-wrap .dx-datagrid,
+#siparis-uretim-bildirimi-page .siparis-uretim-grid-wrap .dx-datagrid-rowsview,
+#siparis-uretim-bildirimi-page .siparis-uretim-grid-wrap .dx-datagrid-headers {
+  width: 100% !important;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+#siparis-uretim-bildirimi-page .siparis-uretim-form-col {
+  min-width: 0;
+}
+
+#siparis-uretim-bildirimi-page .siparis-uretim-kriter-field {
+  min-width: 0;
+}
+
+#siparis-uretim-bildirimi-page .siparis-uretim-kriter-row {
+  margin-left: 0;
+  margin-right: 0;
+  margin-bottom: 0;
+}
+
+#siparis-uretim-bildirimi-page .siparis-uretim-align-block .siparis-uretim-kriter-row > .vx-col {
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#siparis-uretim-bildirimi-page .siparis-uretim-align-block .siparis-uretim-nav-col > .siparis-uretim-kriter-row > .vx-col:first-child {
+  padding-left: 0;
+}
+
+#siparis-uretim-bildirimi-page .kriter-label--spacer {
+  visibility: hidden;
+  user-select: none;
+}
+
+#siparis-uretim-bildirimi-page .siparis-uretim-nav-btn,
+#siparis-uretim-bildirimi-page .siparis-uretim-nav-btn.vs-button,
+#siparis-uretim-bildirimi-page .siparis-uretim-list-btn,
+#siparis-uretim-bildirimi-page .siparis-uretim-list-btn.vs-button {
+  height: var(--kriter-field-height) !important;
+  min-height: var(--kriter-field-height) !important;
+  max-height: var(--kriter-field-height) !important;
+  padding: 0 !important;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+#siparis-uretim-bildirimi-page .siparis-uretim-nav-btn .vs-button-text,
+#siparis-uretim-bildirimi-page .siparis-uretim-list-btn .vs-button-text,
+#siparis-uretim-bildirimi-page .siparis-uretim-nav-btn .vs-button--icon,
+#siparis-uretim-bildirimi-page .siparis-uretim-list-btn .vs-button--icon {
+  padding: 0 !important;
+  line-height: 1 !important;
+  font-size: 16px !important;
+}
+
+#siparis-uretim-bildirimi-page .siparis-uretim-kriter-row--align-end {
+  align-items: flex-end;
+}
+
+#siparis-uretim-bildirimi-page .siparis-uretim-list-btn-col {
+  min-width: 0;
+}
+
+#siparis-uretim-bildirimi-page .siparis-uretim-tart-btn.vs-button {
+  height: var(--kriter-field-height) !important;
+  min-height: var(--kriter-field-height) !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+#siparis-uretim-bildirimi-page .kriter-label {
+  display: block;
+  margin: 0 0 2px 0;
+  padding: 0;
+  line-height: 1.2;
+  font-size: 0.85rem;
+}
+
+#siparis-uretim-bildirimi-page .kriter-input-wrap {
+  position: relative;
+  min-height: var(--kriter-field-height);
+}
+
+#siparis-uretim-bildirimi-page .kriter-input-wrap--readonly .vs-con-input,
+#siparis-uretim-bildirimi-page .kriter-input-wrap--readonly .vs-con-input-label {
+  width: 100%;
+  margin-bottom: 0 !important;
+}
+
+#siparis-uretim-bildirimi-page .kriter-input-wrap--readonly .vs-input--input {
+  height: var(--kriter-field-height) !important;
+  min-height: var(--kriter-field-height) !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  line-height: var(--kriter-field-height) !important;
+  font-size: 14px !important;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+#siparis-uretim-bildirimi-page .kriter-input-wrap .vs-con-input,
+#siparis-uretim-bildirimi-page .kriter-input-wrap .vs-con-input-label,
+#siparis-uretim-bildirimi-page .vs-con-input.kriter-input,
+#siparis-uretim-bildirimi-page .vs-con-input-label.kriter-input {
+  width: 100%;
+  margin-bottom: 0 !important;
+}
+
+#siparis-uretim-bildirimi-page .kriter-input-wrap .kriter-input .vs-input--input,
+#siparis-uretim-bildirimi-page .vs-input.kriter-input .vs-input--input {
+  height: var(--kriter-field-height) !important;
+  min-height: var(--kriter-field-height) !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  padding-left: 9px !important;
+  padding-right: 9px !important;
+  line-height: var(--kriter-field-height) !important;
+  font-size: 14px !important;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+#siparis-uretim-bildirimi-page .siparis-uretim-not-textarea,
+#siparis-uretim-bildirimi-page .siparis-uretim-not-textarea .vs-textarea {
+  width: 100%;
+}
+
+#siparis-uretim-bildirimi-page .siparis-uretim-not-textarea .vs-textarea {
+  margin-top: 0;
+  margin-bottom: 0;
 }
 </style>

@@ -1,103 +1,14 @@
 <template>
-  <div class="vx-row">
-    <div class="vx-col w-full">
-      <div class="vx-row">
-        <!-- SİPARİŞ NUMARASI -->
-        <div class="vx-col w-full sm:w-2/12 md:w-2/12 lg:w-2/12">
-          <label class="font-semibold text-sm mb-1 block">Sipariş No</label>
-          <vs-input
-            v-model="siparisNo"
-            :disabled="stokKodu.trim() !== '' || Number(miktar) > 0"
-            icon-pack="feather"
-            icon="icon-hash"
-            placeholder="Sipariş numarası..."
-            class="w-full"
-          />
-        </div>
-
-        <!-- STOK KODU -->
-        <div class="vx-col w-full sm:w-2/12 md:w-2/12 lg:w-2/12">
-          <label class="font-semibold text-sm mb-1 block">Stok Kodu</label>
-          <vs-input
-            v-model="stokKodu"
-            :disabled="siparisNo.trim() !== ''"
-            icon-pack="feather"
-            icon="icon-package"
-            placeholder="Stok kodu..."
-            class="w-full"
-          />
-        </div>
-
-        <!-- MİKTAR -->
-        <div
-          class="vx-col w-full sm:w-2/12 md:w-2/12 lg:w-2/12"
-          style="text-align: center"
-        >
-          <label class="font-semibold block"> Miktar</label>
-          <vs-input-number
-            v-model="miktar"
-            :disabled="siparisNo.trim() !== ''"
-            min="0"
-            step="1"
-            class="w-full"
-          />
-        </div>
-
-        <div class="vx-col w-full sm:w-12/12 md:w-12/12 lg:w-6/12 ml-auto">
-          <div class="vx-row items-end justify-end mt-6">
-            <!-- LİSTELE & İÇ SATIN ALMA & İŞ EMRİ OLUŞTUR -->
-            <div class="vx-col w-full sm:w-4/12 md:w-4/12 lg:w-4/12 mb-1">
-              <vs-button
-                color="primary"
-                icon-pack="feather"
-                icon="icon-plus"
-                type="filled"
-                class="w-full"
-                @click="listele"
-              >
-                Listele
-              </vs-button>
-            </div>
-
-            <div class="vx-col w-full sm:w-4/12 md:w-4/12 lg:w-4/12 mb-1">
-              <vs-button
-                color="warning"
-                icon-pack="feather"
-                icon="icon-shopping-cart"
-                type="filled"
-                class="w-full"
-                :disabled="!selectedItems.length"
-                @click="openIcSatinalma"
-              >
-                İç Satın Alma
-              </vs-button>
-            </div>
-
-            <div class="vx-col w-full sm:w-4/12 md:w-4/12 lg:w-4/12 mb-1">
-              <vs-button
-                color="danger"
-                icon-pack="feather"
-                icon="icon-grid"
-                type="filled"
-                class="w-full"
-                :disabled="!selectedItems.length"
-                @click="openAykaIsEmriHesapla"
-              >
-                İş Emri Oluştur
-              </vs-button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="vx-row">
-        <div class="vx-col w-full">
-          <!-- GRID -->
+  <div id="siparis-ihtiyac-planlama-page">
+    <div class="vx-row mb-0">
+      <div class="vx-col w-full">
+        <div ref="gridWrapper" class="w-full">
           <dx-data-grid
             ref="gridRef"
-            class="mt-6"
             :data-source="dataSource"
             :key-expr="'KOD'"
+            width="100%"
+            :height="gridHeight"
             :show-borders="true"
             :column-auto-width="true"
             :row-alternation-enabled="true"
@@ -111,6 +22,7 @@
             :repaint-changes-only="true"
             @context-menu-preparing="onContextMenuPreparing"
             @selection-changed="onSelectionChanged"
+            @toolbar-preparing="onToolbarPreparing"
           >
             <DxSelection mode="multiple" show-check-boxes-mode="always" />
             <dx-load-panel :enabled="loading" />
@@ -202,6 +114,79 @@
             </dx-summary>
 
             <dx-export :enabled="true" file-name="SiparisIhtiyacPlanlama" />
+
+            <template #siparisIhtiyacToolbarKriter>
+              <div class="siparis-ihtiyac-toolbar-kriter" @click.stop>
+                <div
+                  class="kriter-input-wrap siparis-ihtiyac-toolbar-field"
+                  :class="{
+                    'kriter-input-wrap--error': isKriterLabelError('siparisNo'),
+                    'kriter-input-wrap--readonly':
+                      stokKodu.trim() !== '' || Number(miktar) > 0,
+                  }"
+                >
+                  <vs-input
+                    v-model="siparisNo"
+                    :disabled="stokKodu.trim() !== '' || Number(miktar) > 0"
+                    placeholder="Sipariş numarası..."
+                    class="w-full kriter-input siparis-ihtiyac-toolbar-input"
+                  />
+                  <button
+                    v-if="
+                      hasTextKriter(siparisNo) &&
+                      stokKodu.trim() === '' &&
+                      !(Number(miktar) > 0)
+                    "
+                    type="button"
+                    class="kriter-clear-btn"
+                    title="Temizle"
+                    @click="clearKriter('siparisNo')"
+                  >
+                    ×
+                  </button>
+                </div>
+
+                <div
+                  class="kriter-input-wrap siparis-ihtiyac-toolbar-field"
+                  :class="{
+                    'kriter-input-wrap--error': isKriterLabelError('stokKodu'),
+                    'kriter-input-wrap--readonly': siparisNo.trim() !== '',
+                  }"
+                >
+                  <vs-input
+                    v-model="stokKodu"
+                    :disabled="siparisNo.trim() !== ''"
+                    placeholder="Stok kodu..."
+                    class="w-full kriter-input siparis-ihtiyac-toolbar-input"
+                  />
+                  <button
+                    v-if="hasTextKriter(stokKodu) && siparisNo.trim() === ''"
+                    type="button"
+                    class="kriter-clear-btn"
+                    title="Temizle"
+                    @click="clearKriter('stokKodu')"
+                  >
+                    ×
+                  </button>
+                </div>
+
+                <div
+                  class="siparis-ihtiyac-toolbar-field siparis-ihtiyac-toolbar-miktar"
+                  :class="{
+                    'kriter-input-wrap--error': isKriterLabelError('miktar'),
+                    'kriter-input-wrap--readonly': siparisNo.trim() !== '',
+                  }"
+                >
+                  <vs-input-number
+                    v-model="miktar"
+                    :disabled="siparisNo.trim() !== ''"
+                    min="0"
+                    step="1"
+                    class="w-full"
+                  />
+                </div>
+              </div>
+            </template>
           </dx-data-grid>
         </div>
       </div>
@@ -778,6 +763,11 @@ import GrupPopup from "../grupPopup.vue";
 import vSelect from "vue-select";
 import DxCheckBox from "devextreme-vue/check-box";
 import moment from "moment";
+import {
+  setupContentAreaHeight,
+  teardownContentAreaHeight,
+  updateContentHeight,
+} from "../dinamicviewer/dinamicContentHeight";
 
 export default {
   mixins: [contextMenu],
@@ -857,12 +847,140 @@ export default {
       icTalepSatirlari: [],
       kriterler1: {},
       projeler: [],
+      gridHeight: 400,
+      kriterShowErrors: false,
+      kriterInvalidFields: [],
     };
   },
   async created() {
     this.kalanGozuksunMu();
   },
+  mounted() {
+    setupContentAreaHeight(this, "gridWrapper", "gridHeight");
+    this.$nextTick(() => this.updateGridHeight());
+  },
+  beforeDestroy() {
+    teardownContentAreaHeight(this);
+  },
   methods: {
+    updateGridHeight() {
+      updateContentHeight(this, "gridWrapper", "gridHeight");
+    },
+    onToolbarPreparing(e) {
+      if (
+        e.toolbarOptions.items.some((item) => item.name === "kriterToolbar")
+      ) {
+        return;
+      }
+      const exportIndex = e.toolbarOptions.items.findIndex(
+        (item) => item.name === "exportButton"
+      );
+      const insertIndex =
+        exportIndex >= 0 ? exportIndex : e.toolbarOptions.items.length;
+      const selectionDisabled = !this.selectedItems.length;
+
+      e.toolbarOptions.items.push({
+        location: "center",
+        locateInMenu: "never",
+        name: "kriterToolbar",
+        cssClass: "siparis-ihtiyac-toolbar-kriter-item",
+        template: "siparisIhtiyacToolbarKriter",
+      });
+
+      e.toolbarOptions.items.splice(insertIndex, 0, {
+        location: "after",
+        locateInMenu: "never",
+        sortIndex: 21,
+        widget: "dxButton",
+        name: "icSatinalmaButton",
+        options: {
+          text: "İç Satın Alma",
+          hint: "İç Satın Alma",
+          icon: "cart",
+          stylingMode: "contained",
+          disabled: selectionDisabled,
+          elementAttr: { class: "siparis-ihtiyac-ic-satinalma-button" },
+          onInitialized: (args) => {
+            this._icSatinalmaToolbarBtn = args.component;
+          },
+          onClick: () => this.openIcSatinalma(),
+        },
+      }, {
+        location: "after",
+        locateInMenu: "never",
+        sortIndex: 22,
+        widget: "dxButton",
+        name: "isEmriButton",
+        options: {
+          text: "İş Emri Oluştur",
+          hint: "İş Emri Oluştur",
+          icon: "columnfield",
+          stylingMode: "contained",
+          disabled: selectionDisabled,
+          elementAttr: { class: "siparis-ihtiyac-is-emri-button" },
+          onInitialized: (args) => {
+            this._isEmriToolbarBtn = args.component;
+          },
+          onClick: () => this.openAykaIsEmriHesapla(),
+        },
+      }, {
+        location: "after",
+        locateInMenu: "never",
+        sortIndex: 23,
+        widget: "dxButton",
+        name: "listeleButton",
+        options: {
+          text: "Listele",
+          hint: "Listele",
+          icon: "bulletlist",
+          stylingMode: "contained",
+          elementAttr: { class: "dinamic-table-listele-button" },
+          onClick: () => this.listele(),
+        },
+      });
+    },
+    updateToolbarActionButtons() {
+      const disabled = !this.selectedItems.length;
+      if (this._icSatinalmaToolbarBtn) {
+        this._icSatinalmaToolbarBtn.option("disabled", disabled);
+      }
+      if (this._isEmriToolbarBtn) {
+        this._isEmriToolbarBtn.option("disabled", disabled);
+      }
+    },
+    hasTextKriter(value) {
+      return value != null && String(value).trim() !== "";
+    },
+    clearKriter(field) {
+      if (field === "siparisNo") this.siparisNo = "";
+      if (field === "stokKodu") this.stokKodu = "";
+      if (field === "miktar") this.miktar = 0;
+    },
+    isKriterLabelError(field) {
+      if (!this.kriterShowErrors || !this.kriterInvalidFields.includes(field)) {
+        return false;
+      }
+      return true;
+    },
+    setKriterErrorsFromValidation(v) {
+      this.kriterShowErrors = true;
+      if (!v.ok) {
+        const no = String(this.siparisNo || "").trim();
+        const kod = String(this.stokKodu || "").trim();
+        const mikt = Number(this.miktar);
+        if (!no && !kod && !(mikt > 0)) {
+          this.kriterInvalidFields = ["siparisNo", "stokKodu", "miktar"];
+        } else if (no && (kod || mikt > 0)) {
+          this.kriterInvalidFields = ["siparisNo", "stokKodu", "miktar"];
+        } else if (!no) {
+          this.kriterInvalidFields = [];
+          if (!kod) this.kriterInvalidFields.push("stokKodu");
+          if (!(mikt > 0)) this.kriterInvalidFields.push("miktar");
+        }
+        return;
+      }
+      this.kriterInvalidFields = [];
+    },
     toplamIhtiyacCustomizeText(e) {
       const val = Number(e.value) || 0;
 
@@ -898,6 +1016,7 @@ export default {
 
     onSelectionChanged(e) {
       this.selectedItems = e.selectedRowsData || [];
+      this.updateToolbarActionButtons();
     },
 
     onIsEmriSelectionChanged(e) {
@@ -1608,6 +1727,7 @@ export default {
 
     async listele() {
       const v = this._validateInputs();
+      this.setKriterErrorsFromValidation(v);
       if (!v.ok) return;
 
       this.loading = true;
@@ -1647,6 +1767,7 @@ export default {
       } finally {
         this.loading = false;
         this.$vs.loading.close();
+        this.$nextTick(() => this.updateGridHeight());
       }
     },
 
@@ -1682,3 +1803,154 @@ export default {
   },
 };
 </script>
+
+<style>
+#siparis-ihtiyac-planlama-page {
+  --kriter-field-height: 36px;
+  width: 100%;
+}
+
+#siparis-ihtiyac-planlama-page
+  .dx-datagrid-header-panel
+  .dx-toolbar-items-container
+  .dx-toolbar-center {
+  flex: 1 1 auto !important;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+#siparis-ihtiyac-planlama-page
+  .dx-datagrid-header-panel
+  .dx-toolbar-center
+  .siparis-ihtiyac-toolbar-kriter-item {
+  flex: 1 1 auto !important;
+  min-width: 0;
+  max-width: none !important;
+  width: 100%;
+  padding-right: 8px;
+}
+
+#siparis-ihtiyac-planlama-page
+  .dx-datagrid-header-panel
+  .dx-toolbar-center
+  .siparis-ihtiyac-toolbar-kriter-item
+  .dx-toolbar-item-content {
+  width: 100%;
+}
+
+#siparis-ihtiyac-planlama-page
+  .dx-datagrid-header-panel
+  .siparis-ihtiyac-toolbar-kriter-item {
+  flex: 1 1 auto !important;
+  min-width: 0;
+  max-width: none;
+}
+
+#siparis-ihtiyac-planlama-page
+  .dx-datagrid-header-panel
+  .siparis-ihtiyac-toolbar-kriter-item
+  .dx-toolbar-item-content {
+  width: 100%;
+}
+
+#siparis-ihtiyac-planlama-page .siparis-ihtiyac-toolbar-kriter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+#siparis-ihtiyac-planlama-page .siparis-ihtiyac-toolbar-field {
+  flex: 1 1 0;
+  min-width: 0;
+  width: auto;
+}
+
+#siparis-ihtiyac-planlama-page .siparis-ihtiyac-toolbar-miktar {
+  flex: 0 0 150px;
+  min-width: 120px;
+  max-width: 200px;
+}
+
+#siparis-ihtiyac-planlama-page .kriter-input-wrap {
+  position: relative;
+  min-height: var(--kriter-field-height);
+}
+
+#siparis-ihtiyac-planlama-page .kriter-input-wrap .kriter-input .vs-input--input {
+  height: var(--kriter-field-height) !important;
+  min-height: var(--kriter-field-height) !important;
+  padding-right: 28px !important;
+  font-size: 14px !important;
+}
+
+#siparis-ihtiyac-planlama-page
+  .kriter-input-wrap--readonly
+  .kriter-input
+  .vs-input--input {
+  padding-right: 9px !important;
+}
+
+#siparis-ihtiyac-planlama-page .kriter-input-wrap--error .vs-input--input {
+  border-color: #ea5455 !important;
+}
+
+#siparis-ihtiyac-planlama-page
+  .siparis-ihtiyac-toolbar-miktar.kriter-input-wrap--error
+  .vs-input-number {
+  border-color: #ea5455 !important;
+}
+
+#siparis-ihtiyac-planlama-page .siparis-ihtiyac-toolbar-miktar .vs-input-number {
+  min-height: var(--kriter-field-height);
+}
+
+#siparis-ihtiyac-planlama-page .kriter-input-wrap .kriter-clear-btn {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: #b0b0b0;
+  font-size: 12px;
+  cursor: pointer;
+  z-index: 2;
+}
+
+#siparis-ihtiyac-planlama-page .kriter-input-wrap .kriter-clear-btn:hover {
+  color: #ea5455;
+}
+
+.dinamic-table-listele-button.dx-button-mode-contained {
+  background-color: rgba(var(--vs-primary), 1) !important;
+  border-color: rgba(var(--vs-primary), 1) !important;
+}
+
+.dinamic-table-listele-button.dx-button-mode-contained .dx-button-text,
+.dinamic-table-listele-button.dx-button-mode-contained .dx-icon {
+  color: #fff !important;
+}
+
+.siparis-ihtiyac-ic-satinalma-button.dx-button-mode-contained {
+  background-color: #ff9f43 !important;
+  border-color: #ff9f43 !important;
+}
+
+.siparis-ihtiyac-ic-satinalma-button.dx-button-mode-contained .dx-button-text,
+.siparis-ihtiyac-ic-satinalma-button.dx-button-mode-contained .dx-icon {
+  color: #fff !important;
+}
+
+.siparis-ihtiyac-is-emri-button.dx-button-mode-contained {
+  background-color: #ea5455 !important;
+  border-color: #ea5455 !important;
+}
+
+.siparis-ihtiyac-is-emri-button.dx-button-mode-contained .dx-button-text,
+.siparis-ihtiyac-is-emri-button.dx-button-mode-contained .dx-icon {
+  color: #fff !important;
+}
+</style>

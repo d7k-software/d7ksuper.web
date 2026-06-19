@@ -1,5 +1,5 @@
  <template>
-  <div class>
+  <div id="sayim-envanter-listesi-page">
     <div class="vx-row" style="margin: 0">
       <div class="vx-col w-full sm:w-2/12">
         <div class="vx-row">
@@ -108,30 +108,48 @@
         </div>
       </div>
 
-      <div class="vx-col w-full sm:w-8/12">
-        <div class="vx-row" style="margin: 0 !important">
-          <div class="vx-col w-full lg:w-2/12">
-            <vs-input disabled label="Evrak No" class="w-full" v-model="SAYM01E.EVRAKNO" />
+      <div class="vx-col w-full sm:w-8/12 sayim-envanter-form-col">
+        <div class="sayim-envanter-kriter-row">
+          <div class="sayim-envanter-kriter-field sayim-envanter-kriter-field--evrak">
+            <label class="kriter-label">Evrak No</label>
+            <div class="kriter-input-wrap kriter-input-wrap--readonly">
+              <vs-input
+                disabled
+                class="w-full kriter-input"
+                v-model="SAYM01E.EVRAKNO"
+              />
+            </div>
           </div>
-
-          <div class="vx-col w-full lg:w-6/12">
-            <div class="w-full">
+          <div class="sayim-envanter-kriter-field sayim-envanter-kriter-field--notes">
+            <label class="kriter-label">Açıklama</label>
+            <div class="kriter-input-wrap">
               <vs-input
                 v-model="SAYM01E.NOTES"
-                label="Açıklama"
-                class="w-full"
+                class="w-full kriter-input"
                 autocomplete="nope"
               />
+              <button
+                v-if="hasTextKriter(SAYM01E.NOTES)"
+                type="button"
+                class="kriter-clear-btn"
+                title="Temizle"
+                @click="clearKriter('NOTES')"
+              >
+                ×
+              </button>
             </div>
           </div>
         </div>
       </div>
     </div>
 
-    <div class="vx-row w-full" style="width: 100%; margin: 0px; margin-top: 15px !important">
-      <div class="vx-col w-full" style="width: 100%; padding-left: 5px">
+    <div class="vx-row w-full mb-0" style="width: 100%; margin: 0px; margin-top: 8px !important">
+      <div class="vx-col w-full" style="width: 100%; padding-left: 0">
+        <div ref="gridWrapper" class="w-full">
         <DxDataGrid
           :data-source="dataSource"
+          width="100%"
+          :height="gridHeight"
           :show-row-lines="true"
           :show-borders="true"
           :column-auto-width="true"
@@ -238,6 +256,7 @@
             </div>
           </template>
         </DxDataGrid>
+        </div>
       </div>
     </div>
 
@@ -345,6 +364,11 @@ import Item from "./customSelect/Item";
 import yaziciServisi from "../../yaziciServisi";
 import {} from "devextreme-vue/validator";
 import vSelect from "vue-select";
+import {
+  setupContentAreaHeight,
+  teardownContentAreaHeight,
+  updateContentHeight,
+} from "../dinamicviewer/dinamicContentHeight";
 export default {
   props: ["url", "comp"],
   components: {
@@ -422,11 +446,31 @@ export default {
       depolar: {
         KOD: "",
         AD: ""
-      }
+      },
+      gridHeight: 400,
     };
   },
 
+  mounted() {
+    setupContentAreaHeight(this, "gridWrapper", "gridHeight");
+    this.$nextTick(() => this.updateGridHeight());
+  },
+  beforeDestroy() {
+    teardownContentAreaHeight(this);
+  },
+
   methods: {
+    updateGridHeight() {
+      updateContentHeight(this, "gridWrapper", "gridHeight");
+    },
+    hasTextKriter(value) {
+      return value != null && String(value).trim() !== "";
+    },
+    clearKriter(field) {
+      if (field === "NOTES") {
+        this.SAYM01E.NOTES = "";
+      }
+    },
     closePopup() {
       this.silPopup = false;
     },
@@ -486,7 +530,10 @@ export default {
             FOKOD: degerler[i].FOKOD,
             SF_VRI_RECETE: degerler[i].VRI_RECETE
           })
-          .then(() => this.dataSource.reload());
+          .then(() => {
+            this.dataSource.reload();
+            this.$nextTick(() => this.updateGridHeight());
+          });
       }
       this.popupAdd = false;
     },
@@ -512,6 +559,7 @@ export default {
             key: "ID"
           })
         }));
+      this.$nextTick(() => this.updateGridHeight());
     },
     async ilkEvrakaGit() {
       this.evrakYukle("", "ilkevrak");
@@ -647,7 +695,10 @@ export default {
                     this.dataSource
                       .store()
                       .insert(or)
-                      .then(() => this.dataSource.reload());
+                      .then(() => {
+            this.dataSource.reload();
+            this.$nextTick(() => this.updateGridHeight());
+          });
                   });
                 })
                 .catch(er => {
@@ -716,6 +767,7 @@ export default {
         accept: async () => {
           this.dataSource.store().remove(data.ID);
           this.dataSource.reload();
+          this.$nextTick(() => this.updateGridHeight());
         }
       });
     },
@@ -851,5 +903,72 @@ export default {
   }
 };
 </script>
+
+<style>
+#sayim-envanter-listesi-page {
+  --kriter-field-height: 36px;
+}
+
+#sayim-envanter-listesi-page .sayim-envanter-form-col {
+  min-width: 0;
+}
+
+#sayim-envanter-listesi-page .sayim-envanter-kriter-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 8px;
+  align-items: end;
+}
+
+#sayim-envanter-listesi-page .sayim-envanter-kriter-field {
+  min-width: 0;
+}
+
+#sayim-envanter-listesi-page .kriter-label {
+  display: block;
+  margin: 0 0 2px 0;
+  padding: 0;
+  line-height: 1.2;
+  font-size: 0.85rem;
+}
+
+#sayim-envanter-listesi-page .kriter-input-wrap {
+  position: relative;
+  min-height: var(--kriter-field-height);
+}
+
+#sayim-envanter-listesi-page .kriter-input-wrap--readonly .vs-input--input {
+  height: var(--kriter-field-height) !important;
+  min-height: var(--kriter-field-height) !important;
+  line-height: var(--kriter-field-height) !important;
+  font-size: 14px !important;
+  box-sizing: border-box;
+}
+
+#sayim-envanter-listesi-page .kriter-input-wrap .kriter-input .vs-input--input {
+  height: var(--kriter-field-height) !important;
+  min-height: var(--kriter-field-height) !important;
+  padding-right: 28px !important;
+  font-size: 14px !important;
+  box-sizing: border-box;
+}
+
+#sayim-envanter-listesi-page .kriter-input-wrap .kriter-clear-btn {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: #b0b0b0;
+  font-size: 12px;
+  cursor: pointer;
+  z-index: 2;
+}
+
+#sayim-envanter-listesi-page .kriter-input-wrap .kriter-clear-btn:hover {
+  color: #ea5455;
+}
+</style>
 
  
