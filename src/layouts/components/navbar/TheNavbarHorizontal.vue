@@ -9,7 +9,7 @@
 ========================================================================================== -->
 
 <template>
-  <div class="relative" style="z-index: 7 !important">
+  <div class="relative horizontal-top-navbar" style="z-index: 10 !important">
     <div class="vx-navbar-wrapper navbar-full p-0">
       <vs-navbar
         class="navbar-custom navbar-skelton"
@@ -19,74 +19,9 @@
         :color="navbarColor"
       >
         <!-- <bookmarks :navbarColor="navbarColor" v-if="windowWidth >= 99asda2" /> -->
-        <div class="flex w-full justify-between">
-          <div class="flex items-center h-[38px]">
-            <div class="con-img ml-3">
-              <img
-                v-if="
-                  $platformSettings('COMPANYLOGO') &&
-                  $platformSettings('COMPANYLOGO').statu === true
-                "
-                key="onlineImg"
-                :src="customer.logoUrl"
-                alt="logo"
-                height="38"
-                class="cursor-pointer block p-1"
-                style="border-radius: 10px !important"
-                @error="setDefaultIcon"
-                :style="{
-                  display: $platformSettings('COMPANYLOGO')
-                    ? ''
-                    : 'none!important',
-                }"
-              />
-            </div>
-            <h6
-              class="mt-2 ml-1"
-              v-if="
-                $platformSettings('COMPANYLOGO') &&
-                $platformSettings('COMPANYLOGO').statu === true
-              "
-            >
-              <b>{{ customer.description }}</b>
-            </h6>
-          </div>
-
-          <div
-            v-if="
-              $platformSettings('COMPANYLOGO') &&
-              $platformSettings('COMPANYLOGO').statu === true
-            "
-            class="flex justify-center"
-            :class="{ 'w-1/3 pl-32 ': $platformSettings('COMPANYLOGO') }"
-          >
-            <router-link
-              tag="div"
-              to="/"
-              class="vx-logo cursor-pointer flex items-center"
-              :class="{ 'ml-32': !$platformSettings('COMPANYLOGO') }"
-              v-if="
-                $platformSettings('LOGO') &&
-                $platformSettings('LOGO').statu === true
-              "
-            >
-              <img
-                v-if="
-                  $platformSettings('COMPANYLOGO') &&
-                  $platformSettings('COMPANYLOGO').statu === true
-                "
-                :src="
-                  !$platformSettings('LOGO') || $platformSettings('LOGO').param
-                "
-                class="fill-current text-primary"
-                :class="{
-                  'w-56': !$platformSettings('COMPANYLOGO'),
-                  'w-32': $platformSettings('COMPANYLOGO'),
-                }"
-              />
-            </router-link>
-          </div>
-          <div class="flex items-center">
+        <div class="navbar-branding-row relative flex w-full items-center">
+          <nav-branding variant="horizontal" class="flex min-w-0 z-10" />
+          <div class="flex items-center flex-shrink-0 ml-auto z-10 relative">
             <vs-dropdown
               v-if="paraBirimiGoster"
               vs-custom-content
@@ -124,9 +59,8 @@
                 </vs-dropdown-item>
               </vs-dropdown-menu>
             </vs-dropdown>
-            <Language
-            
-            />
+            <app-hard-refresh />
+            <Language />
 
             <CustomerSupportNavBar />
             <asked-questions
@@ -145,6 +79,7 @@
 
             <profile-drop-down />
           </div>
+          <nav-platform-logo />
         </div>
       </vs-navbar>
     </div>
@@ -162,6 +97,10 @@ import Logo from "../Logo.vue";
 import AskedQuestions from "./components/askedQuestions.vue";
 import CustomerSupportNavBar from "./components/CustomerSupportNavbar.vue";
 import Language from "./components/Locale.vue";
+import AppHardRefresh from "./components/AppHardRefresh.vue";
+import NavBranding from "./components/NavBranding.vue";
+import NavPlatformLogo from "./components/NavPlatformLogo.vue";
+import { syncHorizontalTopNavbarOffset } from "@/utils/horizontalNavLayout";
 var emitter = require("tiny-emitter/instance");
 
 export default {
@@ -175,9 +114,6 @@ export default {
   },
   data() {
     return {
-      customer: {
-        logoUrl: "",
-      },
       locale: "$",
       paraBirimiGoster: false,
     };
@@ -193,6 +129,9 @@ export default {
     NavContactUs,
     AskedQuestions,
     Language,
+    AppHardRefresh,
+    NavBranding,
+    NavPlatformLogo,
   },
   computed: {
     navbarColor() {
@@ -252,12 +191,9 @@ export default {
   },
   async created() {
     var user = JSON.parse(localStorage.getItem("UserData"));
-    if (user.email != "becoca_25@hotmail.com") {
+    if (user && user.email != "becoca_25@hotmail.com") {
       var token = localStorage.getItem("UserToken");
       if (token != null) {
-        var customerJson = await this.$http.get("v1/User/GetUserInfo");
-        this.customer = customerJson.data;
-        this.$store.commit("signalRStore/setCustomerDesc", this.customer);
         if (this.$route.name == "finansHome") {
           this.paraBirimiGoster = true;
         } else {
@@ -272,11 +208,18 @@ export default {
     emitter.on("ParaBirimiGoster", function (goster) {
       self.paraBirimiGoster = goster;
     });
+    this.$nextTick(() => {
+      syncHorizontalTopNavbarOffset();
+      requestAnimationFrame(() => syncHorizontalTopNavbarOffset());
+    });
+  },
+  updated() {
+    this.$nextTick(() => {
+      syncHorizontalTopNavbarOffset();
+      this.$root.$emit("horizontal-nav-layout-changed");
+    });
   },
   methods: {
-    setDefaultIcon(event) {
-      event.target.src = "https://link.d7ksuper.com/logo/d7k.png"; // Varsayılan ikon yolu burada
-    },
     updateLocale(l) {
       this.locale = l;
       localStorage.setItem("seciliPara", l);

@@ -25,6 +25,8 @@ import { userTracker, customerSupport, logger } from "@/utils/signalR";
 import resize from "vue-resize-directive";
 import "bootstrap/dist/css/bootstrap.css";
 import "bootstrap-vue/dist/bootstrap-vue.css";
+import { syncHorizontalTopNavbarOffset } from "@/utils/horizontalNavLayout";
+import { isValidCustomerInfo } from "@/utils/customerInfo";
 
 export default {
   metaInfo: {
@@ -113,10 +115,9 @@ export default {
       }
     },
     onResize() {
-      const element = document.querySelector(".vx-navbar");
-      if (element) {
-        const height = element.offsetHeight;
-        this.$store.commit("horizontalNavStore/setNavbarHeight", height);
+      if (this.$store.state.mainLayoutType === "horizontal") {
+        syncHorizontalTopNavbarOffset();
+        this.$root.$emit("horizontal-nav-layout-changed");
       }
     },
     receiveMessage() {
@@ -160,6 +161,13 @@ export default {
         "--vh",
         `${window.innerHeight * 0.01}px`
       );
+
+      if (this.$store.state.mainLayoutType === "horizontal") {
+        this.$nextTick(() => {
+          syncHorizontalTopNavbarOffset();
+          this.$root.$emit("horizontal-nav-layout-changed");
+        });
+      }
     },
     handleScroll() {
       this.$store.commit("UPDATE_WINDOW_SCROLL_Y", window.scrollY);
@@ -210,8 +218,10 @@ export default {
       var token = localStorage.getItem("UserToken");
       if (token != null) {
         var customerJson = await this.$http.get("v1/User/GetUserInfo");
-        this.customer = customerJson.data;
-        this.$store.commit("signalRStore/setCustomerDesc", this.customer);
+        if (isValidCustomerInfo(customerJson.data)) {
+          this.customer = customerJson.data;
+          this.$store.commit("signalRStore/setCustomerDesc", this.customer);
+        }
         if (this.$route.name == "finansHome") {
           this.paraBirimiGoster = true;
         } else {
@@ -268,10 +278,9 @@ export default {
       }
     },
     onResize() {
-      const element = document.querySelector(".vx-navbar");
-      if (element) {
-        const height = element.offsetHeight;
-        this.$store.commit("horizontalNavStore/setNavbarHeight", height);
+      if (this.$store.state.mainLayoutType === "horizontal") {
+        syncHorizontalTopNavbarOffset();
+        this.$root.$emit("horizontal-nav-layout-changed");
       }
     },
     receiveMessage() {
@@ -315,6 +324,13 @@ export default {
         "--vh",
         `${window.innerHeight * 0.01}px`
       );
+
+      if (this.$store.state.mainLayoutType === "horizontal") {
+        this.$nextTick(() => {
+          syncHorizontalTopNavbarOffset();
+          this.$root.$emit("horizontal-nav-layout-changed");
+        });
+      }
     },
     handleScroll() {
       this.$store.commit("UPDATE_WINDOW_SCROLL_Y", window.scrollY);

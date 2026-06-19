@@ -5,17 +5,18 @@ export default {
   },
   mutations: {
     setNavbarHeight(state, height) {
-      state.navbarHeight = height - 70;
+      state.navbarHeight = Math.max(0, Math.ceil(height));
+    },
+    resetNavbarHeight(state) {
+      state.navbarHeight = 0;
     },
   },
   getters: {
     getNavbarHeight(state) {
-      return `calc(10.1rem + ${state.navbarHeight}px)`;
-      if (state.navbarHeight > 78 || state.navbarHeight == 0) {
-        return `calc(15.1rem + ${state.navbarHeight}px)`;
-      } else {
-        return `5.1rem`;
+      if (!state.navbarHeight) {
+        return "0px";
       }
+      return `${state.navbarHeight}px`;
     },
   },
   actions: {},

@@ -6,8 +6,14 @@
     style="background-color: white"
   ></div>
 
-  <div v-else>
-    <div class="vx-row">
+  <div
+    v-else
+    id="home-page"
+    ref="homePage"
+    class="home-page"
+    :style="homePageHeight ? { height: homePageHeight + 'px' } : null"
+  >
+    <div class="vx-row home-search-row mb-0">
       <div class="vx-col lg:w-1/3"></div>
       <div class="vx-col lg:w-1/3 mb-4">
         <div class="menu-search-box">
@@ -30,7 +36,7 @@
       </div>
       <div class="vx-col lg:w-1/3"></div>
     </div>
-    <div class="vx-row" style="max-height: 67vh; overflow-y: auto">
+    <div class="vx-row home-menu-row mb-0">
       <div class="vx-col w-full">
         <div v-if="filteredNavMenuItems.length === 0">
           Aramaya uygun menü bulunamadı
@@ -96,12 +102,17 @@ import etisan from "@/views/cusomview/teklifToplamaMaliyetlendirme";
 import { mapGetters } from "vuex";
 import defaultMain from "@/views/pages/anasayfa.vue";
 import StatisticsCardLine from "@/components/statistics-cards/StatisticsCardLine.vue";
+import {
+  setupContentAreaHeight,
+  teardownContentAreaHeight,
+} from "@/views/dinamicviewer/dinamicContentHeight";
 
 export default {
   data() {
     return {
       navMenuItems: [],
       menuSearchText: "",
+      homePageHeight: null,
     };
   },
 
@@ -192,10 +203,46 @@ export default {
 
     ...mapGetters("platformSettingsStore", ["getMainPage", "getIsLoad"]),
   },
+  watch: {
+    getIsLoad(isLoading) {
+      if (isLoading) {
+        teardownContentAreaHeight(this);
+        return;
+      }
+      this.$nextTick(() => {
+        setupContentAreaHeight(this, "homePage", "homePageHeight");
+      });
+    },
+  },
+  mounted() {
+    if (!this.getIsLoad) {
+      setupContentAreaHeight(this, "homePage", "homePageHeight");
+    }
+  },
+  beforeDestroy() {
+    teardownContentAreaHeight(this);
+  },
 };
 </script>
 
 <style scoped>
+.home-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.home-search-row {
+  flex: 0 0 auto;
+}
+
+.home-menu-row {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
 .menu-search-box {
   width: 100%;
   position: relative;

@@ -9,10 +9,48 @@
 
 .main-horizontal {
 
+  // Üst bar (logo, ünvan, ikonlar) — menünün üstünde kalmalı
+  .vx-navbar-wrapper.navbar-full {
+    z-index: 41002 !important;
+    height: auto !important;
+    min-height: 62px;
+    overflow: visible;
+    background: #fff;
+
+    .vx-navbar {
+      height: auto;
+      overflow: visible;
+    }
+
+    .navbar-branding-row {
+      min-height: 48px;
+    }
+  }
+
+  &.navbar-sticky .vx-navbar-wrapper.navbar-full {
+    background: #f7f7f7;
+  }
+
+  &.navbar-floating .vx-navbar-wrapper.navbar-full {
+    @media (min-width: 577px) {
+      padding: 1.3rem 2.2rem 1rem;
+    }
+  }
+
   // Navbar
   .vx-navbar-wrapper {
     &.nav-menu-wrapper {
       z-index: 41000;
+      height: auto !important;
+      min-height: 0;
+      padding: 0;
+      background: none;
+
+      .vx-navbar {
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+        border-radius: 0;
+      }
     }
 
     .vx-navbar {
@@ -45,13 +83,20 @@
       margin-top: 4.5rem;
 
       @media (min-width: 1200px) {
-        margin-top: 8.89rem;
+        margin-top: 0;
       }
     }
 
     .vx-navbar-wrapper {
       &:not(.nav-menu-wrapper) {
-        height: 62px;
+        height: auto !important;
+        min-height: 62px;
+        overflow: visible;
+
+        .vx-navbar {
+          height: auto;
+          overflow: visible;
+        }
       }
     }
 
@@ -126,29 +171,42 @@
   &:not(.navbar-static) {
     .vx-navbar-wrapper {
       &.nav-menu-wrapper {
-        top: 62px;
+        top: var(--horizontal-top-navbar-height, 62px);
       }
     }
   }
 
+  .horizontal-nav-spacer {
+    flex-shrink: 0;
+    width: 100%;
+    pointer-events: none;
+  }
+
   @media(min-width: 1200px) {
-    // Content Alignment
-    &.navbar-floating {
+    // Content margin is set dynamically from menu height (Main.vue) for fixed menus
+    &.navbar-floating,
+    &.navbar-sticky {
       .router-content {
-        margin-top: 10.1rem;
+        margin-top: 0;
+      }
+    }
+
+    // Spacer menü yüksekliğini zaten ayırıyor; üst padding'i kısalt
+    &.navbar-floating,
+    &.navbar-sticky,
+    &.navbar-static {
+      .content-wrapper .router-view {
+        padding-top: 0.75rem;
       }
     }
 
     /*
-      Only applies to NavMenu in horizontal layout
-      media query is given -> because navMenu in horizontal will be visible till 1200px.
+      Only applies to horizontal nav menu — üst bar padding korunur
     */
     & {
-      .vs-navbar {
-        &.vx-navbar {
-          padding-top: 0 !important;
-          padding-bottom: 0 !important;
-        }
+      .nav-menu-wrapper .vs-navbar.vx-navbar {
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
       }
     }
   }

@@ -71,7 +71,7 @@
             :icon   = "itemIcon(groupIndex + '.' + index)"
             :slug   = "groupItem.slug"
             :target = "groupItem.target">
-              <span class="truncate">{{ groupItem.name }}</span>
+              <span class="nav-menu-item-label--2lines">{{ groupItem.name }}</span>
               <vs-chip class="ml-auto" :color="groupItem.tagColor" v-if="groupItem.tag">{{ groupItem.tag }}</vs-chip>
           </v-nav-menu-item>
 

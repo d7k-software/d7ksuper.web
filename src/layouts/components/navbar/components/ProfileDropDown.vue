@@ -1,11 +1,19 @@
 <template>
   <div class="the-navbar__user-meta flex items-center">
-    <div class="text-right leading-tight hidden sm:block">
-      <p class="font-semibold">{{ activeUserInfo.fullName }}</p>
-      <small>{{ activeUserInfo.title }}</small>
+    <div class="profile-dropdown__text hidden sm:block">
+      <span class="profile-dropdown__name">{{ activeUserInfo.fullName }}</span>
+      <span
+        v-if="activeUserInfo.title"
+        class="profile-dropdown__title"
+      >{{ activeUserInfo.title }}</span>
     </div>
 
-    <vs-dropdown vs-custom-content vs-trigger-click class="cursor-pointer">
+    <vs-dropdown
+      ref="profileDropdown"
+      vs-custom-content
+      vs-trigger-click
+      class="cursor-pointer"
+    >
       <div class="con-img ml-3">
         <img
           key="onlineImg"
@@ -85,8 +93,23 @@ export default {
       });
     }
   },
+  watch: {
+    $route() {
+      this.closeProfileDropdown();
+    },
+  },
   methods: {
+    closeProfileDropdown() {
+      const dropdown = this.$refs.profileDropdown;
+      if (!dropdown) return;
+      dropdown.vsDropdownVisible = false;
+      const menu = dropdown.$children.find(function (child) {
+        return child.dropdownVisible != null;
+      });
+      if (menu) menu.dropdownVisible = false;
+    },
     async logout() {
+      this.closeProfileDropdown();
       this.$vs.loading();
       var responseLogout = await this.$http.get(
         "v1/User/TokenRemoveWeb?regToken=" + localStorage.getItem("NotifiToken")
@@ -100,8 +123,46 @@ export default {
       this.$store.dispatch("signalRStore/resetState");
     },
     profileView() {
+      this.closeProfileDropdown();
       this.$router.push("/system/system_profile").catch(() => {});
     },
   },
 };
 </script>
+
+<style scoped>
+.profile-dropdown__text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
+  max-width: 160px;
+  text-align: left;
+  line-height: 1;
+}
+
+.profile-dropdown__name {
+  display: block;
+  margin: 0;
+  padding: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.profile-dropdown__title {
+  display: block;
+  margin: 4px 0 0 0;
+  padding: 0;
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.1;
+  color: #6e6b7b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+</style>

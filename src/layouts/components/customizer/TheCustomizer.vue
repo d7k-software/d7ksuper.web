@@ -170,6 +170,9 @@
 <script>
 import VuePerfectScrollbar from 'vue-perfect-scrollbar'
 import themes from "devextreme/ui/themes";
+import { applyUserTheme } from "@/utils/applyUserTheme";
+import { persistReduceSidebar } from "@/utils/persistThemeSetting";
+import { hardRefreshApp } from "@/utils/hardRefreshApp";
 export default {
     props: {
         footerType: {
@@ -309,6 +312,7 @@ export default {
             },
             set(val) {
                 this.$store.commit('TOGGLE_REDUCE_BUTTON', val)
+                persistReduceSidebar(this, val)
             }
         },
         routerTransitionLocal: {
@@ -358,21 +362,35 @@ export default {
                 "navbarType": this.navbarTypeLocal,
                 "footerType": this.footerTypeLocal,
                 "hideScrollToTop": this.hideScrollToTopLocal,
-                "themeAnimationType": this.routerTransitionLocal
+                "themeAnimationType": this.routerTransitionLocal,
+                "reduceSidebar": this.reduced_sidebar,
+                "rtl": this.rtl
             };
 
             this.$vs.loading();
             this.$http.post("v1/UserSetting/AddThemeSetting", request).then(data => {
-                    localStorage.setItem("UserTheme", JSON.stringify(data.data));
-                    this.$vs.loading.close();
+                    const apiTheme =
+                      data.data && data.data.data != null ? data.data.data : data.data || {};
+                    const savedTheme = Object.assign({}, apiTheme, request);
+                    localStorage.setItem("UserTheme", JSON.stringify(savedTheme));
+                    applyUserTheme(this, savedTheme);
+                    this.active = false;
+                    this.$vs.loading({
+                      text: "Tema uygulanıyor, sayfa yenileniyor...",
+                    });
+                    hardRefreshApp();
                 })
                 .catch(error => {
                     this.$vs.loading.close();
                     this.$vs.notify({
-                        title: 'Hata',
-                        text: error.response.data.Message,
-                        color: "red",
-                        position: 'top-center'
+                        title: "Hata",
+                        text:
+                            (error.response &&
+                                error.response.data &&
+                                error.response.data.Message) ||
+                            "Tema ayarları kaydedilemedi.",
+                        color: "danger",
+                        position: "top-center",
                     });
                 });
         }

@@ -45,25 +45,15 @@
         </div>
       </vx-card>
     </div>
-    <vs-popup class="holamundo" title="Firma Seçimi" :active.sync="popupActive">
-      <div class="items-grid-view vx-row match-height">
-        <div class="vx-col lg:w-1/3 sm:w-1/2 w-full" v-for="item in companies" :key="item.id">
-          <item-grid-view :item="item">
-            <template slot="action-buttons">
-              <div class="flex flex-wrap">
-                <div @click="selectedFirm(item.id, item.caption)"
-                  class="item-view-secondary-action-btn bg-primary p-3 flex flex-grow items-center justify-center text-white cursor-pointer">
-                  <feather-icon icon="CheckIcon" svgClasses="h-4 w-4" />
-                  <span class="text-sm font-semibold ml-2">
-                    {{ item.caption }}
-                  </span>
-                </div>
-              </div>
-            </template>
-          </item-grid-view>
-        </div>
-      </div>
-    </vs-popup>
+    <login-company-select-popup
+      :active.sync="popupActive"
+      :companies="companies"
+      title="Firma Seçimi"
+      subtitle="Devam etmek için çalışacağınız firmayı seçin."
+      search-placeholder="Firma ara..."
+      empty-text="Eşleşen firma bulunamadı."
+      @select="onCompanySelect"
+    />
     <vs-popup class="holamundo" title="Sms Doğrulama" :active.sync="popupActiveSms">
       <div class="vx-row" style="margin: 0">
         <div class="vx-col w-full">
@@ -113,6 +103,7 @@
 
 <script>
 import axios from "axios";
+import { applyUserTheme } from "@/utils/applyUserTheme";
 import notify from "devextreme/ui/notify";
 import { baseURL } from "../../productionStatus";
 import { mapGetters } from "vuex";
@@ -123,7 +114,8 @@ import {
 } from "../../utils/checkPlatform";
 export default {
   components: {
-    ItemGridView: () => import("./components/ItemGridView.vue"),
+    LoginCompanySelectPopup: () =>
+      import("./components/LoginCompanySelectPopup.vue"),
   },
   onEnter: function () { },
   data() {
@@ -347,6 +339,9 @@ export default {
         },
       };
     },
+    onCompanySelect(item) {
+      this.selectedFirm(item.id, item.caption);
+    },
     selectedFirm(firmId, firmName) {
       const req = {
         companyId: firmId,
@@ -416,16 +411,7 @@ export default {
           if (themeResponse.data.data != null) {
             var themeData = themeResponse.data.data;
             localStorage.setItem("UserTheme", JSON.stringify(themeData));
-            this.$emit("updateFooter", themeData.footerType);
-            this.$store.commit("UPDATE_MAIN_LAYOUT_TYPE", themeData.layoutType);
-            this.$emit("updateNavbar", themeData.navbarType);
-            this.$emit("updateNavbarColor", themeData.navBarColor);
-            this.$emit("updateRouterTransition", themeData.themeAnimationType);
-            this.$store.dispatch("updateTheme", themeData.themeMode);
-            this.$store.commit("UPDATE_PRIMARY_COLOR", themeData.themeColor);
-            this.$vs.theme({
-              primary: themeData.themeColor,
-            });
+            applyUserTheme(this, themeData);
           }
 
           const uData = JSON.parse(localStorage.getItem("UserData"));

@@ -12,9 +12,19 @@
 
 .main-vertical {
 
+  &.navbar-floating {
+    .router-content {
+      margin-top: 6.5rem;
+
+      @media (max-width: 576px) {
+        margin-top: 7rem;
+      }
+    }
+  }
+
   &.navbar-sticky {
     .router-content {
-      margin-top: 1.5rem;
+      margin-top: 2.5rem;
     }
   }
 
@@ -27,7 +37,7 @@
     }
 
     .router-content {
-      margin-top: 0.2rem;
+      margin-top: 0.75rem;
     }
   }
 }

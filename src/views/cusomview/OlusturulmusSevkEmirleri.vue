@@ -2182,6 +2182,7 @@ export default {
                 var response = this.parseMacroResponse(response0);
 
                 if (response.result == true) {
+                  this.detayPopup = false;
                   this.$vs.loading.close();
 
                   this.$vs.notify({

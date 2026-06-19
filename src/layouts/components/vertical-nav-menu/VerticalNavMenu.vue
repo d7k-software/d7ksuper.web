@@ -80,13 +80,22 @@
         >
           <template v-for="(item, index) in menuItemsUpdated">
             <!-- Group Header -->
-            <span
+            <div
               v-if="item.header && !verticalNavMenuItemsMin"
-              class="navigation-header truncate"
+              class="navigation-header navigation-header--styled"
               :key="`header-${index}`"
+              :style="getHeaderStyle(item)"
             >
-              {{ item.header }}
-            </span>
+              <feather-icon
+                :icon="item.icon || 'GridIcon'"
+                svg-classes="w-5 h-5"
+                class="navigation-header__icon"
+                :style="{ color: item.colorOne || '#7367F0' }"
+              />
+              <span class="navigation-header__text truncate">{{
+                item.header
+              }}</span>
+            </div>
             <!-- /Group Header -->
 
             <template v-else-if="!item.header">
@@ -102,7 +111,10 @@
                 :isDisabled="item.isDisabled"
                 :slug="item.slug"
               >
-                <span v-show="!verticalNavMenuItemsMin" class="truncate">{{
+                <span
+                  v-show="!verticalNavMenuItemsMin"
+                  class="nav-menu-item-label--2lines"
+                >{{
                   $t(item.key).toUpperCase() || item.name
                 }}</span>
                 <vs-chip
@@ -147,6 +159,20 @@ import VNavMenuGroup from "./VerticalNavMenuGroup.vue";
 import VNavMenuItem from "./VerticalNavMenuItem.vue";
 
 import Logo from "../Logo.vue";
+import { persistReduceSidebar } from "@/utils/persistThemeSetting";
+
+const MENU_SCROLL_KEY = "verticalNavMenuScrollTop";
+
+function readSavedMenuScrollTop() {
+  try {
+    const raw = sessionStorage.getItem(MENU_SCROLL_KEY);
+    if (raw == null || raw === "") return 0;
+    const value = Number(raw);
+    return Number.isFinite(value) && value > 0 ? value : 0;
+  } catch (e) {
+    return 0;
+  }
+}
 
 export default {
   name: "v-nav-menu",
@@ -191,6 +217,7 @@ export default {
       swipeEasing: true,
     },
     showShadowBottom: false,
+    menuScrollTop: readSavedMenuScrollTop(),
   }),
   computed: {
     isGroupActive() {
@@ -269,6 +296,7 @@ export default {
     $route() {
       if (this.isVerticalNavMenuActive && this.showCloseButton)
         this.$store.commit("TOGGLE_IS_VERTICAL_NAV_MENU_ACTIVE", false);
+      this.scheduleMenuScrollRestore(true);
     },
     reduce(val) {
       const verticalNavMenuWidth = val
@@ -278,8 +306,9 @@ export default {
         : "default";
       this.$store.dispatch("updateVerticalNavMenuWidth", verticalNavMenuWidth);
 
-      setTimeout(function () {
+      setTimeout(() => {
         window.dispatchEvent(new Event("resize"));
+        this.scheduleMenuScrollRestore(true);
       }, 100);
     },
     layoutType() {
@@ -287,9 +316,15 @@ export default {
     },
     reduceButton() {
       this.setVerticalNavMenuWidth();
+      this.scheduleMenuScrollRestore(true);
     },
     windowWidth() {
       this.setVerticalNavMenuWidth();
+    },
+    verticalNavMenuItemsMin(val) {
+      if (!val) {
+        this.scheduleMenuScrollRestore(true);
+      }
     },
   },
   methods: {
@@ -316,18 +351,108 @@ export default {
       }
     },
     psSectionScroll() {
-      const scroll_el =
-        this.$refs.verticalNavMenuPs.$el || this.$refs.verticalNavMenuPs;
-      this.showShadowBottom = scroll_el.scrollTop > 0;
+      this.saveMenuScroll();
+      this.syncShadowBottom();
+    },
+    isReducedMenuCollapsed() {
+      return (
+        this.reduce &&
+        this.reduceButton &&
+        (this.verticalNavMenuItemsMin || !this.isMouseEnter)
+      );
+    },
+    getMenuScrollEl() {
+      const ref = this.$refs.verticalNavMenuPs;
+      if (!ref) return null;
+
+      const root = ref.$el || ref;
+      if (!root) return null;
+
+      const psContainer =
+        root.querySelector && root.querySelector(".ps__container");
+      return psContainer || root;
+    },
+    syncShadowBottom() {
+      const scrollEl = this.getMenuScrollEl();
+      if (!scrollEl) return;
+      this.showShadowBottom = scrollEl.scrollTop > 0;
+    },
+    saveMenuScroll(force = false) {
+      if (!force && this.isReducedMenuCollapsed()) return;
+
+      const scrollEl = this.getMenuScrollEl();
+      if (!scrollEl) return;
+
+      const nextTop = scrollEl.scrollTop;
+      if (
+        !force &&
+        nextTop === 0 &&
+        this.menuScrollTop > 0 &&
+        this.isVerticalNavMenuReduced
+      ) {
+        return;
+      }
+
+      this.menuScrollTop = nextTop;
+      this.syncShadowBottom();
+
+      try {
+        sessionStorage.setItem(MENU_SCROLL_KEY, String(this.menuScrollTop));
+      } catch (e) {
+        // sessiz geç
+      }
+    },
+    scheduleMenuScrollRestore(extended = false) {
+      this.$nextTick(() => {
+        this.restoreMenuScroll();
+        requestAnimationFrame(() => {
+          this.restoreMenuScroll();
+          if (extended || this.isVerticalNavMenuReduced) {
+            setTimeout(() => this.restoreMenuScroll(), 120);
+            setTimeout(() => this.restoreMenuScroll(), 280);
+          }
+        });
+      });
+    },
+    restoreMenuScroll() {
+      if (this.isReducedMenuCollapsed()) return;
+
+      const scrollEl = this.getMenuScrollEl();
+      if (!scrollEl) return;
+
+      if (!this.menuScrollTop) {
+        this.syncShadowBottom();
+        return;
+      }
+
+      if (Math.abs(scrollEl.scrollTop - this.menuScrollTop) >= 2) {
+        scrollEl.scrollTop = this.menuScrollTop;
+
+        const ps = this.$refs.verticalNavMenuPs;
+        if (ps && typeof ps.update === "function") {
+          ps.update();
+        }
+      }
+
+      this.syncShadowBottom();
+    },
+    getHeaderStyle(item) {
+      if (item.colorTwo) {
+        return { backgroundColor: item.colorTwo };
+      }
+      return {};
     },
     mouseEnter() {
       if (this.reduce)
         this.$store.commit("UPDATE_VERTICAL_NAV_MENU_ITEMS_MIN", false);
       this.isMouseEnter = true;
+      this.scheduleMenuScrollRestore(true);
     },
     mouseLeave() {
-      if (this.reduce)
+      if (this.reduce) {
+        this.saveMenuScroll(true);
         this.$store.commit("UPDATE_VERTICAL_NAV_MENU_ITEMS_MIN", true);
+      }
       this.isMouseEnter = false;
     },
     setVerticalNavMenuWidth() {
@@ -421,10 +546,12 @@ export default {
     toggleReduce(val) {
       this.reduceButton = val;
       this.setVerticalNavMenuWidth();
+      persistReduceSidebar(this, val);
     },
   },
   mounted() {
     this.setVerticalNavMenuWidth();
+    this.scheduleMenuScrollRestore(true);
   },
 };
 </script>

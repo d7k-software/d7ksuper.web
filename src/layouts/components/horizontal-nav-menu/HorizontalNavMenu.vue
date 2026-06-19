@@ -1,5 +1,5 @@
 <template>
-  <div class="relative" :style="`z-index: 8 !important;`">
+  <div class="relative horizontal-nav-menu-root" :style="`z-index: 8 !important;`">
     <div
       class="vx-navbar-wrapper nav-menu-wrapper"
       v-resize="onResize"
@@ -67,6 +67,10 @@ import HNavMenuItem from "./HorizontalNavMenuItem.vue";
 import resize from "vue-resize-directive";
 
 import { mapGetters } from "vuex";
+import {
+  scheduleHorizontalNavLayoutUpdate,
+  syncHorizontalTopNavbarOffset,
+} from "@/utils/horizontalNavLayout";
 
 export default {
   directives: {
@@ -75,10 +79,10 @@ export default {
   data() {
     return {
       data: "",
+      _menuLayoutObserver: null,
     };
   },
   props: {
-    // navbarColor  : { type: String, default: "#fff", },
     navMenuItems: { type: Array, required: true },
   },
   components: {
@@ -93,9 +97,56 @@ export default {
     ...mapGetters("b2bMenuStore", ["getB2bMenus"]),
   },
 
+  watch: {
+    navMenuItems: {
+      handler() {
+        this.scheduleMenuLayoutUpdate();
+      },
+      deep: true,
+    },
+  },
   methods: {
+    getMainLayoutVm() {
+      let vm = this.$parent;
+      while (vm) {
+        if (typeof vm.applyHorizontalNavLayout === "function") return vm;
+        vm = vm.$parent;
+      }
+      return null;
+    },
+    scheduleMenuLayoutUpdate() {
+      syncHorizontalTopNavbarOffset();
+      const mainVm = this.getMainLayoutVm();
+      if (mainVm) {
+        scheduleHorizontalNavLayoutUpdate(mainVm);
+      } else {
+        this.$root.$emit("horizontal-nav-layout-changed");
+      }
+    },
+    setupMenuLayoutObserver() {
+      this.teardownMenuLayoutObserver();
+
+      if (typeof ResizeObserver === "undefined") return;
+
+      const menuItemsList = this.$refs.box
+        ? this.$refs.box.querySelector(".menu-items")
+        : null;
+      const target = menuItemsList || this.$refs.box;
+      if (!target) return;
+
+      this._menuLayoutObserver = new ResizeObserver(() => {
+        this.scheduleMenuLayoutUpdate();
+      });
+      this._menuLayoutObserver.observe(target);
+    },
+    teardownMenuLayoutObserver() {
+      if (this._menuLayoutObserver) {
+        this._menuLayoutObserver.disconnect();
+        this._menuLayoutObserver = null;
+      }
+    },
     onResize() {
-      // console.log("sad");
+      this.scheduleMenuLayoutUpdate();
     },
     getAktifboy(data) {
       if (data >= 100) {
@@ -125,13 +176,15 @@ export default {
       return active;
     },
   },
-  mounted() {},
-  updated: function () {
-    const element = document.querySelector(".vx-navbar");
-    if (element) {
-      const height = element.offsetHeight;
-      this.$store.commit("horizontalNavStore/setNavbarHeight", height);
-    }
+  mounted() {
+    this.setupMenuLayoutObserver();
+    this.scheduleMenuLayoutUpdate();
+  },
+  updated() {
+    this.$nextTick(() => this.scheduleMenuLayoutUpdate());
+  },
+  beforeDestroy() {
+    this.teardownMenuLayoutObserver();
   },
 };
 </script>

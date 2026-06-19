@@ -1,6 +1,11 @@
 <template>
   <!-- NOTIFICATIONS -->
-  <vs-dropdown vs-custom-content vs-trigger-click class="cursor-pointer">
+  <vs-dropdown
+    ref="companyDropdown"
+    vs-custom-content
+    vs-trigger-click
+    class="cursor-pointer"
+  >
     <feather-icon
       icon="ApertureIcon"
       class="cursor-pointer mt-1 sm:mr-6 mr-2"
@@ -19,52 +24,49 @@
       <component
         :is="scrollbarTag"
         ref="mainSidebarPs"
-        class="scroll-area--nofications-dropdown p-0 mb-10"
+        class="scroll-area--nofications-dropdown p-0"
         :settings="settings"
         :key="$vs.rtl"
       >
         <ul class="bordered-items">
           <li
             v-for="ntf in firmList"
-            :key="ntf.index"
-            class="flex justify-between px-4 py-4 notification cursor-pointer"
+            :key="ntf.id || ntf.companyKey"
+            class="flex justify-between px-4 py-4 notification cursor-pointer company-select-item"
+            :class="{ 'company-select-item--active': isActiveFirm(ntf) }"
             @click="changeFirm(ntf)"
           >
             <div class="flex items-start">
               <feather-icon
                 icon="PackageIcon"
                 :svgClasses="[
-                  `text-${ntf.caption}`,
+                  isActiveFirm(ntf) ? 'text-primary' : `text-${ntf.caption}`,
                   'stroke-current mr-1 h-6 w-6',
                 ]"
               ></feather-icon>
               <div class="mx-2">
                 <span
                   class="font-medium block notification-title"
-                  :class="[`text-${ntf.caption}`]"
+                  :class="{
+                    'text-primary': isActiveFirm(ntf),
+                    [`text-${ntf.caption}`]: !isActiveFirm(ntf),
+                  }"
                   >{{ ntf.caption }}</span
                 >
-                <small>{{ ntf.companyKey }}</small>
+                <small :class="{ 'company-select-item__key--active': isActiveFirm(ntf) }">
+                  {{ ntf.companyKey }}
+                </small>
               </div>
             </div>
-            <small class="mt-1 whitespace-no-wrap">
-              {{
-                selectedFirm.firmSelected == ntf.id + " - " + ntf.caption
-                  ? $t("layout.company.active")
-                  : ""
-              }}
+            <small
+              v-if="isActiveFirm(ntf)"
+              class="mt-1 whitespace-no-wrap company-select-item__badge"
+            >
+              {{ $t("layout.company.active") }}
             </small>
           </li>
         </ul>
       </component>
-
-      <div
-        class="checkout-footer fixed bottom-0 rounded-b-lg text-primary w-full p-2 font-semibold text-center border border-b-0 border-l-0 border-r-0 border-solid d-theme-border-grey-light cursor-pointer"
-      >
-        <vs-button @click="firmalariGetir()" size="small">
-          {{ $t("layout.company.refreshCompanies") }}
-        </vs-button>
-      </div>
     </vs-dropdown-menu>
   </vs-dropdown>
 </template>
@@ -86,6 +88,7 @@ export default {
       },
       selectedFirm: null,
       firmList: [],
+      firmsFetching: false,
     };
   },
   mounted() {
@@ -96,6 +99,7 @@ export default {
       });
     }
     this.getUserData();
+    this.bindCompanyDropdownOpen();
   },
   computed: {
     scrollbarTag() {
@@ -103,26 +107,47 @@ export default {
     },
   },
   methods: {
+    isActiveFirm(firm) {
+      if (!this.selectedFirm || !firm) return false;
+      return (
+        this.selectedFirm.firmSelected === firm.id + " - " + firm.caption
+      );
+    },
+    bindCompanyDropdownOpen() {
+      this.$nextTick(() => {
+        const dropdown = this.$refs.companyDropdown;
+        if (!dropdown) return;
+        dropdown.$watch("vsDropdownVisible", (isOpen) => {
+          if (isOpen) this.firmalariGetir();
+        });
+      });
+    },
     firmalariGetir() {
-      var userData = JSON.parse(localStorage.getItem("UserData"));
-      const apiUr =
-        `${baseURL}v1/Account/GetCompaniesUser?userId=` + userData.id;
-      axios
-        .get(apiUr, this.getAuthentication())
-        .then(async (response) => {
-          if (response.data.length > 0) {
-            userData.companies = response.data;
-            localStorage.setItem("UserData", JSON.stringify(userData));
-            this.getUserData();
-          }
+      const userData = JSON.parse(localStorage.getItem("UserData") || "null");
+      if (!userData || !userData.id || this.firmsFetching) return;
+
+      this.firmsFetching = true;
+      this.$http
+        .get("v1/Account/GetCompaniesUser?userId=" + userData.id)
+        .then((response) => {
+          const companies = response.data || [];
+          userData.companies = companies;
+          localStorage.setItem("UserData", JSON.stringify(userData));
+          this.getUserData();
         })
         .catch((error) => {
           console.error("Hata!", error.message);
+        })
+        .finally(() => {
+          this.firmsFetching = false;
         });
     },
     getUserData() {
       this.selectedFirm = JSON.parse(localStorage.getItem("UserData"));
-      this.firmList = this.selectedFirm.companies;
+      this.firmList =
+        this.selectedFirm && this.selectedFirm.companies
+          ? this.selectedFirm.companies
+          : [];
     },
     elapsedTime(startTime) {
       const x = new Date(startTime);
@@ -302,3 +327,26 @@ export default {
   },
 };
 </script>
+
+<style scoped>
+.company-select-item--active {
+  background-color: rgba(115, 103, 240, 0.1);
+  border-left: 3px solid #7367f0;
+  padding-left: calc(1rem - 3px);
+}
+
+.company-select-item--active:hover {
+  background-color: rgba(115, 103, 240, 0.16);
+}
+
+.company-select-item__badge {
+  color: #7367f0;
+  font-weight: 600;
+  font-size: 0.7rem;
+  letter-spacing: 0.02em;
+}
+
+.company-select-item__key--active {
+  color: #6e6b7b;
+}
+</style>

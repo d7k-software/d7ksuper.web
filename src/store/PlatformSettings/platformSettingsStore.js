@@ -1,15 +1,37 @@
 import fetchAx from "@/axios.js";
+import {
+  readPlatformSettingsCache,
+  writePlatformSettingsCache,
+} from "@/utils/platformSettingsCache";
+
+const cachedPlatformSettings = readPlatformSettingsCache();
+const cachedMainPage =
+  cachedPlatformSettings.find((settings) => settings.elementKey == "D7K") ||
+  null;
+
+function resolveMainPage(settings) {
+  if (!Array.isArray(settings) || !settings.length) return cachedMainPage;
+  return (
+    settings.find((item) => item.elementKey == "D7K") || cachedMainPage
+  );
+}
+
 export default {
   namespaced: true,
   state: {
-    platformSettings: [],
-    isLoad: true,
-    mainPage: null,
+    platformSettings: cachedPlatformSettings,
+    isLoad: cachedPlatformSettings.length === 0,
+    mainPage: cachedMainPage,
     tabs: [],
   },
   mutations: {
     setPlatformSettings(state, payload) {
+      if (!Array.isArray(payload) || !payload.length) {
+        state.isLoad = false;
+        return;
+      }
       state.platformSettings = payload;
+      writePlatformSettingsCache(payload);
     },
     setIsLoad(state, payload) {
       state.isLoad = payload;
@@ -18,9 +40,7 @@ export default {
       state.tabs = tabs;
     },
     setMainPage(state, payload) {
-      state.mainPage = payload.find((settings) => {
-        return settings.elementKey == "D7K";
-      });
+      state.mainPage = resolveMainPage(payload);
       state.isLoad = false;
     },
   },
@@ -28,30 +48,36 @@ export default {
     getTabs: (state) => state.tabs,
     getIsLoad: (state) => state.isLoad,
     getPlatformSettingByKey: (state) => (key) => {
-      const platformSettings = state.platformSettings.find((settings) => {
-        return settings.elementKey == key;
-      });
-      return platformSettings;
+      const fromState = state.platformSettings.find(
+        (settings) => settings.elementKey == key
+      );
+      if (fromState) return fromState;
+      return readPlatformSettingsCache().find(
+        (settings) => settings.elementKey == key
+      );
     },
     getMainPage: (state) => {
-      return state.mainPage ? state.mainPage.param : null;
+      if (state.mainPage && state.mainPage.param) return state.mainPage.param;
+      const cached = readPlatformSettingsCache().find(
+        (settings) => settings.elementKey == "D7K"
+      );
+      return cached ? cached.param : null;
     },
   },
   actions: {
     async tabFind({ state }, compKey) {
-      return new Promise(async (resolve, reject) => {
+      return new Promise(async (resolve) => {
         var tabIndex = state.tabs.findIndex(
           (s) => s && s.tabId && s.tabId.slice(0, -1) == compKey
         );
         resolve(tabIndex);
       });
     },
-    async fetchPlatformSettings({ rootState, commit }) {
+    async fetchPlatformSettings({ rootState, commit, state }) {
       let url =
         "v2/Element/GetPlatformElements?platformId=" +
         rootState.checkPlatformStore.platformId;
 
-      //console.log("Geldim", rootState.checkPlatformStore.platformId);
       if (
         rootState.signalRStore.myUser &&
         rootState.signalRStore.myUser.email === "becoca_25@hotmail.com"
@@ -61,8 +87,13 @@ export default {
       await fetchAx
         .get(url)
         .then((response) => {
-          commit("setPlatformSettings", response.data);
-          commit("setMainPage", response.data);
+          const data = response.data;
+          if (Array.isArray(data) && data.length) {
+            commit("setPlatformSettings", data);
+            commit("setMainPage", data);
+          } else {
+            commit("setIsLoad", false);
+          }
         })
         .catch((error) => {
           commit("setIsLoad", false);

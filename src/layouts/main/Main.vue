@@ -40,6 +40,7 @@
 
     <div
       id="content-area"
+      ref="contentArea"
       :class="[contentAreaClass, { 'show-overlay': bodyOverlay }]"
     >
       <div id="content-overlay" />
@@ -63,6 +64,13 @@
             { 'text-base': !isNavbarDark && isThemeDark },
           ]"
           :navMenuItems="navMenuItems"
+        />
+
+        <div
+          v-if="showHorizontalNavSpacer"
+          class="horizontal-nav-spacer"
+          :style="{ height: `${horizontalNavSpacerHeight}px`, minHeight: 'var(--horizontal-nav-spacer-height, 0px)' }"
+          aria-hidden="true"
         />
       </template>
 
@@ -206,6 +214,10 @@ import { checkPlatform } from "../../utils/checkPlatform";
 import B2bCustomerSupport from "@/layouts/components/CustomerSupport/CustomerSupport.vue";
 import BubleWidget from "../components/BubleWidget/BubleWidget.vue";
 import axios from "axios";
+import { applyUserTheme } from "@/utils/applyUserTheme";
+import {
+  updateHorizontalNavLayout,
+} from "@/utils/horizontalNavLayout";
 export default {
   components: {
     BubleWidget,
@@ -235,6 +247,7 @@ export default {
       routerTransition: themeConfig.routerTransition || "none",
       routeTitle: this.$route.meta.pageTitle,
       contentAreaResizeHandler: null,
+      horizontalNavSpacerHeight: 0,
     };
   },
 
@@ -249,29 +262,49 @@ export default {
     },
     "$store.state.mainLayoutType"(val) {
       this.setNavMenuVisibility(val);
+      this.$nextTick(() => {
+        this.applyHorizontalNavLayout();
+        this.setupHorizontalNavObservers();
+        this.updateContentAreaHeight();
+      });
     },
-    getNavbarHeight(val) {
-      const routerContent = this.$refs.routerContent;
-      if (routerContent) {
-        routerContent.style.marginTop = val;
-      }
-      this.updateContentAreaHeight();
+    navbarType() {
+      this.$nextTick(() => {
+        requestAnimationFrame(() => {
+          this.applyHorizontalNavLayout();
+          this.setupHorizontalNavObservers();
+          this.updateContentAreaHeight();
+        });
+      });
     },
     footerType() {
       this.updateContentAreaHeight();
     },
     windowWidth() {
+      this.applyHorizontalNavLayout();
+      this.setupHorizontalNavObservers();
       this.updateContentAreaHeight();
     },
     isReady(val) {
       if (val) {
-        this.updateContentAreaHeight();
+        this.$nextTick(() => {
+          requestAnimationFrame(() => {
+            this.applyHorizontalNavLayout();
+            this.updateContentAreaHeight();
+          });
+        });
       }
     },
   },
   computed: {
-    ...mapGetters("horizontalNavStore", ["getNavbarHeight"]),
     ...mapGetters("signalRStore", ["getMyUser"]),
+    showHorizontalNavSpacer() {
+      return (
+        this.mainLayoutType === "horizontal" &&
+        this.windowWidth >= 1200 &&
+        (this.navbarType === "sticky" || this.navbarType === "floating")
+      );
+    },
 
     bodyOverlay() {
       return this.$store.state.bodyOverlay;
@@ -341,6 +374,40 @@ export default {
     },
     toggleHideScrollToTop(val) {
       this.hideScrollToTop = val;
+    },
+    applyHorizontalNavLayout() {
+      updateHorizontalNavLayout(this);
+    },
+    setupHorizontalNavObservers() {
+      this.teardownHorizontalNavObservers();
+
+      if (
+        this.mainLayoutType !== "horizontal" ||
+        this.windowWidth < 1200 ||
+        typeof ResizeObserver === "undefined"
+      ) {
+        return;
+      }
+
+      const handler = () => this.applyHorizontalNavLayout();
+      this._horizontalNavResizeHandler = handler;
+
+      this._horizontalNavObserver = new ResizeObserver(handler);
+
+      const topNav = document.querySelector(".vx-navbar-wrapper.navbar-full");
+      const menuItems = document.querySelector(".nav-menu-wrapper .menu-items");
+      const menuWrapper = document.querySelector(".nav-menu-wrapper");
+
+      if (topNav) this._horizontalNavObserver.observe(topNav);
+      if (menuItems) this._horizontalNavObserver.observe(menuItems);
+      else if (menuWrapper) this._horizontalNavObserver.observe(menuWrapper);
+    },
+    teardownHorizontalNavObservers() {
+      if (this._horizontalNavObserver) {
+        this._horizontalNavObserver.disconnect();
+        this._horizontalNavObserver = null;
+      }
+      this._horizontalNavResizeHandler = null;
     },
     updateContentAreaHeight() {
       this.$nextTick(() => {
@@ -417,6 +484,8 @@ export default {
         var menu_added = {
           header: x.caption,
           icon: x.icon,
+          colorOne: x.colorOne,
+          colorTwo: x.colorTwo,
           items: [],
         };
         x.pages.forEach((sub) => {
@@ -760,27 +829,24 @@ export default {
     this.navMenuItems = returnedMenu;
 
     var theme = JSON.parse(localStorage.getItem("UserTheme"));
-    if (theme != null) {
-      this.$emit("updateFooter", theme.footerType);
-      this.$store.commit("UPDATE_MAIN_LAYOUT_TYPE", theme.layoutType);
-      this.$emit("updateNavbar", theme.navbarType);
-      this.$emit("updateNavbarColor", theme.navBarColor);
-      this.$emit("updateRouterTransition", theme.themeAnimationType);
-      this.$store.dispatch("updateTheme", theme.themeMode);
-      this.$store.commit("UPDATE_PRIMARY_COLOR", theme.themeColor);
-      this.$vs.theme({
-        primary: theme.themeColor,
-      });
-    }
+    applyUserTheme(this, theme);
+    this.$nextTick(() => {
+      this.applyHorizontalNavLayout();
+      this.setupHorizontalNavObservers();
+      this.updateContentAreaHeight();
+    });
   },
   async mounted() {
     this.isReady = true;
 
+    this.$root.$on(
+      "horizontal-nav-layout-changed",
+      this.applyHorizontalNavLayout
+    );
+
     this.$nextTick(() => {
-      const routerContent = this.$refs.routerContent;
-      if (routerContent) {
-        routerContent.style.marginTop = this.getNavbarHeight;
-      }
+      this.applyHorizontalNavLayout();
+      this.setupHorizontalNavObservers();
       this.updateContentAreaHeight();
     });
 
@@ -788,6 +854,12 @@ export default {
     window.addEventListener("resize", this.contentAreaResizeHandler);
   },
   beforeDestroy() {
+    this.$root.$off(
+      "horizontal-nav-layout-changed",
+      this.applyHorizontalNavLayout
+    );
+    this.teardownHorizontalNavObservers();
+
     if (this.contentAreaResizeHandler) {
       window.removeEventListener("resize", this.contentAreaResizeHandler);
     }

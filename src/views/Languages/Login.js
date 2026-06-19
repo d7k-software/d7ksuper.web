@@ -10,6 +10,9 @@ const loginMessages = {
       forgotPassword: "Şifremi Unuttum",
       loginButton: "GİRİŞ YAP",
       companySelectTitle: "Firma Seçimi",
+      companySelectSubtitle: "Devam etmek için çalışacağınız firmayı seçin.",
+      companySelectSearchPlaceholder: "Firma ara...",
+      companySelectEmpty: "Eşleşen firma bulunamadı.",
       smsVerifyTitle: "Sms Doğrulama",
       smsVerifyDescription:
         "Lütfen Sms ile gelen doğrulama kodunu giriniz.",
@@ -38,6 +41,9 @@ const loginMessages = {
       forgotPassword: "Forgot Password",
       loginButton: "LOGIN",
       companySelectTitle: "Company Selection",
+      companySelectSubtitle: "Select the company you want to work with to continue.",
+      companySelectSearchPlaceholder: "Search company...",
+      companySelectEmpty: "No matching company found.",
       smsVerifyTitle: "SMS Verification",
       smsVerifyDescription:
         "Please enter the verification code sent via SMS.",
@@ -66,6 +72,9 @@ const loginMessages = {
       forgotPassword: "Ți-ai uitat parola",
       loginButton: "AUTENTIFICARE",
       companySelectTitle: "Selectare firmă",
+      companySelectSubtitle: "Selectează firma cu care dorești să continui.",
+      companySelectSearchPlaceholder: "Caută firmă...",
+      companySelectEmpty: "Nu s-a găsit nicio firmă potrivită.",
       smsVerifyTitle: "Verificare SMS",
       smsVerifyDescription:
         "Te rugăm să introduci codul de verificare primit prin SMS.",

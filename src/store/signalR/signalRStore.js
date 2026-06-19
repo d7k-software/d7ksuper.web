@@ -13,6 +13,11 @@ import {
 } from "@/utils/signalR";
 import { comAxiosWithToken } from "@/utils/communucationApi";
 import fetchAx from "@/axios.js";
+import {
+  readCustomerInfoCache,
+  isValidCustomerInfo,
+  writeCustomerInfoCache,
+} from "@/utils/customerInfo";
 
 export default {
   namespaced: true,
@@ -58,7 +63,7 @@ export default {
     selectedTicket: {},
     count: 0,
     isAgent: false,
-    customerDesc: null,
+    customerDesc: readCustomerInfoCache(),
   },
   mutations: {
     setMiniAuth(state, payload) {
@@ -217,7 +222,9 @@ export default {
       state.userIdList.push(payload.toString());
     },
     setCustomerDesc(state, payload) {
+      if (!isValidCustomerInfo(payload)) return;
       state.customerDesc = payload;
+      writeCustomerInfoCache(payload);
     },
   },
   getters: {
