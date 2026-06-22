@@ -195,11 +195,11 @@
           :width="160"
         />
 
-        <DxColumn data-field="GK_1" caption="Özel Kod 1" :width="120" />
-        <DxColumn data-field="GK_2" caption="Özel Kod 2" :width="120" />
-        <DxColumn data-field="GK_3" caption="Özel Kod 3" :width="120" />
-        <DxColumn data-field="GK_4" caption="Özel Kod 4" :width="120" />
-        <DxColumn data-field="GK_5" caption="Özel Kod 5" :width="120" />
+        <DxColumn data-field="GK_1_AD" caption="Özel Kod 1" :width="120" />
+        <DxColumn data-field="GK_2_AD" caption="Özel Kod 2" :width="120" />
+        <DxColumn data-field="GK_3_AD" caption="Özel Kod 3" :width="120" />
+        <DxColumn data-field="GK_4_AD" caption="Özel Kod 4" :width="120" />
+        <DxColumn data-field="GK_5_AD" caption="Özel Kod 5" :width="120" />
 
         <DxColumn
           caption="İşlem"
@@ -283,8 +283,7 @@
                     {{ isEditMode ? "Stok Kartı Düzenle" : "Yeni Stok Kartı" }}
                   </h5>
                   <small class="text-muted">
-                    Temel bilgiler, birim seti, çevrim katsayıları ve fiyat
-                    bilgilerini doldurun.
+                    Temel bilgiler, birim seti ve çevrim katsayılarını doldurun.
                   </small>
                 </div>
               </div>
@@ -453,54 +452,23 @@
                 </div>
               </div>
 
-              <div class="vx-row mb-4">
+              <div
+                v-for="level in 5"
+                :key="'ozel-kod-' + level"
+                class="vx-row mb-4"
+              >
                 <div class="vx-col mt-2 w-full lg:w-3/12">
-                  <span>Alış Fiyat</span>
+                  <span>Özel Kod {{ level }}</span>
                 </div>
-                <div class="vx-col w-full lg:w-6/12">
-                  <vs-input
-                    class="w-full"
-                    size="medium"
-                    type="number"
-                    v-model="form.alisFiyat"
-                  />
-                </div>
-                <div class="vx-col w-full lg:w-3/12">
+                <div class="vx-col w-full lg:w-9/12">
                   <vs-select
                     class="w-full"
                     autocomplete
-                    v-model="form.selectedAlisBirim"
+                    v-model="selectedOzelKodlar[level - 1]"
                   >
+                    <vs-select-item :value="null" text="Seçiniz" />
                     <vs-select-item
-                      v-for="(item, index) in paraBirimList"
-                      :key="index"
-                      :value="item"
-                      :text="item.AD"
-                    />
-                  </vs-select>
-                </div>
-              </div>
-
-              <div class="vx-row mb-4">
-                <div class="vx-col mt-2 w-full lg:w-3/12">
-                  <span>Satış Fiyat</span>
-                </div>
-                <div class="vx-col w-full lg:w-6/12">
-                  <vs-input
-                    class="w-full"
-                    size="medium"
-                    type="number"
-                    v-model="form.satisFiyat"
-                  />
-                </div>
-                <div class="vx-col w-full lg:w-3/12">
-                  <vs-select
-                    class="w-full"
-                    autocomplete
-                    v-model="form.selectedSatisBirim"
-                  >
-                    <vs-select-item
-                      v-for="(item, index) in paraBirimList"
+                      v-for="(item, index) in ozelKodLists[level - 1]"
                       :key="index"
                       :value="item"
                       :text="item.AD"
@@ -1060,12 +1028,13 @@ export default {
       groupLists: [[], [], [], [], []],
       birimSetiList: [],
       kartTipiList: [],
-      paraBirimList: [],
       boyutBirimList: [],
       alanBirimList: [],
       hacimBirimList: [],
       agirlikBirimList: [],
       grupKodList: [],
+      ozelKodLists: [[], [], [], [], []],
+      selectedOzelKodlar: [null, null, null, null, null],
       unitRows: [],
       selectedUnitIndex: -1,
       title: "Ana Grup",
@@ -1079,10 +1048,6 @@ export default {
         selectedBirimSeti: null,
         kdvOrani: 20,
         selectedKartTipi: null,
-        alisFiyat: 0,
-        satisFiyat: 0,
-        selectedAlisBirim: null,
-        selectedSatisBirim: null,
       },
     };
   },
@@ -1256,13 +1221,13 @@ export default {
 
       try {
         await Promise.all([
-          this.loadParaBirimleri(),
           this.loadBirimSetleri(),
           this.loadKartTipleri(),
           this.loadBoyutBirimleri(),
           this.loadAlanBirimleri(),
           this.loadHacimBirimleri(),
           this.loadAgirlikBirimleri(),
+          this.loadOzelKodlari(),
           this.loadGroupLevel(1),
         ]);
 
@@ -1278,15 +1243,8 @@ export default {
     },
 
     setDefaultSelections() {
-      this.form.selectedAlisBirim = this.paraBirimList[0] || null;
-      this.form.selectedSatisBirim = this.paraBirimList[0] || null;
       this.form.selectedBirimSeti = this.birimSetiList[0] || null;
       this.form.selectedKartTipi = this.kartTipiList[0] || null;
-    },
-
-    async loadParaBirimleri() {
-      const list = await this.SelectQueryAsync("LogoParaBirimleriGetir", []);
-      this.paraBirimList = Array.isArray(list) ? list : [];
     },
 
     async loadBirimSetleri() {
@@ -1335,6 +1293,20 @@ export default {
         []
       );
       this.agirlikBirimList = Array.isArray(list) ? list : [];
+    },
+
+    async loadOzelKodlari() {
+      const levels = ["1", "2", "3", "4", "5"];
+
+      const results = await Promise.all(
+        levels.map((level) =>
+          this.SelectQueryAsync("LogoStokKartiOzelKodlariGetir", [level, "1"])
+        )
+      );
+
+      this.ozelKodLists = results.map((list) =>
+        Array.isArray(list) ? list : []
+      );
     },
 
     async onBirimSetiChange(showGlobalLoading) {
@@ -1812,160 +1784,168 @@ export default {
       return String(value || "").trim();
     },
 
-    createStockPayload(logicalRef) {
-      return {
-        LOGICALREF: Number(logicalRef || 0),
-        KOD: String(this.form.stokKodu || "").trim(),
-        AD: String(this.form.stokAdi || "").trim(),
-        KARTTIPI: this.form.selectedKartTipi
-          ? this.getKodValue(this.form.selectedKartTipi)
-          : "",
-        KDV: Number(this.form.kdvOrani || 0),
-        ALISFIYAT: Number(this.form.alisFiyat || 0),
-        ALISPARABIRIM: this.form.selectedAlisBirim
-          ? this.getKodValue(this.form.selectedAlisBirim)
-          : "",
-        SATISFIYAT: Number(this.form.satisFiyat || 0),
-        SATISPARABIRIM: this.form.selectedSatisBirim
-          ? this.getKodValue(this.form.selectedSatisBirim)
-          : "",
-        BIRIMTIPI: this.anaBirimKodu,
-        BIRIMSETI: this.form.selectedBirimSeti
-          ? this.getKodValue(this.form.selectedBirimSeti)
-          : "",
-        BIRIMLER: this.prepareUnitRowsForPayload(),
-      };
-    },
-
-    prepareUnitRowsForPayload() {
-      return (Array.isArray(this.unitRows) ? this.unitRows : [])
-        .filter((item) => item && item.KOD)
-        .map((item, index) => {
-          const birimKodu = String(item.KOD || "").trim();
-          const isKoli = birimKodu.toUpperCase() === "KOLI";
-          const isAnaBirim =
-            item.IS_ANA_BIRIM !== undefined
-              ? Boolean(item.IS_ANA_BIRIM)
-              : index === 0;
-
-          return {
-            KOD: birimKodu,
-            AD: item.AD || "",
-            CONV_FACT1: isAnaBirim ? 1 : Number(item.CONV_FACT1 || 1),
-            CONV_FACT2: isAnaBirim ? 1 : Number(item.CONV_FACT2 || 1),
-
-            EN: isKoli ? Number(item.EN || 0) : 0,
-            EN_BIRIM: isKoli ? this.getKodValue(item.EN_BIRIM) : "",
-
-            BOY: isKoli ? Number(item.BOY || 0) : 0,
-            BOY_BIRIM: isKoli ? this.getKodValue(item.BOY_BIRIM) : "",
-
-            YUKSEKLIK: isKoli ? Number(item.YUKSEKLIK || 0) : 0,
-            YUKSEKLIK_BIRIM: isKoli
-              ? this.getKodValue(item.YUKSEKLIK_BIRIM)
-              : "",
-
-            ALAN: isKoli ? Number(item.ALAN || 0) : 0,
-            ALAN_BIRIM: isKoli ? this.getKodValue(item.ALAN_BIRIM) : "",
-
-            NET_HACIM: isKoli ? Number(item.NET_HACIM || 0) : 0,
-            NET_HACIM_BIRIM: isKoli
-              ? this.getKodValue(item.NET_HACIM_BIRIM)
-              : "",
-
-            BRUT_HACIM: isKoli ? Number(item.BRUT_HACIM || 0) : 0,
-            BRUT_HACIM_BIRIM: isKoli
-              ? this.getKodValue(item.BRUT_HACIM_BIRIM)
-              : "",
-
-            NET_AGIRLIK: isKoli ? Number(item.NET_AGIRLIK || 0) : 0,
-            NET_AGIRLIK_BIRIM: isKoli
-              ? this.getKodValue(item.NET_AGIRLIK_BIRIM)
-              : "",
-
-            BRUT_AGIRLIK: isKoli ? Number(item.BRUT_AGIRLIK || 0) : 0,
-            BRUT_AGIRLIK_BIRIM: isKoli
-              ? this.getKodValue(item.BRUT_AGIRLIK_BIRIM)
-              : "",
-
-            IS_ANA_BIRIM: isAnaBirim,
-          };
-        });
-    },
-
     async saveStock() {
-      if (this.isEditMode) await this.updateStock();
-      else await this.createStock();
-    },
-
-    async createStock() {
       if (!this.validateForm()) return;
 
-      this.isLoading = true;
-      this.LoadingStart();
-
+      let companyId = 0;
+      let period = "";
       try {
-        const payload = this.createStockPayload(0);
-
-        const response = await this.RunMakroAsync(
-          "LogoStokKartTanimlari",
-          payload
-        );
-
-        if (!response || response.result !== true) {
-          this.ToastError(
-            (response && response.message) || "Stok oluşturulamadı."
-          );
-          return;
+        const userData = JSON.parse(localStorage.getItem("UserData") || "{}");
+        if (userData.firmSelected) {
+          companyId =
+            Number(String(userData.firmSelected).split(" - ")[0]) || 0;
         }
-
-        this.ToastSuccess("Stok kartı başarıyla oluşturuldu.");
-        this.stockPopupVisible = false;
-        await this.clearScreen();
-
-        if (this.hasStokListLoaded) this.refreshGrid(false);
+        const companies = Array.isArray(userData.companies)
+          ? userData.companies
+          : [];
+        const selectedCompany = companies.find(
+          (company) => Number(company.id) === companyId
+        );
+        if (selectedCompany) {
+          period = String(
+            selectedCompany.firmaDonem || selectedCompany.FirmaDonem || ""
+          ).trim();
+        }
       } catch (error) {
-        console.error("Stok oluşturma sırasında hata oluştu:", error);
-        this.ToastError("Stok oluşturma sırasında hata oluştu.");
-      } finally {
-        this.isLoading = false;
-        this.LoadingEnd();
+        companyId = 0;
+        period = "";
       }
-    },
 
-    async updateStock() {
-      if (!this.validateForm()) return;
+      if (!companyId) {
+        this.ToastError(
+          "Şirket bilgisi bulunamadı. Lütfen tekrar giriş yapın."
+        );
+        return;
+      }
 
       this.isLoading = true;
       this.LoadingStart();
 
       try {
-        const logicalRef = Number(
-          (this.selectedEditStock && this.selectedEditStock.LOGICALREF) || 0
-        );
+        const logicalRef = this.isEditMode
+          ? Number(
+              (this.selectedEditStock && this.selectedEditStock.LOGICALREF) || 0
+            )
+          : 0;
 
-        const payload = this.createStockPayload(logicalRef);
+        const birimler = (Array.isArray(this.unitRows) ? this.unitRows : [])
+          .filter((item) => item && item.KOD)
+          .map((item, index) => {
+            const birimKodu = String(item.KOD || "").trim();
+            const isKoli = birimKodu.toUpperCase() === "KOLI";
+            const isAnaBirim =
+              item.IS_ANA_BIRIM !== undefined
+                ? Boolean(item.IS_ANA_BIRIM)
+                : index === 0;
 
-        const response = await this.RunMakroAsync(
-          "LogoStokKartTanimlari",
+            const toSecim = (value) => {
+              if (value === null || value === undefined || value === "")
+                return null;
+
+              if (typeof value === "string") {
+                const kod = value.trim();
+                return kod ? { kod } : null;
+              }
+
+              const kod = this.getKodValue(value);
+              if (!kod) return null;
+
+              return {
+                kod,
+                ad: value.AD || value.ad || "",
+                logicalRef: Number(value.LOGICALREF || value.logicalRef || 0),
+              };
+            };
+
+            return {
+              kod: birimKodu,
+              ad: item.AD || "",
+              convFact1: isAnaBirim ? 1 : Number(item.CONV_FACT1 || 1),
+              convFact2: isAnaBirim ? 1 : Number(item.CONV_FACT2 || 1),
+              en: isKoli ? Number(item.EN || 0) : 0,
+              enBirim: isKoli ? toSecim(item.EN_BIRIM) : null,
+              boy: isKoli ? Number(item.BOY || 0) : 0,
+              boyBirim: isKoli ? toSecim(item.BOY_BIRIM) : null,
+              yukseklik: isKoli ? Number(item.YUKSEKLIK || 0) : 0,
+              yukseklikBirim: isKoli ? toSecim(item.YUKSEKLIK_BIRIM) : null,
+              alan: isKoli ? Number(item.ALAN || 0) : 0,
+              alanBirim: isKoli ? toSecim(item.ALAN_BIRIM) : null,
+              netHacim: isKoli ? Number(item.NET_HACIM || 0) : 0,
+              netHacimBirim: isKoli ? toSecim(item.NET_HACIM_BIRIM) : null,
+              brutHacim: isKoli ? Number(item.BRUT_HACIM || 0) : 0,
+              brutHacimBirim: isKoli ? toSecim(item.BRUT_HACIM_BIRIM) : null,
+              netAgirlik: isKoli ? Number(item.NET_AGIRLIK || 0) : 0,
+              netAgirlikBirim: isKoli ? toSecim(item.NET_AGIRLIK_BIRIM) : null,
+              brutAgirlik: isKoli ? Number(item.BRUT_AGIRLIK || 0) : 0,
+              brutAgirlikBirim: isKoli
+                ? toSecim(item.BRUT_AGIRLIK_BIRIM)
+                : null,
+              isAnaBirim: isAnaBirim,
+            };
+          });
+
+        const payload = {
+          logicalRef,
+          kod: String(this.form.stokKodu || "").trim(),
+          ad: String(this.form.stokAdi || "").trim(),
+          kartTipi: this.form.selectedKartTipi
+            ? this.getKodValue(this.form.selectedKartTipi)
+            : "",
+          kdv: Number(this.form.kdvOrani || 0),
+          birimTipi: this.anaBirimKodu,
+          birimSeti: this.form.selectedBirimSeti
+            ? this.getKodValue(this.form.selectedBirimSeti)
+            : "",
+          ozelKod1: this.selectedOzelKodlar[0]
+            ? this.getKodValue(this.selectedOzelKodlar[0])
+            : "",
+          ozelKod2: this.selectedOzelKodlar[1]
+            ? this.getKodValue(this.selectedOzelKodlar[1])
+            : "",
+          ozelKod3: this.selectedOzelKodlar[2]
+            ? this.getKodValue(this.selectedOzelKodlar[2])
+            : "",
+          ozelKod4: this.selectedOzelKodlar[3]
+            ? this.getKodValue(this.selectedOzelKodlar[3])
+            : "",
+          ozelKod5: this.selectedOzelKodlar[4]
+            ? this.getKodValue(this.selectedOzelKodlar[4])
+            : "",
+          companyId,
+          birimler,
+        };
+
+        const response = await this.$http.post(
+          "bridge/stokCardDefinition",
           payload
         );
 
-        if (!response || response.result !== true) {
+        const data = (response && response.data) || {};
+        const isSuccess = data.isSuccess === true || data.IsSuccess === true;
+
+        if (!isSuccess) {
           this.ToastError(
-            (response && response.message) || "Stok güncellenemedi."
+            data.messages ||
+              data.Messages ||
+              (this.isEditMode
+                ? "Stok güncellenemedi."
+                : "Stok oluşturulamadı.")
           );
           return;
         }
 
-        this.ToastSuccess("Stok kartı başarıyla güncellendi.");
+        this.ToastSuccess(
+          this.isEditMode
+            ? "Stok kartı başarıyla güncellendi."
+            : "Stok kartı başarıyla oluşturuldu."
+        );
         this.stockPopupVisible = false;
         await this.clearScreen();
 
         if (this.hasStokListLoaded) this.refreshGrid(false);
       } catch (error) {
-        console.error("Stok güncelleme sırasında hata oluştu:", error);
-        this.ToastError("Stok güncelleme sırasında hata oluştu.");
+        console.error("Stok kaydetme sırasında hata oluştu:", error);
+        this.ToastError("Stok kaydetme sırasında hata oluştu.");
       } finally {
         this.isLoading = false;
         this.LoadingEnd();
@@ -1974,7 +1954,7 @@ export default {
 
     async editStock(row) {
       if (!row) return;
-
+      console.log("Editing stock:", row);
       this.isEditMode = true;
       this.kodUretimModu = "";
       this.kodMenuVisible = false;
@@ -1983,6 +1963,7 @@ export default {
       this.selectedGroups = [null, null, null, null, null];
       this.groupLists = [this.groupLists[0] || [], [], [], [], []];
       this.grupKodList = [];
+      this.selectedOzelKodlar = [null, null, null, null, null];
       this.title = "Ana Grup";
       this.birlesimKodu = "";
       this.unitRows = [];
@@ -1990,21 +1971,7 @@ export default {
 
       this.form.stokKodu = row.KOD || "";
       this.form.stokAdi = row.AD || "";
-      this.form.alisFiyat = Number(row.ALISFIYAT || 0);
-      this.form.satisFiyat = Number(row.SATISFIYAT || 0);
       this.form.kdvOrani = Number(row.KDV || 0);
-
-      this.form.selectedAlisBirim =
-        this.findCurrency(this.paraBirimList, row.ALISPARABIRIM_KOD) ||
-        this.findCurrency(this.paraBirimList, row.ALISPARABIRIM) ||
-        this.paraBirimList[0] ||
-        null;
-
-      this.form.selectedSatisBirim =
-        this.findCurrency(this.paraBirimList, row.SATISPARABIRIM_KOD) ||
-        this.findCurrency(this.paraBirimList, row.SATISPARABIRIM) ||
-        this.paraBirimList[0] ||
-        null;
 
       this.form.selectedKartTipi =
         this.findByKod(this.kartTipiList, row.KARTTIPI) ||
@@ -2017,6 +1984,36 @@ export default {
         this.findByKod(this.birimSetiList, row.UNITSET_CODE) ||
         this.birimSetiList[0] ||
         null;
+
+      await this.loadOzelKodlari();
+
+      this.selectedOzelKodlar = [
+        this.resolveOzelKodSelection(
+          this.ozelKodLists[0],
+          row.GK_1,
+          row.GK_1_AD
+        ),
+        this.resolveOzelKodSelection(
+          this.ozelKodLists[1],
+          row.GK_2,
+          row.GK_2_AD
+        ),
+        this.resolveOzelKodSelection(
+          this.ozelKodLists[2],
+          row.GK_3,
+          row.GK_3_AD
+        ),
+        this.resolveOzelKodSelection(
+          this.ozelKodLists[3],
+          row.GK_4,
+          row.GK_4_AD
+        ),
+        this.resolveOzelKodSelection(
+          this.ozelKodLists[4],
+          row.GK_5,
+          row.GK_5_AD
+        ),
+      ];
 
       const unitRowsLoadedFromSql = this.setUnitRowsFromStockRow(row);
 
@@ -2033,18 +2030,31 @@ export default {
       });
     },
 
-    findCurrency(list, value) {
-      return (Array.isArray(list) ? list : []).find(function (item) {
-        const searchValue = String(value || "").trim();
+    findOzelKod(list, value) {
+      const searchValue = String(value || "").trim();
+      if (!searchValue) return null;
 
+      return (Array.isArray(list) ? list : []).find(function (item) {
         return (
           String(item.KOD || "").trim() === searchValue ||
           String(item.AD || "").trim() === searchValue ||
-          String(item.CURCODE || "").trim() === searchValue ||
-          String(item.CURTYPE || "").trim() === searchValue ||
           String(item.LOGICALREF || "").trim() === searchValue
         );
       });
+    },
+
+    resolveOzelKodSelection(list, kodValue, adValue) {
+      const found = this.findOzelKod(list, kodValue);
+      if (found) return found;
+
+      const kod = String(kodValue || "").trim();
+      if (!kod) return null;
+
+      const ad = String(adValue || "").trim();
+      return {
+        KOD: kod,
+        AD: ad || kod,
+      };
     },
 
     deleteStock(row) {
@@ -2181,22 +2191,6 @@ export default {
         return false;
       }
 
-      if (
-        Number(this.form.alisFiyat || 0) > 0 &&
-        !this.form.selectedAlisBirim
-      ) {
-        this.ToastError("Lütfen alış para birimi seçiniz.");
-        return false;
-      }
-
-      if (
-        Number(this.form.satisFiyat || 0) > 0 &&
-        !this.form.selectedSatisBirim
-      ) {
-        this.ToastError("Lütfen satış para birimi seçiniz.");
-        return false;
-      }
-
       return true;
     },
 
@@ -2219,6 +2213,7 @@ export default {
       this.selectedGroups = [null, null, null, null, null];
       this.groupLists = [this.groupLists[0] || [], [], [], [], []];
       this.grupKodList = [];
+      this.selectedOzelKodlar = [null, null, null, null, null];
       this.title = "Ana Grup";
       this.birlesimKodu = "";
       this.unitRows = [];
@@ -2230,10 +2225,6 @@ export default {
         selectedBirimSeti: this.birimSetiList[0] || null,
         kdvOrani: 20,
         selectedKartTipi: this.kartTipiList[0] || null,
-        alisFiyat: 0,
-        satisFiyat: 0,
-        selectedAlisBirim: this.paraBirimList[0] || null,
-        selectedSatisBirim: this.paraBirimList[0] || null,
       };
     },
 
