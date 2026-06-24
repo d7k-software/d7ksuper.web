@@ -532,13 +532,15 @@ const emptyForm = () => ({
 export default {
   name: "StokKartHiyerarsisiView",
 
+  props: ["comp"],
+
   components: {},
 
   data() {
     return {
       isLoading: false,
 
-      maxSeviye: 3,
+      maxSeviye: 5,
 
       anaGruplar: [],
       anaGrupSearch: "",
@@ -598,7 +600,7 @@ export default {
   },
 
   mounted() {
-    this.maxSeviye = 3;
+    this.loadHiyerarsiMaxSeviye();
     this.anaGruplar = [];
     this.anaGrupSearch = "";
     this.selectedRoot = null;
@@ -609,6 +611,33 @@ export default {
   },
 
   methods: {
+    normalizeHiyerarsiMaxSeviye(value) {
+      var seviye = Number(value);
+
+      if ([1, 2, 3, 4, 5].includes(seviye)) {
+        return seviye;
+      }
+
+      return 5;
+    },
+
+    loadHiyerarsiMaxSeviye() {
+      var userData = JSON.parse(localStorage.getItem("UserData"));
+      var customerIdCode = userData.companies[0].customerId;
+      this.$http
+        .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
+        .then((hiyerarsiMaxSeviyeCevap) => {
+          var hiyerarsiMaxSeviyeAyarlari = hiyerarsiMaxSeviyeCevap.data.data;
+
+          hiyerarsiMaxSeviyeAyarlari.forEach((or) => {
+            if (or.key == "HiyerarsiMaxSeviye") {
+              this.maxSeviye = this.normalizeHiyerarsiMaxSeviye(or.value);
+            }
+          });
+        });
+
+      return;
+    },
     loadingStart() {
       this.isLoading = true;
       this.$vs.loading();
