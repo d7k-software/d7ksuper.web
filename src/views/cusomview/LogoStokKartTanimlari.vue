@@ -107,6 +107,14 @@
         />
 
         <DxColumn
+          data-field="SATINALMATOLERANSI"
+          caption="Satın Alma Toleransı"
+          data-type="number"
+          :format="{ type: 'fixedPoint', precision: 2 }"
+          :width="160"
+        />
+
+        <DxColumn
           data-field="BIRIMSETI"
           caption="Birim Seti Kod"
           :width="130"
