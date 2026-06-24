@@ -1047,6 +1047,7 @@ export default {
       selectedUnitIndex: -1,
       title: "Ana Grup",
       birlesimKodu: "",
+      akilliKodAyirici: "",
       stokDataSource: null,
       stokSearchText: "",
       stokSearchTimer: null,
@@ -1084,6 +1085,7 @@ export default {
 
   created() {
     this.createStokDataSource();
+    this.loadAkilliKodAyirici();
     this.initialize();
   },
 
@@ -1221,6 +1223,44 @@ export default {
       this.stockPopupVisible = false;
       this.kodMenuVisible = false;
       this.clearScreen();
+    },
+
+    loadAkilliKodAyirici() {
+      var userData = JSON.parse(localStorage.getItem("UserData"));
+      var customerIdCode = userData.companies[0].customerId;
+      this.$http
+        .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
+        .then((akilliKodAyiriciCevap) => {
+          var ayarListesi = akilliKodAyiriciCevap.data.data;
+
+          ayarListesi.forEach((or) => {
+            if (or.key == "AkilliKodAyirici") {
+              this.akilliKodAyirici = String(or.value || "").trim();
+            }
+          });
+        });
+
+      return;
+    },
+
+    buildBirlesimKodu(kodlar) {
+      var normalizedKodlar = (kodlar || [])
+        .map(function (kod) {
+          return String(kod || "").replace(/\s+/g, "");
+        })
+        .filter(Boolean);
+
+      if (this.akilliKodAyirici && normalizedKodlar.length > 0) {
+        return (
+          normalizedKodlar.join(this.akilliKodAyirici) + this.akilliKodAyirici
+        );
+      }
+
+      if (this.akilliKodAyirici) {
+        return normalizedKodlar.join(this.akilliKodAyirici);
+      }
+
+      return normalizedKodlar.join("");
     },
 
     async initialize() {
@@ -1637,7 +1677,7 @@ export default {
         })
         .filter(Boolean);
 
-      this.birlesimKodu = kodlar.join("").replace(/\s+/g, "");
+      this.birlesimKodu = this.buildBirlesimKodu(kodlar);
       this.title =
         kodlar.length || adlar.length
           ? kodlar.join(" ") + " - " + adlar.join(" > ")

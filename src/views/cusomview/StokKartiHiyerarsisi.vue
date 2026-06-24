@@ -297,11 +297,30 @@
                         size="small"
                         color="success"
                         type="filled"
+                        class="node-action-btn"
                         :disabled="isLoading"
                         @click="openCreatePopup(node)"
                       >
                         <feather-icon
                           icon="PlusIcon"
+                          size="12"
+                          svgClasses="w-5 h-5"
+                        />
+                      </vs-button>
+                    </vx-tooltip>
+
+                    <vx-tooltip text="Düzenle">
+                      <vs-button
+                        radius
+                        size="small"
+                        color="warning"
+                        type="filled"
+                        class="node-action-btn"
+                        :disabled="isLoading"
+                        @click="openEditPopup(node)"
+                      >
+                        <feather-icon
+                          icon="Edit2Icon"
                           size="12"
                           svgClasses="w-5 h-5"
                         />
@@ -314,6 +333,7 @@
                         size="small"
                         color="danger"
                         type="filled"
+                        class="node-action-btn"
                         :disabled="isLoading"
                         @click="sil(node)"
                       >
@@ -335,7 +355,7 @@
 
     <vs-popup
       class="holamundo stok-hiyerarsi-popup"
-      :title="popupParent ? 'Alt Grup Oluştur' : 'Ana Grup Oluştur'"
+      :title="popupTitle"
       height="auto"
       :active.sync="createPopupVisible"
     >
@@ -343,7 +363,7 @@
         <div class="d-flex align-items-center gap-2 mb-3">
           <div class="header-icon">
             <feather-icon
-              icon="PlusCircleIcon"
+              :icon="isEditMode ? 'Edit2Icon' : 'PlusCircleIcon'"
               size="17"
               svgClasses="w-5 h-5"
             />
@@ -351,16 +371,34 @@
 
           <div>
             <div class="fw-bold">
-              {{ popupParent ? "Alt Grup Oluştur" : "Ana Grup Oluştur" }}
+              {{ popupTitle }}
             </div>
 
             <div class="text-muted very-small">
-              Kod ve ad bilgilerini doldurunuz
+              {{
+                isEditMode
+                  ? "Sadece ad bilgisini güncelleyebilirsiniz"
+                  : "Kod ve ad bilgilerini doldurunuz"
+              }}
             </div>
           </div>
         </div>
 
-        <div v-if="popupParent" class="modern-info-box mb-3">
+        <div v-if="isEditMode" class="modern-info-box mb-3">
+          <div class="field-label">Düzenlenecek grup</div>
+
+          <div class="fw-semibold text-dark mt-1">
+            {{ form.KOD || "-" }}
+          </div>
+
+          <div class="mt-2">
+            <span class="node-level-pill">
+              Seviye {{ Number(editRow && editRow.SEVIYE ? editRow.SEVIYE : 1) }}
+            </span>
+          </div>
+        </div>
+
+        <div v-else-if="popupParent" class="modern-info-box mb-3">
           <div class="field-label">Altına eklenecek grup</div>
 
           <div class="fw-semibold text-dark mt-1">
@@ -383,23 +421,29 @@
         </div>
 
         <div class="vx-row">
-          <div class="vx-col w-full md:w-1/2 mb-3">
+          <div
+            class="vx-col w-full mb-3"
+            :class="isEditMode ? '' : 'md:w-1/2'"
+          >
             <label class="form-label small fw-semibold mb-1">
-              Kod <span style="color: var(--diji-red)">*</span>
+              Kod <span v-if="!isEditMode" style="color: var(--diji-red)">*</span>
             </label>
 
             <vs-input
               v-model.trim="form.KOD"
               class="w-full modern-vs-input"
               maxlength="3"
+              :disabled="isEditMode"
               placeholder="Örn: 001"
               @input="form.KOD = (form.KOD || '').toUpperCase()"
             />
 
-            <div class="form-text small">Maksimum 3 karakter.</div>
+            <div v-if="!isEditMode" class="form-text small">
+              Maksimum 3 karakter.
+            </div>
           </div>
 
-          <div class="vx-col w-full md:w-1/2 mb-3">
+          <div v-if="!isEditMode" class="vx-col w-full md:w-1/2 mb-3">
             <label class="form-label small fw-semibold mb-1">Bitti mi?</label>
 
             <div class="modern-switch-box">
@@ -458,7 +502,7 @@
                   class="mr-2"
                   svgClasses="w-5 h-5"
                 />
-                <span>Kaydet</span>
+                <span>{{ isEditMode ? "Güncelle" : "Kaydet" }}</span>
               </div>
             </vs-button>
           </div>
@@ -563,6 +607,8 @@ export default {
       canvasPaddingY: 50,
 
       createPopupVisible: false,
+      isEditMode: false,
+      editRow: null,
       popupParent: null,
       form: emptyForm(),
 
@@ -596,6 +642,18 @@ export default {
         (this.selectedDeleteRow.AD || this.selectedDeleteRow.KOD || "") +
         " adlı hiyerarşiyi silmek istediğinize emin misiniz?"
       );
+    },
+
+    popupTitle() {
+      if (this.isEditMode) {
+        return "Grup Düzenle";
+      }
+
+      if (this.popupParent) {
+        return "Alt Grup Oluştur";
+      }
+
+      return "Ana Grup Oluştur";
     },
   },
 
@@ -956,18 +1014,41 @@ export default {
         }
       }
 
+      this.isEditMode = false;
+      this.editRow = null;
       this.popupParent = parentRow || null;
       this.form = emptyForm();
       this.createPopupVisible = true;
     },
 
+    openEditPopup(row) {
+      if (!row) return;
+
+      this.isEditMode = true;
+      this.editRow = row;
+      this.popupParent = null;
+      this.form = {
+        KOD: row.KOD || "",
+        AD: row.AD || "",
+        BITTI_MI: row.STATUS === "E",
+      };
+      this.createPopupVisible = true;
+    },
+
     closeCreatePopup() {
       this.createPopupVisible = false;
+      this.isEditMode = false;
+      this.editRow = null;
       this.popupParent = null;
       this.form = emptyForm();
     },
 
     async kaydet() {
+      if (this.isEditMode) {
+        await this.guncelle();
+        return;
+      }
+
       if (!this.form.KOD) {
         this.notifyError("Kod alanı boş bırakılamaz.");
         return;
@@ -1056,6 +1137,62 @@ export default {
         }
       } catch (error) {
         console.error("Hiyerarşi kaydedilirken hata oluştu:", error);
+        this.notifyError(this.getErrorMessage(error));
+      } finally {
+        this.loadingEnd();
+      }
+    },
+
+    async guncelle() {
+      if (!this.form.AD) {
+        this.notifyError("Ad alanı boş bırakılamaz.");
+        return;
+      }
+
+      if (!this.form.KOD) {
+        this.notifyError("Kod bilgisi bulunamadı.");
+        return;
+      }
+
+      if (!this.editRow || !this.editRow.TRNUM) {
+        this.notifyError("TRNUM bilgisi bulunamadı.");
+        return;
+      }
+
+      if (!this.editRow.EVRAKNO) {
+        this.notifyError("EVRAKNO bilgisi bulunamadı.");
+        return;
+      }
+
+      this.loadingStart();
+
+      try {
+        var kriterler1 = {
+          metin1: this.form.KOD || "",
+          metin2: this.form.AD || "",
+          metin3: this.editRow.TRNUM || "",
+          metin4: this.editRow.EVRAKNO || "",
+          queryKey: "StokKartHiyerarsiUpdate",
+        };
+
+        await this.$http.post("v1/Dynamic/GetQueryReplaceData", kriterler1);
+
+        this.notifySuccess("Grup adı başarıyla güncellendi.");
+
+        var editedRow = this.editRow;
+        var editedSeviye = Number(editedRow.SEVIYE || 1);
+
+        this.closeCreatePopup();
+
+        if (editedSeviye === 1) {
+          await this.loadAnaGruplar();
+        }
+
+        if (this.selectedRoot) {
+          await this.selectRoot(this.selectedRoot);
+        }
+      } catch (error) {
+        console.error("Hiyerarşi güncellenirken hata oluştu:", error);
         this.notifyError(this.getErrorMessage(error));
       } finally {
         this.loadingEnd();
@@ -1536,13 +1673,39 @@ export default {
   right: 8px;
   bottom: 8px;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  align-items: center;
   gap: 6px;
 }
-.node-actions .vs-button {
+.node-actions .node-action-btn {
   width: 30px !important;
   height: 30px !important;
+  min-width: 30px !important;
+  min-height: 30px !important;
+  max-width: 30px !important;
+  max-height: 30px !important;
   padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 30px !important;
+}
+.node-actions .node-action-btn /deep/ .vs-button--text {
+  width: 100% !important;
+  height: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 1 !important;
+}
+.node-actions .node-action-btn /deep/ svg {
+  display: block;
+  margin: 0 !important;
+}
+.node-actions .node-action-btn /deep/ .vs-button-backgroundx {
+  border-radius: 50% !important;
 }
 .modern-info-box {
   border: 1px solid rgba(0, 128, 128, 0.18);
