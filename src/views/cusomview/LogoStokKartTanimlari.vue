@@ -89,9 +89,9 @@
           info-text="Sayfa {0} / {1}"
         />
 
+        <DxColumn data-field="SIRKET" caption="Şirket" :min-width="130" />
         <DxColumn data-field="KOD" caption="Stok Kodu" :min-width="140" />
         <DxColumn data-field="AD" caption="Stok Adı" :min-width="260" />
-        <DxColumn data-field="KARTTIPI" caption="Kart Tipi Kod" :width="110" />
         <DxColumn
           data-field="KARTTIPI_AD"
           caption="Kart Tipi"
@@ -296,9 +296,15 @@
                 </div>
               </div>
 
-              <vs-chip v-if="isEditMode" color="warning">
-                {{ form.stokKodu }}
-              </vs-chip>
+              <div class="flex items-center">
+                <vs-chip v-if="form.sirket" color="primary" class="mr-2">
+                  {{ form.sirket }}
+                </vs-chip>
+
+                <vs-chip v-if="isEditMode" color="warning">
+                  {{ form.stokKodu }}
+                </vs-chip>
+              </div>
             </div>
           </div>
         </div>
@@ -328,6 +334,15 @@
                 </div>
                 <div class="vx-col w-full lg:w-9/12">
                   <div class="flex items-start w-full">
+                    <vs-chip
+                      v-if="form.sirket"
+                      color="primary"
+                      class="mr-2 flex-shrink-0"
+                      style="margin-top: 6px"
+                    >
+                      {{ form.sirket }}
+                    </vs-chip>
+
                     <vs-input
                       class="w-full"
                       size="medium"
@@ -1054,6 +1069,7 @@ export default {
       form: {
         stokKodu: "",
         stokAdi: "",
+        sirket: "",
         selectedBirimSeti: null,
         kdvOrani: 20,
         selectedKartTipi: null,
@@ -1707,24 +1723,17 @@ export default {
       }
 
       try {
-        const response = await this.RunMakroAsync("TopluStokKartSayac", {
-          ADET: 1,
-          BIRLESIM: this.birlesimKodu || "",
-        });
+        const list = await this.SelectQueryAsync("LogoStokKoduAl", [
+          this.birlesimKodu || "",
+        ]);
 
-        if (!response || response.result !== true) {
-          this.ToastError(
-            (response && response.message) || "Stok kodu oluşturulamadı."
-          );
-          return;
-        }
-
-        const stokKodu = this.extractStokKoduFromSayacResponse(response);
+        const row = Array.isArray(list) && list.length > 0 ? list[0] : null;
+        const stokKodu = row
+          ? String(row.STOKKOD || row.stokKod || row.KOD || "").trim()
+          : "";
 
         if (!stokKodu) {
-          this.ToastWarning(
-            "Stok kodu oluşturuldu fakat cevap içinden kod okunamadı."
-          );
+          this.ToastWarning("Stok kodu alınamadı.");
           return;
         }
 
@@ -1738,59 +1747,6 @@ export default {
           this.LoadingEnd();
         }
       }
-    },
-
-    extractStokKoduFromSayacResponse(response) {
-      const rawData = response ? response.data : null;
-      const parsedData = this.parseMaybeJson(rawData);
-
-      if (Array.isArray(parsedData) && parsedData.length > 0) {
-        return (
-          parsedData[0].kod ||
-          parsedData[0].KOD ||
-          parsedData[0].Code ||
-          parsedData[0].CODE ||
-          ""
-        );
-      }
-
-      if (parsedData && typeof parsedData === "object") {
-        return (
-          parsedData.kod ||
-          parsedData.KOD ||
-          parsedData.Code ||
-          parsedData.CODE ||
-          parsedData.stokKodu ||
-          parsedData.STOKKODU ||
-          ""
-        );
-      }
-
-      if (typeof parsedData === "string") {
-        return this.extractStokKoduFromLogoText(parsedData);
-      }
-
-      return "";
-    },
-
-    extractStokKoduFromLogoText(value) {
-      const text = String(value || "").trim();
-
-      if (!text) return "";
-
-      const sharpMatch = text.match(/###kod###\s*:\s*###([^#]+)###/i);
-      if (sharpMatch && sharpMatch[1]) {
-        return sharpMatch[1].trim();
-      }
-
-      const jsonLikeMatch = text.match(
-        /["']?kod["']?\s*:\s*["']?([^"'\]}\s]+)["']?/i
-      );
-      if (jsonLikeMatch && jsonLikeMatch[1]) {
-        return jsonLikeMatch[1].trim();
-      }
-
-      return text;
     },
 
     parseMaybeJson(value) {
@@ -2019,6 +1975,7 @@ export default {
 
       this.form.stokKodu = row.KOD || "";
       this.form.stokAdi = row.AD || "";
+      this.form.sirket = row.SIRKET || "";
       this.form.kdvOrani = Number(row.KDV || 0);
 
       this.form.selectedKartTipi =
@@ -2270,6 +2227,7 @@ export default {
       this.form = {
         stokKodu: "",
         stokAdi: "",
+        sirket: "",
         selectedBirimSeti: this.birimSetiList[0] || null,
         kdvOrani: 20,
         selectedKartTipi: this.kartTipiList[0] || null,
