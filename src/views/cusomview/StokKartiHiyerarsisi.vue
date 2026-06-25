@@ -215,7 +215,7 @@
               Ağaç hazırlanıyor...
             </div>
 
-            <div v-else class="diagram-scroll">
+            <div v-else ref="diagramScroll" class="diagram-scroll">
               <div
                 class="diagram-canvas"
                 :style="{
@@ -377,7 +377,9 @@
             <div class="text-muted very-small">
               {{
                 isEditMode
-                  ? "Sadece ad bilgisini güncelleyebilirsiniz"
+                  ? editRowHasChildren
+                    ? "Sadece ad bilgisini güncelleyebilirsiniz"
+                    : "Ad ve bitti durumunu güncelleyebilirsiniz"
                   : "Kod ve ad bilgilerini doldurunuz"
               }}
             </div>
@@ -443,14 +445,25 @@
             </div>
           </div>
 
-          <div v-if="!isEditMode" class="vx-col w-full md:w-1/2 mb-3">
+          <div
+            class="vx-col w-full mb-3"
+            :class="isEditMode ? '' : 'md:w-1/2'"
+            v-if="!isEditMode || editRow"
+          >
             <label class="form-label small fw-semibold mb-1">Bitti mi?</label>
 
             <div class="modern-switch-box">
-              <vs-switch v-model="form.BITTI_MI">
+              <vs-switch
+                v-model="form.BITTI_MI"
+                :disabled="isEditMode && editRowHasChildren"
+              >
                 <span slot="on">Evet</span>
                 <span slot="off">Hayır</span>
               </vs-switch>
+            </div>
+
+            <div v-if="isEditMode && editRowHasChildren" class="form-text small">
+              Alt grupları olan kayıtlarda bitti durumu değiştirilemez.
             </div>
           </div>
 
@@ -609,28 +622,31 @@ export default {
       createPopupVisible: false,
       isEditMode: false,
       editRow: null,
+      editRowHasChildren: false,
       popupParent: null,
       form: emptyForm(),
 
       deletePopupVisible: false,
       selectedDeleteRow: null,
+      pendingDiagramScroll: null,
     };
   },
 
   computed: {
     filteredAnaGruplar() {
       var search = (this.anaGrupSearch || "").toLocaleLowerCase("tr-TR");
+      var list = this.anaGruplar;
 
-      if (!search) {
-        return this.anaGruplar;
+      if (search) {
+        list = list.filter((item) => {
+          var kod = String(item.KOD || "").toLocaleLowerCase("tr-TR");
+          var ad = String(item.AD || "").toLocaleLowerCase("tr-TR");
+
+          return kod.includes(search) || ad.includes(search);
+        });
       }
 
-      return this.anaGruplar.filter((item) => {
-        var kod = String(item.KOD || "").toLocaleLowerCase("tr-TR");
-        var ad = String(item.AD || "").toLocaleLowerCase("tr-TR");
-
-        return kod.includes(search) || ad.includes(search);
-      });
+      return this.sortAnaGruplarList(list);
     },
 
     deletePopupAciklama() {
@@ -669,6 +685,47 @@ export default {
   },
 
   methods: {
+    getAnaGrupSortValue(item) {
+      if (!item) return "";
+
+      if (item.ID !== undefined && item.ID !== null && item.ID !== "") {
+        return item.ID;
+      }
+
+      if (item.KOD !== undefined && item.KOD !== null && item.KOD !== "") {
+        return item.KOD;
+      }
+
+      return item.TRNUM || "";
+    },
+
+    compareAnaGruplar(a, b) {
+      var aValue = this.getAnaGrupSortValue(a);
+      var bValue = this.getAnaGrupSortValue(b);
+      var aNum = Number(aValue);
+      var bNum = Number(bValue);
+
+      if (
+        !isNaN(aNum) &&
+        !isNaN(bNum) &&
+        String(aValue).trim() !== "" &&
+        String(bValue).trim() !== ""
+      ) {
+        return aNum - bNum;
+      }
+
+      return String(aValue).localeCompare(String(bValue), "tr-TR", {
+        numeric: true,
+        sensitivity: "base",
+      });
+    },
+
+    sortAnaGruplarList(list) {
+      return (Array.isArray(list) ? list.slice() : []).sort((a, b) =>
+        this.compareAnaGruplar(a, b)
+      );
+    },
+
     normalizeHiyerarsiMaxSeviye(value) {
       var seviye = Number(value);
 
@@ -774,7 +831,9 @@ export default {
           list = dataJson ? JSON.parse(dataJson) : [];
         }
 
-        this.anaGruplar = this.mapRows(Array.isArray(list) ? list : [], 1);
+        this.anaGruplar = this.sortAnaGruplarList(
+          this.mapRows(Array.isArray(list) ? list : [], 1)
+        );
 
         if (this.selectedRoot) {
           var selected = this.anaGruplar.find(
@@ -871,11 +930,50 @@ export default {
       }
     },
 
-    buildDiagram(root) {
+    getDiagramScrollPosition() {
+      var scrollEl = this.$refs.diagramScroll;
+
+      if (!scrollEl) {
+        return null;
+      }
+
+      return {
+        top: scrollEl.scrollTop,
+        left: scrollEl.scrollLeft,
+      };
+    },
+
+    restoreDiagramScrollPosition(scrollPosition) {
+      if (!scrollPosition) return;
+
+      var applyScroll = () => {
+        var scrollEl = this.$refs.diagramScroll;
+
+        if (!scrollEl) return;
+
+        scrollEl.scrollTop = scrollPosition.top;
+        scrollEl.scrollLeft = scrollPosition.left;
+      };
+
+      this.$nextTick(() => {
+        applyScroll();
+        this.$nextTick(applyScroll);
+      });
+    },
+
+    buildDiagram(root, preserveScroll) {
       if (!root) {
         this.diagramNodes = [];
         this.diagramLines = [];
         return;
+      }
+
+      var savedScroll = preserveScroll
+        ? this.pendingDiagramScroll || this.getDiagramScrollPosition()
+        : null;
+
+      if (preserveScroll) {
+        this.pendingDiagramScroll = null;
       }
 
       var leafIndex = 0;
@@ -964,6 +1062,10 @@ export default {
           totalLeaves * this.siblingGap +
           this.nodeHeight,
       };
+
+      if (savedScroll) {
+        this.restoreDiagramScrollPosition(savedScroll);
+      }
     },
 
     mapRows(list, seviye) {
@@ -975,20 +1077,190 @@ export default {
         return {
           ...item,
           SEVIYE: itemSeviye,
-          ROW_KEY:
-            evrakNo +
-            "-" +
-            trnum +
-            "-" +
-            (item.KOD || "") +
-            "-" +
-            itemSeviye +
-            "-" +
-            index,
+          ROW_KEY: this.buildRowKey(evrakNo, trnum, item.KOD, itemSeviye, index),
           STATUS_TEXT: item.STATUS === "E" ? "Evet" : "Hayır",
           CHILDREN: [],
         };
       });
+    },
+
+    buildRowKey(evrakNo, trnum, kod, seviye, index) {
+      return (
+        (evrakNo || "") +
+        "-" +
+        (trnum || "") +
+        "-" +
+        (kod || "") +
+        "-" +
+        seviye +
+        "-" +
+        index
+      );
+    },
+
+    nodeHasChildren(node) {
+      if (!node) return false;
+
+      var children = Array.isArray(node.CHILDREN) ? node.CHILDREN : [];
+
+      return children.length > 0;
+    },
+
+    findNodeInTree(node, evrakNo, trnum) {
+      if (!node) return null;
+
+      if (node.EVRAKNO === evrakNo && node.TRNUM === trnum) {
+        return node;
+      }
+
+      var children = Array.isArray(node.CHILDREN) ? node.CHILDREN : [];
+
+      for (var i = 0; i < children.length; i++) {
+        var found = this.findNodeInTree(children[i], evrakNo, trnum);
+
+        if (found) {
+          return found;
+        }
+      }
+
+      return null;
+    },
+
+    applyLocalNodeUpdates(evrakNo, trnum, updates) {
+      if (!updates) return;
+
+      var seviye = Number(updates.SEVIYE || 1);
+
+      if (seviye === 1) {
+        var anaIndex = this.anaGruplar.findIndex(
+          (x) => x.EVRAKNO === evrakNo && x.TRNUM === trnum
+        );
+
+        if (anaIndex > -1) {
+          Object.assign(this.anaGruplar[anaIndex], updates);
+          this.anaGruplar[anaIndex].ROW_KEY = this.buildRowKey(
+            evrakNo,
+            trnum,
+            this.anaGruplar[anaIndex].KOD,
+            seviye,
+            anaIndex
+          );
+
+          if (
+            this.selectedRoot &&
+            this.selectedRoot.EVRAKNO === evrakNo &&
+            this.selectedRoot.TRNUM === trnum
+          ) {
+            Object.assign(this.selectedRoot, updates);
+          }
+        }
+      }
+
+      if (!this.selectedTree) return;
+
+      var treeNode = this.findNodeInTree(this.selectedTree, evrakNo, trnum);
+
+      if (!treeNode) return;
+
+      Object.assign(treeNode, updates);
+
+      if (this.selectedTree) {
+        this.buildDiagram(this.selectedTree, true);
+      }
+    },
+
+    buildCreatedRowFromResponse(response, payload, seviye) {
+      var data = response && response.data ? response.data : null;
+
+      if (typeof data === "string") {
+        try {
+          data = JSON.parse(data);
+        } catch (error) {
+          data = null;
+        }
+      }
+
+      if (Array.isArray(data)) {
+        data =
+          data.find(
+            (item) => String(item.KOD || "") === String(payload.KOD || "")
+          ) ||
+          data[0] ||
+          null;
+      }
+
+      var row = {
+        KOD: payload.KOD || "",
+        AD: payload.AD || "",
+        STATUS: payload.STATUS || "H",
+        SEVIYE: String(seviye),
+        EVRAKNO: payload.SUB_EVRAKNO || "",
+        TRNUM: "",
+      };
+
+      if (data && typeof data === "object") {
+        Object.assign(row, data);
+      }
+
+      row.KOD = row.KOD || payload.KOD || "";
+      row.AD = row.AD || payload.AD || "";
+      row.STATUS = row.STATUS || payload.STATUS || "H";
+      row.SEVIYE = Number(row.SEVIYE || seviye);
+
+      return row;
+    },
+
+    applyLocalCreate(parent, payload, seviye, response) {
+      var createdRow = this.buildCreatedRowFromResponse(
+        response,
+        payload,
+        seviye
+      );
+
+      if (!parent) {
+        var anaIndex = this.anaGruplar.length;
+        var anaRow = this.mapRows([createdRow], seviye)[0];
+
+        anaRow.ROW_KEY = this.buildRowKey(
+          anaRow.EVRAKNO,
+          anaRow.TRNUM,
+          anaRow.KOD,
+          seviye,
+          anaIndex
+        );
+
+        this.anaGruplar.push(anaRow);
+        this.anaGruplar = this.sortAnaGruplarList(this.anaGruplar);
+        return;
+      }
+
+      if (!this.selectedTree) return;
+
+      var parentNode = this.findNodeInTree(
+        this.selectedTree,
+        parent.EVRAKNO,
+        parent.TRNUM
+      );
+
+      if (!parentNode) return;
+
+      if (!Array.isArray(parentNode.CHILDREN)) {
+        parentNode.CHILDREN = [];
+      }
+
+      var childIndex = parentNode.CHILDREN.length;
+      var childRow = this.mapRows([createdRow], seviye)[0];
+
+      childRow.ROW_KEY = this.buildRowKey(
+        childRow.EVRAKNO,
+        childRow.TRNUM,
+        childRow.KOD,
+        seviye,
+        childIndex
+      );
+
+      parentNode.CHILDREN.push(childRow);
+      this.buildDiagram(this.selectedTree, true);
     },
 
     canAddChild(node) {
@@ -1016,7 +1288,9 @@ export default {
 
       this.isEditMode = false;
       this.editRow = null;
+      this.editRowHasChildren = false;
       this.popupParent = parentRow || null;
+      this.pendingDiagramScroll = this.getDiagramScrollPosition();
       this.form = emptyForm();
       this.createPopupVisible = true;
     },
@@ -1024,13 +1298,33 @@ export default {
     openEditPopup(row) {
       if (!row) return;
 
+      var treeNode = null;
+
+      if (this.selectedTree) {
+        treeNode = this.findNodeInTree(
+          this.selectedTree,
+          row.EVRAKNO,
+          row.TRNUM
+        );
+      }
+
+      if (!treeNode && Number(row.SEVIYE || 1) === 1) {
+        treeNode = this.anaGruplar.find(
+          (x) => x.EVRAKNO === row.EVRAKNO && x.TRNUM === row.TRNUM
+        );
+      }
+
+      var targetRow = treeNode || row;
+
       this.isEditMode = true;
-      this.editRow = row;
+      this.editRow = targetRow;
+      this.editRowHasChildren = this.nodeHasChildren(targetRow);
       this.popupParent = null;
+      this.pendingDiagramScroll = this.getDiagramScrollPosition();
       this.form = {
-        KOD: row.KOD || "",
-        AD: row.AD || "",
-        BITTI_MI: row.STATUS === "E",
+        KOD: targetRow.KOD || "",
+        AD: targetRow.AD || "",
+        BITTI_MI: targetRow.STATUS === "E",
       };
       this.createPopupVisible = true;
     },
@@ -1039,7 +1333,9 @@ export default {
       this.createPopupVisible = false;
       this.isEditMode = false;
       this.editRow = null;
+      this.editRowHasChildren = false;
       this.popupParent = null;
+      this.pendingDiagramScroll = null;
       this.form = emptyForm();
     },
 
@@ -1123,18 +1419,14 @@ export default {
 
         var lastParent = this.popupParent;
 
-        this.closeCreatePopup();
+        this.createPopupVisible = false;
+        this.isEditMode = false;
+        this.editRow = null;
+        this.editRowHasChildren = false;
+        this.popupParent = null;
+        this.form = emptyForm();
 
-        if (!lastParent) {
-          await this.loadAnaGruplar();
-          return;
-        }
-
-        if (this.selectedRoot) {
-          await this.selectRoot(this.selectedRoot);
-        } else {
-          await this.loadAnaGruplar();
-        }
+        this.applyLocalCreate(lastParent, payload, seviye, response);
       } catch (error) {
         console.error("Hiyerarşi kaydedilirken hata oluştu:", error);
         this.notifyError(this.getErrorMessage(error));
@@ -1167,30 +1459,44 @@ export default {
       this.loadingStart();
 
       try {
+        var newStatus = this.editRowHasChildren
+          ? this.editRow.STATUS === "E"
+            ? "E"
+            : "H"
+          : this.form.BITTI_MI
+          ? "E"
+          : "H";
+
         var kriterler1 = {
           metin1: this.form.KOD || "",
           metin2: this.form.AD || "",
           metin3: this.editRow.TRNUM || "",
           metin4: this.editRow.EVRAKNO || "",
+          metin5: newStatus,
           queryKey: "StokKartHiyerarsiUpdate",
         };
 
         await this.$http.post("v1/Dynamic/GetQueryReplaceData", kriterler1);
 
-        this.notifySuccess("Grup adı başarıyla güncellendi.");
+        this.notifySuccess("Grup bilgileri başarıyla güncellendi.");
 
         var editedRow = this.editRow;
         var editedSeviye = Number(editedRow.SEVIYE || 1);
+        var savedAd = this.form.AD || "";
 
-        this.closeCreatePopup();
+        this.createPopupVisible = false;
+        this.isEditMode = false;
+        this.editRow = null;
+        this.editRowHasChildren = false;
+        this.popupParent = null;
+        this.form = emptyForm();
 
-        if (editedSeviye === 1) {
-          await this.loadAnaGruplar();
-        }
-
-        if (this.selectedRoot) {
-          await this.selectRoot(this.selectedRoot);
-        }
+        this.applyLocalNodeUpdates(editedRow.EVRAKNO, editedRow.TRNUM, {
+          AD: savedAd,
+          STATUS: newStatus,
+          STATUS_TEXT: newStatus === "E" ? "Evet" : "Hayır",
+          SEVIYE: editedSeviye,
+        });
       } catch (error) {
         console.error("Hiyerarşi güncellenirken hata oluştu:", error);
         this.notifyError(this.getErrorMessage(error));
