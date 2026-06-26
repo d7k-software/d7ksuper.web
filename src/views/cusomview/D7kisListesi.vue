@@ -180,9 +180,26 @@
             />
             <DxColumn
               data-field="MASRAF_SAAT"
-              caption="Masraf"
+              caption="Masraf Saat"
               data-type="number"
               v-if="listVisible"
+            />
+            <DxColumn
+              data-field="MASRAF_TUTAR"
+              caption="Masraf Tutarı"
+              data-type="number"
+              alignment="right"
+              cell-template="masrafTutarCell"
+            />
+            <template #masrafTutarCell="{ data }">
+              <span class="masraf-tutar-cell">{{
+                formatPriceEditDisplay(data.data.MASRAF_TUTAR)
+              }}</span>
+            </template>
+            <DxColumn
+              data-field="MASRAF_ACIKLAMA"
+              caption="Masraf Açıklama"
+              data-type="string"
             />
             <DxColumn
               data-field="CalcWorkTime"
@@ -298,7 +315,13 @@
               <DxTotalItem
                 column="MASRAF_SAAT"
                 summary-type="sum"
-                display-format="Masraf: {0}"
+                display-format="Masraf Saat: {0}"
+                v-if="listVisible"
+              />
+              <DxTotalItem
+                column="MASRAF_TUTAR"
+                summary-type="sum"
+                display-format="Masraf Tutarı: {0}"
                 v-if="listVisible"
               />
               <DxTotalItem
@@ -394,9 +417,26 @@
             />
             <DxColumn
               data-field="MASRAF_SAAT"
-              caption="Masraf"
+              caption="Masraf Saat"
               data-type="number"
               v-if="isEditable"
+            />
+            <DxColumn
+              data-field="MASRAF_TUTAR"
+              caption="Masraf Tutarı"
+              data-type="number"
+              alignment="right"
+              cell-template="masrafTutarCellNormal"
+            />
+            <template #masrafTutarCellNormal="{ data }">
+              <span class="masraf-tutar-cell">{{
+                formatPriceEditDisplay(data.data.MASRAF_TUTAR)
+              }}</span>
+            </template>
+            <DxColumn
+              data-field="MASRAF_ACIKLAMA"
+              caption="Masraf Açıklama"
+              data-type="string"
             />
             <DxColumn
               data-field="CalcWorkTime"
@@ -510,7 +550,12 @@
               <DxTotalItem
                 column="MASRAF_SAAT"
                 summary-type="sum"
-                display-format="Masraf: {0}"
+                display-format="Masraf Saat: {0}"
+              />
+              <DxTotalItem
+                column="MASRAF_TUTAR"
+                summary-type="sum"
+                display-format="Masraf Tutarı: {0}"
               />
               <DxTotalItem
                 column="SumWorkTime"
@@ -636,8 +681,8 @@
       <div
         v-if="routePath == 'addWork'"
         :key="'ekle'"
-        id="div-with-loading"
-        class="vs-con-loading__container"
+        id="d7k-is-listesi-page"
+        class="vs-con-loading__container div-with-loading"
       >
         <div class="flex w-full justify-start mb-4">
           <vs-button
@@ -653,12 +698,12 @@
         <div>
           <div class="vx-row">
             <div class="vx-col sm:w-1/2 w-full mb-2 flex flex-col justify-end">
+              <span
+                class="kriter-label"
+                :class="{ 'kriter-label-error': isKaydetKriterLabelError('customer') }"
+                >Müşteri Seç</span
+              >
               <div v-if="selected.customer">
-                <label
-                  for=""
-                  class="vs-select--label input-select-label-primary--active"
-                  >Müşteri</label
-                >
                 <div
                   class="font-bold p-3 text-primary flex justify-between items-center"
                   style="
@@ -679,7 +724,6 @@
                 v-else
                 autocomplete
                 class="w-full"
-                label="Müşteri Seç"
                 @input-change="search"
                 v-model="selected.customer"
                 :noData="'Ara..'"
@@ -745,6 +789,9 @@
                 >
                 <vs-radio v-model="selected.isHelp" vs-value="Geliştirme Talebi"
                   >Geliştirme Talebi</vs-radio
+                >
+                <vs-radio v-model="selected.isHelp" vs-value="Masraf"
+                  >Masraf</vs-radio
                 >
               </div>
               <div v-if="selected.isHelp == 'Proje'">
@@ -951,6 +998,54 @@
                 placeholder=""
                 v-model="selected.description"
               />
+            </div>
+          </div>
+          <div class="vx-row">
+            <div class="vx-col w-full md:w-2/12 mb-2">
+              <span
+                class="kriter-label"
+                :class="{ 'kriter-label-error': isKaydetKriterLabelError('masrafTutar') }"
+                >Masraf Tutarı</span
+              >
+              <div class="kriter-input-wrap">
+                <PriceEditInput
+                  ref="masrafTutarAdd"
+                  v-model="selected.masrafTutar"
+                  input-class="w-full kriter-price-input"
+                />
+                <button
+                  v-if="hasMasrafTutarKriter(selected.masrafTutar)"
+                  type="button"
+                  class="kriter-clear-btn"
+                  title="Temizle"
+                  @click="clearKriter('masrafTutar', 'add')"
+                >
+                  ×
+                </button>
+              </div>
+            </div>
+            <div class="vx-col w-full md:w-10/12 mb-2">
+              <span
+                class="kriter-label"
+                :class="{ 'kriter-label-error': isKaydetKriterLabelError('masrafAciklama') }"
+                >Masraf Açıklama</span
+              >
+              <div class="kriter-input-wrap">
+                <vs-input
+                  v-model="selected.masrafAciklama"
+                  class="w-full kriter-input"
+                  placeholder="Yol, konaklama vb."
+                />
+                <button
+                  v-if="hasTextKriter(selected.masrafAciklama)"
+                  type="button"
+                  class="kriter-clear-btn"
+                  title="Temizle"
+                  @click="clearKriter('masrafAciklama', 'add')"
+                >
+                  ×
+                </button>
+              </div>
             </div>
           </div>
           <div class="vx-row">
@@ -2134,7 +2229,12 @@
       </div>
       <!-- Proje Ekleme -->
     </TransitionGroup>
-    <vs-popup title="DÜZENLE" :active.sync="editPopUp" v-if="editedWork[0]">
+    <vs-popup
+      title="DÜZENLE"
+      class="d7k-is-listesi-edit-popup"
+      :active.sync="editPopUp"
+      v-if="editedWork[0]"
+    >
       <div>
         <div class="vx-row mb-6">
           <div class="vx-col sm:w-1/3 w-full">
@@ -2195,10 +2295,11 @@
             <vs-radio v-model="editedWork[0].ISTYPE" vs-value="Destek"
               >Destek Hizmeti</vs-radio
             >
-            <vs-radio
-              v-model="editedWork[0].ISTYPE"
-              vs-value="Geliştirme Talebi"
+            <vs-radio v-model="editedWork[0].ISTYPE" vs-value="Geliştirme Talebi"
               >Geliştirme Talebi</vs-radio
+            >
+            <vs-radio v-model="editedWork[0].ISTYPE" vs-value="Masraf"
+              >Masraf</vs-radio
             >
           </div>
         </div>
@@ -2249,17 +2350,25 @@
           </div>
           <div class="vx-col sm:w-2/3 w-full">
             <vs-select
+              :key="'olusturan-' + editedWork[0].EVRAKNO"
               v-model="editedWork[0].OLUSTURAN"
               autocomplete
               class="selectExample"
-              label
               width="100%"
             >
               <vs-select-item
-                :key="index"
-                :value="item.KOD"
-                :text="item.AD || item.KOD"
+                v-if="editedWork[0].OLUSTURAN"
+                :value="editedWork[0].OLUSTURAN"
+                :text="getOlusturanDisplayText(editedWork[0].OLUSTURAN)"
+              />
+              <vs-select-item
+                :key="'erp-user-' + index"
+                :value="getErpUserSelectValue(item)"
+                :text="getErpUserOptionText(item)"
                 v-for="(item, index) in erpUserList"
+                v-show="
+                  getErpUserSelectValue(item) !== editedWork[0].OLUSTURAN
+                "
               />
             </vs-select>
           </div>
@@ -2320,6 +2429,47 @@
             <vs-input class="w-full" v-model="editedWork[0].MASRAF_SAAT" />
           </div>
         </div>
+        <div class="vx-row mb-6">
+          <div class="vx-col w-full md:w-2/12">
+            <span class="kriter-label">Masraf Tutarı</span>
+            <div class="kriter-input-wrap">
+              <PriceEditInput
+                :key="'edit-masraf-' + editedWork[0].EVRAKNO"
+                ref="masrafTutarEdit"
+                v-model="editedWork[0].MASRAF_TUTAR"
+                input-class="w-full kriter-price-input"
+              />
+              <button
+                v-if="hasMasrafTutarKriter(editedWork[0].MASRAF_TUTAR)"
+                type="button"
+                class="kriter-clear-btn"
+                title="Temizle"
+                @click="clearKriter('masrafTutar', 'admin')"
+              >
+                ×
+              </button>
+            </div>
+          </div>
+          <div class="vx-col w-full md:w-10/12">
+            <span class="kriter-label">Masraf Açıklama</span>
+            <div class="kriter-input-wrap">
+              <vs-input
+                v-model="editedWork[0].MASRAF_ACIKLAMA"
+                class="w-full kriter-input"
+                placeholder="Yol, konaklama vb."
+              />
+              <button
+                v-if="hasTextKriter(editedWork[0].MASRAF_ACIKLAMA)"
+                type="button"
+                class="kriter-clear-btn"
+                title="Temizle"
+                @click="clearKriter('masrafAciklama', 'admin')"
+              >
+                ×
+              </button>
+            </div>
+          </div>
+        </div>
 
         <div class="vx-row">
           <div class="vx-col sm:w-2/3 w-full ml-auto">
@@ -2332,6 +2482,7 @@
     </vs-popup>
     <vs-popup
       title="DÜZENLE"
+      class="d7k-is-listesi-edit-popup"
       :active.sync="normalEditPopUp"
       v-if="normalEditedWork[0]"
     >
@@ -2399,6 +2550,9 @@
               v-model="normalEditedWork[0].ISTYPE"
               vs-value="Geliştirme Talebi"
               >Geliştirme Talebi</vs-radio
+            >
+            <vs-radio v-model="normalEditedWork[0].ISTYPE" vs-value="Masraf"
+              >Masraf</vs-radio
             >
           </div>
         </div>
@@ -2484,6 +2638,47 @@
               class="w-full"
               v-model="normalEditedWork[0].PERSONEL_SAAT"
             />
+          </div>
+        </div>
+        <div class="vx-row mb-6">
+          <div class="vx-col w-full md:w-2/12">
+            <span class="kriter-label">Masraf Tutarı</span>
+            <div class="kriter-input-wrap">
+              <PriceEditInput
+                :key="'normal-edit-masraf-' + normalEditedWork[0].EVRAKNO"
+                ref="masrafTutarNormalEdit"
+                v-model="normalEditedWork[0].MASRAF_TUTAR"
+                input-class="w-full kriter-price-input"
+              />
+              <button
+                v-if="hasMasrafTutarKriter(normalEditedWork[0].MASRAF_TUTAR)"
+                type="button"
+                class="kriter-clear-btn"
+                title="Temizle"
+                @click="clearKriter('masrafTutar', 'normal')"
+              >
+                ×
+              </button>
+            </div>
+          </div>
+          <div class="vx-col w-full md:w-10/12">
+            <span class="kriter-label">Masraf Açıklama</span>
+            <div class="kriter-input-wrap">
+              <vs-input
+                v-model="normalEditedWork[0].MASRAF_ACIKLAMA"
+                class="w-full kriter-input"
+                placeholder="Yol, konaklama vb."
+              />
+              <button
+                v-if="hasTextKriter(normalEditedWork[0].MASRAF_ACIKLAMA)"
+                type="button"
+                class="kriter-clear-btn"
+                title="Temizle"
+                @click="clearKriter('masrafAciklama', 'normal')"
+              >
+                ×
+              </button>
+            </div>
           </div>
         </div>
         <div class="vx-row">
@@ -2776,10 +2971,13 @@ import {
 } from "devextreme-vue/validator";
 import vSelect from "vue-select";
 import draggable from "vuedraggable";
+import PriceEditInput from "@/components/PriceEditInput.vue";
+import { formatPriceEditDisplay, parsePriceEditValue } from "@/utils/priceEditFormat.js";
 
 export default {
   props: ["url", "comp"],
   components: {
+    PriceEditInput,
     draggable,
     moment,
     tr,
@@ -2925,6 +3123,8 @@ export default {
         workType: "101",
         isHelp: "Proje",
         asama_durum: "",
+        masrafTutar: 0,
+        masrafAciklama: "",
       },
       selectedPeriod: null,
       customerOption: [],
@@ -2937,6 +3137,7 @@ export default {
       activeButtonIndex: null,
       filteredAsamaRow: [],
       mailPopup: false,
+      kriterShowErrors: false,
     };
   },
 
@@ -2945,6 +3146,150 @@ export default {
     this.listeYetkisi();
   },
   methods: {
+    formatPriceEditDisplay,
+    hasTextKriter(value) {
+      return value != null && String(value).trim() !== "";
+    },
+    hasMasrafTutarKriter(value) {
+      const num = Number(value);
+      return Number.isFinite(num) && num !== 0;
+    },
+    isMasrafOnlySave() {
+      if (this.selected.isHelp === "Masraf") {
+        return true;
+      }
+      const workHour = Number(this.selected.workHour);
+      return (
+        this.hasMasrafTutarKriter(this.selected.masrafTutar) &&
+        (!Number.isFinite(workHour) || workHour === 0)
+      );
+    },
+    isMasrafAciklamaRequired() {
+      return this.hasMasrafTutarKriter(this.selected.masrafTutar);
+    },
+    isKaydetMasrafAciklamaMissing() {
+      return (
+        this.isMasrafAciklamaRequired() &&
+        !this.hasTextKriter(this.selected.masrafAciklama)
+      );
+    },
+    isKaydetKriterLabelError(field) {
+      if (!this.kriterShowErrors) return false;
+
+      if (field === "customer") {
+        return !this.selected.customer;
+      }
+      if (field === "masrafTutar") {
+        return !this.hasMasrafTutarKriter(this.selected.masrafTutar);
+      }
+      if (field === "masrafAciklama") {
+        return this.isKaydetMasrafAciklamaMissing();
+      }
+      if (field === "system") {
+        return !this.selected.system;
+      }
+      if (field === "description") {
+        return !this.hasTextKriter(this.selected.description);
+      }
+      if (field === "project") {
+        return (
+          this.selected.isHelp === "Proje" && !this.selected.project
+        );
+      }
+      if (field === "workHour") {
+        const workHour = Number(this.selected.workHour);
+        return !Number.isFinite(workHour) || workHour === 0;
+      }
+      if (field === "date") {
+        return !this.selected.date;
+      }
+      if (field === "workType") {
+        return !this.selected.workType;
+      }
+      return false;
+    },
+    validateSaveWorkKriterler() {
+      this.kriterShowErrors = true;
+
+      if (this.isKaydetMasrafAciklamaMissing()) {
+        return {
+          ok: false,
+          message:
+            "Masraf tutarı girildiğinde masraf açıklama alanı zorunludur.",
+        };
+      }
+
+      if (this.isMasrafOnlySave()) {
+        if (!this.selected.customer) {
+          return { ok: false, message: "Müşteri seçimi zorunludur." };
+        }
+        if (!this.hasMasrafTutarKriter(this.selected.masrafTutar)) {
+          return { ok: false, message: "Masraf tutarı zorunludur." };
+        }
+        return { ok: true };
+      }
+
+      if (!this.selected.customer) {
+        return { ok: false, message: "Müşteri seçimi zorunludur." };
+      }
+      if (!this.selected.system) {
+        return { ok: false, message: "D7K Sistemi seçimi zorunludur." };
+      }
+      if (!this.hasTextKriter(this.selected.description)) {
+        return {
+          ok: false,
+          message: "Müşteri için açıklama alanı zorunludur.",
+        };
+      }
+      if (this.selected.isHelp === "Proje" && !this.selected.project) {
+        return { ok: false, message: "Proje seçimi zorunludur." };
+      }
+      const workHour = Number(this.selected.workHour);
+      if (!Number.isFinite(workHour) || workHour === 0) {
+        return { ok: false, message: "Çalışma saati zorunludur." };
+      }
+      if (!this.selected.date) {
+        return { ok: false, message: "Tarih seçimi zorunludur." };
+      }
+      if (!this.selected.workType) {
+        return { ok: false, message: "Çalışma tipi seçimi zorunludur." };
+      }
+
+      return { ok: true };
+    },
+    clearKriter(field, target = "add") {
+      if (field === "masrafTutar") {
+        if (target === "admin" && this.editedWork[0]) {
+          this.editedWork[0].MASRAF_TUTAR = 0;
+          if (this.$refs.masrafTutarEdit && this.$refs.masrafTutarEdit.reset) {
+            this.$refs.masrafTutarEdit.reset();
+          }
+        } else if (target === "normal" && this.normalEditedWork[0]) {
+          this.normalEditedWork[0].MASRAF_TUTAR = 0;
+          if (
+            this.$refs.masrafTutarNormalEdit &&
+            this.$refs.masrafTutarNormalEdit.reset
+          ) {
+            this.$refs.masrafTutarNormalEdit.reset();
+          }
+        } else {
+          this.selected.masrafTutar = 0;
+          if (this.$refs.masrafTutarAdd && this.$refs.masrafTutarAdd.reset) {
+            this.$refs.masrafTutarAdd.reset();
+          }
+        }
+        return;
+      }
+      if (field === "masrafAciklama") {
+        if (target === "admin" && this.editedWork[0]) {
+          this.editedWork[0].MASRAF_ACIKLAMA = "";
+        } else if (target === "normal" && this.normalEditedWork[0]) {
+          this.normalEditedWork[0].MASRAF_ACIKLAMA = "";
+        } else {
+          this.selected.masrafAciklama = "";
+        }
+      }
+    },
     changeTarih(params) {
       this.selected.date = new Date(
         this.selected.date.setDate(
@@ -3069,6 +3414,8 @@ export default {
       this.selected.workType = "101";
       this.selected.isHelp = "Proje";
       this.selected.asama_durum = "";
+      this.selected.masrafTutar = 0;
+      this.selected.masrafAciklama = "";
     },
     addWork(asama) {
       // this.component = 'add'
@@ -3273,6 +3620,9 @@ export default {
       }
     },
     async saveNormalUpdateWork() {
+      if (this.$refs.masrafTutarNormalEdit) {
+        this.$refs.masrafTutarNormalEdit.commit();
+      }
       this.normalEditedWork[0].BASTARIH = moment(
         this.normalEditedWork[0].BASTARIH
       ).format("DD/MM/YYYY");
@@ -3564,6 +3914,12 @@ export default {
       }
     },
     async saveUpdateWork() {
+      if (this.$refs.masrafTutarEdit) {
+        this.$refs.masrafTutarEdit.commit();
+      }
+      this.editedWork[0].BASTARIH = moment(this.editedWork[0].BASTARIH).format(
+        "DD/MM/YYYY"
+      );
       this.$store
         .dispatch("d7kWorkListStore/editWork", this.editedWork[0])
         .then((res) => {
@@ -3583,7 +3939,7 @@ export default {
               {
                 text: "Düzenle",
                 onItemClick: () => {
-                  this.editWork(e.row.data.EVRAKNO);
+                  this.editWork(e.row.data.EVRAKNO, e.row.data);
                 },
               },
               {
@@ -3598,7 +3954,7 @@ export default {
               {
                 text: "Düzenle",
                 onItemClick: () => {
-                  this.editWork(e.row.data.EVRAKNO);
+                  this.editWork(e.row.data.EVRAKNO, e.row.data);
                 },
               },
               {
@@ -3617,7 +3973,7 @@ export default {
               {
                 text: "Düzenle",
                 onItemClick: () => {
-                  this.normalEditWork(e.row.data.EVRAKNO);
+                  this.normalEditWork(e.row.data.EVRAKNO, e.row.data);
                 },
               },
             ];
@@ -3646,50 +4002,191 @@ export default {
         },
       });
     },
-    async editWork(data) {
-      this.editedWork = this.selectedRowsData = this.selectedRowsData.filter(
-        (rows) => {
-          return rows.EVRAKNO == data;
-        }
-      );
-      this.editedWork = this.editedWork.map((item) => {
-        const trimmedItem = {};
-        Object.keys(item).forEach((key) => {
-          if (typeof item[key] === "string") {
-            trimmedItem[key] = item[key].trim();
-          } else {
-            trimmedItem[key] = item[key];
-          }
+    async editWork(evrakNo, rowData) {
+      const source =
+        rowData || this.workList.find((rows) => rows.EVRAKNO === evrakNo);
+      if (!source) {
+        this.$vs.notify({
+          color: "warning",
+          title: "Kayıt bulunamadı",
+          text: "Düzenlenecek çalışma kaydı bulunamadı.",
+          position: "top-center",
         });
-        return trimmedItem;
-      });
+        return;
+      }
 
-      this.editedWork[0].CALISMA_TIPI =
-        this.editedWork[0].CALISMA_TIPI_KOD.trim();
-      this.$store.commit("d7kWorkListStore/addProject", {
-        ARTNO: this.editedWork[0].PROJE,
-        PROJE_ADI_ASAMA_TANIMI:
-          this.editedWork[0].PROJE_ADI +
-          " / " +
-          this.editedWork[0].ASAMA_TANIMI,
-      });
+      this.editedWork = [this.prepareEditWorkRow(source)];
+      if (!this.editedWork[0].OLUSTURAN) {
+        const olusturanRaw = this.normalizeLookupValue(
+          source.OLUSTURAN ||
+            source.OLUSTURAN_KOD ||
+            source.ERPUSER ||
+            source.erpUserName
+        );
+        if (olusturanRaw) {
+          this.editedWork[0].OLUSTURAN = olusturanRaw;
+        }
+      }
+
+      if (
+        this.editedWork[0].ISTYPE === "Proje" &&
+        this.editedWork[0].PROJE
+      ) {
+        this.$store.commit("d7kWorkListStore/addProject", {
+          ARTNO: this.editedWork[0].PROJE,
+          PROJE_ADI_ASAMA_TANIMI:
+            this.editedWork[0].PROJE_ADI +
+            " / " +
+            this.editedWork[0].ASAMA_TANIMI,
+        });
+      }
       this.editPopUp = true;
     },
-    async normalEditWork(data) {
-      this.normalEditedWork = this.workList.filter((rows) => {
-        return rows.EVRAKNO == data;
-      });
-      this.normalEditedWork[0].CALISMA_TIPI =
-        this.normalEditedWork[0].CALISMA_TIPI_KOD.trim();
-      this.normalEditedWork[0].ISTYPE = this.normalEditedWork[0].ISTYPE.trim();
-      this.$store.commit("d7kWorkListStore/addProject", {
-        ARTNO: this.normalEditedWork[0].PROJE,
-        PROJE_ADI_ASAMA_TANIMI:
-          this.normalEditedWork[0].PROJE_ADI +
-          " / " +
-          this.normalEditedWork[0].ASAMA_TANIMI,
-      });
+    async normalEditWork(evrakNo, rowData) {
+      const source =
+        rowData || this.workList.find((rows) => rows.EVRAKNO === evrakNo);
+      if (!source) {
+        this.$vs.notify({
+          color: "warning",
+          title: "Kayıt bulunamadı",
+          text: "Düzenlenecek çalışma kaydı bulunamadı.",
+          position: "top-center",
+        });
+        return;
+      }
+
+      this.normalEditedWork = [this.prepareEditWorkRow(source)];
+
+      if (
+        this.normalEditedWork[0].ISTYPE === "Proje" &&
+        this.normalEditedWork[0].PROJE
+      ) {
+        this.$store.commit("d7kWorkListStore/addProject", {
+          ARTNO: this.normalEditedWork[0].PROJE,
+          PROJE_ADI_ASAMA_TANIMI:
+            this.normalEditedWork[0].PROJE_ADI +
+            " / " +
+            this.normalEditedWork[0].ASAMA_TANIMI,
+        });
+      }
       this.normalEditPopUp = true;
+    },
+    prepareEditWorkRow(item) {
+      const row = {};
+      Object.keys(item).forEach((key) => {
+        const val = item[key];
+        row[key] = typeof val === "string" ? val.trim() : val;
+      });
+
+      row.CALISMA_TIPI = String(
+        row.CALISMA_TIPI_KOD || row.CALISMA_TIPI || ""
+      ).trim();
+      row.ISTYPE = String(row.ISTYPE || "Proje").trim();
+      row.SISTEM = String(row.SISTEM || "").trim();
+      row.CH_KODU = String(row.CH_KODU || "").trim();
+      row.OLUSTURAN = this.resolveOlusturanKod(
+        row.OLUSTURAN || row.OLUSTURAN_KOD || row.ERPUSER || row.erpUserName
+      );
+      row.PROJE = String(row.PROJE || "").trim();
+      row.MASRAF_TUTAR = parsePriceEditValue(row.MASRAF_TUTAR);
+      row.MASRAF_ACIKLAMA = row.MASRAF_ACIKLAMA || "";
+      row.ACIKLAMA = row.ACIKLAMA || "";
+      row.BASTARIH = this.parseEditWorkDate(row.BASTARIH);
+      return row;
+    },
+    parseEditWorkDate(value) {
+      if (!value) return new Date();
+      if (value instanceof Date && !isNaN(value.getTime())) return value;
+
+      const formats = [
+        "DD/MM/YYYY",
+        "DD.MM.YYYY",
+        "YYYY-MM-DD",
+        "YYYY/MM/DD",
+      ];
+      const parsed = moment(value, formats, true);
+      if (parsed.isValid()) return parsed.toDate();
+
+      const fallback = moment(value);
+      return fallback.isValid() ? fallback.toDate() : new Date();
+    },
+    normalizeLookupValue(value) {
+      return String(value == null ? "" : value).trim();
+    },
+    normalizeLookupKey(value) {
+      return this.normalizeLookupValue(value).toUpperCase();
+    },
+    getErpUserKod(item) {
+      if (!item) return "";
+      return this.normalizeLookupValue(
+        item.KOD ||
+          item.kod ||
+          item.Kod ||
+          item.ERPUSER ||
+          item.erpUserName ||
+          item.USERNAME ||
+          item.username
+      );
+    },
+    getErpUserAd(item) {
+      if (!item) return "";
+      return this.normalizeLookupValue(
+        item.AD || item.ad || item.Ad || item.NAME || item.name
+      );
+    },
+    getErpUserSelectValue(item) {
+      return this.getErpUserKod(item) || this.getErpUserAd(item);
+    },
+    findErpUserMatch(value) {
+      const list = this.erpUserList || [];
+      const key = this.normalizeLookupKey(value);
+      if (!key) return null;
+
+      return (
+        list.find((item) => this.normalizeLookupKey(this.getErpUserKod(item)) === key) ||
+        list.find((item) => this.normalizeLookupKey(this.getErpUserAd(item)) === key) ||
+        null
+      );
+    },
+    resolveOlusturanKod(value) {
+      const raw = this.normalizeLookupValue(value);
+      if (!raw) return "";
+
+      const match = this.findErpUserMatch(raw);
+      if (match) {
+        const kod = this.getErpUserSelectValue(match);
+        return kod || raw;
+      }
+      return raw;
+    },
+    erpUserHasKod(value) {
+      return !!this.findErpUserMatch(value);
+    },
+    getOlusturanDisplayText(value) {
+      const raw = this.normalizeLookupValue(value);
+      if (!raw) return "";
+
+      const match = this.findErpUserMatch(raw);
+      if (match) return this.getErpUserOptionText(match);
+
+      return raw;
+    },
+    getErpUserOptionText(item) {
+      const kod = this.getErpUserKod(item);
+      const ad = this.getErpUserAd(item);
+      if (kod && ad && kod.toUpperCase() !== ad.toUpperCase()) {
+        return `${kod} - ${ad}`;
+      }
+      return kod || ad;
+    },
+    syncEditedOlusturanKod() {
+      this.$nextTick(() => {
+        if (!this.editedWork[0]) return;
+        const resolved = this.resolveOlusturanKod(this.editedWork[0].OLUSTURAN);
+        if (resolved) {
+          this.editedWork[0].OLUSTURAN = resolved;
+        }
+      });
     },
     deleteWork(data) {
       this.selectedRowsData = this.selectedRowsData.filter((rows) => {
@@ -3853,22 +4350,36 @@ export default {
         } else {
           return true;
         }
-      } else {
-        if (
-          this.selected.customer &&
-          this.selected.system &&
-          this.selected.description &&
-          ((this.selected.isHelp == "Proje" && this.selected.project) ||
-            this.selected.isHelp !== "Proje") &&
-          this.selected.workHour &&
-          this.selected.date &&
-          this.selected.workType
-        ) {
-          return false;
-        } else {
-          return true;
-        }
       }
+
+      if (this.isKaydetMasrafAciklamaMissing()) {
+        return true;
+      }
+
+      if (this.isMasrafOnlySave()) {
+        return !(
+          this.selected.customer &&
+          this.hasMasrafTutarKriter(this.selected.masrafTutar) &&
+          this.hasTextKriter(this.selected.masrafAciklama)
+        );
+      }
+
+      const workHour = Number(this.selected.workHour);
+      if (
+        this.selected.customer &&
+        this.selected.system &&
+        this.hasTextKriter(this.selected.description) &&
+        ((this.selected.isHelp == "Proje" && this.selected.project) ||
+          this.selected.isHelp !== "Proje") &&
+        Number.isFinite(workHour) &&
+        workHour > 0 &&
+        this.selected.date &&
+        this.selected.workType
+      ) {
+        return false;
+      }
+
+      return true;
     },
     getDate(newDate) {
       const date = new Date(newDate);
@@ -3942,8 +4453,24 @@ export default {
         });
     },
     saveWork() {
+      if (this.$refs.masrafTutarAdd) {
+        this.$refs.masrafTutarAdd.commit();
+      }
+
+      const validation = this.validateSaveWorkKriterler();
+      if (!validation.ok) {
+        this.$vs.notify({
+          color: "warning",
+          title: "Eksik bilgi",
+          text: validation.message,
+          position: "top-center",
+        });
+        return;
+      }
+
+      this.kriterShowErrors = false;
       this.$vs.loading({
-        container: "#div-with-loading",
+        container: "#d7k-is-listesi-page",
         scale: 0.6,
       });
       if (this.selected.date) {
@@ -3967,11 +4494,15 @@ export default {
           this.selected.date = Date.now();
           this.selected.user = "";
           this.selected.asama_durum = "";
-          this.$vs.loading.close("#div-with-loading > .con-vs-loading");
+          this.selected.masrafTutar = 0;
+          this.selected.masrafAciklama = "";
+          this.selected.isHelp = "Proje";
+          this.kriterShowErrors = false;
+          this.$vs.loading.close("#d7k-is-listesi-page > .con-vs-loading");
         })
         .catch((e) => {
           this.$vs.notify(e);
-          this.$vs.loading.close("#div-with-loading > .con-vs-loading");
+          this.$vs.loading.close("#d7k-is-listesi-page > .con-vs-loading");
         });
     },
     search(event) {
@@ -4189,6 +4720,24 @@ export default {
         this.selected.project = null;
       }
     },
+    "selected.masrafTutar": function (newVal) {
+      const workHour = Number(this.selected.workHour);
+      if (
+        this.hasMasrafTutarKriter(newVal) &&
+        (!Number.isFinite(workHour) || workHour === 0)
+      ) {
+        this.selected.isHelp = "Masraf";
+      }
+    },
+    "selected.workHour": function (newVal) {
+      if (
+        Number(newVal) > 0 &&
+        this.selected.isHelp === "Masraf" &&
+        !this.hasMasrafTutarKriter(this.selected.masrafTutar)
+      ) {
+        this.selected.isHelp = "Proje";
+      }
+    },
     "selected.date": function (newVal, oldVal) {
       this.$store
         .dispatch("d7kWorkListStore/fetchDiscord", {
@@ -4219,6 +4768,7 @@ export default {
     },
     editedWork: {
       handler(newVal) {
+        if (!newVal || !newVal[0]) return;
         if (newVal[0].ISTYPE !== "Proje") {
           this.editedWork[0].PROJE = "";
           this.editedWork[0].ASAMA_TANIMI = "";
@@ -4226,6 +4776,18 @@ export default {
         }
       },
       deep: true,
+    },
+    editPopUp(value) {
+      if (value && this.editedWork[0]) {
+        this.syncEditedOlusturanKod();
+      } else if (!value) {
+        this.editedWork = [];
+      }
+    },
+    erpUserList() {
+      if (this.editPopUp && this.editedWork[0]) {
+        this.syncEditedOlusturanKod();
+      }
     },
     normalEditPopUp(value) {
       if (!value) {
@@ -4845,5 +5407,92 @@ export default {
 
 .kisiSec input {
   height: 32px;
+}
+
+.masraf-tutar-cell {
+  display: block;
+  width: 100%;
+  text-align: right;
+}
+
+.kriter-input-wrap {
+  position: relative;
+}
+
+#d7k-is-listesi-page,
+.d7k-is-listesi-edit-popup {
+  --kriter-field-height: 36px;
+}
+
+#d7k-is-listesi-page .kriter-label,
+.d7k-is-listesi-edit-popup .kriter-label {
+  display: block;
+  margin: 0 0 2px 0;
+  padding: 0;
+  line-height: 1.2;
+  font-size: 0.85rem;
+}
+
+#d7k-is-listesi-page .kriter-label-error,
+.d7k-is-listesi-edit-popup .kriter-label-error {
+  color: #ea5455 !important;
+}
+
+#d7k-is-listesi-page .kriter-input-wrap .vs-con-input,
+#d7k-is-listesi-page .kriter-input-wrap .vs-con-input-label,
+.d7k-is-listesi-edit-popup .kriter-input-wrap .vs-con-input,
+.d7k-is-listesi-edit-popup .kriter-input-wrap .vs-con-input-label {
+  width: 100%;
+}
+
+#d7k-is-listesi-page .kriter-input-wrap .kriter-input .vs-input--input,
+.d7k-is-listesi-edit-popup .kriter-input-wrap .kriter-input .vs-input--input {
+  height: var(--kriter-field-height);
+  min-height: var(--kriter-field-height);
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  padding-left: 9px !important;
+  padding-right: 28px !important;
+  line-height: var(--kriter-field-height);
+  font-size: 14px;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+#d7k-is-listesi-page .kriter-input-wrap .price-edit-input,
+#d7k-is-listesi-page .kriter-input-wrap .kriter-price-input,
+.d7k-is-listesi-edit-popup .kriter-input-wrap .price-edit-input,
+.d7k-is-listesi-edit-popup .kriter-input-wrap .kriter-price-input {
+  height: var(--kriter-field-height);
+  min-height: var(--kriter-field-height);
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  padding-left: 9px !important;
+  padding-right: 28px !important;
+  line-height: var(--kriter-field-height);
+  font-size: 14px;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+#d7k-is-listesi-page .kriter-clear-btn,
+.d7k-is-listesi-edit-popup .kriter-clear-btn {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: #b0b0b0;
+  font-size: 18px;
+  line-height: 1;
+  padding: 0 4px;
+  cursor: pointer;
+  z-index: 2;
+}
+
+#d7k-is-listesi-page .kriter-clear-btn:hover,
+.d7k-is-listesi-edit-popup .kriter-clear-btn:hover {
+  color: #ea5455;
 }
 </style>
