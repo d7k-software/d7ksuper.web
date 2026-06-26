@@ -6,12 +6,22 @@
 export function parsePriceEditValue(text) {
   if (text == null || String(text).trim() === "") return 0;
 
-  const cleaned = String(text)
-    .trim()
-    .replace(/\./g, "")
-    .replace(",", ".");
+  if (typeof text === "number" && Number.isFinite(text)) {
+    return text;
+  }
 
-  const num = Number(cleaned);
+  let s = String(text).trim().replace(/\s/g, "");
+
+  if (s.includes(",")) {
+    s = s.replace(/\./g, "").replace(",", ".");
+  } else if (s.includes(".")) {
+    const dotCount = (s.match(/\./g) || []).length;
+    if (!(dotCount === 1 && /^\d+\.\d{1,2}$/.test(s))) {
+      s = s.replace(/\./g, "");
+    }
+  }
+
+  const num = Number(s);
   return Number.isFinite(num) ? num : 0;
 }
 
