@@ -185,6 +185,14 @@ const router = new Router({
             ),
         },
         {
+          path: "/system/system_query_dynamic_kriter",
+          name: "system_query_dynamic_kriter",
+          component: () =>
+            import(
+              /*webpackChunkName:"system_query_dynamic_kriter"*/ "./views/system/system_query_dynamic_kriter.vue"
+            ),
+        },
+        {
           path: "/system/company/:customerId",
           name: "system_company",
           component: () =>

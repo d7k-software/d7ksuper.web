@@ -780,7 +780,14 @@ export default {
         slug: "/system/system_localquery",
         icon: "TargetIcon",
       };
+      var sub_menu_newMenu6 = {
+        url: "/system/system_query_dynamic_kriter",
+        name: "DİNAMİK SORGU KRİTERLERİ",
+        slug: "/system/system_query_dynamic_kriter",
+        icon: "AlignLeftIcon",
+      };
       menu_newMenu.items.push(sub_menu_newMenu);
+      menu_newMenu.items.push(sub_menu_newMenu6);
       menu_newMenu.items.push(sub_menu_newMenu2);
       menu_newMenu.items.push(sub_menu_newMenu3);
       menu_newMenu.items.push(sub_menu_newMenu4);
