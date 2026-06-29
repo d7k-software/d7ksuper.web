@@ -1216,38 +1216,53 @@ export default {
       }
     },
 
-    buildCreatedRowFromResponse(response, payload, seviye) {
-      var data = response && response.data ? response.data : null;
+    parseMacroCreateData(response) {
+      var data = response && response.data != null ? response.data : "";
+      var combined = "";
 
       if (typeof data === "string") {
-        try {
-          data = JSON.parse(data);
-        } catch (error) {
-          data = null;
-        }
+        combined = data.trim();
+      } else if (Array.isArray(data)) {
+        combined = String(data[0] || "").trim();
+      } else if (data && typeof data === "object") {
+        combined = String(
+          data.data || data.value || data.docNo || data.result || ""
+        ).trim();
       }
 
-      if (Array.isArray(data)) {
-        data =
-          data.find(
-            (item) => String(item.KOD || "") === String(payload.KOD || "")
-          ) ||
-          data[0] ||
-          null;
+      if (!combined) {
+        return {
+          EVRAKNO: "",
+          TRNUM: "",
+        };
       }
+
+      var dashIndex = combined.indexOf("-");
+
+      if (dashIndex <= 0) {
+        return {
+          EVRAKNO: "",
+          TRNUM: "",
+        };
+      }
+
+      return {
+        EVRAKNO: combined.substring(0, dashIndex).trim(),
+        TRNUM: combined.substring(dashIndex + 1).trim(),
+      };
+    },
+
+    buildCreatedRowFromResponse(response, payload, seviye) {
+      var macroData = this.parseMacroCreateData(response);
 
       var row = {
         KOD: payload.KOD || "",
         AD: payload.AD || "",
         STATUS: payload.STATUS || "H",
         SEVIYE: String(seviye),
-        EVRAKNO: payload.SUB_EVRAKNO || "",
-        TRNUM: "",
+        EVRAKNO: macroData.EVRAKNO || "",
+        TRNUM: macroData.TRNUM || "",
       };
-
-      if (data && typeof data === "object") {
-        Object.assign(row, data);
-      }
 
       row.KOD = row.KOD || payload.KOD || "";
       row.AD = row.AD || payload.AD || "";
@@ -1430,7 +1445,9 @@ export default {
       this.isEditMode = false;
       this.editRow = null;
       this.editRowHasChildren = false;
-      this.popupParent = parentRow || null;
+      this.popupParent = parentRow
+        ? this.resolveTreeNode(parentRow) || parentRow
+        : null;
       this.pendingDiagramScroll = this.getDiagramScrollPosition();
       this.form = emptyForm();
       this.createPopupVisible = true;
@@ -1500,9 +1517,17 @@ export default {
         var subEvrakNo = "";
 
         if (parent) {
+          parent = this.resolveTreeNode(parent) || parent;
           seviye = Number(parent.SEVIYE || 1) + 1;
-          subTrnum = parent.TRNUM || "";
-          subEvrakNo = parent.EVRAKNO || "";
+          subTrnum = String(parent.TRNUM || "").trim();
+          subEvrakNo = String(parent.EVRAKNO || "").trim();
+
+          if (!subTrnum) {
+            this.notifyError(
+              "Üst grup TRNUM bilgisi bulunamadı. Lütfen ağacı yenileyip tekrar deneyin."
+            );
+            return;
+          }
         }
 
         var payload = {
