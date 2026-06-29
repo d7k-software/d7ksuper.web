@@ -1,6 +1,11 @@
 import fetchAx from "@/axios.js";
 import moment from "moment";
 import { discAx } from "@/axiosInstance.js";
+import { parsePriceEditValue } from "@/utils/priceEditFormat.js";
+
+function normalizeMasrafTutar(value) {
+  return parsePriceEditValue(value);
+}
 
 export default {
   namespaced: true,
@@ -224,6 +229,9 @@ export default {
     setWorkList(state, payload) {
       state.workList = payload;
     },
+    resetWorkList(state) {
+      state.workList = [];
+    },
     setProjectList(state, payload) {
       state.project = payload;
     },
@@ -394,17 +402,23 @@ export default {
     getFileUrlList: (state) => state.fileUrl,
     getWorkList(state) {
       return state.workList.map((work) => {
-        const MASRAF_SAAT = work.MASRAF_SAAT.replace(",", "."); // Değişiklik burada yapılıyor
+        const masrafSaatRaw = work.MASRAF_SAAT;
+        const MASRAF_SAAT =
+          masrafSaatRaw == null || masrafSaatRaw === ""
+            ? 0
+            : String(masrafSaatRaw).replace(",", ".");
         const SumWorkTime =
           work.REVIZE_SAAT > 0 ? work.REVIZE_SAAT : work.PERSONEL_SAAT;
         const CalcWorkTime =
-          MASRAF_SAAT > 0
+          Number(MASRAF_SAAT) > 0
             ? Number(MASRAF_SAAT) + Number(SumWorkTime)
             : Number(SumWorkTime);
 
         return {
-          ...work, // Orijinal work nesnesini değiştirmek yerine kopyasını döndür
+          ...work,
           MASRAF_SAAT,
+          MASRAF_TUTAR: normalizeMasrafTutar(work.MASRAF_TUTAR),
+          MASRAF_ACIKLAMA: work.MASRAF_ACIKLAMA || "",
           SumWorkTime,
           CalcWorkTime,
         };
@@ -489,6 +503,8 @@ export default {
         CH_KODU: payload.CH_KODU,
         EVRAKNO: payload.EVRAKNO,
         MASRAF_SAAT: payload.MASRAF_SAAT,
+        MASRAF_TUTAR: normalizeMasrafTutar(payload.MASRAF_TUTAR),
+        MASRAF_ACIKLAMA: payload.MASRAF_ACIKLAMA,
         ODEMESI_YAPILDIMI: payload.ODEMESI_YAPILDIMI,
         OLUSTURAN: payload.OLUSTURAN,
         PERSONEL_SAAT: payload.PERSONEL_SAAT,
@@ -557,90 +573,33 @@ export default {
         }
       });
     },
-    async normalEditWork({ dispatch }, payload) {
-      const jsonValue = {
-        SISTEM: payload.SISTEM,
-        CH_KODU: payload.CH_KODU,
-        ISTYPE: payload.ISTYPE,
-        PROJE: payload.PROJE,
-        ACIKLAMA: payload.ACIKLAMA,
-        CALISMA_TIPI: payload.CALISMA_TIPI,
-        PERSONEL_SAAT: payload.PERSONEL_SAAT,
-        BASTARIH: payload.BASTARIH,
-        EVRAKNO: payload.EVRAKNO,
-      };
-      var jsonconvert = JSON.stringify(jsonValue);
-      let request = {
-        FunctionName: "d7kRun",
-        MacroName: "D7KSUP007",
-        JsonParams: jsonconvert,
-        MacroKey: "IsListesiKaydetPersonel",
-      };
-      return new Promise(async (resolve, reject) => {
-        try {
-          await fetchAx
-            .post("Com/RunMacroWithAuth", request)
-            .then((response) => {
-              if (response.status == 200) {
-                if (response.data.succeeded == false) {
-                  let error = {
-                    color: "danger",
-                    title: "Api Hatası",
-                    text: response.data.message,
-                    position: "top-center",
-                  };
-                  reject(error);
-                } else {
-                  let success = {
-                    color: "success",
-                    text: "İşlem Başarılı...",
-                    position: "bottom-center",
-                  };
-                  dispatch("fetchWorkList");
-                  resolve(success);
-                }
-              } else {
-                let error = {
-                  color: "danger",
-                  title: "Api Hatası",
-                  text: response.data.message,
-                  position: "top-center",
-                };
-                reject(error);
-              }
-            });
-        } catch (e) {
-          let error = {
-            color: "danger",
-            title: "Web Hatası",
-            text: "Web tarafın bir sorun oluştu sistem yöneticiniz ile görüşünüz.!",
-            acceptText: "Kapat",
-            accept: null,
-          };
-          reject(error);
-
-          // commit("setErrorStatus", error);
-        }
-      });
-    },
     async saveWork({ rootState }, payload) {
+      const isMasrafOnly =
+        payload.isHelp === "Masraf" ||
+        (normalizeMasrafTutar(payload.masrafTutar) > 0 &&
+          !(Number(payload.workHour) > 0));
+
       const jsonValue = {
         EVRAKNO: "",
         CH_KODU: payload.customer.KOD,
-        SISTEM: payload.system.KOD,
+        SISTEM: payload.system ? payload.system.KOD : "",
         PROJE: payload.project ? payload.project.ARTNO : "",
-        ACIKLAMA: payload.description,
+        ACIKLAMA: isMasrafOnly ? "" : payload.description || "",
         OLUSTURAN:
           payload.user == ""
             ? rootState.signalRStore.myUser.erpUserName
             : payload.user,
-        CALISMA_TIPI: payload.workType,
-        PERSONEL_SAAT: payload.workHour,
+        CALISMA_TIPI: payload.workType || "101",
+        PERSONEL_SAAT: payload.workHour || 0,
         BASTARIH: payload.date.toString(),
         REVIZE_SAAT: "",
         MASRAF_SAAT: "",
-        ISTYPE: payload.isHelp,
-        ASAMA_DURUMU: payload.asama_durum,
+        MASRAF_TUTAR: normalizeMasrafTutar(payload.masrafTutar),
+        MASRAF_ACIKLAMA: payload.masrafAciklama || "",
+        ISTYPE: isMasrafOnly || payload.isHelp === "Masraf"
+          ? "Masraf"
+          : payload.isHelp || "Proje",
+        ASAMA_DURUMU: payload.asama_durum || "",
       };
       var jsonconvert = JSON.stringify(jsonValue);
       let request = {
