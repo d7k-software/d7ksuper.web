@@ -135,7 +135,9 @@
       </div>
 
       <div class="vx-col w-full lg:w-9/12 right-panel">
-        <div class="card border-0 shadow-sm panel-card modern-card right-tabs-card">
+        <div
+          class="card border-0 shadow-sm panel-card modern-card right-tabs-card"
+        >
           <vs-tabs v-model="rightActiveTab" class="right-panel-tabs">
             <vs-tab label="Liste Görünümü">
               <div class="right-tab-pane tree-list-tab-pane">
@@ -173,7 +175,9 @@
                     size="small"
                     class="flex items-center justify-center header-refresh-vs-btn"
                     :disabled="isLoading || !selectedRoot"
-                    @click="selectedRoot ? selectRoot(selectedRoot, true) : null"
+                    @click="
+                      selectedRoot ? selectRoot(selectedRoot, true) : null
+                    "
                   >
                     <div class="flex items-center justify-center w-full">
                       <feather-icon
@@ -203,8 +207,8 @@
                       </div>
 
                       <div class="empty-tree-text">
-                        Sol taraftaki ana gruplardan birini seçtiğinizde
-                        kırılım yapısı burada liste olarak görüntülenecek.
+                        Sol taraftaki ana gruplardan birini seçtiğinizde kırılım
+                        yapısı burada liste olarak görüntülenecek.
                       </div>
                     </div>
                   </div>
@@ -216,44 +220,41 @@
                     Ağaç hazırlanıyor...
                   </div>
 
-                  <DxTreeList
-                    v-else
-                    ref="hiyerarsiTreeList"
-                    :key="
-                      selectedRoot
-                        ? getNodeExpandKey(selectedRoot)
-                        : 'tree-list-empty'
-                    "
-                    :data-source="treeListData"
-                    key-expr="TREE_ID"
-                    parent-id-expr="PARENT_TREE_ID"
-                    :root-value="0"
-                    :show-row-lines="true"
-                    :show-borders="true"
-                    :column-auto-width="true"
-                    :word-wrap-enabled="true"
-                    :auto-expand-all="false"
-                    :height="treeListHeight"
-                    @context-menu-preparing="onTreeListContextMenuPreparing"
-                  >
-                    <DxColumn
-                      data-field="KOD"
-                      caption="Kod"
-                      :width="120"
-                    />
-                    <DxColumn data-field="AD" caption="Ad" />
-                    <DxColumn
-                      data-field="SEVIYE"
-                      caption="Seviye"
-                      :width="90"
-                      alignment="center"
-                    />
-                    <DxColumn
-                      data-field="STATUS_TEXT"
-                      caption="Durum"
-                      :width="100"
-                    />
-                  </DxTreeList>
+                  <div v-else class="tree-list-grid-wrap">
+                    <DxTreeList
+                      ref="hiyerarsiTreeList"
+                      :key="
+                        selectedRoot
+                          ? getNodeExpandKey(selectedRoot)
+                          : 'tree-list-empty'
+                      "
+                      :data-source="treeListData"
+                      key-expr="TREE_ID"
+                      parent-id-expr="PARENT_TREE_ID"
+                      :root-value="0"
+                      :show-row-lines="true"
+                      :show-borders="true"
+                      :column-auto-width="true"
+                      :word-wrap-enabled="true"
+                      :auto-expand-all="false"
+                      height="100%"
+                      @context-menu-preparing="onTreeListContextMenuPreparing"
+                    >
+                      <DxColumn data-field="KOD" caption="Kod" :width="120" />
+                      <DxColumn data-field="AD" caption="Ad" />
+                      <DxColumn
+                        data-field="SEVIYE"
+                        caption="Seviye"
+                        :width="90"
+                        alignment="center"
+                      />
+                      <DxColumn
+                        data-field="STATUS_TEXT"
+                        caption="Durum"
+                        :width="100"
+                      />
+                    </DxTreeList>
+                  </div>
                 </div>
               </div>
             </vs-tab>
@@ -311,7 +312,9 @@
                       size="small"
                       class="flex items-center justify-center header-refresh-vs-btn"
                       :disabled="isLoading || !selectedRoot"
-                      @click="selectedRoot ? selectRoot(selectedRoot, true) : null"
+                      @click="
+                        selectedRoot ? selectRoot(selectedRoot, true) : null
+                      "
                     >
                       <div class="flex items-center justify-center w-full">
                         <feather-icon
@@ -327,180 +330,190 @@
                 </div>
 
                 <div class="right-tab-body diagram-body">
-            <div v-if="!selectedRoot" class="empty-tree-area">
-              <div class="empty-tree-card">
-                <div class="empty-tree-icon">
-                  <feather-icon
-                    icon="GitBranchIcon"
-                    size="23"
-                    svgClasses="w-6 h-6"
-                  />
-                </div>
-
-                <div class="empty-tree-title">
-                  Ağacı görmek için seçim yapınız
-                </div>
-
-                <div class="empty-tree-text">
-                  Sol taraftaki ana gruplardan birini seçtiğinizde hiyerarşi
-                  ağacı burada modern kart yapısıyla görüntülenecek.
-                </div>
-              </div>
-            </div>
-
-            <div
-              v-else-if="!selectedTree"
-              class="h-100 d-flex align-items-center justify-content-center text-muted"
-            >
-              Ağaç hazırlanıyor...
-            </div>
-
-            <div v-else ref="diagramScroll" class="diagram-scroll">
-              <div
-                class="diagram-canvas"
-                :style="{
-                  width: diagramSize.width + 'px',
-                  height: diagramSize.height + 'px',
-                }"
-              >
-                <svg
-                  class="diagram-svg"
-                  :width="diagramSize.width"
-                  :height="diagramSize.height"
-                  :viewBox="
-                    '0 0 ' + diagramSize.width + ' ' + diagramSize.height
-                  "
-                >
-                  <path
-                    v-for="line in diagramLines"
-                    :key="line.key"
-                    :d="line.path"
-                    class="diagram-line"
-                  />
-                </svg>
-
-                <div
-                  v-for="node in diagramNodes"
-                  :key="node.ROW_KEY"
-                  class="diagram-node"
-                  :class="{
-                    root: Number(node.SEVIYE || 1) === 1,
-                    finished: node.STATUS === 'E',
-                    selected: isDiagramNodeSelected(node),
-                    collapsible:
-                      !showFullTree && nodeHasChildren(resolveTreeNode(node)),
-                    expanded: !showFullTree && isNodeExpanded(node),
-                  }"
-                  :style="{
-                    left: node.x + 'px',
-                    top: node.y + 'px',
-                  }"
-                  @click="onDiagramNodeClick(node)"
-                >
-                  <div class="node-top-line">
-                    <span
-                      v-if="!showFullTree && nodeHasChildren(resolveTreeNode(node))"
-                      class="expand-indicator"
-                      :class="{ expanded: isNodeExpanded(node) }"
-                    >
-                      {{ isNodeExpanded(node) ? "−" : "+" }}
-                    </span>
-
-                    <span
-                      class="node-level-pill"
-                      :class="
-                        Number(node.SEVIYE || 1) === 1 ? 'root-level' : ''
-                      "
-                    >
-                      Seviye {{ node.SEVIYE }}
-                    </span>
-
-                    <span
-                      class="status-pill"
-                      :class="
-                        node.STATUS === 'E' ? 'status-finished' : 'status-open'
-                      "
-                    >
-                      {{ node.STATUS === "E" ? "Bitti" : "Açık" }}
-                    </span>
-                  </div>
-
-                  <div class="node-content">
-                    <div class="node-field">
-                      <div class="field-label">Kod</div>
-
-                      <div class="node-code">
-                        {{ node.KOD || "-" }}
+                  <div v-if="!selectedRoot" class="empty-tree-area">
+                    <div class="empty-tree-card">
+                      <div class="empty-tree-icon">
+                        <feather-icon
+                          icon="GitBranchIcon"
+                          size="23"
+                          svgClasses="w-6 h-6"
+                        />
                       </div>
-                    </div>
 
-                    <div class="node-field mt-2">
-                      <div class="field-label">Ad</div>
+                      <div class="empty-tree-title">
+                        Ağacı görmek için seçim yapınız
+                      </div>
 
-                      <div class="node-name">
-                        {{ node.AD || "-" }}
+                      <div class="empty-tree-text">
+                        Sol taraftaki ana gruplardan birini seçtiğinizde
+                        hiyerarşi ağacı burada modern kart yapısıyla
+                        görüntülenecek.
                       </div>
                     </div>
                   </div>
 
-                  <div class="node-actions" @click.stop>
-                    <vx-tooltip text="Alt grup ekle" v-if="canAddChild(node)">
-                      <vs-button
-                        radius
-                        size="small"
-                        color="success"
-                        type="filled"
-                        class="node-action-btn"
-                        :disabled="isLoading"
-                        @click.stop="openCreatePopup(node)"
-                      >
-                        <feather-icon
-                          icon="PlusIcon"
-                          size="12"
-                          svgClasses="w-5 h-5"
-                        />
-                      </vs-button>
-                    </vx-tooltip>
-
-                    <vx-tooltip text="Düzenle">
-                      <vs-button
-                        radius
-                        size="small"
-                        color="warning"
-                        type="filled"
-                        class="node-action-btn"
-                        :disabled="isLoading"
-                        @click.stop="openEditPopup(node)"
-                      >
-                        <feather-icon
-                          icon="Edit2Icon"
-                          size="12"
-                          svgClasses="w-5 h-5"
-                        />
-                      </vs-button>
-                    </vx-tooltip>
-
-                    <vx-tooltip text="Sil" v-if="canDeleteNode(node)">
-                      <vs-button
-                        radius
-                        size="small"
-                        color="danger"
-                        type="filled"
-                        class="node-action-btn"
-                        :disabled="isLoading"
-                        @click.stop="sil(node)"
-                      >
-                        <feather-icon
-                          icon="Trash2Icon"
-                          size="12"
-                          svgClasses="w-5 h-5"
-                        />
-                      </vs-button>
-                    </vx-tooltip>
+                  <div
+                    v-else-if="!selectedTree"
+                    class="h-100 d-flex align-items-center justify-content-center text-muted"
+                  >
+                    Ağaç hazırlanıyor...
                   </div>
-                </div>
-              </div>
-            </div>
+
+                  <div v-else ref="diagramScroll" class="diagram-scroll">
+                    <div
+                      class="diagram-canvas"
+                      :style="{
+                        width: diagramSize.width + 'px',
+                        height: diagramSize.height + 'px',
+                      }"
+                    >
+                      <svg
+                        class="diagram-svg"
+                        :width="diagramSize.width"
+                        :height="diagramSize.height"
+                        :viewBox="
+                          '0 0 ' + diagramSize.width + ' ' + diagramSize.height
+                        "
+                      >
+                        <path
+                          v-for="line in diagramLines"
+                          :key="line.key"
+                          :d="line.path"
+                          class="diagram-line"
+                        />
+                      </svg>
+
+                      <div
+                        v-for="node in diagramNodes"
+                        :key="node.ROW_KEY"
+                        class="diagram-node"
+                        :class="{
+                          root: Number(node.SEVIYE || 1) === 1,
+                          finished: node.STATUS === 'E',
+                          selected: isDiagramNodeSelected(node),
+                          collapsible:
+                            !showFullTree &&
+                            nodeHasChildren(resolveTreeNode(node)),
+                          expanded: !showFullTree && isNodeExpanded(node),
+                        }"
+                        :style="{
+                          left: node.x + 'px',
+                          top: node.y + 'px',
+                        }"
+                        @click="onDiagramNodeClick(node)"
+                      >
+                        <div class="node-top-line">
+                          <span
+                            v-if="
+                              !showFullTree &&
+                              nodeHasChildren(resolveTreeNode(node))
+                            "
+                            class="expand-indicator"
+                            :class="{ expanded: isNodeExpanded(node) }"
+                          >
+                            {{ isNodeExpanded(node) ? "−" : "+" }}
+                          </span>
+
+                          <span
+                            class="node-level-pill"
+                            :class="
+                              Number(node.SEVIYE || 1) === 1 ? 'root-level' : ''
+                            "
+                          >
+                            Seviye {{ node.SEVIYE }}
+                          </span>
+
+                          <span
+                            class="status-pill"
+                            :class="
+                              node.STATUS === 'E'
+                                ? 'status-finished'
+                                : 'status-open'
+                            "
+                          >
+                            {{ node.STATUS === "E" ? "Bitti" : "Açık" }}
+                          </span>
+                        </div>
+
+                        <div class="node-content">
+                          <div class="node-field">
+                            <div class="field-label">Kod</div>
+
+                            <div class="node-code">
+                              {{ node.KOD || "-" }}
+                            </div>
+                          </div>
+
+                          <div class="node-field mt-2">
+                            <div class="field-label">Ad</div>
+
+                            <div class="node-name">
+                              {{ node.AD || "-" }}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="node-actions" @click.stop>
+                          <vx-tooltip
+                            text="Alt grup ekle"
+                            v-if="canAddChild(node)"
+                          >
+                            <vs-button
+                              radius
+                              size="small"
+                              color="success"
+                              type="filled"
+                              class="node-action-btn"
+                              :disabled="isLoading"
+                              @click.stop="openCreatePopup(node)"
+                            >
+                              <feather-icon
+                                icon="PlusIcon"
+                                size="12"
+                                svgClasses="w-5 h-5"
+                              />
+                            </vs-button>
+                          </vx-tooltip>
+
+                          <vx-tooltip text="Düzenle">
+                            <vs-button
+                              radius
+                              size="small"
+                              color="warning"
+                              type="filled"
+                              class="node-action-btn"
+                              :disabled="isLoading"
+                              @click.stop="openEditPopup(node)"
+                            >
+                              <feather-icon
+                                icon="Edit2Icon"
+                                size="12"
+                                svgClasses="w-5 h-5"
+                              />
+                            </vs-button>
+                          </vx-tooltip>
+
+                          <vx-tooltip text="Sil" v-if="canDeleteNode(node)">
+                            <vs-button
+                              radius
+                              size="small"
+                              color="danger"
+                              type="filled"
+                              class="node-action-btn"
+                              :disabled="isLoading"
+                              @click.stop="sil(node)"
+                            >
+                              <feather-icon
+                                icon="Trash2Icon"
+                                size="12"
+                                svgClasses="w-5 h-5"
+                              />
+                            </vs-button>
+                          </vx-tooltip>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </vs-tab>
@@ -551,7 +564,8 @@
 
           <div class="mt-2">
             <span class="node-level-pill">
-              Seviye {{ Number(editRow && editRow.SEVIYE ? editRow.SEVIYE : 1) }}
+              Seviye
+              {{ Number(editRow && editRow.SEVIYE ? editRow.SEVIYE : 1) }}
             </span>
           </div>
         </div>
@@ -579,12 +593,10 @@
         </div>
 
         <div class="vx-row">
-          <div
-            class="vx-col w-full mb-3"
-            :class="isEditMode ? '' : 'md:w-1/2'"
-          >
+          <div class="vx-col w-full mb-3" :class="isEditMode ? '' : 'md:w-1/2'">
             <label class="form-label small fw-semibold mb-1">
-              Kod <span v-if="!isEditMode" style="color: var(--diji-red)">*</span>
+              Kod
+              <span v-if="!isEditMode" style="color: var(--diji-red)">*</span>
             </label>
 
             <vs-input
@@ -618,7 +630,10 @@
               </vs-switch>
             </div>
 
-            <div v-if="isEditMode && editRowHasChildren" class="form-text small">
+            <div
+              v-if="isEditMode && editRowHasChildren"
+              class="form-text small"
+            >
               Alt grupları olan kayıtlarda bitti durumu değiştirilemez.
             </div>
           </div>
@@ -763,7 +778,6 @@ export default {
 
       treeListData: [],
       treeListCache: {},
-      treeListHeight: "calc(95vh - 210px)",
 
       anaGruplar: [],
       anaGrupSearch: "",
@@ -1291,7 +1305,13 @@ export default {
         return {
           ...item,
           SEVIYE: itemSeviye,
-          ROW_KEY: this.buildRowKey(evrakNo, trnum, item.KOD, itemSeviye, index),
+          ROW_KEY: this.buildRowKey(
+            evrakNo,
+            trnum,
+            item.KOD,
+            itemSeviye,
+            index
+          ),
           STATUS_TEXT: item.STATUS === "E" ? "Evet" : "Hayır",
           CHILDREN: [],
         };
@@ -2055,32 +2075,65 @@ export default {
 </script>
 
 <style scoped>
-.stok-hiyerarsi-page,
-.page-row,
+.stok-hiyerarsi-page {
+  height: 95vh;
+  max-height: 95vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #f8fafc 0%, #fff 100%);
+}
+
+.page-row {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  margin: 0;
+}
+
 .left-panel,
 .right-panel {
-  height: 95vh;
+  height: 100%;
+  max-height: 100%;
   overflow: hidden;
   min-height: 0;
+}
+
+.left-panel .panel-card {
+  display: flex;
+  flex-direction: column;
 }
 
 .right-tabs-card {
   display: flex;
   flex-direction: column;
+  min-height: 0;
 }
 
-.right-panel-tabs {
+.right-panel-tabs,
+.right-panel-tabs /deep/ .con-vs-tabs {
   height: 100%;
   display: flex;
   flex-direction: column;
   min-height: 0;
 }
 
-.right-panel-tabs /deep/ .vs-tabs--content {
+.right-panel-tabs {
   flex: 1;
+}
+
+.right-panel-tabs /deep/ .vs-tabs--content,
+.right-panel-tabs /deep/ .con-slot-tabs,
+.right-panel-tabs /deep/ .con-tab {
+  flex: 1;
+  height: 100%;
   min-height: 0;
   padding: 0;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .right-panel-tabs /deep/ .vs-tabs--ul {
@@ -2115,15 +2168,22 @@ export default {
 .tree-list-body,
 .diagram-body {
   height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
 
 .tree-list-body {
   padding: 0.5rem;
 }
 
-.stok-hiyerarsi-page {
-  background: linear-gradient(180deg, #f8fafc 0%, #fff 100%);
+.tree-list-grid-wrap {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
 }
+
 .panel-card {
   height: 100%;
   overflow: hidden;
@@ -2174,9 +2234,12 @@ export default {
   min-width: 0;
 }
 .left-body {
+  flex: 1;
   overflow: hidden;
   min-height: 0;
   padding: 8px !important;
+  display: flex;
+  flex-direction: column;
 }
 .left-panel .fw-bold {
   font-size: 13px;
@@ -2226,7 +2289,7 @@ export default {
   box-shadow: 0 0 0 0.12rem rgba(0, 123, 255, 0.12);
 }
 .ana-grup-list {
-  height: calc(95vh - 126px);
+  flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
   min-height: 0;
@@ -2354,7 +2417,7 @@ export default {
   background-size: 22px 22px;
 }
 .empty-tree-area {
-  height: 100%;
+  flex: 1;
   min-height: 0;
   display: flex;
   align-items: center;
@@ -2393,10 +2456,10 @@ export default {
   line-height: 21px;
 }
 .diagram-scroll {
+  flex: 1 1 auto;
   width: 100%;
-  height: 100%;
-  overflow: auto;
   min-height: 0;
+  overflow: auto;
 }
 .diagram-canvas {
   position: relative;
@@ -2448,11 +2511,7 @@ export default {
 }
 .diagram-node.selected {
   border-color: var(--diji-dark-turquoise);
-  background: linear-gradient(
-    180deg,
-    rgba(0, 128, 128, 0.14) 0%,
-    #fff 100%
-  );
+  background: linear-gradient(180deg, rgba(0, 128, 128, 0.14) 0%, #fff 100%);
   box-shadow: 0 0 0 2px rgba(0, 128, 128, 0.28) inset,
     0 14px 28px rgba(0, 128, 128, 0.18);
 }
@@ -2665,21 +2724,26 @@ export default {
   min-height: 31px;
 }
 @media (max-width: 1199.98px) {
-  .stok-hiyerarsi-page,
+  .stok-hiyerarsi-page {
+    height: 95vh;
+    max-height: 95vh;
+    overflow: hidden;
+  }
+
   .page-row,
   .left-panel,
-  .right-panel {
-    height: auto;
-    overflow: visible;
-  }
+  .right-panel,
   .panel-card {
-    height: auto;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
   }
-  .ana-grup-list {
-    height: 320px;
-  }
-  .diagram-body {
-    height: 650px;
+
+  .ana-grup-list,
+  .diagram-body,
+  .tree-list-grid-wrap {
+    flex: 1;
+    min-height: 0;
   }
 }
 </style>
