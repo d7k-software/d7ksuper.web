@@ -165,7 +165,19 @@
               </div>
             </div>
 
-            <div class="d-flex align-items-center gap-2">
+            <div class="d-flex align-items-center gap-2 flex-wrap justify-content-end">
+              <label
+                v-if="selectedRoot"
+                class="tree-full-toggle mb-0 d-flex align-items-center gap-1"
+              >
+                <vs-checkbox
+                  v-model="showFullTree"
+                  class="tree-full-checkbox"
+                  @input="onShowFullTreeChange"
+                />
+                <span class="tree-full-toggle-text">Ağacın tamamı görünsün</span>
+              </label>
+
               <vs-button
                 color="primary"
                 size="small"
@@ -246,13 +258,26 @@
                   :class="{
                     root: Number(node.SEVIYE || 1) === 1,
                     finished: node.STATUS === 'E',
+                    selected: isDiagramNodeSelected(node),
+                    collapsible:
+                      !showFullTree && diagramNodeHasChildren(node),
+                    expanded: !showFullTree && isNodeExpanded(node),
                   }"
                   :style="{
                     left: node.x + 'px',
                     top: node.y + 'px',
                   }"
+                  @click="onDiagramNodeClick(node)"
                 >
                   <div class="node-top-line">
+                    <span
+                      v-if="!showFullTree && diagramNodeHasChildren(node)"
+                      class="expand-indicator"
+                      :class="{ expanded: isNodeExpanded(node) }"
+                    >
+                      {{ isNodeExpanded(node) ? "−" : "+" }}
+                    </span>
+
                     <span
                       class="node-level-pill"
                       :class="
@@ -290,7 +315,7 @@
                     </div>
                   </div>
 
-                  <div class="node-actions">
+                  <div class="node-actions" @click.stop>
                     <vx-tooltip text="Alt grup ekle" v-if="canAddChild(node)">
                       <vs-button
                         radius
@@ -299,7 +324,7 @@
                         type="filled"
                         class="node-action-btn"
                         :disabled="isLoading"
-                        @click="openCreatePopup(node)"
+                        @click.stop="openCreatePopup(node)"
                       >
                         <feather-icon
                           icon="PlusIcon"
@@ -317,7 +342,7 @@
                         type="filled"
                         class="node-action-btn"
                         :disabled="isLoading"
-                        @click="openEditPopup(node)"
+                        @click.stop="openEditPopup(node)"
                       >
                         <feather-icon
                           icon="Edit2Icon"
@@ -327,7 +352,7 @@
                       </vs-button>
                     </vx-tooltip>
 
-                    <vx-tooltip text="Sil">
+                    <vx-tooltip text="Sil" v-if="canDeleteNode(node)">
                       <vs-button
                         radius
                         size="small"
@@ -335,7 +360,7 @@
                         type="filled"
                         class="node-action-btn"
                         :disabled="isLoading"
-                        @click="sil(node)"
+                        @click.stop="sil(node)"
                       >
                         <feather-icon
                           icon="Trash2Icon"
@@ -629,6 +654,9 @@ export default {
       deletePopupVisible: false,
       selectedDeleteRow: null,
       pendingDiagramScroll: null,
+      showFullTree: false,
+      expandedNodeKeys: {},
+      selectedDiagramNodeKey: null,
     };
   },
 
@@ -866,6 +894,8 @@ export default {
 
       try {
         this.selectedRoot = row;
+        this.expandedNodeKeys = {};
+        this.selectedDiagramNodeKey = null;
 
         var root = {
           ...row,
@@ -979,33 +1009,47 @@ export default {
       var leafIndex = 0;
       var maxDepth = 0;
 
-      var assignPosition = (node, depth) => {
+      var assignPosition = (node, depth, ancestorsExpanded) => {
+        var isRoot = depth === 0;
+        var visible = this.showFullTree || isRoot || ancestorsExpanded;
+
+        if (!visible) return;
+
         maxDepth = Math.max(maxDepth, depth);
 
         var children = Array.isArray(node.CHILDREN) ? node.CHILDREN : [];
+        var showChildren = this.showFullTree || this.isNodeExpanded(node);
+        var visibleChildren = showChildren ? children : [];
 
         node._depth = depth;
         node._x = this.canvasPaddingX + depth * this.levelGap;
 
-        if (children.length === 0) {
+        if (visibleChildren.length === 0) {
           node._y = this.canvasPaddingY + leafIndex * this.siblingGap;
           leafIndex += 1;
         } else {
-          children.forEach((child) => assignPosition(child, depth + 1));
+          visibleChildren.forEach((child) =>
+            assignPosition(child, depth + 1, true)
+          );
 
-          var firstChild = children[0];
-          var lastChild = children[children.length - 1];
+          var firstChild = visibleChildren[0];
+          var lastChild = visibleChildren[visibleChildren.length - 1];
 
           node._y = (firstChild._y + lastChild._y) / 2;
         }
       };
 
-      assignPosition(root, 0);
+      assignPosition(root, 0, false);
 
       var nodes = [];
       var lines = [];
 
-      var collect = (node) => {
+      var collect = (node, depth, ancestorsExpanded) => {
+        var isRoot = depth === 0;
+        var visible = this.showFullTree || isRoot || ancestorsExpanded;
+
+        if (!visible) return;
+
         nodes.push({
           ...node,
           x: node._x,
@@ -1013,6 +1057,9 @@ export default {
         });
 
         var children = Array.isArray(node.CHILDREN) ? node.CHILDREN : [];
+        var showChildren = this.showFullTree || this.isNodeExpanded(node);
+
+        if (!showChildren) return;
 
         children.forEach((child) => {
           var startX = node._x + this.nodeWidth;
@@ -1042,11 +1089,11 @@ export default {
               endY,
           });
 
-          collect(child);
+          collect(child, depth + 1, true);
         });
       };
 
-      collect(root);
+      collect(root, 0, false);
 
       var totalLeaves = Math.max(leafIndex, 1);
 
@@ -1269,6 +1316,100 @@ export default {
       );
     },
 
+    resolveTreeNode(row) {
+      if (!row) return null;
+
+      var treeNode = null;
+
+      if (this.selectedTree) {
+        treeNode = this.findNodeInTree(
+          this.selectedTree,
+          row.EVRAKNO,
+          row.TRNUM
+        );
+      }
+
+      if (!treeNode && Number(row.SEVIYE || 1) === 1) {
+        treeNode = this.anaGruplar.find(
+          (x) => x.EVRAKNO === row.EVRAKNO && x.TRNUM === row.TRNUM
+        );
+      }
+
+      return treeNode || row;
+    },
+
+    canDeleteNode(node) {
+      if (!node) return false;
+
+      return !this.nodeHasChildren(this.resolveTreeNode(node));
+    },
+
+    getNodeExpandKey(node) {
+      if (!node) return "";
+
+      return String(node.EVRAKNO || "") + "|" + String(node.TRNUM || "");
+    },
+
+    isNodeExpanded(node) {
+      return !!this.expandedNodeKeys[this.getNodeExpandKey(node)];
+    },
+
+    diagramNodeHasChildren(node) {
+      return this.nodeHasChildren(this.resolveTreeNode(node));
+    },
+
+    isDiagramNodeSelected(node) {
+      return this.selectedDiagramNodeKey === this.getNodeExpandKey(node);
+    },
+
+    collapseNodeBranch(node) {
+      if (!node) return;
+
+      var key = this.getNodeExpandKey(node);
+
+      this.$delete(this.expandedNodeKeys, key);
+
+      var children = Array.isArray(node.CHILDREN) ? node.CHILDREN : [];
+
+      for (var i = 0; i < children.length; i++) {
+        this.collapseNodeBranch(children[i]);
+      }
+    },
+
+    onDiagramNodeClick(node) {
+      if (!node) return;
+
+      this.selectedDiagramNodeKey = this.getNodeExpandKey(node);
+
+      if (this.showFullTree) return;
+
+      var treeNode = this.resolveTreeNode(node);
+
+      if (!this.nodeHasChildren(treeNode)) return;
+
+      var expandKey = this.getNodeExpandKey(node);
+
+      if (this.expandedNodeKeys[expandKey]) {
+        this.collapseNodeBranch(treeNode);
+      } else {
+        this.$set(this.expandedNodeKeys, expandKey, true);
+      }
+
+      if (this.selectedTree) {
+        this.buildDiagram(this.selectedTree, true);
+      }
+    },
+
+    onShowFullTreeChange() {
+      if (this.showFullTree) {
+        this.expandedNodeKeys = {};
+      }
+
+      if (this.selectedTree) {
+        this.buildDiagram(this.selectedTree, true);
+      }
+    },
+
     openCreatePopup(parentRow) {
       if (parentRow) {
         var nextSeviye = Number(parentRow.SEVIYE || 1) + 1;
@@ -1298,23 +1439,7 @@ export default {
     openEditPopup(row) {
       if (!row) return;
 
-      var treeNode = null;
-
-      if (this.selectedTree) {
-        treeNode = this.findNodeInTree(
-          this.selectedTree,
-          row.EVRAKNO,
-          row.TRNUM
-        );
-      }
-
-      if (!treeNode && Number(row.SEVIYE || 1) === 1) {
-        treeNode = this.anaGruplar.find(
-          (x) => x.EVRAKNO === row.EVRAKNO && x.TRNUM === row.TRNUM
-        );
-      }
-
-      var targetRow = treeNode || row;
+      var targetRow = this.resolveTreeNode(row);
 
       this.isEditMode = true;
       this.editRow = targetRow;
@@ -1507,6 +1632,11 @@ export default {
 
     async sil(row) {
       if (!row) return;
+
+      if (!this.canDeleteNode(row)) {
+        this.notifyWarning("Sadece en son dallardaki gruplar silinebilir.");
+        return;
+      }
 
       this.loadingStart();
 
@@ -1926,12 +2056,70 @@ export default {
 .diagram-node.finished {
   opacity: 0.92;
 }
+.diagram-node.collapsible {
+  cursor: pointer;
+}
+.diagram-node.selected {
+  border-color: var(--diji-dark-turquoise);
+  background: linear-gradient(
+    180deg,
+    rgba(0, 128, 128, 0.14) 0%,
+    #fff 100%
+  );
+  box-shadow: 0 0 0 2px rgba(0, 128, 128, 0.28) inset,
+    0 14px 28px rgba(0, 128, 128, 0.18);
+}
+.diagram-node.selected.root {
+  border-color: var(--diji-dark-turquoise);
+  background: linear-gradient(
+    180deg,
+    rgba(0, 128, 128, 0.16) 0%,
+    rgba(0, 123, 255, 0.06) 100%
+  );
+}
+.expand-indicator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background-color: rgba(0, 128, 128, 0.12);
+  color: var(--diji-dark-turquoise);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+  flex: 0 0 auto;
+}
+.expand-indicator.expanded {
+  background-color: rgba(0, 128, 128, 0.2);
+}
 .node-top-line {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   margin-bottom: 10px;
+}
+.tree-full-toggle {
+  cursor: pointer;
+  user-select: none;
+  padding: 2px 4px;
+  border-radius: 8px;
+  background-color: #f8fafc;
+  border: 1px solid rgba(145, 145, 145, 0.2);
+}
+.tree-full-toggle-text {
+  font-size: 11px;
+  font-weight: 600;
+  color: #3f4a56;
+  white-space: nowrap;
+}
+.tree-full-checkbox {
+  margin: 0 !important;
+}
+.tree-full-checkbox /deep/ .vs-checkbox {
+  margin: 0 !important;
 }
 .node-content {
   padding-right: 34px;
