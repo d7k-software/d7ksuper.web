@@ -418,7 +418,7 @@ export default {
           .post("v1/Dynamic/GetQueryReplaceData", kriterler)
           .then((response) => {
             const data = JSON.parse(response.data.data.dataJson);
-            console.log("data :>> ", data);
+            //console.log("data :>> ", data);
             resolve(data);
           })
           .catch((error) => {
