@@ -5,7 +5,8 @@ on:
     branches:
       - main
 env:
-  ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION: true
+  ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION: "true" # GitHub action'ların Node 20 ile çalışmasına izin verir
+  NODE_SKIP_PLATFORM_CHECK: "1" # Node.js'in işletim sistemi kontrolünü bypass eder
 
 jobs:
   build-and-deploy:
@@ -18,7 +19,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: 20
 
       - name: Install dependencies
         run: yarn install
