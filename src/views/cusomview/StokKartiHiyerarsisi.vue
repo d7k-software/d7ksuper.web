@@ -135,70 +135,198 @@
       </div>
 
       <div class="vx-col w-full lg:w-9/12 right-panel">
-        <div class="card border-0 shadow-sm panel-card modern-card">
-          <div class="card-header bg-white modern-card-header">
-            <div class="d-flex align-items-center gap-2 min-w-0">
-              <div class="header-icon tree-icon">
-                <feather-icon
-                  icon="GitBranchIcon"
-                  size="17"
-                  svgClasses="w-5 h-5"
-                />
+        <div class="card border-0 shadow-sm panel-card modern-card right-tabs-card">
+          <vs-tabs v-model="rightActiveTab" class="right-panel-tabs">
+            <vs-tab label="Liste Görünümü">
+              <div class="right-tab-pane tree-list-tab-pane">
+                <div class="right-tab-header">
+                  <div class="d-flex align-items-center gap-2 min-w-0">
+                    <div class="header-icon tree-icon">
+                      <feather-icon
+                        icon="ListIcon"
+                        size="17"
+                        svgClasses="w-5 h-5"
+                      />
+                    </div>
+
+                    <div class="min-w-0">
+                      <div class="fw-bold text-dark text-truncate">
+                        {{
+                          selectedRoot
+                            ? selectedRoot.KOD + " - " + selectedRoot.AD
+                            : "Stok Kart Hiyerarşi — Liste"
+                        }}
+                      </div>
+
+                      <div class="text-muted very-small text-truncate">
+                        {{
+                          selectedRoot
+                            ? "Seçili ana gruba ait kırılım — satıra sağ tıklayın"
+                            : "Sol taraftan ana grup seçiniz"
+                        }}
+                      </div>
+                    </div>
+                  </div>
+
+                  <vs-button
+                    color="primary"
+                    size="small"
+                    class="flex items-center justify-center header-refresh-vs-btn"
+                    :disabled="isLoading || !selectedRoot"
+                    @click="selectedRoot ? selectRoot(selectedRoot, true) : null"
+                  >
+                    <div class="flex items-center justify-center w-full">
+                      <feather-icon
+                        icon="RefreshCwIcon"
+                        size="12"
+                        class="mr-2"
+                        svgClasses="w-5 h-5"
+                      />
+                      <span>Ağacı Yenile</span>
+                    </div>
+                  </vs-button>
+                </div>
+
+                <div class="right-tab-body tree-list-body">
+                  <div v-if="!selectedRoot" class="empty-tree-area">
+                    <div class="empty-tree-card">
+                      <div class="empty-tree-icon">
+                        <feather-icon
+                          icon="ListIcon"
+                          size="23"
+                          svgClasses="w-6 h-6"
+                        />
+                      </div>
+
+                      <div class="empty-tree-title">
+                        Ağacı görmek için seçim yapınız
+                      </div>
+
+                      <div class="empty-tree-text">
+                        Sol taraftaki ana gruplardan birini seçtiğinizde
+                        kırılım yapısı burada liste olarak görüntülenecek.
+                      </div>
+                    </div>
+                  </div>
+
+                  <div
+                    v-else-if="!selectedTree"
+                    class="h-100 d-flex align-items-center justify-content-center text-muted"
+                  >
+                    Ağaç hazırlanıyor...
+                  </div>
+
+                  <DxTreeList
+                    v-else
+                    ref="hiyerarsiTreeList"
+                    :key="
+                      selectedRoot
+                        ? getNodeExpandKey(selectedRoot)
+                        : 'tree-list-empty'
+                    "
+                    :data-source="treeListData"
+                    key-expr="TREE_ID"
+                    parent-id-expr="PARENT_TREE_ID"
+                    :root-value="0"
+                    :show-row-lines="true"
+                    :show-borders="true"
+                    :column-auto-width="true"
+                    :word-wrap-enabled="true"
+                    :auto-expand-all="false"
+                    :height="treeListHeight"
+                    @context-menu-preparing="onTreeListContextMenuPreparing"
+                  >
+                    <DxColumn
+                      data-field="KOD"
+                      caption="Kod"
+                      :width="120"
+                    />
+                    <DxColumn data-field="AD" caption="Ad" />
+                    <DxColumn
+                      data-field="SEVIYE"
+                      caption="Seviye"
+                      :width="90"
+                      alignment="center"
+                    />
+                    <DxColumn
+                      data-field="STATUS_TEXT"
+                      caption="Durum"
+                      :width="100"
+                    />
+                  </DxTreeList>
+                </div>
               </div>
+            </vs-tab>
 
-              <div class="min-w-0">
-                <div class="fw-bold text-dark text-truncate">
-                  {{
-                    selectedRoot
-                      ? selectedRoot.KOD + " - " + selectedRoot.AD
-                      : "Stok Kart Hiyerarşi Ağacı"
-                  }}
+            <vs-tab label="Diyagram Görünümü">
+              <div class="right-tab-pane diagram-tab-pane">
+                <div class="right-tab-header">
+                  <div class="d-flex align-items-center gap-2 min-w-0">
+                    <div class="header-icon tree-icon">
+                      <feather-icon
+                        icon="GitBranchIcon"
+                        size="17"
+                        svgClasses="w-5 h-5"
+                      />
+                    </div>
+
+                    <div class="min-w-0">
+                      <div class="fw-bold text-dark text-truncate">
+                        {{
+                          selectedRoot
+                            ? selectedRoot.KOD + " - " + selectedRoot.AD
+                            : "Stok Kart Hiyerarşi — Diyagram"
+                        }}
+                      </div>
+
+                      <div class="text-muted very-small text-truncate">
+                        {{
+                          selectedRoot
+                            ? "Seçili ana gruba ait kırılım yapısı"
+                            : "Sol taraftan ana grup seçiniz"
+                        }}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div
+                    class="d-flex align-items-center gap-2 flex-wrap justify-content-end"
+                  >
+                    <label
+                      class="tree-full-toggle mb-0 d-flex align-items-center gap-1"
+                    >
+                      <vs-checkbox
+                        v-model="showFullTree"
+                        class="tree-full-checkbox"
+                        :disabled="!selectedRoot"
+                        @input="onShowFullTreeChange"
+                      />
+                      <span class="tree-full-toggle-text"
+                        >Ağacın tamamı görünsün</span
+                      >
+                    </label>
+
+                    <vs-button
+                      color="primary"
+                      size="small"
+                      class="flex items-center justify-center header-refresh-vs-btn"
+                      :disabled="isLoading || !selectedRoot"
+                      @click="selectedRoot ? selectRoot(selectedRoot, true) : null"
+                    >
+                      <div class="flex items-center justify-center w-full">
+                        <feather-icon
+                          icon="RefreshCwIcon"
+                          size="12"
+                          class="mr-2"
+                          svgClasses="w-5 h-5"
+                        />
+                        <span>Ağacı Yenile</span>
+                      </div>
+                    </vs-button>
+                  </div>
                 </div>
 
-                <div class="text-muted very-small text-truncate">
-                  {{
-                    selectedRoot
-                      ? "Seçili ana gruba ait kırılım yapısı"
-                      : "Ağacı görüntülemek için sol taraftan seçim yapınız"
-                  }}
-                </div>
-              </div>
-            </div>
-
-            <div class="d-flex align-items-center gap-2 flex-wrap justify-content-end">
-              <label
-                v-if="selectedRoot"
-                class="tree-full-toggle mb-0 d-flex align-items-center gap-1"
-              >
-                <vs-checkbox
-                  v-model="showFullTree"
-                  class="tree-full-checkbox"
-                  @input="onShowFullTreeChange"
-                />
-                <span class="tree-full-toggle-text">Ağacın tamamı görünsün</span>
-              </label>
-
-              <vs-button
-                color="primary"
-                size="small"
-                class="flex items-center justify-center header-refresh-vs-btn"
-                :disabled="isLoading || !selectedRoot"
-                @click="selectedRoot ? selectRoot(selectedRoot) : null"
-              >
-                <div class="flex items-center justify-center w-full">
-                  <feather-icon
-                    icon="RefreshCwIcon"
-                    size="12"
-                    class="mr-2"
-                    svgClasses="w-5 h-5"
-                  />
-                  <span>Ağacı Yenile</span>
-                </div>
-              </vs-button>
-            </div>
-          </div>
-
-          <div class="card-body diagram-body">
+                <div class="right-tab-body diagram-body">
             <div v-if="!selectedRoot" class="empty-tree-area">
               <div class="empty-tree-card">
                 <div class="empty-tree-icon">
@@ -260,7 +388,7 @@
                     finished: node.STATUS === 'E',
                     selected: isDiagramNodeSelected(node),
                     collapsible:
-                      !showFullTree && diagramNodeHasChildren(node),
+                      !showFullTree && nodeHasChildren(resolveTreeNode(node)),
                     expanded: !showFullTree && isNodeExpanded(node),
                   }"
                   :style="{
@@ -271,7 +399,7 @@
                 >
                   <div class="node-top-line">
                     <span
-                      v-if="!showFullTree && diagramNodeHasChildren(node)"
+                      v-if="!showFullTree && nodeHasChildren(resolveTreeNode(node))"
                       class="expand-indicator"
                       :class="{ expanded: isNodeExpanded(node) }"
                     >
@@ -373,7 +501,10 @@
                 </div>
               </div>
             </div>
-          </div>
+                </div>
+              </div>
+            </vs-tab>
+          </vs-tabs>
         </div>
       </div>
     </div>
@@ -605,6 +736,8 @@
   </div>
 </template>
 <script>
+import { DxTreeList, DxColumn } from "devextreme-vue/tree-list";
+
 const emptyForm = () => ({
   KOD: "",
   AD: "",
@@ -616,13 +749,21 @@ export default {
 
   props: ["comp"],
 
-  components: {},
+  components: {
+    DxTreeList,
+    DxColumn,
+  },
 
   data() {
     return {
+      rightActiveTab: 0,
       isLoading: false,
 
       maxSeviye: 5,
+
+      treeListData: [],
+      treeListCache: {},
+      treeListHeight: "calc(95vh - 210px)",
 
       anaGruplar: [],
       anaGrupSearch: "",
@@ -871,12 +1012,15 @@ export default {
           );
 
           if (selected) {
+            this.showFullTree = false;
+            this.expandedNodeKeys = {};
             await this.selectRoot(selected);
           } else {
             this.selectedRoot = null;
             this.selectedTree = null;
             this.diagramNodes = [];
             this.diagramLines = [];
+            this.treeListData = [];
           }
         }
       } catch (error) {
@@ -887,8 +1031,29 @@ export default {
       }
     },
 
-    async selectRoot(row) {
+    async selectRoot(row, forceReload) {
       if (!row) return;
+
+      var cacheKey = this.getNodeExpandKey(row);
+      var isSameRoot =
+        this.selectedRoot &&
+        this.selectedRoot.EVRAKNO === row.EVRAKNO &&
+        this.selectedRoot.TRNUM === row.TRNUM;
+
+      if (!isSameRoot) {
+        this.showFullTree = false;
+        this.expandedNodeKeys = {};
+      }
+
+      if (!forceReload && this.treeListCache[cacheKey]) {
+        this.selectedRoot = row;
+        this.expandedNodeKeys = {};
+        this.selectedDiagramNodeKey = null;
+        this.selectedTree = this.treeListCache[cacheKey];
+        this.buildDiagram(this.selectedTree);
+        this.rebuildTreeListFlat();
+        return;
+      }
 
       this.loadingStart();
 
@@ -906,7 +1071,9 @@ export default {
         await this.loadFullTree(root);
 
         this.selectedTree = root;
+        this.$set(this.treeListCache, cacheKey, root);
         this.buildDiagram(root);
+        this.rebuildTreeListFlat();
       } catch (error) {
         console.error("Kırılım ağacı alınamadı:", error);
         this.notifyError(this.getErrorMessage(error));
@@ -1200,23 +1367,56 @@ export default {
           ) {
             Object.assign(this.selectedRoot, updates);
           }
+
+          var cacheRootKey = this.getNodeExpandKey({
+            EVRAKNO: evrakNo,
+            TRNUM: trnum,
+          });
+
+          if (this.treeListCache[cacheRootKey]) {
+            Object.assign(this.treeListCache[cacheRootKey], updates);
+          }
         }
       }
 
-      if (!this.selectedTree) return;
+      var treeNode = null;
 
-      var treeNode = this.findNodeInTree(this.selectedTree, evrakNo, trnum);
+      if (this.selectedTree) {
+        treeNode = this.findNodeInTree(this.selectedTree, evrakNo, trnum);
+      }
+
+      if (!treeNode) {
+        var cacheKeys = Object.keys(this.treeListCache);
+
+        for (var j = 0; j < cacheKeys.length; j++) {
+          treeNode = this.findNodeInTree(
+            this.treeListCache[cacheKeys[j]],
+            evrakNo,
+            trnum
+          );
+
+          if (treeNode) {
+            break;
+          }
+        }
+      }
 
       if (!treeNode) return;
 
       Object.assign(treeNode, updates);
 
-      if (this.selectedTree) {
+      if (this.selectedTree && this.selectedRoot) {
         this.buildDiagram(this.selectedTree, true);
+        this.$set(
+          this.treeListCache,
+          this.getNodeExpandKey(this.selectedRoot),
+          this.selectedTree
+        );
+        this.rebuildTreeListFlat();
       }
     },
 
-    parseMacroCreateData(response) {
+    applyLocalCreate(parent, payload, seviye, response) {
       var data = response && response.data != null ? response.data : "";
       var combined = "";
 
@@ -1230,54 +1430,15 @@ export default {
         ).trim();
       }
 
-      if (!combined) {
-        return {
-          EVRAKNO: "",
-          TRNUM: "",
-        };
-      }
-
       var dashIndex = combined.indexOf("-");
-
-      if (dashIndex <= 0) {
-        return {
-          EVRAKNO: "",
-          TRNUM: "",
-        };
-      }
-
-      return {
-        EVRAKNO: combined.substring(0, dashIndex).trim(),
-        TRNUM: combined.substring(dashIndex + 1).trim(),
-      };
-    },
-
-    buildCreatedRowFromResponse(response, payload, seviye) {
-      var macroData = this.parseMacroCreateData(response);
-
-      var row = {
+      var createdRow = {
         KOD: payload.KOD || "",
         AD: payload.AD || "",
         STATUS: payload.STATUS || "H",
-        SEVIYE: String(seviye),
-        EVRAKNO: macroData.EVRAKNO || "",
-        TRNUM: macroData.TRNUM || "",
+        SEVIYE: Number(seviye),
+        EVRAKNO: dashIndex > 0 ? combined.substring(0, dashIndex).trim() : "",
+        TRNUM: dashIndex > 0 ? combined.substring(dashIndex + 1).trim() : "",
       };
-
-      row.KOD = row.KOD || payload.KOD || "";
-      row.AD = row.AD || payload.AD || "";
-      row.STATUS = row.STATUS || payload.STATUS || "H";
-      row.SEVIYE = Number(row.SEVIYE || seviye);
-
-      return row;
-    },
-
-    applyLocalCreate(parent, payload, seviye, response) {
-      var createdRow = this.buildCreatedRowFromResponse(
-        response,
-        payload,
-        seviye
-      );
 
       if (!parent) {
         var anaIndex = this.anaGruplar.length;
@@ -1293,16 +1454,24 @@ export default {
 
         this.anaGruplar.push(anaRow);
         this.anaGruplar = this.sortAnaGruplarList(this.anaGruplar);
+
+        if (this.selectedTree) {
+          var forestRoot = {
+            ...anaRow,
+            CHILDREN: [],
+          };
+
+          this.$set(
+            this.treeListCache,
+            this.getNodeExpandKey(forestRoot),
+            forestRoot
+          );
+        }
+
         return;
       }
 
-      if (!this.selectedTree) return;
-
-      var parentNode = this.findNodeInTree(
-        this.selectedTree,
-        parent.EVRAKNO,
-        parent.TRNUM
-      );
+      var parentNode = this.resolveTreeNode(parent);
 
       if (!parentNode) return;
 
@@ -1322,7 +1491,19 @@ export default {
       );
 
       parentNode.CHILDREN.push(childRow);
-      this.buildDiagram(this.selectedTree, true);
+
+      if (this.selectedTree) {
+        this.buildDiagram(this.selectedTree, true);
+      }
+
+      if (this.selectedTree) {
+        this.$set(
+          this.treeListCache,
+          this.getNodeExpandKey(this.selectedRoot),
+          this.selectedTree
+        );
+        this.rebuildTreeListFlat();
+      }
     },
 
     canAddChild(node) {
@@ -1344,6 +1525,30 @@ export default {
         );
       }
 
+      if (!treeNode && this.selectedTree) {
+        treeNode = this.findNodeInTree(
+          this.selectedTree,
+          row.EVRAKNO,
+          row.TRNUM
+        );
+      }
+
+      if (!treeNode) {
+        var cacheKeys = Object.keys(this.treeListCache);
+
+        for (var j = 0; j < cacheKeys.length; j++) {
+          treeNode = this.findNodeInTree(
+            this.treeListCache[cacheKeys[j]],
+            row.EVRAKNO,
+            row.TRNUM
+          );
+
+          if (treeNode) {
+            break;
+          }
+        }
+      }
+
       if (!treeNode && Number(row.SEVIYE || 1) === 1) {
         treeNode = this.anaGruplar.find(
           (x) => x.EVRAKNO === row.EVRAKNO && x.TRNUM === row.TRNUM
@@ -1351,6 +1556,91 @@ export default {
       }
 
       return treeNode || row;
+    },
+
+    flattenTreeToList(node, parentTreeId, list) {
+      if (!node) return;
+
+      var treeId = this.getNodeExpandKey(node);
+
+      list.push({
+        TREE_ID: treeId,
+        PARENT_TREE_ID: parentTreeId,
+        KOD: node.KOD || "",
+        AD: node.AD || "",
+        SEVIYE: Number(node.SEVIYE || 1),
+        STATUS: node.STATUS || "H",
+        STATUS_TEXT: node.STATUS === "E" ? "Bitti" : "Açık",
+        EVRAKNO: node.EVRAKNO || "",
+        TRNUM: node.TRNUM || "",
+        ROW_KEY: node.ROW_KEY || treeId,
+      });
+
+      var children = Array.isArray(node.CHILDREN) ? node.CHILDREN : [];
+
+      for (var i = 0; i < children.length; i++) {
+        this.flattenTreeToList(children[i], treeId, list);
+      }
+    },
+
+    rebuildTreeListFlat() {
+      if (!this.selectedTree) {
+        this.treeListData = [];
+        return;
+      }
+
+      var flat = [];
+
+      this.flattenTreeToList(this.selectedTree, 0, flat);
+      this.treeListData = flat;
+    },
+
+    onTreeListContextMenuPreparing(e) {
+      if (!e.row || e.row.rowType !== "data") {
+        return;
+      }
+
+      var row = e.row.data;
+      var items = [];
+
+      if (this.canAddChild(row)) {
+        items.push({
+          text: "Alt Grup Ekle",
+          icon: "add",
+          onItemClick: () => {
+            this.openCreatePopup(row);
+          },
+        });
+      }
+
+      items.push({
+        text: "Düzenle",
+        icon: "edit",
+        onItemClick: () => {
+          this.openEditPopup(row);
+        },
+      });
+
+      if (this.canDeleteNode(row)) {
+        items.push({
+          text: "Sil",
+          icon: "trash",
+          onItemClick: () => {
+            this.sil(row);
+          },
+        });
+      }
+
+      items.push({
+        text: "Ana Grup Ekle",
+        beginGroup: true,
+        icon: "add",
+        onItemClick: () => {
+          this.openCreatePopup(null);
+        },
+      });
+
+      e.items = items;
     },
 
     canDeleteNode(node) {
@@ -1367,10 +1657,6 @@ export default {
 
     isNodeExpanded(node) {
       return !!this.expandedNodeKeys[this.getNodeExpandKey(node)];
-    },
-
-    diagramNodeHasChildren(node) {
-      return this.nodeHasChildren(this.resolveTreeNode(node));
     },
 
     isDiagramNodeSelected(node) {
@@ -1732,12 +2018,30 @@ export default {
         this.closeDeletePopup();
 
         if (Number(row.SEVIYE || 1) === 1) {
+          this.$delete(this.treeListCache, this.getNodeExpandKey(row));
+
+          if (
+            this.selectedRoot &&
+            this.selectedRoot.EVRAKNO === row.EVRAKNO &&
+            this.selectedRoot.TRNUM === row.TRNUM
+          ) {
+            this.selectedRoot = null;
+            this.selectedTree = null;
+            this.treeListData = [];
+            this.diagramNodes = [];
+            this.diagramLines = [];
+          }
+
           await this.loadAnaGruplar();
           return;
         }
 
         if (this.selectedRoot) {
-          await this.selectRoot(this.selectedRoot);
+          this.$delete(
+            this.treeListCache,
+            this.getNodeExpandKey(this.selectedRoot)
+          );
+          await this.selectRoot(this.selectedRoot, true);
         }
       } catch (error) {
         console.error("Hiyerarşi silinirken hata oluştu:", error);
@@ -1759,6 +2063,64 @@ export default {
   overflow: hidden;
   min-height: 0;
 }
+
+.right-tabs-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.right-panel-tabs {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.right-panel-tabs /deep/ .vs-tabs--content {
+  flex: 1;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.right-panel-tabs /deep/ .vs-tabs--ul {
+  box-shadow: none;
+  border-bottom: 1px solid rgba(145, 145, 145, 0.18);
+}
+
+.right-tab-pane {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.right-tab-header {
+  min-height: 64px;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(145, 145, 145, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.right-tab-body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.tree-list-body,
+.diagram-body {
+  height: 100%;
+}
+
+.tree-list-body {
+  padding: 0.5rem;
+}
+
 .stok-hiyerarsi-page {
   background: linear-gradient(180deg, #f8fafc 0%, #fff 100%);
 }
