@@ -128,12 +128,23 @@
             <DxColumn
               caption="İşlem"
               cell-template="actionTemplate"
-              :width="150"
+              :width="200"
               :allow-filtering="false"
               :allow-sorting="false"
             />
             <template #actionTemplate="{ data }">
               <div class="flex flex-wrap">
+                <vx-tooltip text="Kopyala">
+                  <vs-button
+                    style="margin-left: 5px"
+                    radius
+                    color="warning"
+                    type="filled"
+                    icon-pack="feather"
+                    icon="icon-copy"
+                    @click="copyItem(data.data)"
+                  />
+                </vx-tooltip>
                 <vx-tooltip text="Düzenle">
                   <vs-button
                     style="margin-left: 5px"
@@ -170,7 +181,8 @@
       </div>
 
       <vs-popup
-        class="holamundo"
+        fullscreen
+        class="holamundo kriter-popup"
         title="Yeni Kriter Ekle"
         :active.sync="popupAdd"
       >
@@ -207,7 +219,7 @@
           <AceEditor
             style="margin-top: 6px; font-size: 15px"
             v-model="form.value"
-            height="200px"
+            height="55vh"
             width="100%"
             lang="sql"
             :theme="themeSelect"
@@ -244,7 +256,8 @@
       </vs-popup>
 
       <vs-popup
-        class="holamundo"
+        fullscreen
+        class="holamundo kriter-popup"
         title="Kriter Düzenle"
         :active.sync="popupEdit"
       >
@@ -279,7 +292,7 @@
           <AceEditor
             style="margin-top: 6px; font-size: 15px"
             v-model="selectedItem.value"
-            height="200px"
+            height="55vh"
             width="100%"
             lang="sql"
             :theme="themeSelect"
@@ -543,6 +556,19 @@ export default {
       this.resetForm();
       this.popupAdd = true;
     },
+    async copyItem(item) {
+      this.form = {
+        customerId: item.customerId || null,
+        queryKey: item.queryKey || "",
+        key: item.key || "",
+        value: item.value != null ? item.value : "",
+        userId: item.userId || null,
+      };
+      this.formUsers = item.customerId
+        ? await this.loadUsersForCustomer(item.customerId)
+        : [];
+      this.popupAdd = true;
+    },
     async openEditPopup(item) {
       this.selectedItem = {
         ...item,
@@ -649,3 +675,11 @@ export default {
   },
 };
 </script>
+
+<style lang="scss" scoped>
+::v-deep .kriter-popup.con-vs-popup .vs-popup--content {
+  padding: 20px 28px;
+  height: calc(100vh - 60px);
+  overflow-y: auto;
+}
+</style>
