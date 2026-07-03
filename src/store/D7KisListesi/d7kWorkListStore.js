@@ -7,6 +7,18 @@ function normalizeMasrafTutar(value) {
   return parsePriceEditValue(value);
 }
 
+function normalizeGridDate(value) {
+  if (value == null || value === "") return null;
+  if (value instanceof Date && !isNaN(value.getTime())) return value;
+
+  const formats = ["DD/MM/YYYY", "DD.MM.YYYY", "YYYY-MM-DD", "YYYY/MM/DD"];
+  const parsed = moment(value, formats, true);
+  if (parsed.isValid()) return parsed.toDate();
+
+  const fallback = moment(value);
+  return fallback.isValid() ? fallback.toDate() : null;
+}
+
 export default {
   namespaced: true,
   state: {
@@ -227,7 +239,10 @@ export default {
       state.projectNameList = [];
     },
     setWorkList(state, payload) {
-      state.workList = payload;
+      state.workList = payload.map((item) => ({
+        ...item,
+        STATU: item.STATU != null ? String(item.STATU).trim() : item.STATU,
+      }));
     },
     resetWorkList(state) {
       state.workList = [];
@@ -416,6 +431,7 @@ export default {
 
         return {
           ...work,
+          BASTARIH: normalizeGridDate(work.BASTARIH),
           MASRAF_SAAT,
           MASRAF_TUTAR: normalizeMasrafTutar(work.MASRAF_TUTAR),
           MASRAF_ACIKLAMA: work.MASRAF_ACIKLAMA || "",

@@ -4,9 +4,9 @@
       <!-- İş Listesi -->
       <!-- <div v-if="component == 'main'" :key="'main'"> -->
       <div v-if="routePath == 'workList'" :key="'main'">
-        <div ref="gridWrapper" class="w-full mb-0">
+        <div ref="gridWrapper" class="w-full mb-0" v-if="listPermissionsReady">
         <DxDataGrid
-          :key="isAdmin ? 'work-list-grid-' + showSelectedOnly : 'work-list-grid'"
+          :key="'work-list-grid-' + (isAdmin ? 'admin' : 'user')"
           :data-source="gridDataSource"
           :show-borders="true"
           :remote-operations="false"
@@ -100,10 +100,20 @@
             </template>
             <DxColumn data-field="EVRAKNO" caption="Evrak No" />
             <DxColumn data-field="CH_ADI" caption="Müşteri Adı" />
+            <DxColumn
+              data-field="SISTEM"
+              caption="D7K Sistemi"
+              data-type="string"
+              :calculate-cell-value="getSystemDisplayValue"
+            />
             <DxColumn data-field="PROJE_ADI" caption="Proje" />
             <DxColumn data-field="ASAMA_TANIMI" caption="Aşama" />
             <DxColumn data-field="ACIKLAMA" caption="Açıklama" />
-            <DxColumn data-field="OLUSTURAN" caption="Oluşturan" />
+            <DxColumn
+              data-field="OLUSTURAN"
+              caption="Oluşturan"
+              :calculate-cell-value="getOlusturanGridDisplayValue"
+            />
             <DxColumn
               data-field="BASTARIH"
               caption="Tarih"
@@ -164,7 +174,7 @@
               v-if="isAdmin"
             />
             <DxColumn
-              data-field="0"
+              data-field="UCRET"
               caption="Toplam Ücret"
               data-type="number"
               v-if="isAdmin"
@@ -183,6 +193,7 @@
               data-field="CALISMA_TIPI"
               caption="Çalışma Tipi"
               data-type="string"
+              :calculate-cell-value="getCalismaTipiDisplayValue"
             />
             <DxColumn
               data-field="STATU"
@@ -190,7 +201,7 @@
               cell-template="statu"
               caption="Statü"
               v-if="isAdmin"
-              :calculate-filter-expression="calculateFilterExpression"
+              :calculate-cell-value="getStatuDisplayValue"
             />
             <template #statu="{ data }">
               <div>
@@ -237,11 +248,13 @@
               </div>
             </template>
             <DxColumn
+              data-field="YANSITILDIMI"
               caption="Fatura"
               width="50px"
               :fixed="true"
               fixedPosition="right"
               cell-template="fatura"
+              :calculate-cell-value="getFaturaDisplayValue"
               v-if="isAdmin"
             />
             <template #fatura="{ data }">
@@ -303,7 +316,7 @@
         </div>
         <div
             class="flex adminWidget"
-            v-if="isAdmin && showSelectedOnly"
+            v-if="isAdmin && selectedRowsData.length > 0"
             style="
               position: fixed;
               bottom: 100px;
@@ -2574,7 +2587,6 @@ export default {
       filePath: null,
       fileIndex: 0,
       filteredImages: null,
-      adminSelectedList: [],
       filterProject: {
         EVRAKNO: [],
         MUSTERIKODU_AD: [],
@@ -2605,8 +2617,7 @@ export default {
       highlightedWorkEvrakNo: null,
       selectedRowsData: [],
       listVisible: false,
-      showSelectedOnly: false,
-      selectedList: [],
+      listPermissionsReady: false,
       projectRowInfo: [],
       porojectEvrak: [],
       rows: [],
@@ -2668,21 +2679,32 @@ export default {
   async created() {
     this.resetWorkListGrid();
     await this.$store.dispatch("d7kWorkListStore/fethWorkStatus");
-    this.listeYetkisi();
+    await this.listeYetkisi();
+    this.listPermissionsReady = true;
   },
   methods: {
     resetWorkListGrid() {
       this.$store.commit("d7kWorkListStore/resetWorkList");
       this.selectedRowsData = [];
-      this.showSelectedOnly = false;
-      this.selectedList = [];
-      this.adminSelectedList = [];
       this.$nextTick(() => {
         const grid = this.getWorkListGridInstance();
         if (grid) {
           grid.clearSelection();
           grid.refresh();
         }
+      });
+    },
+    getSelectedWorkRows() {
+      return this.selectedRowsData || [];
+    },
+    notifyNoWorkSelection() {
+      this.$vs.notify({
+        title: "Seçim Yapınız",
+        text: "Seçili iş Bulunanamadı",
+        iconPack: "feather",
+        icon: "icon-alert-circle",
+        color: "warning",
+        position: "bottom-center",
       });
     },
     formatPriceEditDisplay,
@@ -2886,10 +2908,15 @@ export default {
       this.$store.dispatch("d7kWorkListStore/fetchAllFatura");
     },
     addFatura(evrakNo) {
+      const selectedRows = this.getSelectedWorkRows();
+      if (!selectedRows.length) {
+        this.notifyNoWorkSelection();
+        return;
+      }
       this.$store
         .dispatch("d7kWorkListStore/addFatura", {
           evrakNo: evrakNo,
-          satirlar: this.adminSelectedList._store._array,
+          satirlar: selectedRows,
         })
         .then((res) => {
           this.$store.dispatch("d7kWorkListStore/fetchAllFatura");
@@ -2915,15 +2942,6 @@ export default {
     openFatura() {
       this.faturaPopup = true;
       this.$store.dispatch("d7kWorkListStore/fetchAllFatura");
-    },
-    calculateFilterExpression(value, selectedFilterOperations, target) {
-      if (!value) return null;
-
-      if (target === "headerFilter") {
-        return [["STATU", "=", value.trim()]];
-      }
-
-      return [["STATU", "contains", value.trim()]];
     },
     changeAsamaDurumInLıst(asama, event) {
       this.$store
@@ -3067,82 +3085,59 @@ export default {
       this.asamaFilter.ATAMA_TARIHI = "";
     },
     async adminProccess(buton) {
-      if (
-        this.adminSelectedList._store &&
-        this.adminSelectedList._store._array.length > 0
-      ) {
-        const evrakNoDizisi = this.adminSelectedList._store._array.map(
-          (item) => item.EVRAKNO
-        );
-        if (buton == "Fatura") {
-          this.$store
-            .dispatch(
-              "d7kWorkListStore/updateFatura",
-              this.adminSelectedList._store._array
-            )
-            .then((res) => {
-              this.$vs.notify(res);
-            })
-            .catch((e) => {
-              this.$vs.notify(e);
-            });
-        } else if (buton == "Ödeme") {
-          this.$store
-            .dispatch("d7kWorkListStore/updateOdeme", evrakNoDizisi)
-            .then((res) => {
-              this.$vs.notify(res);
-            })
-            .catch((e) => {
-              this.$vs.notify(e);
-            });
-        } else if (buton == "Mail") {
-          th;
-        }
-      } else {
-        this.$vs.notify({
-          title: "Seçim Yapınız",
-          text: "Seçili iş Bulunanamadı",
-          iconPack: "feather",
-          icon: "icon-alert-circle",
-          color: "warning",
-          position: "bottom-center",
-        });
+      const selectedRows = this.getSelectedWorkRows();
+      if (!selectedRows.length) {
+        this.notifyNoWorkSelection();
+        return;
+      }
+
+      const evrakNoDizisi = selectedRows.map((item) => item.EVRAKNO);
+      if (buton == "Fatura") {
+        this.$store
+          .dispatch("d7kWorkListStore/updateFatura", selectedRows)
+          .then((res) => {
+            this.$vs.notify(res);
+          })
+          .catch((e) => {
+            this.$vs.notify(e);
+          });
+      } else if (buton == "Ödeme") {
+        this.$store
+          .dispatch("d7kWorkListStore/updateOdeme", evrakNoDizisi)
+          .then((res) => {
+            this.$vs.notify(res);
+          })
+          .catch((e) => {
+            this.$vs.notify(e);
+          });
+      } else if (buton == "Mail") {
+        th;
       }
     },
     async adminStatuUpload(statu) {
-      if (
-        this.adminSelectedList._store &&
-        this.adminSelectedList._store._array.length > 0
-      ) {
-        const evrakNoDizisi = this.adminSelectedList._store._array.map(
-          (item) => item.EVRAKNO
-        );
-        this.$store
-          .dispatch("d7kWorkListStore/adminStatuUpload", {
-            evrakList: evrakNoDizisi,
-            statu: statu.KOD,
-          })
-          .then((res) => {
-            this.adminSelectedList._store._array.forEach((item1) => {
-              const item2 = res.data.find(
-                (item) => item.EVRAKNO === item1.EVRAKNO
-              );
-              if (item2) {
-                Object.assign(item1, item2); // dizi1'in elemanını dizi2 ile güncelle
-              }
-            });
-            this.$vs.notify(res.success);
-          });
-      } else {
-        this.$vs.notify({
-          title: "Seçim Yapınız",
-          text: "Seçili iş Bulunanamadı",
-          iconPack: "feather",
-          icon: "icon-alert-circle",
-          color: "warning",
-          position: "bottom-center",
-        });
+      const selectedRows = this.getSelectedWorkRows();
+      if (!selectedRows.length) {
+        this.notifyNoWorkSelection();
+        return;
       }
+
+      const evrakNoDizisi = selectedRows.map((item) => item.EVRAKNO);
+      this.$store
+        .dispatch("d7kWorkListStore/adminStatuUpload", {
+          evrakList: evrakNoDizisi,
+          statu: statu.KOD,
+        })
+        .then((res) => {
+          selectedRows.forEach((item1) => {
+            const item2 = res.data.find(
+              (item) => item.EVRAKNO === item1.EVRAKNO
+            );
+            if (item2) {
+              Object.assign(item1, item2);
+            }
+          });
+          this.$vs.notify(res.success);
+        });
     },
     async refreshList() {
       if (this.asamaGoster) {
@@ -3193,21 +3188,12 @@ export default {
       }
 
       if (this.isAdmin) {
-        if (this.showSelectedOnly) {
-          items.push({
-            text: "Listeden Kaldır",
-            onItemClick: () => {
-              this.deleteWork(rowData.EVRAKNO);
-            },
-          });
-        } else {
-          items.push({
-            text: "Sil",
-            onItemClick: () => {
-              this.deleteWorkApi(rowData.EVRAKNO);
-            },
-          });
-        }
+        items.push({
+          text: "Sil",
+          onItemClick: () => {
+            this.deleteWorkApi(rowData.EVRAKNO);
+          },
+        });
       }
 
       if (items.length) {
@@ -3599,6 +3585,44 @@ export default {
       const fallback = moment(value);
       return fallback.isValid() ? fallback.toDate() : new Date();
     },
+    getStatuDisplayValue(rowData) {
+      if (!rowData || rowData.STATU == null) return "";
+      return String(rowData.STATU).trim();
+    },
+    getOlusturanGridDisplayValue(rowData) {
+      if (!rowData) return "";
+      return this.getOlusturanDisplayText(
+        rowData.OLUSTURAN ||
+          rowData.OLUSTURAN_KOD ||
+          rowData.ERPUSER ||
+          rowData.erpUserName
+      );
+    },
+    getCalismaTipiDisplayValue(rowData) {
+      if (!rowData) return "";
+      const kod = this.normalizeLookupValue(
+        rowData.CALISMA_TIPI_KOD || rowData.CALISMA_TIPI
+      );
+      if (!kod) return "";
+      const item = (this.workType || []).find(
+        (w) => this.normalizeLookupValue(w.KOD) === kod
+      );
+      return item ? item.AD : kod;
+    },
+    getFaturaDisplayValue(rowData) {
+      if (!rowData) return "";
+      return Number(rowData.YANSITILDIMI) === 1
+        ? "Faturalandı"
+        : "Faturalanmadı";
+    },
+    getSystemDisplayValue(rowData) {
+      const kod = this.normalizeLookupValue(rowData && rowData.SISTEM);
+      if (!kod) return "";
+      const item = this.systemList.find(
+        (s) => this.normalizeLookupValue(s.KOD) === kod
+      );
+      return item ? item.AD : kod;
+    },
     normalizeLookupValue(value) {
       return String(value == null ? "" : value).trim();
     },
@@ -3677,52 +3701,30 @@ export default {
         }
       });
     },
-    deleteWork(data) {
-      this.selectedRowsData = this.selectedRowsData.filter((rows) => {
-        return rows.EVRAKNO !== data;
-      });
-      this.selectedList = new DataSource({
-        store: new ArrayStore({
-          data: [...this.selectedRowsData],
-          key: "EVRAKNO",
-        }),
-      });
-    },
     async listeYetkisi() {
-      var userData = JSON.parse(localStorage.getItem("UserData"));
-      var customerIdCode = userData.companies[0].customerId;
-      this.$http
-        .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
-        .then((cevapYetkisi) => {
-          var yetkiKontrol = cevapYetkisi.data.data;
-          yetkiKontrol.forEach((or) => {
-            if (or.key == "ListeIslemleri") {
-              if (or.value.includes(userData.email)) {
-                this.listVisible = true;
-              }
-              if (or.value == userData.email) {
-                this.listVisible = true;
-              }
+      const userData = JSON.parse(localStorage.getItem("UserData"));
+      const customerIdCode = userData.companies[0].customerId;
+      try {
+        const cevapYetkisi = await this.$http.get(
+          "v1/User/GetComponentSettings?Id=" + customerIdCode
+        );
+        const yetkiKontrol = cevapYetkisi.data.data;
+        yetkiKontrol.forEach((or) => {
+          if (or.key == "ListeIslemleri") {
+            if (or.value.includes(userData.email)) {
+              this.listVisible = true;
             }
-          });
+            if (or.value == userData.email) {
+              this.listVisible = true;
+            }
+          }
         });
-      return;
+      } catch (error) {
+        console.error("Liste yetkisi alınamadı:", error);
+      }
     },
     onSelectionChanged(e) {
       this.selectedRowsData = e.selectedRowsData;
-      const selectionDataSource = new DataSource({
-        store: new ArrayStore({
-          data: [...e.selectedRowsData],
-          key: "EVRAKNO",
-        }),
-      });
-
-      if (!this.showSelectedOnly) {
-        this.selectedList = selectionDataSource;
-      }
-      if (this.showSelectedOnly) {
-        this.adminSelectedList = selectionDataSource;
-      }
     },
     async saveRows() {
       this.$vs.loading({
@@ -3825,81 +3827,66 @@ export default {
       this.resetAddWork();
     },
     onWorkListToolbarPreparing(e) {
-      if (
-        e.toolbarOptions.items.some(
-          (item) => item.name === "workListToolbarActions"
-        )
-      ) {
-        return;
-      }
+      const customItemNames = {
+        workListToolbarActions: true,
+        workListToolbarCanAddWork: true,
+        workListToolbarRadios: true,
+      };
 
-      const leftToolbarItems = [];
-      const rightToolbarItems = [];
+      e.toolbarOptions.items = e.toolbarOptions.items.filter((item) => {
+        if (customItemNames[item.name]) return false;
+        if (
+          item.options &&
+          item.options.elementAttr &&
+          item.options.elementAttr.class === "dinamic-table-listele-button"
+        ) {
+          return false;
+        }
+        return true;
+      });
 
-      if (!this.showSelectedOnly) {
-        leftToolbarItems.push({
+      const leftToolbarItems = [
+        {
           location: "before",
           locateInMenu: "never",
           name: "workListToolbarActions",
           template: "workListToolbarActions",
-        });
-
-        if (this.isAdmin) {
-          rightToolbarItems.push({
-            location: "after",
-            locateInMenu: "never",
-            name: "workListToolbarCanAddWork",
-            template: "workListToolbarCanAddWork",
-          });
-        }
-
-        rightToolbarItems.push({
-          location: "after",
-          locateInMenu: "never",
-          name: "workListToolbarRadios",
-          template: "workListToolbarRadios",
-        });
-      }
+        },
+      ];
+      const rightToolbarItems = [];
 
       if (this.isAdmin) {
         rightToolbarItems.push({
           location: "after",
           locateInMenu: "never",
-          widget: "dxButton",
-          options: {
-            text: this.showSelectedOnly ? "Tüm Liste" : "Seçilenleri Getir",
-            hint: this.showSelectedOnly ? "Tüm Liste" : "Seçilenleri Getir",
-            icon: "selectall",
-            stylingMode: "contained",
-            type: "normal",
-            elementAttr: {
-              class: this.showSelectedOnly
-                ? "dinamic-table-listele-button"
-                : "dinamic-table-secilenleri-button",
-            },
-            onClick: () => this.toggleShowSelectedOnly(),
-          },
+          name: "workListToolbarCanAddWork",
+          template: "workListToolbarCanAddWork",
         });
       }
 
-      if (!this.showSelectedOnly) {
-        rightToolbarItems.push({
-          location: "after",
-          locateInMenu: "never",
-          widget: "dxButton",
-          options: {
-            text: "Listele",
-            hint: "Listele",
-            icon: "bulletlist",
-            stylingMode: "contained",
-            type: "normal",
-            elementAttr: {
-              class: "dinamic-table-listele-button",
-            },
-            onClick: () => this.fetchList(),
+      rightToolbarItems.push({
+        location: "after",
+        locateInMenu: "never",
+        name: "workListToolbarRadios",
+        template: "workListToolbarRadios",
+      });
+
+      rightToolbarItems.push({
+        location: "after",
+        locateInMenu: "never",
+        widget: "dxButton",
+        options: {
+          text: "Listele",
+          hint: "Listele",
+          icon: "bulletlist",
+          stylingMode: "contained",
+          type: "normal",
+          elementAttr: {
+            class: "dinamic-table-listele-button",
           },
-        });
-      }
+          onClick: () => this.fetchList(),
+        },
+      });
 
       if (leftToolbarItems.length) {
         e.toolbarOptions.items.unshift(...leftToolbarItems);
@@ -3914,16 +3901,6 @@ export default {
             : e.toolbarOptions.items.length;
         e.toolbarOptions.items.splice(insertIndex, 0, ...rightToolbarItems);
       }
-    },
-    toggleShowSelectedOnly() {
-      this.showSelectedOnly = !this.showSelectedOnly;
-      this.$nextTick(() => {
-        this.updateGridHeight();
-        const grid = this.getWorkListGridInstance();
-        if (grid) {
-          grid.repaint();
-        }
-      });
     },
     checkValidate(name) {
       if (name == "Project") {
@@ -4200,9 +4177,6 @@ export default {
       return this.listVisible;
     },
     gridDataSource() {
-      if (this.isAdmin && this.showSelectedOnly) {
-        return this.selectedList;
-      }
       return this.dataSource;
     },
     asamaDurumuChange(asamaDurumu) {
@@ -4320,20 +4294,6 @@ export default {
     },
     selectedStatu() {
       this.$store.dispatch("d7kWorkListStore/fetchAllProjectList");
-    },
-    showSelectedOnly(value) {
-      if (this.$refs.workListDataGrid && this.getWorkListGridInstance()) {
-        this.getWorkListGridInstance().clearSelection();
-      }
-      if (value && this.selectedRowsData.length) {
-        this.adminSelectedList = new DataSource({
-          store: new ArrayStore({
-            data: [...this.selectedRowsData],
-            key: "EVRAKNO",
-          }),
-        });
-      }
-      this.$nextTick(() => this.updateGridHeight());
     },
     "selected.isHelp": function (newVal, oldVal) {
       if (newVal !== "Proje") {
