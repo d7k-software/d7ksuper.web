@@ -2,7 +2,7 @@
   <div class="calisma-sayfasi">
     <div class="vx-row w-full">
       <div class="vx-col w-full lg:w-10/12">
-        <h3 class="page-title">Kriter Deneme Sorgusu</h3>
+        <h3 class="page-title">{{ pageTitle }}</h3>
       </div>
       <div class="vx-col w-full lg:w-2/12" style="margin-top: 8px">
         <vs-button class="w-full" color="primary" @click="runQuery">
@@ -85,8 +85,13 @@ export default {
       columns: [],
       rawResponse: "",
       pageSizes: [50, 100, 200, 500],
-      queryKey: "KriterDenemeSorgusu",
+      queryKey: "TestWarehouseGet",
     };
+  },
+  computed: {
+    pageTitle() {
+      return (this.comp && this.comp.name) || "Test Warehouse Get";
+    },
   },
   mounted() {
     this.runQuery();
@@ -113,16 +118,15 @@ export default {
           );
         }
 
-        var responseData =
-          response.data && response.data.data ? response.data.data : null;
-        var dataJson = responseData ? responseData.dataJson : null;
+        const payload = response.data && response.data.data;
+        const dataJson = payload ? payload.dataJson : null;
 
-        if (!dataJson) {
+        if (dataJson === null || dataJson === undefined || dataJson === "") {
           throw new Error("Sorgudan veri dönmedi.");
         }
 
-        var parsed = JSON.parse(dataJson);
-        var list = Array.isArray(parsed) ? parsed : [parsed];
+        const parsed = JSON.parse(dataJson);
+        const list = Array.isArray(parsed) ? parsed : [parsed];
 
         this.rows = list;
         this.columns = list.length > 0 ? Object.keys(list[0]) : [];
@@ -134,11 +138,11 @@ export default {
           position: "top-center",
         });
       } catch (error) {
-        var errData =
+        const errData =
           error && error.response && error.response.data
             ? error.response.data
             : null;
-        var message =
+        const message =
           (errData && (errData.Message || errData.message)) ||
           (error && error.message) ||
           "Sorgu çalıştırılırken hata oluştu.";

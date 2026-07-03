@@ -432,153 +432,105 @@
             >
           </div>
           <div class="vx-col w-full lg:w-7/12">
-            <div class="vx-row">
-              <div class="vx-col w-full lg:w-1/12">
-                <vs-button
-                  color="warning"
-                  icon="icon-print"
-                  icon-pack="feather"
-                  class="w-full"
-                  style="padding: 4px"
-                  @click="addFComKey"
-                  size="small"
-                  >F_Company</vs-button
-                >
-              </div>
-              <div class="vx-col w-full lg:w-1/12">
-                <vs-button
-                  color="primary"
-                  icon="icon-print"
-                  icon-pack="feather"
-                  class="w-full"
-                  style="padding: 4px"
-                  @click="addComKey"
-                  size="small"
-                  >Şirket</vs-button
-                >
-              </div>
-
-              <div class="vx-col w-full lg:w-1/12" style="height: 100%">
-                <vs-button
-                  color="success"
-                  icon="icon-print"
-                  class="w-full"
-                  icon-pack="feather"
-                  @click="addComYear"
-                  style="padding: 4px"
-                  size="small"
-                  >Şirket Yılı</vs-button
-                >
-              </div>
-              <div class="vx-col w-full lg:w-1/12" style="height: 100%">
-                <vs-button
-                  color="success"
-                  icon="icon-print"
-                  class="w-full"
-                  icon-pack="feather"
-                  @click="addCode"
-                  style="padding: 4px"
-                  size="small"
-                  >CCode</vs-button
-                >
-              </div>
-              <div class="vx-col w-full lg:w-1/12" style="height: 100%">
-                <vs-button
-                  color="success"
-                  icon="icon-print"
-                  class="w-full"
-                  icon-pack="feather"
-                  @click="addFCode"
-                  style="padding: 4px"
-                  size="small"
-                  >F_CCode</vs-button
-                >
-              </div>
-              <div class="vx-col w-full lg:w-1/12" style="height: 100%">
-                <vs-button
-                  color="success"
-                  icon="icon-print"
-                  class="w-full"
-                  icon-pack="feather"
-                  @click="addPeriod"
-                  style="padding: 4px"
-                  size="small"
-                  >Period</vs-button
-                >
-              </div>
-              <div class="vx-col w-full lg:w-1/12" style="height: 100%">
-                <vs-button
-                  color="success"
-                  class="w-full"
-                  icon="icon-print"
-                  icon-pack="feather"
-                  @click="addFPeriod"
-                  style="padding: 4px"
-                  size="small"
-                  >F_Period</vs-button
-                >
-              </div>
-              <div class="vx-col w-full lg:w-1/12" style="height: 100%">
-                <vs-button
-                  color="success"
-                  class="w-full"
-                  icon="icon-print"
-                  icon-pack="feather"
-                  @click="addOYear"
-                  style="padding: 4px"
-                  size="small"
-                  >O_Year</vs-button
-                >
-              </div>
-              <div class="vx-col w-full lg:w-1/12" style="height: 100%">
-                <vs-button
-                  color="success"
-                  class="w-full"
-                  icon="icon-print"
-                  icon-pack="feather"
-                  @click="addCName"
-                  style="padding: 4px"
-                  size="small"
-                  >C_Name</vs-button
-                >
-              </div>
-
-              <div class="vx-col w-full lg:w-1/12">
-                <vs-button
-                  color="warning"
-                  class="w-full"
-                  icon="icon-print"
-                  icon-pack="feather"
-                  @click="addDownUrl"
-                  style="padding: 4px"
-                  size="small"
-                  >Media url
-                </vs-button>
-              </div>
-              <div class="vx-col w-full lg:w-1/12">
-                <vs-button
-                  color="warning"
-                  class="w-full"
-                  icon="icon-print"
-                  icon-pack="feather"
-                  @click="addCustomerName"
-                  style="padding: 4px"
-                  size="small"
-                  >Customer
-                </vs-button>
-              </div>
-              <div class="vx-col w-full lg:w-1/12">
-                <vs-button
-                  color="warning"
-                  class="w-full"
-                  icon="icon-print"
-                  icon-pack="feather"
-                  @click="addFileType"
-                  style="padding: 4px"
-                  size="small"
-                  >FileType
-                </vs-button>
-              </div>
+            <div class="flex flex-wrap" style="gap: 4px; margin-top: 24px">
+              <vs-button
+                color="warning"
+                style="padding: 4px"
+                @click="addFComKey"
+                size="small"
+                >F_Company</vs-button
+              >
+              <vs-button
+                color="primary"
+                style="padding: 4px"
+                @click="addComKey"
+                size="small"
+                >Şirket</vs-button
+              >
+              <vs-button
+                color="success"
+                @click="addComYear"
+                style="padding: 4px"
+                size="small"
+                >Şirket Yılı</vs-button
+              >
+              <vs-button
+                color="success"
+                @click="addCode"
+                style="padding: 4px"
+                size="small"
+                >CCode</vs-button
+              >
+              <vs-button
+                color="success"
+                @click="addFCode"
+                style="padding: 4px"
+                size="small"
+                >F_CCode</vs-button
+              >
+              <vs-button
+                color="success"
+                @click="addPeriod"
+                style="padding: 4px"
+                size="small"
+                >Period</vs-button
+              >
+              <vs-button
+                color="success"
+                @click="addFPeriod"
+                style="padding: 4px"
+                size="small"
+                >F_Period</vs-button
+              >
+              <vs-button
+                color="success"
+                @click="addOYear"
+                style="padding: 4px"
+                size="small"
+                >O_Year</vs-button
+              >
+              <vs-button
+                color="success"
+                @click="addCName"
+                style="padding: 4px"
+                size="small"
+                >C_Name</vs-button
+              >
+              <vs-button
+                color="warning"
+                @click="addDownUrl"
+                style="padding: 4px"
+                size="small"
+                >Media url</vs-button
+              >
+              <vs-button
+                color="warning"
+                @click="addCustomerName"
+                style="padding: 4px"
+                size="small"
+                >Customer</vs-button
+              >
+              <vs-button
+                color="warning"
+                @click="addFileType"
+                style="padding: 4px"
+                size="small"
+                >FileType</vs-button
+              >
+              <vs-button
+                color="warning"
+                @click="addLinkedServerName"
+                style="padding: 4px"
+                size="small"
+                >LinkedServer</vs-button
+              >
+              <vs-button
+                color="warning"
+                @click="addMasterTableName"
+                style="padding: 4px"
+                size="small"
+                >MasterTable</vs-button
+              >
             </div>
           </div>
         </div>
@@ -757,7 +709,7 @@
           </div>
         </div>
         <div class="vx-row" style="margin-top: 10px">
-          <div class="vx-col w-full lg:w-8/12">
+          <div class="vx-col w-full lg:w-4/12">
             <vs-select
               autocomplete
               class="selectExample w-full"
@@ -772,7 +724,7 @@
               />
             </vs-select>
           </div>
-          <div class="vx-col w-full lg:w-4/12">
+          <div class="vx-col w-full lg:w-1/12">
             <label>Lokalde Çalışsın</label>
             <vs-checkbox
               label="Lokalde Çalışsın"
@@ -780,6 +732,108 @@
               style="width: 100% !important; margin-top: 10px"
               >Lokalde Çalışsın</vs-checkbox
             >
+          </div>
+          <div class="vx-col w-full lg:w-7/12">
+            <div class="flex flex-wrap" style="gap: 4px; margin-top: 24px">
+              <vs-button
+                color="warning"
+                style="padding: 4px"
+                @click="addFComKey"
+                size="small"
+                >F_Company</vs-button
+              >
+              <vs-button
+                color="primary"
+                style="padding: 4px"
+                @click="addComKey"
+                size="small"
+                >Şirket</vs-button
+              >
+              <vs-button
+                color="success"
+                @click="addComYear"
+                style="padding: 4px"
+                size="small"
+                >Şirket Yılı</vs-button
+              >
+              <vs-button
+                color="success"
+                @click="addCode"
+                style="padding: 4px"
+                size="small"
+                >CCode</vs-button
+              >
+              <vs-button
+                color="success"
+                @click="addFCode"
+                style="padding: 4px"
+                size="small"
+                >F_CCode</vs-button
+              >
+              <vs-button
+                color="success"
+                @click="addPeriod"
+                style="padding: 4px"
+                size="small"
+                >Period</vs-button
+              >
+              <vs-button
+                color="success"
+                @click="addFPeriod"
+                style="padding: 4px"
+                size="small"
+                >F_Period</vs-button
+              >
+              <vs-button
+                color="success"
+                @click="addOYear"
+                style="padding: 4px"
+                size="small"
+                >O_Year</vs-button
+              >
+              <vs-button
+                color="success"
+                @click="addCName"
+                style="padding: 4px"
+                size="small"
+                >C_Name</vs-button
+              >
+              <vs-button
+                color="warning"
+                @click="addDownUrl"
+                style="padding: 4px"
+                size="small"
+                >Media url</vs-button
+              >
+              <vs-button
+                color="warning"
+                @click="addCustomerName"
+                style="padding: 4px"
+                size="small"
+                >Customer</vs-button
+              >
+              <vs-button
+                color="warning"
+                @click="addFileType"
+                style="padding: 4px"
+                size="small"
+                >FileType</vs-button
+              >
+              <vs-button
+                color="warning"
+                @click="addLinkedServerName"
+                style="padding: 4px"
+                size="small"
+                >LinkedServer</vs-button
+              >
+              <vs-button
+                color="warning"
+                @click="addMasterTableName"
+                style="padding: 4px"
+                size="small"
+                >MasterTable</vs-button
+              >
+            </div>
           </div>
         </div>
         <!-- Sorgu satırı -->
@@ -907,28 +961,27 @@
             />
           </div>
           <div class="vx-col w-full lg:w-2/12">
-            <div class="vx-row" >
+            <div class="vx-row">
               <div class="vx-col w-full">
                 <vs-input
-              :value="selectedQuery.ipAdres"
-              label="IP Adresi"
-              class="w-full"
-              readonly
-            />
+                  :value="selectedQuery.ipAdres"
+                  label="IP Adresi"
+                  class="w-full"
+                  readonly
+                />
               </div>
             </div>
-            <div class="vx-row" >
+            <div class="vx-row">
               <div class="vx-col w-full">
                 <vs-input
-              :value="selectedQuery.lastUpdateTime"
-              label="Son Güncelleme Zamanı"
-              class="w-full"
-              readonly
-            />
+                  :value="selectedQuery.lastUpdateTime"
+                  label="Son Güncelleme Zamanı"
+                  class="w-full"
+                  readonly
+                />
               </div>
             </div>
           </div>
-          
         </div>
 
         <div style="position: fixed; bottom: 30px; right: 50px; z-index: 9999">
@@ -1424,41 +1477,53 @@ export default {
         this.$vs.loading.close();
       }, 3000);
     },
+    appendQueryPlaceholder(placeholder) {
+      const target = this.detailsQueryPopup
+        ? this.selectedQuery
+        : this.requestQueryAdd;
+      target.queryText += placeholder;
+    },
     addOYear() {
-      this.requestQueryAdd.queryText += "{Company_OYear}";
+      this.appendQueryPlaceholder("{Company_OYear}");
     },
     addCName() {
-      this.requestQueryAdd.queryText += "{CompName}";
+      this.appendQueryPlaceholder("{CompName}");
     },
     addDownUrl() {
-      this.requestQueryAdd.queryText += "{Download_Link}";
+      this.appendQueryPlaceholder("{Download_Link}");
     },
     addCustomerName() {
-      this.requestQueryAdd.queryText += "{Customer_Name}";
+      this.appendQueryPlaceholder("{Customer_Name}");
     },
     addFileType() {
-      this.requestQueryAdd.queryText += "{File_Type}";
+      this.appendQueryPlaceholder("{File_Type}");
+    },
+    addLinkedServerName() {
+      this.appendQueryPlaceholder("{LinkedServerName}");
+    },
+    addMasterTableName() {
+      this.appendQueryPlaceholder("{MasterTableName}");
     },
     addFPeriod() {
-      this.requestQueryAdd.queryText += "{F_Period}";
+      this.appendQueryPlaceholder("{F_Period}");
     },
     addPeriod() {
-      this.requestQueryAdd.queryText += "{Period}";
+      this.appendQueryPlaceholder("{Period}");
     },
     addCode() {
-      this.requestQueryAdd.queryText += "{CCode}";
+      this.appendQueryPlaceholder("{CCode}");
     },
     addFCode() {
-      this.requestQueryAdd.queryText += "{F_CCode}";
+      this.appendQueryPlaceholder("{F_CCode}");
     },
     addFComKey() {
-      this.requestQueryAdd.queryText += "{F_Company_Name}";
+      this.appendQueryPlaceholder("{F_Company_Name}");
     },
     addComKey() {
-      this.requestQueryAdd.queryText += "{Company_Name}";
+      this.appendQueryPlaceholder("{Company_Name}");
     },
     addComYear() {
-      this.requestQueryAdd.queryText += "{Company_Year}";
+      this.appendQueryPlaceholder("{Company_Year}");
     },
     kopyala(sorgu) {
       this.addQueryPopup = true;
