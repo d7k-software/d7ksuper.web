@@ -251,7 +251,10 @@ export default {
       this.ssMex = li.clientWidth;
     },
     syncTabIdsToStore() {
-      const snapshot = this.tabs.map((t) => ({ tabId: t.tabId }));
+      const snapshot = this.tabs.map((t) => ({
+        tabId: t.tabId,
+        icon: t.icon,
+      }));
       this.$store.commit("platformSettingsStore/setTabs", snapshot);
     },
     addTab(item) {

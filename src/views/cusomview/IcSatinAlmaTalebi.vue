@@ -68,7 +68,8 @@
               @click="yeniSiparis"
             >
               <feather-icon icon="PlusCircleIcon"></feather-icon>
-              <br />Yeni Talep
+              <br />
+              <small>{{ $t("icSatinAlmaTalebi.buttons.newRequest") }}</small>
             </vs-button>
           </div>
           <div
@@ -82,7 +83,8 @@
               @click="satirEkle('')"
             >
               <feather-icon icon="PlusCircleIcon"></feather-icon>
-              <br />Satır Ekle
+              <br />
+              <small>{{ $t("icSatinAlmaTalebi.buttons.addRow") }}</small>
             </vs-button>
           </div>
           <div
@@ -96,7 +98,8 @@
               @click="kaydet"
             >
               <feather-icon icon="SaveIcon"></feather-icon>
-              <br />Kaydet
+              <br />
+              <small>{{ $t("icSatinAlmaTalebi.buttons.save") }}</small>
             </vs-button>
           </div>
           <div
@@ -110,7 +113,8 @@
               @click="EvrakSil"
             >
               <feather-icon icon="Trash2Icon"></feather-icon>
-              <br />Sil
+              <br />
+              <small>{{ $t("icSatinAlmaTalebi.buttons.delete") }}</small>
             </vs-button>
           </div>
         </div>
@@ -118,7 +122,7 @@
       <div class="vx-col w-full lg:w-9/12 ic-satin-alma-talebi-form-panel">
         <div class="vx-row">
           <div class="vx-col w-full lg:w-3/12">
-            <label class="kriter-label">Talep No</label>
+            <small class="kriter-label">{{ $t("icSatinAlmaTalebi.labels.requestNo") }}</small>
             <div class="kriter-input-wrap kriter-input-wrap--readonly">
               <vs-input
                 disabled
@@ -130,10 +134,12 @@
           </div>
 
           <div class="vx-col w-full lg:w-4/12">
-            <label
+            <small
               class="kriter-label"
-              :class="{ 'kriter-label-error': isKriterLabelError('CODEDBOLUM') }"
-              >Talep Eden Bölüm</label
+              :class="{
+                'kriter-label-error': isKriterLabelError('CODEDBOLUM'),
+              }"
+              >{{ $t("icSatinAlmaTalebi.labels.requestingDepartment") }}</small
             >
             <div
               class="kriter-input-wrap kriter-select-wrap kriter-select-wrap--prepend"
@@ -147,7 +153,7 @@
                       href="#"
                       @click="
                         popupAc(
-                          'Talep Edilen Bölümler',
+                          $t('icSatinAlmaTalebi.popups.requestedDepartments'),
                           'GECOUST',
                           'DEPT',
                           talepEdenBolum
@@ -179,7 +185,7 @@
                 v-if="hasDepoKriter(STOK47E.CODEDBOLUM)"
                 type="button"
                 class="kriter-clear-btn"
-                title="Temizle"
+                :title="$t('icSatinAlmaTalebi.labels.clear')"
                 @click="clearKriter('CODEDBOLUM')"
               >
                 ×
@@ -188,12 +194,12 @@
           </div>
 
           <div class="vx-col w-full lg:w-5/12">
-            <label
+            <small
               class="kriter-label"
               :class="{
                 'kriter-label-error': isKriterLabelError('secilenPersonel'),
               }"
-              >Talep Eden Personel</label
+              >{{ $t("icSatinAlmaTalebi.labels.requestingPerson") }}</small
             >
             <div class="kriter-input-wrap kriter-v-select-wrap">
               <v-select
@@ -204,7 +210,7 @@
                 :getOptionLabel="(personeller) => personeller.AD"
                 @search="personelonSearch"
               >
-                <template slot="no-options">Personel ara..</template>
+                <template slot="no-options">{{ $t("icSatinAlmaTalebi.placeholders.searchPerson") }}</template>
                 <template slot="option" slot-scope="option">
                   <div class="d-center m-0">
                     {{ option["KOD"] + " - " + option["AD"] }}
@@ -221,11 +227,7 @@
         </div>
         <div class="vx-row ic-satin-alma-talebi-kriter-row">
           <div class="vx-col sm:w-4/12 w-full">
-            <label
-              class="kriter-label"
-              :class="{ 'kriter-label-error': isKriterLabelError('GK_1') }"
-              >Grup Kodu 1</label
-            >
+            <small class="kriter-label">{{ $t("icSatinAlmaTalebi.labels.groupCode1") }}</small>
             <div
               class="kriter-input-wrap kriter-select-wrap kriter-select-wrap--prepend"
             >
@@ -238,7 +240,7 @@
                       href="#"
                       @click="
                         popupAc(
-                          'GRUP KODLARI 1',
+                          $t('icSatinAlmaTalebi.popups.groupCodes1'),
                           'GECOUST',
                           'S47GK1',
                           talepCinsi
@@ -270,7 +272,7 @@
                 v-if="hasDepoKriter(grupKodlar.GK_1)"
                 type="button"
                 class="kriter-clear-btn"
-                title="Temizle"
+                :title="$t('icSatinAlmaTalebi.labels.clear')"
                 @click="clearKriter('GK_1')"
               >
                 ×
@@ -278,7 +280,7 @@
             </div>
           </div>
           <div class="vx-col sm:w-4/12 w-full">
-            <label class="kriter-label">Grup Kodu 2</label>
+            <small class="kriter-label">{{ $t("icSatinAlmaTalebi.labels.groupCode2") }}</small>
             <div
               class="kriter-input-wrap kriter-select-wrap kriter-select-wrap--prepend"
             >
@@ -312,7 +314,7 @@
                 v-if="hasDepoKriter(grupKodlar.GK_2)"
                 type="button"
                 class="kriter-clear-btn"
-                title="Temizle"
+                :title="$t('icSatinAlmaTalebi.labels.clear')"
                 @click="clearKriter('GK_2')"
               >
                 ×
@@ -320,7 +322,7 @@
             </div>
           </div>
           <div class="vx-col sm:w-4/12 w-full">
-            <label class="kriter-label">Grup Kodu 3</label>
+            <small class="kriter-label">{{ $t("icSatinAlmaTalebi.labels.groupCode3") }}</small>
             <div
               class="kriter-input-wrap kriter-select-wrap kriter-select-wrap--prepend"
             >
@@ -333,7 +335,7 @@
                       href="#"
                       @click="
                         popupAc(
-                          'GRUP KODLARI 3',
+                          $t('icSatinAlmaTalebi.popups.groupCodes3'),
                           'GECOUST',
                           'S47GK3',
                           satinAlmaTalebi
@@ -364,7 +366,7 @@
                 v-if="hasDepoKriter(grupKodlar.GK_3)"
                 type="button"
                 class="kriter-clear-btn"
-                title="Temizle"
+                :title="$t('icSatinAlmaTalebi.labels.clear')"
                 @click="clearKriter('GK_3')"
               >
                 ×
@@ -377,7 +379,7 @@
 
     <div class="vx-row mt-0 ic-satin-alma-talebi-kriter-row">
       <div class="vx-col sm:w-6/12 w-full">
-        <label class="kriter-label">Not 1</label>
+        <label class="kriter-label">{{ $t("icSatinAlmaTalebi.labels.note1") }}</label>
         <div class="kriter-input-wrap">
           <vs-input
             v-model="STOK47E.SIPLEILGILINOTLAR_1"
@@ -389,7 +391,7 @@
             v-if="hasTextKriter(STOK47E.SIPLEILGILINOTLAR_1)"
             type="button"
             class="kriter-clear-btn"
-            title="Temizle"
+            :title="$t('icSatinAlmaTalebi.labels.clear')"
             @click="clearKriter('SIPLEILGILINOTLAR_1')"
           >
             ×
@@ -397,7 +399,7 @@
         </div>
       </div>
       <div class="vx-col sm:w-6/12 w-full">
-        <label class="kriter-label">Not 2</label>
+        <label class="kriter-label">{{ $t("icSatinAlmaTalebi.labels.note2") }}</label>
         <div class="kriter-input-wrap">
           <vs-input
             v-model="STOK47E.SIPLEILGILINOTLAR_2"
@@ -409,7 +411,7 @@
             v-if="hasTextKriter(STOK47E.SIPLEILGILINOTLAR_2)"
             type="button"
             class="kriter-clear-btn"
-            title="Temizle"
+            :title="$t('icSatinAlmaTalebi.labels.clear')"
             @click="clearKriter('SIPLEILGILINOTLAR_2')"
           >
             ×
@@ -421,160 +423,188 @@
     <div class="vx-row mt-2">
       <div class="vx-col w-full">
         <div ref="gridWrapper" class="w-full">
-        <DxDataGrid
-          id="gridContainer"
-          :data-source="dataSource"
-          :show-borders="true"
-          :remote-operations="false"
-          column-resizing-mode="widget"
-          :column-min-width="50"
-          :row-alternation-enabled="false"
-          :allow-column-reordering="true"
-          :allow-column-resizing="true"
-          :word-wrap-enabled="true"
-          :show-row-lines="true"
-          @editorPreparing="onEditorPreparing"
-          :height="gridHeight"
-          :columns="columns"
-          @option-changed="onOptionChanged"
-          @context-menu-preparing="onContextMenuPreparing"
-        >
-          <DxStateStoring
-            :enabled="true"
-            type="custom"
-            :custom-load="loadLayout"
-            :custom-save="saveLayout"
-          />
-          <DxEditing
-            :allow-updating="true"
-            :allow-adding="false"
-            :allow-deleting="false"
-            mode="cell"
-          />
-          <DxPaging :enabled="false" />
-          <DxColumn data-field="ID" caption="ID" :visible="false" />
-          <DxColumnFixing :enabled="true" />
-          <DxColumn
-            :width="70"
-            caption="A/K"
-            :allow-editing="true"
-            cell-template="settingTemplate"
-          ></DxColumn>
-          <template #settingTemplate="{ data }">
-            <div class="vx-row">
-              <div class="w-full" style="padding-left: 7px; padding-right: 7px">
-                <vs-select
-                  autocomplete
-                  class="w-full"
-                  v-model="data.data.ACIKKAPALI"
-                  size="small"
-                >
-                  <vs-select-item :value="'A'" text="A" />
-                  <vs-select-item :value="'K'" text="K" />
-                </vs-select>
-              </div>
-            </div>
-          </template>
-
-          <DxColumn
-            :width="180"
-            data-field="KOD"
-            caption="Stok Kodu"
-            :allow-editing="false"
-          ></DxColumn>
-          <DxColumn
-          :width="260"
-            data-field="KOD_STOK00_AD"
-            caption="Stok Adı"
-            :allow-editing="false"
-          ></DxColumn>
-          <DxColumn
-            :width="280"
-            data-field="NOTE0"
-            caption="Açıklama"
-            :allow-editing="true"
-            cssClass="ColumnsAutomatic"
-          ></DxColumn>
-          <DxColumn
-            :width="260"
-            data-field="NONSTOK_AD"
-            caption="Stoksuz Ürün Adı"
-            :allow-editing="true"
-            cssClass="ColumnsAutomatic"
-          />
-          <DxColumn
-            :width="120"
-            data-field="SF_MIKTAR"
-            caption="Miktar"
-            alignment="right"
-            format="#,##0.###"
-            data-type="number"
-            cssClass="ColumnsAutomatic"
-          ></DxColumn>
-          <DxColumn
-            :width="80"
-            data-field="SF_SF_UNIT"
-            caption="Birim"
-            :allow-editing="false"
-          />
-          <DxColumn
-            :width="140"
-            data-field="RTALEPEDILENTESTARIH"
-            caption="Teslim Tarihi"
-            data-type="date"
-            format="dd/MM/yyyy"
-            :allow-editing="true"
-            :visible="true"
-            cssClass="ColumnsAutomatic"
-          />
-          <DxColumn
-            :width="100"
-            data-field="SATISSIPNO"
-            caption="Satış Sipariş Numarası"
-            :allow-editing="true"
-          />
-
-          <DxColumn
-            data-field="PROJENO"
-            caption="Proje"
-            :width="200"
-            cssClass="ColumnsAutomatic"
+          <DxDataGrid
+            id="gridContainer"
+            :data-source="dataSource"
+            :show-borders="true"
+            :remote-operations="false"
+            column-resizing-mode="widget"
+            :column-min-width="50"
+            :row-alternation-enabled="false"
+            :allow-column-reordering="true"
+            :allow-column-resizing="true"
+            :word-wrap-enabled="true"
+            :show-row-lines="true"
+            @editorPreparing="onEditorPreparing"
+            :height="gridHeight"
+            :columns="columns"
+            @option-changed="onOptionChanged"
+            @context-menu-preparing="onContextMenuPreparing"
           >
-            <DxLookup
-              :data-source="projeler"
-              value-expr="EVRAKNO"
-              display-expr="ACIKLAMA"
+            <DxStateStoring
+              :enabled="true"
+              type="custom"
+              :custom-load="loadLayout"
+              :custom-save="saveLayout"
             />
-          </DxColumn>
-          <!-- :editor-options="dateEditorOptions" -->
-          <DxColumn
-            :width="110"
-            :fixed="true"
-            fixedPosition="right"
-            caption="İşlemler"
-            alignment="right"
-            cell-template="duzenleSatir"
-          />
-          <template #duzenleSatir="{ data }">
-            <div class="vx-row" style="margin: auto; width: 120px; float: left">
-              <vx-tooltip
-                text="iptal"
-                style="margin-left: 5px; margin-right: 5px"
+            <DxEditing
+              :allow-updating="true"
+              :allow-adding="false"
+              :allow-deleting="false"
+              mode="cell"
+            />
+            <DxPaging :enabled="false" />
+            <DxColumn data-field="ID" :caption="$t('icSatinAlmaTalebi.columns.id')" :visible="false" />
+
+            <DxColumnFixing :enabled="true" />
+            <DxColumnChooser :enabled="true" />
+            <DxColumn
+              :width="70"
+              :caption="$t('icSatinAlmaTalebi.columns.openClosed')"
+              :allow-editing="true"
+              cell-template="settingTemplate"
+            ></DxColumn>
+            <template #settingTemplate="{ data }">
+              <div class="vx-row">
+                <div
+                  class="w-full"
+                  style="padding-left: 7px; padding-right: 7px"
+                >
+                  <vs-select
+                    autocomplete
+                    class="w-full"
+                    v-model="data.data.ACIKKAPALI"
+                    size="small"
+                  >
+                    <vs-select-item :value="'A'" text="A" />
+                    <vs-select-item :value="'K'" text="K" />
+                  </vs-select>
+                </div>
+              </div>
+            </template>
+
+            <DxColumn
+              :width="180"
+              data-field="KOD"
+              :caption="$t('icSatinAlmaTalebi.columns.stockCode')"
+              :allow-editing="false"
+            ></DxColumn>
+            <DxColumn
+              :width="260"
+              data-field="KOD_STOK00_AD"
+              :caption="$t('icSatinAlmaTalebi.columns.stockName')"
+              :allow-editing="false"
+            ></DxColumn>
+            <DxColumn
+              :width="280"
+              data-field="NOTE0"
+              :caption="$t('icSatinAlmaTalebi.columns.description')"
+              :allow-editing="true"
+              cssClass="ColumnsAutomatic"
+            ></DxColumn>
+            <DxColumn
+              :width="260"
+              data-field="NONSTOK_AD"
+              :caption="$t('icSatinAlmaTalebi.columns.nonStockProductName')"
+              :allow-editing="true"
+              cssClass="ColumnsAutomatic"
+            />
+            <DxColumn
+              :width="120"
+              data-field="SF_MIKTAR"
+              :caption="$t('icSatinAlmaTalebi.columns.quantity')"
+              alignment="right"
+              format="#,##0.###"
+              data-type="number"
+              cssClass="ColumnsAutomatic"
+            ></DxColumn>
+            <DxColumn
+              :width="80"
+              data-field="SF_SF_UNIT"
+              :caption="$t('icSatinAlmaTalebi.columns.unit')"
+              :allow-editing="false"
+            />
+            <DxColumn
+              :width="140"
+              data-field="RTALEPEDILENTESTARIH"
+              :caption="$t('icSatinAlmaTalebi.columns.deliveryDate')"
+              data-type="date"
+              format="dd/MM/yyyy"
+              :allow-editing="true"
+              :visible="true"
+              cssClass="ColumnsAutomatic"
+            />
+            <DxColumn
+              :width="140"
+              data-field="ORDERTYPE"
+              :caption="$t('icSatinAlmaTalebi.columns.requestType')"
+              :allow-editing="true"
+              cssClass="ColumnsAutomatic"
+            >
+              <DxLookup
+                :data-source="talepTurleri"
+                value-expr="KOD"
+                display-expr="KOD"
+              />
+            </DxColumn>
+
+            <DxColumn
+              :width="100"
+              data-field="SATISSIPNO"
+              :caption="$t('icSatinAlmaTalebi.columns.salesOrderNo')"
+              :allow-editing="true"
+            />
+            <DxColumn
+              :width="100"
+              data-field="DEFAULT_SUPPLIER"
+              :caption="$t('icSatinAlmaTalebi.columns.defaultSupplier')"
+              :allow-editing="false"
+            />
+
+            <DxColumn
+              data-field="PROJENO"
+              :caption="$t('icSatinAlmaTalebi.columns.project')"
+              :width="200"
+              cssClass="ColumnsAutomatic"
+            >
+              <DxLookup
+                :data-source="projeler"
+                value-expr="EVRAKNO"
+                display-expr="ACIKLAMA"
+              />
+            </DxColumn>
+            <!-- :editor-options="dateEditorOptions" -->
+            <DxColumn
+              :width="110"
+              :fixed="true"
+              fixedPosition="right"
+              :caption="$t('icSatinAlmaTalebi.columns.actions')"
+              alignment="right"
+              cell-template="duzenleSatir"
+            />
+            <template #duzenleSatir="{ data }">
+              <div
+                class="vx-row"
+                style="margin: auto; width: 120px; float: left"
               >
-                <vs-button
-                  radius
-                  size="small"
-                  alignment="cener"
-                  color="danger"
-                  @click="satirİptal(data.data)"
-                  type="filled"
-                  icon-pack="feather"
-                  icon="icon-trash"
-                ></vs-button>
-              </vx-tooltip>
-            </div>
-          </template>
-        </DxDataGrid>
+                <vx-tooltip
+                  :text="$t('icSatinAlmaTalebi.tooltips.cancelRow')"
+                  style="margin-left: 5px; margin-right: 5px"
+                >
+                  <vs-button
+                    radius
+                    size="small"
+                    alignment="cener"
+                    color="danger"
+                    @click="satirİptal(data.data)"
+                    type="filled"
+                    icon-pack="feather"
+                    icon="icon-trash"
+                  ></vs-button>
+                </vx-tooltip>
+              </div>
+            </template>
+          </DxDataGrid>
         </div>
       </div>
     </div>
@@ -592,7 +622,7 @@
     <vs-popup
       style="z-index: 10 !important"
       class="holamundo"
-      title="Stok Kartı Seçim Ekranı"
+      :title="$t('icSatinAlmaTalebi.popups.stockCardSelection')"
       :active.sync="popupAdd"
     >
       <div class="vx-row mt-3">
@@ -604,13 +634,13 @@
             icon-pack="feather"
             class="w-full"
             @click="popupUrunGoster"
-            >Ekle</vs-button
+            >{{ $t("icSatinAlmaTalebi.buttons.add") }}</vs-button
           >
         </div>
       </div>
       <div class="vx-row mt-3">
         <div class="vx-col w-full">
-          <vs-input class="w-full" label="Ürün Ara" v-model="urunsearchInput" />
+          <vs-input class="w-full" :label="$t('icSatinAlmaTalebi.labels.searchProduct')" v-model="urunsearchInput" />
         </div>
       </div>
       <div class="vx-row mt-3">
@@ -644,13 +674,13 @@
               :allowed-page-sizes="pageSizes"
               :show-info="true"
             />
-            <DxColumn data-field="ID" caption="ID" :visible="false" />
+            <DxColumn data-field="ID" :caption="$t('icSatinAlmaTalebi.columns.id')" :visible="false" />
 
             <DxColumnFixing :enabled="true" />
             <DxColumn
               :width="80"
               data-field="PICTURE"
-              caption="Resim"
+              :caption="$t('icSatinAlmaTalebi.columns.image')"
               :allow-editing="false"
               cellTemplate="pictureTemplate"
               :visible="true"
@@ -673,47 +703,47 @@
               cssClass="ColumnsColor"
               :width="110"
               data-field="KOD"
-              caption="Kod"
+              :caption="$t('icSatinAlmaTalebi.columns.code')"
               alignment="right"
             ></DxColumn>
 
             <DxColumn
               :width="200"
               data-field="AD"
-              caption="Ad"
+              :caption="$t('icSatinAlmaTalebi.columns.name')"
               :allow-editing="false"
             />
-            <DxColumn data-field="AD2" caption="Ad2" :allow-editing="false" />
+            <DxColumn data-field="AD2" :caption="$t('icSatinAlmaTalebi.columns.name2')" :allow-editing="false" />
             <DxColumn
               :width="90"
               data-field="IUNIT"
               :allow-editing="false"
-              caption="Birim"
+              :caption="$t('icSatinAlmaTalebi.columns.unit')"
             ></DxColumn>
 
             <DxColumn
               :width="90"
               data-field="GK_4_AD"
               :allow-editing="false"
-              caption="GK4"
+              :caption="$t('icSatinAlmaTalebi.columns.gk4')"
             ></DxColumn>
             <DxColumn
               :width="90"
               data-field="GK_1_AD"
               :allow-editing="false"
-              caption="GK1"
+              :caption="$t('icSatinAlmaTalebi.columns.gk1')"
             ></DxColumn>
             <DxColumn
               :width="90"
               data-field="GK_2_AD"
               :allow-editing="false"
-              caption="GK2"
+              :caption="$t('icSatinAlmaTalebi.columns.gk2')"
             ></DxColumn>
             <DxColumn
               :width="90"
               data-field="GK_3_AD"
               :allow-editing="false"
-              caption="GK3"
+              :caption="$t('icSatinAlmaTalebi.columns.gk3')"
             ></DxColumn>
           </DxDataGrid>
         </div>
@@ -722,7 +752,7 @@
     <vs-popup
       style="z-index: 100 !important"
       class="holamundo"
-      title="Ürün Resmi"
+      :title="$t('icSatinAlmaTalebi.popups.productImage')"
       height="auto"
       :active.sync="popupImage"
     >
@@ -812,6 +842,7 @@ import {
   teardownContentAreaHeight,
   updateContentHeight,
 } from "../dinamicviewer/dinamicContentHeight";
+import icSatinAlmaTalebiMessages from "@/views/Languages/IcSatinAlmaTalebi.js";
 
 export default {
   props: ["url", "comp"],
@@ -884,6 +915,10 @@ export default {
       }),
       pageSizes: [20, 50, 100, 500],
       projeler: [],
+      talepTurleri: [
+        { KOD: "FirmOrder", AD: "FirmOrder" },
+        { KOD: "Forecast", AD: "Forecast" },
+      ],
       /* */
       STOK47E: {
         EVRAKNO: "" /* TALEP NO */,
@@ -1008,9 +1043,7 @@ export default {
       if (field === "CODEDBOLUM") {
         return !this.hasDepoKriter(this.STOK47E.CODEDBOLUM);
       }
-      if (field === "GK_1") {
-        return !this.hasDepoKriter(this.grupKodlar.GK_1);
-      }
+
       return false;
     },
     isKriterLabelError(field) {
@@ -1020,7 +1053,7 @@ export default {
       return this.isKriterEmpty(field);
     },
     getKaydetRequiredKriterler() {
-      return ["GK_1", "CODEDBOLUM", "secilenPersonel"];
+      return ["CODEDBOLUM", "secilenPersonel"];
     },
     validateKaydetKriterler() {
       this.kriterShowErrors = true;
@@ -1176,10 +1209,10 @@ export default {
       this.$vs.dialog({
         type: "confirm",
         color: "danger",
-        title: `Satır Sil`,
-        text: "Silmek istediğinizden eminmisiniz.",
-        acceptText: "Sil",
-        cancelText: "Vazgeç",
+        title: this.$t("icSatinAlmaTalebi.messages.deleteRowTitle"),
+        text: this.$t("icSatinAlmaTalebi.messages.confirmDelete"),
+        acceptText: this.$t("icSatinAlmaTalebi.buttons.delete"),
+        cancelText: this.$t("icSatinAlmaTalebi.buttons.cancel"),
         accept: async () => {
           this.dataSource.store().remove(satir.ID);
           this.dataSource.reload();
@@ -1361,12 +1394,18 @@ export default {
     },
     async kaydet() {
       if (!this.validateKaydetKriterler()) {
-        if (this.isKriterEmpty("GK_1")) {
-          notify("Grup Kodu 1 tanımlama boş olamaz..!", "error", 2222);
-        } else if (this.isKriterEmpty("CODEDBOLUM")) {
-          notify("Lütfen Talep Edilen Bölümü Seçiniz!", "error", 2222);
+        if (this.isKriterEmpty("CODEDBOLUM")) {
+          notify(
+            this.$t("icSatinAlmaTalebi.messages.selectDepartment"),
+            "error",
+            2222
+          );
         } else if (this.isKriterEmpty("secilenPersonel")) {
-          notify("Lütfen Talep Edilen Personeli Seçiniz!", "error", 2222);
+          notify(
+            this.$t("icSatinAlmaTalebi.messages.selectPerson"),
+            "error",
+            2222
+          );
         }
         return;
       }
@@ -1375,18 +1414,30 @@ export default {
       for (let i = 0; i < satirdata.length; i++) {
         const satir = satirdata[i];
         if (satir.SF_MIKTAR == 0 || satir.SF_MIKTAR < 0) {
-          notify("Miktarı Sıfır Olamaz!", "error", 2000);
+          notify(
+            this.$t("icSatinAlmaTalebi.messages.quantityCannotBeZero"),
+            "error",
+            2000
+          );
           return;
         }
         if (satir.ACIKKAPALI == "" || satir.ACIKKAPALI == null) {
-          notify("ACIKKAPALI Boş Olamaz!", "error", 2000);
+          notify(
+            this.$t("icSatinAlmaTalebi.messages.openClosedRequired"),
+            "error",
+            2000
+          );
           return;
         }
         if (
           satir.RTALEPEDILENTESTARIH == "" ||
           satir.RTALEPEDILENTESTARIH == null
         ) {
-          notify("Tarih Boş Olamaz!", "error", 2000);
+          notify(
+            this.$t("icSatinAlmaTalebi.messages.dateRequired"),
+            "error",
+            2000
+          );
           return;
         }
       }
@@ -1407,6 +1458,7 @@ export default {
           NOTE0: or.NOTE0,
           NONSTOK_AD: or.NONSTOK_AD,
           CHPROJENO: or.PROJENO,
+          ORDERTYPE: or.ORDERTYPE != null ? or.ORDERTYPE : null,
         };
         req.push(reqItem);
       });
@@ -1441,9 +1493,9 @@ export default {
                 this.$vs.loading.close();
                 this.$vs.dialog({
                   color: "danger",
-                  title: "Makro Hatası",
+                  title: this.$t("icSatinAlmaTalebi.messages.macroError"),
                   text: response.data.message,
-                  acceptText: "Kapat",
+                  acceptText: this.$t("icSatinAlmaTalebi.buttons.close"),
                   accept: null,
                 });
                 return;
@@ -1451,11 +1503,15 @@ export default {
                 this.$vs.loading.close();
                 this.$vs.notify({
                   color: "success",
-                  title: "Başarılı",
-                  text: "İşlem Başarılı",
+                  title: this.$t("icSatinAlmaTalebi.messages.success"),
+                  text: this.$t("icSatinAlmaTalebi.messages.operationSuccess"),
                 });
                 var cevap = JSON.parse(response.data.data);
-                notify("Kayıt Başarılı..!", "success", 2000);
+                notify(
+                  this.$t("icSatinAlmaTalebi.messages.saveSuccess"),
+                  "success",
+                  2000
+                );
                 console.log(response.data.data);
                 this.EvrakYukle(cevap.data, "");
               }
@@ -1464,7 +1520,7 @@ export default {
               this.$vs.loading.close();
               this.$vs.dialog({
                 color: "danger",
-                title: "Api Hatası",
+                title: this.$t("icSatinAlmaTalebi.messages.apiError"),
                 text: response.data.message,
                 position: "top-center",
               });
@@ -1474,9 +1530,9 @@ export default {
         this.$vs.loading.close();
         this.$vs.dialog({
           color: "danger",
-          title: "Web Hatası",
-          text: "Web tarafın bir sorun oluştu sistem yöneticiniz ile görüşünüz.!",
-          acceptText: "Kapat",
+          title: this.$t("icSatinAlmaTalebi.messages.webError"),
+          text: this.$t("icSatinAlmaTalebi.messages.webErrorDetail"),
+          acceptText: this.$t("icSatinAlmaTalebi.buttons.close"),
           accept: null,
         });
       }
@@ -1484,17 +1540,21 @@ export default {
     async EvrakSil(deger) {
       if (this.STOK47E != null) {
         if (this.STOK47E.EVRAKNO == "" || this.STOK47E.EVRAKNO == null) {
-          notify("Lütfen Evrak Seçiniz.!", "error", 2000);
+          notify(
+            this.$t("icSatinAlmaTalebi.messages.selectDocument"),
+            "error",
+            2000
+          );
           return;
         }
       }
       this.$vs.dialog({
         type: "confirm",
         color: "danger",
-        title: `Evrak Sil`,
-        text: "Silmek istediğinizden eminmisiniz.",
-        acceptText: "Sil",
-        cancelText: "Vazgeç",
+        title: this.$t("icSatinAlmaTalebi.messages.deleteDocumentTitle"),
+        text: this.$t("icSatinAlmaTalebi.messages.confirmDelete"),
+        acceptText: this.$t("icSatinAlmaTalebi.buttons.delete"),
+        cancelText: this.$t("icSatinAlmaTalebi.buttons.cancel"),
         accept: async () => {
           var JsonParams = {
             ModulName: "STOK47",
@@ -1514,8 +1574,8 @@ export default {
               var response = JSON.parse(response0.data.data);
               if (response.result == true) {
                 this.$vs.notify({
-                  title: "Başarılı",
-                  text: "İşlem Başarılı.",
+                  title: this.$t("icSatinAlmaTalebi.messages.success"),
+                  text: this.$t("icSatinAlmaTalebi.messages.operationSuccessDot"),
                   color: "success",
                   position: "top-center",
                 });
@@ -1524,9 +1584,9 @@ export default {
               } else {
                 this.$vs.loading.close();
                 this.$vs.notify({
-                  title: "Hata",
+                  title: this.$t("icSatinAlmaTalebi.messages.error"),
                   text:
-                    "İşlem Hatalı Lütfen Tekrar Deneyiniz !!" +
+                    this.$t("icSatinAlmaTalebi.messages.operationFailedRetry") +
                     response.message,
                   color: "danger",
                   position: "top-center",
@@ -1537,9 +1597,10 @@ export default {
             .catch((response) => {
               this.$vs.loading.close();
               this.$vs.notify({
-                title: "Hata",
+                title: this.$t("icSatinAlmaTalebi.messages.error"),
                 text:
-                  "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
+                  this.$t("icSatinAlmaTalebi.messages.operationFailedRetryShort") +
+                  response.message,
                 color: "danger",
                 position: "top-center",
               });
@@ -1705,7 +1766,10 @@ export default {
                   degerT.forEach((or) => {
                     this.dataSource
                       .store()
-                      .insert(or)
+                      .insert({
+                        ...or,
+                        ORDERTYPE: or.ORDERTYPE != null ? or.ORDERTYPE : null,
+                      })
                       .then(() => this.dataSource.reload());
                   });
                   this.$nextTick(() => this.updateGridHeight());
@@ -1713,7 +1777,7 @@ export default {
                 .catch((er) => {
                   this.$vs.loading.close();
                   this.$vs.notify({
-                    title: "Hata",
+                    title: this.$t("icSatinAlmaTalebi.messages.error"),
                     text: er.response.data.Message,
                     color: "red",
                     position: "top-center",
@@ -1724,7 +1788,7 @@ export default {
           .catch((error) => {
             this.$vs.loading.close();
             this.$vs.notify({
-              title: "Hata",
+              title: this.$t("icSatinAlmaTalebi.messages.error"),
               text: error.response.data.Message,
               color: "red",
               position: "top-center",
@@ -1768,6 +1832,7 @@ export default {
           SF_SF_UNIT: or.IUNIT,
           NOTE0: "",
           NONSTOK_AD: "",
+          ORDERTYPE: null,
           ORT_GUN: or.ORT_GUN,
         });
       }
@@ -1787,6 +1852,11 @@ export default {
     },
   },
   created() {
+    if (this.$i18n && icSatinAlmaTalebiMessages) {
+      Object.keys(icSatinAlmaTalebiMessages).forEach((locale) => {
+        this.$i18n.mergeLocaleMessage(locale, icSatinAlmaTalebiMessages[locale]);
+      });
+    }
     this.getGrupkod1(null);
     this.getGrupkod2(null);
     this.getGrupkod3(null);

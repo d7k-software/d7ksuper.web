@@ -4,65 +4,65 @@
       <!-- COL 2 -->
       <div class="vx-col w-full">
         <div ref="gridWrapper" class="w-full">
-        <DxDataGrid
-          ref="mainGrid"
-          :data-source="dataSource"
-          width="100%"
-          :height="gridHeight"
-          :word-wrap-enabled="false"
-          :remote-operations="false"
-          column-resizing-mode="widget"
-          :column-min-width="50"
-          :columns="columns"
-          :show-borders="true"
-          :show-row-lines="true"
-          :row-alternation-enabled="true"
-          :allow-column-reordering="true"
-          :allow-column-resizing="true"
-          :column-auto-width="true"
-          @exporting="onExporting"
-          @toolbar-preparing="onToolbarPreparing"
-        >
-          <DxPaging :page-size="50" />
+          <DxDataGrid
+            ref="mainGrid"
+            :data-source="dataSource"
+            width="100%"
+            :height="gridHeight"
+            :word-wrap-enabled="false"
+            :remote-operations="false"
+            column-resizing-mode="widget"
+            :column-min-width="50"
+            :columns="localizedColumns"
+            :show-borders="true"
+            :show-row-lines="true"
+            :row-alternation-enabled="true"
+            :allow-column-reordering="true"
+            :allow-column-resizing="true"
+            :column-auto-width="true"
+            @exporting="onExporting"
+            @toolbar-preparing="onToolbarPreparing"
+          >
+            <DxPaging :page-size="50" />
 
-          <DxPager
-            :visible="true"
-            :allowed-page-sizes="pageSizes"
-            display-mode="full"
-            :show-page-size-selector="true"
-            :show-info="true"
-            :show-navigation-buttons="true"
-          />
-          <DxColumnFixing :enabled="true" />
+            <DxPager
+              :visible="true"
+              :allowed-page-sizes="pageSizes"
+              display-mode="full"
+              :show-page-size-selector="true"
+              :show-info="true"
+              :show-navigation-buttons="true"
+            />
+            <DxColumnFixing :enabled="true" />
 
-          <DxColumnChooser :enabled="true" />
-          <DxGroupPanel :visible="true" />
-          <DxHeaderFilter :visible="true" />
-          <DxFilterRow :visible="true" />
-          <DxFilterPanel :visible="true" />
-          <DxGrouping :auto-expand-all="true" />
-          <DxExport :enabled="true" :allow-export-selected-data="true" />
+            <DxColumnChooser :enabled="true" />
+            <DxGroupPanel :visible="true" />
+            <DxHeaderFilter :visible="true" />
+            <DxFilterRow :visible="true" />
+            <DxFilterPanel :visible="true" />
+            <DxGrouping :auto-expand-all="true" />
+            <DxExport :enabled="true" :allow-export-selected-data="true" />
 
-          <template #cariKartTemplate="{ data }">
-            <div class="flex flex-wrap">
-              <vs-button
-                color="warning"
-                @click="siparisiAc(data)"
-                style="
-                  padding: 0.15rem 2rem !important;
-                  padding-left: 0px !important;
-                  width: 40px;
-                "
-              >
-                <vs-avatar
-                  style="height: 100%"
-                  icon-pack="feather"
-                  icon="icon-edit"
-                />
-              </vs-button>
-            </div>
-          </template>
-        </DxDataGrid>
+            <template #cariKartTemplate="{ data }">
+              <div class="flex flex-wrap">
+                <vs-button
+                  color="warning"
+                  @click="siparisiAc(data)"
+                  style="
+                    padding: 0.15rem 2rem !important;
+                    padding-left: 0px !important;
+                    width: 40px;
+                  "
+                >
+                  <vs-avatar
+                    style="height: 100%"
+                    icon-pack="feather"
+                    icon="icon-edit"
+                  />
+                </vs-button>
+              </div>
+            </template>
+          </DxDataGrid>
         </div>
       </div>
     </div>
@@ -105,6 +105,7 @@ import {
   updateContentHeight,
 } from "../dinamicviewer/dinamicContentHeight";
 var emitter = require("tiny-emitter/instance");
+import satinalmaSiparisListesiMessages from "@/views/Languages/SatinalmaSiparisListesi.js";
 
 export default {
   props: ["url", "comp"],
@@ -317,6 +318,37 @@ export default {
     };
   },
 
+  computed: {
+    localizedColumns() {
+      const captionMap = {
+        ID: "columns.id",
+        EVRAKNO: "columns.orderNo",
+        MUSTERIKODU: "columns.supplierCode",
+        MUSTERIKODU_AD: "columns.supplierName",
+        SIPLEILGILINOTLAR_1: "columns.note1",
+        SIPLEILGILINOTLAR_2: "columns.note2",
+        SIPIALAN: "columns.orderTaker",
+        SIPIVEREN: "columns.orderPlacer",
+        SF_MIKTAR: "columns.quantity",
+        SF_NETKAPANANMIK: "columns.shippedQuantity",
+        BAKIYE: "columns.balanceQuantity",
+        OR_TUTAR: "columns.amount",
+        PRICEUNIT: "columns.currency",
+        TL_TUTAR: "columns.tlAmount",
+        ACTION_CARIKART: "columns.action",
+      };
+
+      return (this.columns || []).map((col) => {
+        const key = captionMap[col.dataField];
+        if (!key) return col;
+        return {
+          ...col,
+          caption: this.$t(`satinalmaSiparisListesi.${key}`),
+        };
+      });
+    },
+  },
+
   methods: {
     updateGridHeight() {
       updateContentHeight(this, "gridWrapper", "gridHeight");
@@ -324,7 +356,8 @@ export default {
     onToolbarPreparing(e) {
       if (
         e.toolbarOptions.items.some(
-          (item) => item.name === "listeleButton" || item.name === "acikKapaliFilter"
+          (item) =>
+            item.name === "listeleButton" || item.name === "acikKapaliFilter"
         )
       ) {
         return;
@@ -353,8 +386,8 @@ export default {
         widget: "dxButton",
         name: "listeleButton",
         options: {
-          text: "Listele",
-          hint: "Listele",
+          text: this.$t("satinalmaSiparisListesi.buttons.list"),
+          hint: this.$t("satinalmaSiparisListesi.buttons.list"),
           icon: "bulletlist",
           stylingMode: "contained",
           type: "normal",
@@ -376,9 +409,18 @@ export default {
       wrap.className = "satinalma-siparis-listesi-acikkapali-filter";
 
       [
-        { label: "Açık", value: "A" },
-        { label: "Kapalı", value: "K" },
-        { label: "Tümü", value: "T" },
+        {
+          label: this.$t("satinalmaSiparisListesi.status.open"),
+          value: "A",
+        },
+        {
+          label: this.$t("satinalmaSiparisListesi.status.closed"),
+          value: "K",
+        },
+        {
+          label: this.$t("satinalmaSiparisListesi.status.all"),
+          value: "T",
+        },
       ].forEach(({ label, value }) => {
         const labelEl = document.createElement("label");
         labelEl.className = "satinalma-siparis-listesi-acikkapali-radio";
@@ -430,14 +472,15 @@ export default {
     },
     async siparisiAc(data) {
       var evrakno = data.data.EVRAKNO;
-      this.$store
-        .dispatch("platformSettingsStore/tabFind", "SatınalmaSiparişi")
-        .then((tabIndex) => {
-          emitter.emit("EvragiYukleSTOK46", evrakno);
-          emitter.emit("SayfaDegis", tabIndex);
-        });
-      // emitter.emit("EvragiYukleSTOK46", evrakno);
-      // emitter.emit("SayfaDegis", 0);
+      const tabIndex = await this.$store.dispatch(
+        "platformSettingsStore/tabFind",
+        "SatinalmaSiparisi"
+      );
+      if (tabIndex < 0) {
+        return;
+      }
+      emitter.emit("EvragiYukleSTOK46", evrakno);
+      emitter.emit("SayfaDegis", tabIndex);
     },
 
     async ListeleClick() {
@@ -471,6 +514,14 @@ export default {
     },
   },
   created() {
+    if (this.$i18n && satinalmaSiparisListesiMessages) {
+      Object.keys(satinalmaSiparisListesiMessages).forEach((locale) => {
+        this.$i18n.mergeLocaleMessage(
+          locale,
+          satinalmaSiparisListesiMessages[locale]
+        );
+      });
+    }
     this.initTable();
   },
   mounted() {
@@ -527,7 +578,8 @@ export default {
 </style>
 
 <style>
-#satinalma-siparis-listesi-page .dinamic-table-listele-button.dx-button-mode-contained {
+#satinalma-siparis-listesi-page
+  .dinamic-table-listele-button.dx-button-mode-contained {
   background-color: #7367f0;
   border-color: #7367f0;
 }
@@ -568,7 +620,9 @@ export default {
   user-select: none;
 }
 
-#satinalma-siparis-listesi-page .satinalma-siparis-listesi-acikkapali-radio input {
+#satinalma-siparis-listesi-page
+  .satinalma-siparis-listesi-acikkapali-radio
+  input {
   margin: 0;
   cursor: pointer;
 }

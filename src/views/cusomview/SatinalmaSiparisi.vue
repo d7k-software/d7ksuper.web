@@ -55,7 +55,8 @@
               @click="yeniSiparis"
             >
               <feather-icon icon="PlusCircleIcon"></feather-icon>
-              <br />Yeni Sipariş
+              <br />
+              <small>{{ $t('satinalmaSiparisi.buttons.newOrder') }}</small>
             </vs-button>
           </div>
           <div class="vx-col w-full lg:w-2/12 pr-2 pl-1">
@@ -67,7 +68,7 @@
                   style="height: 38px; padding: 0"
                   @click="talepler()"
                 >
-                  Talepler
+                  <small>{{ $t('satinalmaSiparisi.buttons.requests') }}</small>
                 </vs-button>
               </div>
             </div>
@@ -79,7 +80,7 @@
                   style="height: 38px; padding: 0"
                   @click="teklifler()"
                 >
-                  Teklifler
+                  <small>{{ $t('satinalmaSiparisi.buttons.offers') }}</small>
                 </vs-button>
               </div>
             </div>
@@ -93,7 +94,8 @@
               @click="satirEkle('')"
             >
               <feather-icon icon="PlusCircleIcon"></feather-icon>
-              <br />Satır Ekle
+              <br />
+              {{ $t('satinalmaSiparisi.buttons.addRow') }}
             </vs-button>
           </div>
           <div class="vx-col w-full lg:w-2/12 pr-2 pl-1">
@@ -105,7 +107,8 @@
               @click="kaydet()"
             >
               <feather-icon icon="SaveIcon"></feather-icon>
-              <br />Kaydet
+              <br />
+              <small>{{ $t('satinalmaSiparisi.buttons.save') }}</small>
             </vs-button>
           </div>
           <div class="vx-col w-full lg:w-2/12 pr-2 pl-1">
@@ -122,7 +125,7 @@
               "
             >
               <feather-icon icon="Trash2Icon"></feather-icon>
-              <br />Sil
+              <br />{{ $t('satinalmaSiparisi.buttons.delete') }}
             </vs-button>
           </div>
         </div>
@@ -132,7 +135,7 @@
           <div class="vx-col w-full lg:w-3/12">
             <div class="vx-row satinalma-siparisi-belge-row">
               <div class="vx-col w-full lg:w-7/12">
-                <label class="kriter-label">Sipariş No</label>
+                <small class="kriter-label">{{ $t('satinalmaSiparisi.labels.orderNo') }}</small>
                 <vs-input
                   disabled
                   class="w-full kriter-input"
@@ -140,7 +143,7 @@
                 />
               </div>
               <div class="vx-col w-full lg:w-5/12">
-                <label class="kriter-label">Tarih</label>
+                <small class="kriter-label">{{ $t('satinalmaSiparisi.labels.date') }}</small>
                 <vs-input
                   disabled
                   class="w-full kriter-input"
@@ -150,10 +153,13 @@
             </div>
           </div>
           <div class="vx-col w-full lg:w-5/12">
-            <label
+            <small
               class="kriter-label"
-              :class="{ 'kriter-label-error': isKriterLabelError('secilenMusteri') }"
-            >Tedarikçi Seçiniz</label>
+              :class="{
+                'kriter-label-error': isKriterLabelError('secilenMusteri'),
+              }"
+              >{{ $t('satinalmaSiparisi.labels.selectSupplier') }}</small
+            >
             <div class="kriter-input-wrap kriter-v-select-wrap">
               <v-select
                 class="w-full kriter-v-select"
@@ -164,7 +170,7 @@
                 :getOptionLabel="(musteriler) => musteriler.AD"
                 @search="musterionSearch"
               >
-                <template slot="no-options">Müşteri ara..</template>
+                <template slot="no-options">{{ $t('satinalmaSiparisi.placeholders.searchCustomer') }}</template>
                 <template slot="option" slot-scope="option">
                   <div class="d-center">
                     {{ option["KOD"] + " - " + option["AD"] }}
@@ -180,10 +186,11 @@
           </div>
 
           <div class="vx-col w-full lg:w-2/12">
-            <label
+            <small
               class="kriter-label"
               :class="{ 'kriter-label-error': isKriterLabelError('KUR') }"
-            >Kur</label>
+              >{{ $t('satinalmaSiparisi.labels.exchangeRate') }}</small
+            >
             <div class="kriter-input-wrap">
               <vs-input
                 class="w-full kriter-input"
@@ -195,7 +202,7 @@
                 v-if="hasKurKriter(STOK46E.KUR)"
                 type="button"
                 class="kriter-clear-btn"
-                title="Temizle"
+                :title="$t('satinalmaSiparisi.labels.clear')"
                 @click="clearKriter('KUR')"
               >
                 ×
@@ -203,10 +210,11 @@
             </div>
           </div>
           <div class="vx-col w-full lg:w-2/12">
-            <label
+            <small
               class="kriter-label"
               :class="{ 'kriter-label-error': isKriterLabelError('PRICEUNIT') }"
-            >P.Birim</label>
+              >{{ $t('satinalmaSiparisi.labels.currency') }}</small
+            >
             <div class="kriter-input-wrap kriter-select-wrap">
               <vs-select
                 autocomplete
@@ -225,7 +233,7 @@
                 v-if="hasDepoKriter(STOK46E.PRICEUNIT)"
                 type="button"
                 class="kriter-clear-btn"
-                title="Temizle"
+                :title="$t('satinalmaSiparisi.labels.clear')"
                 @click="clearKriter('PRICEUNIT')"
               >
                 ×
@@ -235,7 +243,7 @@
         </div>
         <div class="vx-row">
           <div class="vx-col w-full lg:w-3/12">
-            <label class="kriter-label">Nakliye Koşulları</label>
+            <small class="kriter-label">{{ $t('satinalmaSiparisi.labels.shippingTerms') }}</small>
             <div class="kriter-input-wrap">
               <vs-input
                 class="w-full kriter-input"
@@ -245,7 +253,7 @@
                 v-if="hasTextKriter(STOK46E.NAKLIYEKOSULLARI)"
                 type="button"
                 class="kriter-clear-btn"
-                title="Temizle"
+                :title="$t('satinalmaSiparisi.labels.clear')"
                 @click="clearKriter('NAKLIYEKOSULLARI')"
               >
                 ×
@@ -253,17 +261,14 @@
             </div>
           </div>
           <div class="vx-col w-full lg:w-3/12">
-            <label class="kriter-label">Vade Gün</label>
+            <small class="kriter-label">{{ $t('satinalmaSiparisi.labels.paymentDays') }}</small>
             <div class="kriter-input-wrap">
-              <vs-input
-                class="w-full kriter-input"
-                v-model="STOK46E.VADE"
-              />
+              <vs-input class="w-full kriter-input" v-model="STOK46E.VADE" />
               <button
                 v-if="hasTextKriter(STOK46E.VADE)"
                 type="button"
                 class="kriter-clear-btn"
-                title="Temizle"
+                :title="$t('satinalmaSiparisi.labels.clear')"
                 @click="clearKriter('VADE')"
               >
                 ×
@@ -271,7 +276,7 @@
             </div>
           </div>
           <div class="vx-col w-full lg:w-2/12">
-            <label class="kriter-label">Ödeme Türü</label>
+            <small class="kriter-label">{{ $t('satinalmaSiparisi.labels.paymentType') }}</small>
             <div class="kriter-input-wrap kriter-v-select-wrap">
               <v-select
                 class="w-full kriter-v-select"
@@ -281,7 +286,7 @@
                 :getOptionLabel="(item) => item.AD"
                 @input="odemeTuruDegis"
               >
-                <template slot="no-options">Ödeme türü seçiniz..</template>
+                <template slot="no-options">{{ $t('satinalmaSiparisi.placeholders.selectPaymentType') }}</template>
                 <template slot="option" slot-scope="option">
                   <div class="d-center">{{ option["AD"] }}</div>
                 </template>
@@ -291,6 +296,17 @@
               </v-select>
             </div>
           </div>
+          <div class="vx-col w-full lg:w-2/12"></div>
+          <div class="vx-col w-full lg:w-2/12">
+            <vs-button
+              color="primary"
+              class="w-full mt-4"
+              size="small"
+              @click="fiyatlandir()"
+            >
+              <small>{{ $t('satinalmaSiparisi.buttons.price') }}</small>
+            </vs-button>
+          </div>
         </div>
       </div>
     </div>
@@ -298,7 +314,7 @@
     <div class="vx-row mt-0 satinalma-siparisi-kriter-row">
       <div class="vx-col sm:w-4/12 w-full">
         <div class="w-full">
-          <label class="kriter-label">Not 1</label>
+          <small class="kriter-label">{{ $t('satinalmaSiparisi.labels.note1') }}</small>
           <div class="kriter-input-wrap">
             <vs-input
               v-model="STOK46E.SIPLEILGILINOTLAR_1"
@@ -309,7 +325,7 @@
               v-if="hasTextKriter(STOK46E.SIPLEILGILINOTLAR_1)"
               type="button"
               class="kriter-clear-btn"
-              title="Temizle"
+              :title="$t('satinalmaSiparisi.labels.clear')"
               @click="clearKriter('SIPLEILGILINOTLAR_1')"
             >
               ×
@@ -319,7 +335,7 @@
       </div>
       <div class="vx-col sm:w-4/12 w-full">
         <div class="w-full">
-          <label class="kriter-label">Not 2</label>
+          <small class="kriter-label">{{ $t('satinalmaSiparisi.labels.note2') }}</small>
           <div class="kriter-input-wrap">
             <vs-input
               v-model="STOK46E.SIPLEILGILINOTLAR_2"
@@ -330,7 +346,7 @@
               v-if="hasTextKriter(STOK46E.SIPLEILGILINOTLAR_2)"
               type="button"
               class="kriter-clear-btn"
-              title="Temizle"
+              :title="$t('satinalmaSiparisi.labels.clear')"
               @click="clearKriter('SIPLEILGILINOTLAR_2')"
             >
               ×
@@ -340,7 +356,7 @@
       </div>
       <div class="vx-col sm:w-2/12 w-full">
         <div class="w-full">
-          <label class="kriter-label">Siparişi Alan</label>
+          <small class="kriter-label">{{ $t('satinalmaSiparisi.labels.orderTaker') }}</small>
           <div class="kriter-input-wrap">
             <vs-input
               v-model="STOK46E.SIPIALAN"
@@ -351,7 +367,7 @@
               v-if="hasTextKriter(STOK46E.SIPIALAN)"
               type="button"
               class="kriter-clear-btn"
-              title="Temizle"
+              :title="$t('satinalmaSiparisi.labels.clear')"
               @click="clearKriter('SIPIALAN')"
             >
               ×
@@ -360,10 +376,11 @@
         </div>
       </div>
       <div class="vx-col sm:w-2/12 w-full">
-        <label
+        <small
           class="kriter-label"
           :class="{ 'kriter-label-error': isKriterLabelError('SIPIVEREN') }"
-        >Siparişi Veren</label>
+          >{{ $t('satinalmaSiparisi.labels.orderPlacer') }}</small
+        >
         <div class="kriter-input-wrap kriter-select-wrap">
           <vs-select
             autocomplete
@@ -381,7 +398,7 @@
             v-if="hasDepoKriter(STOK46E.SIPIVEREN)"
             type="button"
             class="kriter-clear-btn"
-            title="Temizle"
+            :title="$t('satinalmaSiparisi.labels.clear')"
             @click="clearKriter('SIPIVEREN')"
           >
             ×
@@ -393,262 +410,280 @@
     <div class="vx-row mt-2 mb-0">
       <div class="vx-col w-full">
         <div ref="gridWrapper">
-        <DxDataGrid
-          id="gridContainer"
-          :data-source="dataSource"
-          :show-borders="true"
-          :remote-operations="false"
-          column-resizing-mode="widget"
-          :column-min-width="50"
-          :row-alternation-enabled="false"
-          :allow-column-reordering="true"
-          :allow-column-resizing="true"
-          :word-wrap-enabled="true"
-          :height="gridHeight"
-          @row-updated="editRecord"
-          @context-menu-preparing="onContextMenuPreparing"
-          :columns="columns"
-          @option-changed="onOptionChanged"
-        >
-          <DxStateStoring
-            :enabled="true"
-            type="custom"
-            :custom-load="loadLayout"
-            :custom-save="saveLayout"
-          />
-          <DxEditing
-            :allow-updating="true"
-            :allow-adding="false"
-            :allow-deleting="false"
-            mode="cell"
-          />
-          <DxPaging :enabled="false" />
-          <DxColumn data-field="ID" caption="ID" :visible="false" />
+          <DxDataGrid
+            id="gridContainer"
+            :data-source="dataSource"
+            :show-borders="true"
+            :remote-operations="false"
+            column-resizing-mode="widget"
+            :column-min-width="50"
+            :row-alternation-enabled="false"
+            :allow-column-reordering="true"
+            :allow-column-resizing="true"
+            :word-wrap-enabled="true"
+            :height="gridHeight"
+            @row-updated="editRecord"
+            @context-menu-preparing="onContextMenuPreparing"
+            :columns="columns"
+            @option-changed="onOptionChanged"
+          >
+            <DxStateStoring
+              :enabled="true"
+              type="custom"
+              :custom-load="loadLayout"
+              :custom-save="saveLayout"
+            />
+            <DxEditing
+              :allow-updating="true"
+              :allow-adding="false"
+              :allow-deleting="false"
+              mode="cell"
+            />
+            <DxPaging :enabled="false" />
+            <DxColumn data-field="ID" :caption="$t('satinalmaSiparisi.columns.id')" :visible="false" />
 
-          <DxColumnFixing :enabled="true" />
-          <DxColumn
-            caption=" A/K"
-            :fixed="true"
-            cell-template="settingTemplate"
-            :width="80"
-            id="statu"
-            cssClass="ColumnsColor"
-          />
-          <template #settingTemplate="{ data }">
-            <div class="vx-row w-full" style="padding: 0px; margin: 0px">
-              <div class="w-full" style="padding: 0px; margin: 0px">
-                <vs-select
-                  style="padding: 0px; margin: 0px"
-                  autocomplete
-                  class="w-full"
-                  v-model="data.data.ACIKKAPALI"
-                  @change="satirstatuSec(data.data)"
-                >
-                  <vs-select-item :value="'A'" text="A" />
-                  <vs-select-item :value="'K'" text="K" />
-                </vs-select>
+            <DxColumnFixing :enabled="true" />
+            <DxColumnChooser :enabled="true" />
+            <DxColumn
+              :caption="$t('satinalmaSiparisi.columns.openClosed')"
+              :fixed="true"
+              cell-template="settingTemplate"
+              :width="80"
+              id="statu"
+              cssClass="ColumnsColor"
+            />
+            <template #settingTemplate="{ data }">
+              <div class="vx-row w-full" style="padding: 0px; margin: 0px">
+                <div class="w-full" style="padding: 0px; margin: 0px">
+                  <vs-select
+                    style="padding: 0px; margin: 0px"
+                    autocomplete
+                    class="w-full"
+                    v-model="data.data.ACIKKAPALI"
+                    @change="satirstatuSec(data.data)"
+                  >
+                    <vs-select-item :value="'A'" text="A" />
+                    <vs-select-item :value="'K'" text="K" />
+                  </vs-select>
+                </div>
               </div>
-            </div>
-          </template>
+            </template>
 
-          <DxColumn
-            :width="120"
-            data-field="KOD"
-            caption="Stok Kodu"
-            :allow-editing="false"
-            :visible="true"
-          ></DxColumn>
+            <DxColumn
+              :width="120"
+              data-field="KOD"
+              :caption="$t('satinalmaSiparisi.columns.stockCode')"
+              :allow-editing="false"
+              :visible="true"
+            ></DxColumn>
 
-          <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" />
-          <DxColumn
-            cssClass="ColumnsColor"
-            data-field="NOTE0"
-            caption="Açıklama"
-            :allow-editing="true"
-          />
-          <DxColumn
-            cssClass="ColumnsColor"
-            :width="120"
-            data-field="SF_MIKTAR"
-            caption="Miktar"
-            alignment="right"
-            format="#,##0.###"
-            data-type="number"
-          ></DxColumn>
-
-          <DxColumn
-            :width="60"
-            data-field="SF_SF_UNIT"
-            caption="Birim"
-            :allow-editing="false"
-          />
-          <DxColumn
-            cssClass="ColumnsColor"
-            :width="90"
-            data-field="OR_FIYAT"
-            format="#,##0.####"
-            alignment="right"
-            data-type="number"
-            caption="Birim Fiyat"
-          />
-          <DxColumn
-            :width="80"
-            data-field="OR_TUTAR"
-            format="#,##0.##"
-            alignment="right"
-            data-type="number"
-            caption="Orj Tutar"
-            :allow-editing="false"
-          />
-          <DxColumn
-            cssClass="ColumnsColor"
-            :width="70"
-            data-field="KDV_ORANI"
-            alignment="right"
-            data-type="number"
-            caption="KDV Oranı %"
-          />
-          <DxColumn
-            :width="70"
-            data-field="OR_KDVTUT_EFEKTIF"
-            alignment="right"
-            data-type="number"
-            format="#,##0.####"
-            :allow-editing="false"
-            caption="KDV Tutar"
-          />
-          <DxColumn
-            :width="85"
-            data-field="OR_KDVDAHILTUTAR"
-            alignment="right"
-            data-type="number"
-            format="#,##0.####"
-            :allow-editing="false"
-            caption="KDV Dahil Tutar"
-          />
-
-          <DxColumn
-            :width="90"
-            data-field="TL_TUTAR"
-            format="#,##0.##"
-            alignment="right"
-            data-type="number"
-            caption="TL Tutar"
-            :allow-editing="false"
-          />
-
-          <DxColumn
-            :width="80"
-            data-field="KUR"
-            format="#,##0.####"
-            alignment="right"
-            data-type="number"
-            caption="Kur"
-            :allow-editing="false"
-          />
-
-          <DxColumn
-            :width="90"
-            data-field="PRICEUNIT"
-            :allow-editing="false"
-            caption="Para Birimi"
-          ></DxColumn>
-
-          <DxColumn
-            cssClass="ColumnsColor"
-            :width="110"
-            data-field="RTESTARIH"
-            data-type="date"
-            caption="Teslim Tarihi"
-          />
-          <DxColumn
-            :width="120"
-            data-field="KAPANAN"
-            caption="İrsaliye Girişi"
-            alignment="right"
-            format="#,##0.###"
-            data-type="number"
-            :allow-editing="false"
-          ></DxColumn>
-          <DxColumn
-            :width="120"
-            data-field="SF_IADEALINANMIKTAR"
-            caption="İade Miktarı"
-            alignment="right"
-            format="#,##0.###"
-            data-type="number"
-            :allow-editing="false"
-          ></DxColumn>
-          <DxColumn
-            data-field="CHPROJENO"
-            caption="Proje"
-            :width="200"
-            cssClass="ColumnsAutomatic"
-          >
-            <DxLookup
-              :data-source="projeler"
-              value-expr="EVRAKNO"
-              display-expr="ACIKLAMA"
+            <DxColumn
+              data-field="AD"
+              :caption="$t('satinalmaSiparisi.columns.stockName')"
+              :allow-editing="false"
             />
-          </DxColumn>
-          <DxColumn
-            :width="80"
-            :fixed="true"
-            caption="İşlemler"
-            fixedPosition="right"
-            cellTemplate="KartTemplate"
-          >
-          </DxColumn>
-          <template #KartTemplate="{ data }">
-            <div class="flex flex-wrap" v-if="data.data.KAPANAN === 0">
-              <vs-button
-                color="danger"
-                @click="removeTip(data)"
-                style="
-                  padding: 0.2rem 2rem !important;
-                  padding-left: 0px !important;
-                  width: 40px;
-                "
-              >
-                <vs-avatar
-                  style="height: 100%"
-                  icon-pack="feather"
-                  icon="icon-trash"
-                />
-              </vs-button>
-            </div>
-          </template>
-          <DxSummary>
-            <DxTotalItem
-              column="SF_MIKTAR"
-              value-format="#,##0.###"
-              summary-type="sum"
-              display-format="{0}"
+            <DxColumn
+              cssClass="ColumnsColor"
+              data-field="NOTE0"
+              :caption="$t('satinalmaSiparisi.columns.description')"
+              :allow-editing="true"
+            />
+            <DxColumn
+              cssClass="ColumnsColor"
+              :width="120"
+              data-field="SF_MIKTAR"
+              :caption="$t('satinalmaSiparisi.columns.quantity')"
               alignment="right"
+              format="#,##0.###"
+              data-type="number"
+            ></DxColumn>
+
+            <DxColumn
+              :width="60"
+              data-field="SF_SF_UNIT"
+              :caption="$t('satinalmaSiparisi.columns.unit')"
+              :allow-editing="false"
             />
-            <DxTotalItem
-              column="OR_TUTAR"
-              value-format="#,##0.##"
-              summary-type="sum"
-              display-format="{0}"
+            <DxColumn
+              cssClass="ColumnsColor"
+              :width="90"
+              data-field="OR_FIYAT"
+              format="#,##0.####"
               alignment="right"
+              data-type="number"
+              :caption="$t('satinalmaSiparisi.columns.unitPrice')"
             />
-            <DxTotalItem
-              column="TL_TUTAR"
-              value-format="#,##0.##"
-              summary-type="sum"
-              display-format="{0}"
+            <DxColumn
+              :width="80"
+              data-field="OR_TUTAR"
+              format="#,##0.##"
               alignment="right"
+              data-type="number"
+              :caption="$t('satinalmaSiparisi.columns.originalAmount')"
+              :allow-editing="false"
             />
-            <DxTotalItem
-              column="OR_KDVDAHILTUTAR"
-              value-format="#,##0.##"
-              summary-type="sum"
-              display-format="{0}"
+            <DxColumn
+              cssClass="ColumnsColor"
+              :width="70"
+              data-field="KDV_ORANI"
               alignment="right"
+              data-type="number"
+              :caption="$t('satinalmaSiparisi.columns.vatRate')"
             />
-          </DxSummary>
-        </DxDataGrid>
+            <DxColumn
+              :width="70"
+              data-field="OR_KDVTUT_EFEKTIF"
+              alignment="right"
+              data-type="number"
+              format="#,##0.####"
+              :allow-editing="false"
+              :caption="$t('satinalmaSiparisi.columns.vatAmount')"
+            />
+            <DxColumn
+              :width="85"
+              data-field="OR_KDVDAHILTUTAR"
+              alignment="right"
+              data-type="number"
+              format="#,##0.####"
+              :allow-editing="false"
+              :caption="$t('satinalmaSiparisi.columns.vatInclusiveAmount')"
+            />
+
+            <DxColumn
+              :width="90"
+              data-field="TL_TUTAR"
+              format="#,##0.##"
+              alignment="right"
+              data-type="number"
+              :caption="$t('satinalmaSiparisi.columns.tlAmount')"
+              :allow-editing="false"
+            />
+
+            <DxColumn
+              :width="80"
+              data-field="KUR"
+              format="#,##0.####"
+              alignment="right"
+              data-type="number"
+              :caption="$t('satinalmaSiparisi.columns.exchangeRate')"
+              :allow-editing="false"
+            />
+
+            <DxColumn
+              :width="90"
+              data-field="PRICEUNIT"
+              :allow-editing="false"
+              :caption="$t('satinalmaSiparisi.columns.currency')"
+            ></DxColumn>
+
+            <DxColumn
+              cssClass="ColumnsColor"
+              :width="110"
+              data-field="RTESTARIH"
+              data-type="date"
+              :caption="$t('satinalmaSiparisi.columns.deliveryDate')"
+            />
+            <DxColumn
+              :width="120"
+              data-field="KAPANAN"
+              :caption="$t('satinalmaSiparisi.columns.deliveryNoteEntry')"
+              alignment="right"
+              format="#,##0.###"
+              data-type="number"
+              :allow-editing="false"
+            ></DxColumn>
+            <DxColumn
+              :width="120"
+              data-field="SF_IADEALINANMIKTAR"
+              :caption="$t('satinalmaSiparisi.columns.returnQuantity')"
+              alignment="right"
+              format="#,##0.###"
+              data-type="number"
+              :allow-editing="false"
+            ></DxColumn>
+            <DxColumn
+              :width="140"
+              cssClass="ColumnsColor"
+              data-field="ORDERTYPE"
+              :caption="$t('satinalmaSiparisi.columns.orderType')"
+              :allow-editing="true"
+            >
+              <DxLookup
+                :data-source="talepTurleri"
+                value-expr="KOD"
+                display-expr="KOD"
+              />
+            </DxColumn>
+            <DxColumn
+              data-field="CHPROJENO"
+              :caption="$t('satinalmaSiparisi.columns.project')"
+              :width="200"
+              cssClass="ColumnsAutomatic"
+            >
+              <DxLookup
+                :data-source="projeler"
+                value-expr="EVRAKNO"
+                display-expr="ACIKLAMA"
+              />
+            </DxColumn>
+            <DxColumn
+              :width="80"
+              :fixed="true"
+              :caption="$t('satinalmaSiparisi.columns.actions')"
+              fixedPosition="right"
+              cellTemplate="KartTemplate"
+            >
+            </DxColumn>
+            <template #KartTemplate="{ data }">
+              <div class="flex flex-wrap" v-if="data.data.KAPANAN === 0">
+                <vs-button
+                  color="danger"
+                  @click="removeTip(data)"
+                  style="
+                    padding: 0.2rem 2rem !important;
+                    padding-left: 0px !important;
+                    width: 40px;
+                  "
+                >
+                  <vs-avatar
+                    style="height: 100%"
+                    icon-pack="feather"
+                    icon="icon-trash"
+                  />
+                </vs-button>
+              </div>
+            </template>
+            <DxSummary>
+              <DxTotalItem
+                column="SF_MIKTAR"
+                value-format="#,##0.###"
+                summary-type="sum"
+                display-format="{0}"
+                alignment="right"
+              />
+              <DxTotalItem
+                column="OR_TUTAR"
+                value-format="#,##0.##"
+                summary-type="sum"
+                display-format="{0}"
+                alignment="right"
+              />
+              <DxTotalItem
+                column="TL_TUTAR"
+                value-format="#,##0.##"
+                summary-type="sum"
+                display-format="{0}"
+                alignment="right"
+              />
+              <DxTotalItem
+                column="OR_KDVDAHILTUTAR"
+                value-format="#,##0.##"
+                summary-type="sum"
+                display-format="{0}"
+                alignment="right"
+              />
+            </DxSummary>
+          </DxDataGrid>
         </div>
       </div>
     </div>
@@ -656,7 +691,7 @@
     <vs-popup
       style="z-index: 10 !important"
       class="holamundo"
-      title="Stok Kartı Seçim Ekranı"
+      :title="$t('satinalmaSiparisi.popups.stockCardSelection')"
       :active.sync="popupAdd"
     >
       <div class="vx-row mt-3">
@@ -668,13 +703,13 @@
             icon-pack="feather"
             class="w-full"
             @click="popupUrunGoster"
-            >Ekle</vs-button
+            >{{ $t('satinalmaSiparisi.buttons.add') }}</vs-button
           >
         </div>
       </div>
       <div class="vx-row mt-3">
         <div class="vx-col w-full">
-          <vs-input class="w-full" label="Ürün Ara" v-model="urunsearchInput" />
+          <vs-input class="w-full" :label="$t('satinalmaSiparisi.labels.searchProduct')" v-model="urunsearchInput" />
         </div>
       </div>
       <div class="vx-row mt-3">
@@ -708,13 +743,13 @@
               :allowed-page-sizes="pageSizes"
               :show-info="true"
             />
-            <DxColumn data-field="ID" caption="ID" :visible="false" />
+            <DxColumn data-field="ID" :caption="$t('satinalmaSiparisi.columns.id')" :visible="false" />
 
             <DxColumnFixing :enabled="true" />
             <DxColumn
               :width="80"
               data-field="PICTURE"
-              caption="Resim"
+              :caption="$t('satinalmaSiparisi.columns.image')"
               :allow-editing="false"
               cellTemplate="pictureTemplate"
               :visible="true"
@@ -737,42 +772,42 @@
               cssClass="ColumnsColor"
               :width="110"
               data-field="KOD"
-              caption="Kod"
+              :caption="$t('satinalmaSiparisi.columns.code')"
               alignment="right"
             ></DxColumn>
 
-            <DxColumn data-field="AD" caption="Ad" :allow-editing="false" />
-            <DxColumn data-field="AD2" caption="Ad2" :allow-editing="false" />
+            <DxColumn data-field="AD" :caption="$t('satinalmaSiparisi.columns.name')" :allow-editing="false" />
+            <DxColumn data-field="AD2" :caption="$t('satinalmaSiparisi.columns.name2')" :allow-editing="false" />
             <DxColumn
               :width="90"
               data-field="IUNIT"
               :allow-editing="false"
-              caption="Birim"
+              :caption="$t('satinalmaSiparisi.columns.unit')"
             ></DxColumn>
 
             <DxColumn
               :width="90"
               data-field="GK_4_AD"
               :allow-editing="false"
-              caption="GK4"
+              :caption="$t('satinalmaSiparisi.columns.gk4')"
             ></DxColumn>
             <DxColumn
               :width="90"
               data-field="GK_1_AD"
               :allow-editing="false"
-              caption="GK1"
+              :caption="$t('satinalmaSiparisi.columns.gk1')"
             ></DxColumn>
             <DxColumn
               :width="90"
               data-field="GK_2_AD"
               :allow-editing="false"
-              caption="GK2"
+              :caption="$t('satinalmaSiparisi.columns.gk2')"
             ></DxColumn>
             <DxColumn
               :width="90"
               data-field="GK_3_AD"
               :allow-editing="false"
-              caption="GK3"
+              :caption="$t('satinalmaSiparisi.columns.gk3')"
             ></DxColumn>
           </DxDataGrid>
         </div>
@@ -781,7 +816,7 @@
     <vs-popup
       style="z-index: 10 !important"
       class="fullscreen"
-      title="Talepler"
+      :title="$t('satinalmaSiparisi.popups.requests')"
       :active.sync="talepPopup"
     >
       <div class="vx-row">
@@ -794,7 +829,7 @@
             class="w-full"
             style="height: 100%; float: right !important"
             @click="secilenleriEkle()"
-            >Seçilen Talepleri Ekle</vs-button
+            >{{ $t('satinalmaSiparisi.buttons.addSelectedRequests') }}</vs-button
           >
         </div>
       </div>
@@ -836,42 +871,50 @@
               mode="cell"
             />
             <DxSelection mode="multiple" :allowSelectAll="true" :width="40" />
-            <DxColumn data-field="EVRAKNO" caption="Evrak No" :allow-editing="false" :group-index="0"
-                  sort-order="desc" :show-when-grouped="false" :allow-grouping="true" />
+
+            <DxColumn
+              data-field="EVRAKNO"
+              :caption="$t('satinalmaSiparisi.columns.documentNo')"
+              :allow-editing="false"
+              :group-index="0"
+              sort-order="desc"
+              :show-when-grouped="false"
+              :allow-grouping="true"
+            />
             <DxColumn
               data-field="PROJEACIKLAMA"
-              caption="Proje"
+              :caption="$t('satinalmaSiparisi.columns.project')"
               :allow-editing="false"
             />
 
             <DxColumn
               :width="120"
               data-field="TARIH"
-              caption="Tarih"
+              :caption="$t('satinalmaSiparisi.columns.date')"
               data-type="date"
               format="dd/MM/yyyy"
               :visible="true"
             />
             <DxColumn
               data-field="GK_1_AD"
-              caption="Grup Kodu 1"
+              :caption="$t('satinalmaSiparisi.columns.groupCode1')"
               :allow-editing="false"
             />
             <DxColumn
               data-field="BOLUM"
-              caption="Bölüm"
+              :caption="$t('satinalmaSiparisi.columns.department')"
               :allow-editing="false"
             />
 
             <DxColumn
               data-field="TALEP_EDEN"
-              caption="Talep Eden"
+              :caption="$t('satinalmaSiparisi.columns.requester')"
               :width="120"
               :allow-editing="false"
             />
 
-            <DxColumn data-field="KOD" caption="Kod" :allow-editing="false" />
-            <DxColumn data-field="AD" caption="Ad" :allow-editing="false" />
+            <DxColumn data-field="KOD" :caption="$t('satinalmaSiparisi.columns.code')" :allow-editing="false" />
+            <DxColumn data-field="AD" :caption="$t('satinalmaSiparisi.columns.name')" :allow-editing="false" />
             <DxColumn
               :width="90"
               data-field="MIKTAR"
@@ -879,7 +922,7 @@
               alignment="right"
               data-type="number"
               :allow-editing="false"
-              caption="Miktar"
+              :caption="$t('satinalmaSiparisi.columns.quantity')"
             />
             <DxColumn
               :width="90"
@@ -888,7 +931,7 @@
               alignment="right"
               data-type="number"
               :allow-editing="false"
-              caption="Kapanan"
+              :caption="$t('satinalmaSiparisi.columns.closed')"
             />
             <DxColumn
               :width="90"
@@ -897,31 +940,43 @@
               alignment="right"
               data-type="number"
               :allow-editing="false"
-              caption="Bakiye"
+              :caption="$t('satinalmaSiparisi.columns.balance')"
             />
 
             <DxColumn
               data-field="BIRIM"
-              caption="Birim"
+              :caption="$t('satinalmaSiparisi.columns.unit')"
               :width="120"
               :allow-editing="false"
             />
             <DxColumn
               :width="120"
               data-field="RTALEPEDILENTESTARIH"
-              caption="Teslim Tarihi"
+              :caption="$t('satinalmaSiparisi.columns.deliveryDate')"
               data-type="date"
               format="dd/MM/yyyy"
               :visible="true"
             />
             <DxColumn
+              :width="100"
+              data-field="ORDERTYPE"
+              :caption="$t('satinalmaSiparisi.columns.orderType')"
+              :allow-editing="false"
+            />
+            <DxColumn
+              :width="250"
+              data-field="DEFAULT_SUPPLIER"
+              :caption="$t('satinalmaSiparisi.columns.defaultSupplier')"
+              :allow-editing="false"
+            />
+            <DxColumn
               data-field="ACIKLAMA"
-              caption="Açıklama"
+              :caption="$t('satinalmaSiparisi.columns.description')"
               :allow-editing="false"
             />
             <DxColumn
               data-field="ARTNO"
-              caption="ArtNo"
+              :caption="$t('satinalmaSiparisi.columns.artNo')"
               :allow-editing="false"
               :visible="false"
             />
@@ -931,13 +986,13 @@
     </vs-popup>
     <vs-popup
       class="holamundo"
-      title="Uyarı"
+      :title="$t('satinalmaSiparisi.popups.warning')"
       height="auto"
       :active.sync="silPopup"
     >
       <div class="text" style="margin: 5% !important">
         <p style="text-align: center !important">
-          <b>Evrakı Silmek İstediğinize Eminmisiniz ?</b>
+          <b>{{ $t('satinalmaSiparisi.messages.confirmDeleteDocument') }}</b>
         </p>
       </div>
 
@@ -948,7 +1003,7 @@
             type="border"
             class="w-full"
             @click="EvrakSil()"
-            >Evet</vs-button
+            >{{ $t('satinalmaSiparisi.buttons.yes') }}</vs-button
           >
         </div>
         <div class="vx-col sm:w-1/2 w-full">
@@ -957,7 +1012,7 @@
             color="danger"
             type="border"
             @click="closePopup()"
-            >Hayır</vs-button
+            >{{ $t('satinalmaSiparisi.buttons.no') }}</vs-button
           >
         </div>
       </div>
@@ -965,7 +1020,7 @@
     <vs-popup
       style="z-index: 100 !important"
       class="holamundo"
-      title="Ürün Resmi"
+      :title="$t('satinalmaSiparisi.popups.productImage')"
       height="auto"
       :active.sync="popupImage"
     >
@@ -984,7 +1039,7 @@
     <vs-popup
       style="z-index: 10 !important"
       class="fullscreen"
-      title="Teklifler"
+      :title="$t('satinalmaSiparisi.popups.offers')"
       :active.sync="teklifPopup"
     >
       <div class="vx-row">
@@ -997,7 +1052,7 @@
             class="w-full"
             style="height: 100%; float: right !important"
             @click="secilenTeklifleriEkle()"
-            >Seçilen Teklifleri Ekle
+            >{{ $t('satinalmaSiparisi.buttons.addSelectedOffers') }}
           </vs-button>
         </div>
       </div>
@@ -1030,34 +1085,41 @@
             <DxFilterPanel :visible="true" />
             <DxGrouping :auto-expand-all="true" />
             <DxExport :enabled="true" :allow-export-selected-data="true" />
-            <DxColumn data-field="EVRAKNO" caption="Evrak No" :allow-editing="false" :group-index="0"
-                  sort-order="desc" :show-when-grouped="false" :allow-grouping="true" />
+            <DxColumn
+              data-field="EVRAKNO"
+              :caption="$t('satinalmaSiparisi.columns.documentNo')"
+              :allow-editing="false"
+              :group-index="0"
+              sort-order="desc"
+              :show-when-grouped="false"
+              :allow-grouping="true"
+            />
 
-            <DxColumn :width="120" data-field="CHPROJEAD" caption="Proje" />
+            <DxColumn :width="120" data-field="CHPROJEAD" :caption="$t('satinalmaSiparisi.columns.project')" />
             <DxColumn
               :width="120"
               data-field="KOD"
-              caption="Stok Kodu"
+              :caption="$t('satinalmaSiparisi.columns.stockCode')"
               :allow-editing="false"
             />
 
             <DxColumn
               data-field="AD"
-              caption="Stok Adı"
+              :caption="$t('satinalmaSiparisi.columns.stockName')"
               :allow-editing="false"
             />
 
             <DxColumn
               :width="100"
               data-field="CH_KODU"
-              caption="Tedarikçi Kodu"
+              :caption="$t('satinalmaSiparisi.columns.supplierCode')"
             />
 
-            <DxColumn :width="250" data-field="CH_AD" caption="Tedarikçi Adı" />
+            <DxColumn :width="250" data-field="CH_AD" :caption="$t('satinalmaSiparisi.columns.supplierName')" />
             <DxColumn
               :width="100"
               data-field="SF_MIKTAR"
-              caption="Miktar"
+              :caption="$t('satinalmaSiparisi.columns.quantity')"
               alignment="right"
               format="#,##0.###"
               data-type="number"
@@ -1065,36 +1127,36 @@
             <DxColumn
               :width="100"
               data-field="OR_FIYAT"
-              caption="Fiyat"
+              :caption="$t('satinalmaSiparisi.columns.price')"
               alignment="right"
               format="#,##0.00"
               data-type="number"
             />
 
-            <DxColumn :width="90" data-field="PRICEUNIT" caption="Birim" />
+            <DxColumn :width="90" data-field="PRICEUNIT" :caption="$t('satinalmaSiparisi.columns.unit')" />
             <DxColumn
               :width="140"
               data-field="RTESTARIH"
-              caption="Teslim Tarihi"
+              :caption="$t('satinalmaSiparisi.columns.deliveryDate')"
               data-type="date"
               format="dd/MM/yyyy"
               :allow-editing="true"
               :visible="true"
             />
 
-            <DxColumn :width="200" data-field="ACIKLAMA" caption="Açıklama" />
+            <DxColumn :width="200" data-field="ACIKLAMA" :caption="$t('satinalmaSiparisi.columns.description')" />
 
             <DxColumn
               :width="120"
               data-field="STOK47T_ARTNO"
-              caption="Talep No"
+              :caption="$t('satinalmaSiparisi.columns.requestNo')"
             />
 
             <DxColumn
               :visible="false"
               :width="120"
               data-field="TEDARIKCI"
-              caption="Tercih Edilen Tedarikçi"
+              :caption="$t('satinalmaSiparisi.columns.preferredSupplier')"
             />
           </DxDataGrid>
         </div>
@@ -1173,6 +1235,7 @@ import {
 } from "devextreme-vue/validator";
 import vSelect from "vue-select";
 import contextMenu from "../ui-elements/MixingMenu";
+import satinalmaSiparisiMessages from "@/views/Languages/SatinalmaSiparisi.js";
 
 export default {
   props: ["url", "comp"],
@@ -1248,6 +1311,10 @@ export default {
           key: "ID",
         }),
       }),
+      talepTurleri: [
+        { KOD: "FirmOrder", AD: "FirmOrder" },
+        { KOD: "Forecast", AD: "Forecast" },
+      ],
       seciliTalepler: [],
       talepPopup: false,
       popupAdd: false,
@@ -1341,6 +1408,135 @@ export default {
     },
   },
   methods: {
+    fiyatlandir() {
+      if (
+        !this.hasMusteriKriter(this.secilenMusteri) ||
+        !this.hasTextKriter(this.STOK46E.CH_KODU)
+      ) {
+        notify(this.$t("satinalmaSiparisi.messages.supplierRequired"), "error", 2222);
+        return;
+      }
+
+      var satirlar = this.dataSource.store()._array;
+      if (!satirlar || satirlar.length === 0) {
+        notify(this.$t("satinalmaSiparisi.messages.noRowsToPrice"), "error", 2222);
+        return;
+      }
+
+      this.$vs.dialog({
+        type: "confirm",
+        color: "warning",
+        title: this.$t("satinalmaSiparisi.popups.priceTitle"),
+        text: this.$t("satinalmaSiparisi.messages.confirmPricing"),
+        acceptText: this.$t("satinalmaSiparisi.buttons.yes"),
+        cancelText: this.$t("satinalmaSiparisi.buttons.cancel"),
+        accept: () => this.fiyatlandirUygula(),
+      });
+    },
+    async fiyatlandirUygula() {
+      this.$vs.loading();
+      try {
+        var satirlar = this.dataSource.store()._array;
+        var tedarikciKod = this.secilenMusteri.KOD;
+
+        for (var i = 0; i < satirlar.length; i++) {
+          var satir = satirlar[i];
+          if (!this.hasTextKriter(satir.KOD)) {
+            continue;
+          }
+
+          var teslimTarihi =
+            satir.RTESTARIH && String(satir.RTESTARIH).trim() !== ""
+              ? moment(satir.RTESTARIH).format("YYYY/MM/DD")
+              : moment(new Date()).format("YYYY/MM/DD");
+
+          var kriterler1 = {
+            metin1: tedarikciKod,
+            metin2: satir.KOD,
+            metin3: teslimTarihi,
+            queryKey: "FiyatListesindenFiyatGetir",
+          };
+
+          var response = await this.$http.post(
+            "v1/Dynamic/GetQueryReplaceData",
+            kriterler1
+          );
+          var degerT = JSON.parse(response.data.data.dataJson);
+          console.log("FiyatListesindenFiyatGetir", {
+            satir: satir.KOD,
+            kriterler: kriterler1,
+            sonuc: degerT,
+          });
+
+          if (degerT && degerT.length > 0) {
+            var fiyatKaydi = degerT[0];
+            var fiyat =
+              fiyatKaydi.PRICE != null ? fiyatKaydi.PRICE : fiyatKaydi.OR_FIYAT;
+            if (fiyat != null && Number(fiyat) > 0) {
+              satir.OR_FIYAT = Number(fiyat);
+
+              if (this.hasTextKriter(fiyatKaydi.PRICEUNIT)) {
+                satir.PRICEUNIT = String(fiyatKaydi.PRICEUNIT).trim();
+              }
+
+              if (satir.PRICEUNIT.trim() === "TL") {
+                satir.KUR = 1;
+              } else {
+                var kurTarih =
+                  this.STOK46E.TARIH == ""
+                    ? moment(new Date()).format("YYYY/MM/DD")
+                    : this.STOK46E.TARIH;
+                var kurKriter = {
+                  metin1: kurTarih,
+                  metin2: satir.PRICEUNIT,
+                  queryKey: "BuGununKurunuGetir",
+                };
+                var kurResponse = await this.$http.post(
+                  "v1/Dynamic/GetQueryReplaceData",
+                  kurKriter
+                );
+                var kurDeger = JSON.parse(kurResponse.data.data.dataJson);
+                satir.KUR = kurDeger[0].KUR;
+              }
+
+              satir.OR_TUTAR = satir.SF_MIKTAR * satir.OR_FIYAT;
+              satir.OR_KDVTUT_EFEKTIF =
+                (satir.KDV_ORANI * satir.OR_TUTAR) / 100;
+              satir.OR_KDVDAHILTUTAR =
+                (satir.KDV_ORANI * satir.OR_TUTAR) / 100 + satir.OR_TUTAR;
+              satir.TL_TUTAR = satir.SF_MIKTAR * satir.OR_FIYAT * satir.KUR;
+            }
+          }
+        }
+
+        var guncelSatirlar = this.dataSource.store()._array;
+        if (guncelSatirlar.length > 0) {
+          var ilkParaBirimi = (guncelSatirlar[0].PRICEUNIT || "").trim();
+          var tumuAyniParaBirimi = guncelSatirlar.every(
+            (s) => (s.PRICEUNIT || "").trim() === ilkParaBirimi
+          );
+          if (tumuAyniParaBirimi && ilkParaBirimi) {
+            this.STOK46E.PRICEUNIT = ilkParaBirimi;
+            this.STOK46E.KUR = guncelSatirlar[0].KUR;
+          }
+        }
+
+        this.dataSource.reload();
+      } catch (error) {
+        this.$vs.notify({
+          title: this.$t("satinalmaSiparisi.messages.error"),
+          text:
+            (error.response &&
+              error.response.data &&
+              error.response.data.Message) ||
+            error.message,
+          color: "red",
+          position: "top-center",
+        });
+      } finally {
+        this.$vs.loading.close();
+      }
+    },
     updateGridHeight() {
       updateContentHeight(this, "gridWrapper", "gridHeight");
     },
@@ -1367,12 +1563,12 @@ export default {
       const normalizedKod = String(kod).trim();
       this.secilenOdemeTuru =
         this.odemeTurleri.find(
-          (item) => item.KOD != null && String(item.KOD).trim() === normalizedKod
+          (item) =>
+            item.KOD != null && String(item.KOD).trim() === normalizedKod
         ) || null;
     },
     odemeTuruDegis(value) {
-      this.STOK46E.ODEMETURUKOD =
-        value && value.KOD != null ? value.KOD : "";
+      this.STOK46E.ODEMETURUKOD = value && value.KOD != null ? value.KOD : "";
     },
     clearKriter(field) {
       if (field === "secilenMusteri") {
@@ -1536,7 +1732,7 @@ export default {
         .catch((error) => {
           this.$vs.loading.close();
           this.$vs.notify({
-            title: "Hata",
+            title: this.$t("satinalmaSiparisi.messages.error"),
             text: error.response.data.Message,
             color: "red",
             position: "top-center",
@@ -1584,7 +1780,7 @@ export default {
         );
         if (farkVarMi) {
           notify(
-            "Farklı döviz cinsleri mevcut! Hepsi aynı birimde olmalı...!",
+            this.$t("satinalmaSiparisi.messages.differentCurrencies"),
             "error",
             4000
           );
@@ -1633,6 +1829,7 @@ export default {
           REFTEXT01: or.EVRAKNO,
           REFTEXT02: or.TRNUM,
           CHPROJENO: or.CHPROJENO,
+          ORDERTYPE: or.ORDERTYPE,
         });
 
         if (i === satirlar.length - 1) {
@@ -1785,6 +1982,7 @@ export default {
               GK_4_AD: satirlar[i].GK_4_AD,
               GK_5_AD: satirlar[i].GK_5_AD,
               CHPROJENO: "",
+              ORDERTYPE: null,
             };
             list.push(satir);
           }
@@ -1802,7 +2000,7 @@ export default {
     async removeTip(e) {
       var silinecek = e.data;
       if (silinecek.KAPANAN > 0) {
-        notify("Sipariş Satırında İrsaliye Girişi Yapılmış..!", "error", 2222);
+        notify(this.$t("satinalmaSiparisi.messages.deliveryNoteExists"), "error", 2222);
         return;
       } else {
         this.dataSource.store()._array.forEach((key) => {
@@ -1863,6 +2061,7 @@ export default {
           OR_KDVTUT_EFEKTIF: 0,
           OR_KDVDAHILTUTAR: 0,
           CHPROJENO: s.CHPROJENO,
+          ORDERTYPE: s.ORDERTYPE,
         });
       });
       this.dataSource.reload();
@@ -1995,7 +2194,7 @@ export default {
             this.setOdemeTuruByKod(this.STOK46E.ODEMETURUKOD);
           } else {
             notify(
-              "Tedarikçiye ait ödeme türü ve para birimi bulunamadı..!",
+              this.$t("satinalmaSiparisi.messages.supplierPaymentNotFound"),
               "warning",
               4000
             );
@@ -2025,15 +2224,15 @@ export default {
         this.STOK46E.CH_KODU == null ||
         this.STOK46E.CH_KODU_AD == null
       ) {
-        notify("Tedarikçi Seçimi Boş Olamaz!", "error", 2222);
+        notify(this.$t("satinalmaSiparisi.messages.supplierRequired"), "error", 2222);
         return;
       }
-      if (
+      /* if (
         this.STOK46E.KUR == "" ||
         this.STOK46E.KUR == null ||
         this.STOK46E.KUR == 0
       ) {
-        notify("Kur bilgisi Giriniz !", "error", 2222);
+        notify(this.$t("satinalmaSiparisi.messages.enterExchangeRate"), "error", 2222);
         return;
       }
 
@@ -2043,17 +2242,17 @@ export default {
           this.STOK46E.KUR == null ||
           this.STOK46E.KUR == 1
         ) {
-          notify("Kur bilgisi Giriniz !", "error", 2222);
+          notify(this.$t("satinalmaSiparisi.messages.enterExchangeRate"), "error", 2222);
           return;
         }
-      }
+      }*/
       if (this.STOK46E.PRICEUNIT == "" || this.STOK46E.PRICEUNIT == null) {
-        notify("Lütfen Para Birimi Seçiniz!", "error", 2222);
+        notify(this.$t("satinalmaSiparisi.messages.selectCurrency"), "error", 2222);
         return;
       }
       if (this.STOK46E.SIPIVEREN == "" || this.STOK46E.SIPIVEREN == null) {
         notify(
-          "Lütfen Sipariş Veren Personel Bilgisini Giriniz..",
+          this.$t("satinalmaSiparisi.messages.selectOrderPlacer"),
           "error",
           2222
         );
@@ -2070,15 +2269,15 @@ export default {
       for (let i = 0; i < satirdata.length; i++) {
         const satir = satirdata[i];
         if (satir.SF_MIKTAR == 0 || satir.SF_MIKTAR < 0) {
-          notify("Sipariş Miktarı Sıfır Olamaz!", "error", 2000);
+          notify(this.$t("satinalmaSiparisi.messages.orderQtyCannotBeZero"), "error", 2000);
           return;
         }
         if (satir.OR_FIYAT == 0 || satir.OR_FIYAT < 0) {
-          notify("Birim Fiyat Sıfır Olamaz!", "error", 2000);
+          notify(this.$t("satinalmaSiparisi.messages.unitPriceCannotBeZero"), "error", 2000);
           return;
         }
         if (satir.RTESTARIH == "" || satir.RTESTARIH == null) {
-          notify("Tarih Boş Olamaz!", "error", 2000);
+          notify(this.$t("satinalmaSiparisi.messages.dateRequired"), "error", 2000);
           return;
         }
       }
@@ -2110,6 +2309,7 @@ export default {
           REFTEXT01: or.REFTEXT01,
           REFTEXT02: or.REFTEXT02,
           CHPROJENO: or.CHPROJENO,
+          ORDERTYPE: or.ORDERTYPE,
         };
         req.push(reqItem);
       });
@@ -2165,9 +2365,9 @@ export default {
         this.$vs.loading.close();
         this.$vs.dialog({
           color: "danger",
-          title: "Hata",
-          text: "Evrak İşlenirken Hata Oluştu.!",
-          acceptText: "Kapat",
+          title: this.$t("satinalmaSiparisi.messages.error"),
+          text: this.$t("satinalmaSiparisi.messages.documentProcessError"),
+          acceptText: this.$t("satinalmaSiparisi.buttons.close"),
           accept: null,
         });
         return;
@@ -2177,18 +2377,18 @@ export default {
         this.$vs.loading.close();
         this.$vs.dialog({
           color: "danger",
-          title: "Hata",
+          title: this.$t("satinalmaSiparisi.messages.error"),
           text: response.message,
-          acceptText: "Kapat",
+          acceptText: this.$t("satinalmaSiparisi.buttons.close"),
           accept: null,
         });
       } else {
         this.$vs.loading.close();
         this.$vs.dialog({
           color: "success",
-          title: "Başarılı",
-          text: "İşlem Başarılı Bir Şekilde Gerçekleştirildi",
-          acceptText: "Kapat",
+          title: this.$t("satinalmaSiparisi.messages.success"),
+          text: this.$t("satinalmaSiparisi.messages.operationSuccessFull"),
+          acceptText: this.$t("satinalmaSiparisi.buttons.close"),
           accept: null,
         });
         this.EvrakYukle(response.data, "");
@@ -2201,9 +2401,9 @@ export default {
         if (satir.KAPANAN > 0) {
           this.$vs.dialog({
             color: "danger",
-            title: "Hata",
-            text: "Evrak Silinemez. Sipariş Satırında İrsaliye Girişi Yapılmış..!",
-            acceptText: "Kapat",
+            title: this.$t("satinalmaSiparisi.messages.error"),
+            text: this.$t("satinalmaSiparisi.messages.deliveryNoteBlocksDelete"),
+            acceptText: this.$t("satinalmaSiparisi.buttons.close"),
             accept: async () => {
               this.closePopup();
             },
@@ -2230,9 +2430,9 @@ export default {
       if (response.result == false) {
         this.$vs.dialog({
           color: "danger",
-          title: "Hata",
+          title: this.$t("satinalmaSiparisi.messages.error"),
           text: response.message,
-          acceptText: "Kapat",
+          acceptText: this.$t("satinalmaSiparisi.buttons.close"),
           accept: null,
         });
       } else {
@@ -2442,7 +2642,7 @@ export default {
                 .catch((er) => {
                   this.$vs.loading.close();
                   this.$vs.notify({
-                    title: "Hata",
+                    title: this.$t("satinalmaSiparisi.messages.error"),
                     text: er.response.data.Message,
                     color: "red",
                     position: "top-center",
@@ -2453,7 +2653,7 @@ export default {
           .catch((error) => {
             this.$vs.loading.close();
             this.$vs.notify({
-              title: "Hata",
+              title: this.$t("satinalmaSiparisi.messages.error"),
               text: error.response.data.Message,
               color: "red",
               position: "top-center",
@@ -2521,6 +2721,11 @@ export default {
     },
   },
   created() {
+    if (this.$i18n && satinalmaSiparisiMessages) {
+      Object.keys(satinalmaSiparisiMessages).forEach((locale) => {
+        this.$i18n.mergeLocaleMessage(locale, satinalmaSiparisiMessages[locale]);
+      });
+    }
     this.getOdemeTurleri();
     this.getParaBirimleri();
     this.getPersoneller();
@@ -2711,7 +2916,9 @@ export default {
   z-index: 2;
 }
 
-#satinalma-siparisi-page .kriter-input-wrap.kriter-select-wrap .kriter-clear-btn {
+#satinalma-siparisi-page
+  .kriter-input-wrap.kriter-select-wrap
+  .kriter-clear-btn {
   right: 24px;
 }
 

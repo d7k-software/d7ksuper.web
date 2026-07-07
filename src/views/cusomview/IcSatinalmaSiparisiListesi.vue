@@ -11,7 +11,7 @@
           :remote-operations="false"
           column-resizing-mode="widget"
           :column-min-width="50"
-          :columns="columns"
+          :columns="localizedColumns"
           :show-borders="true"
           :show-row-lines="true"
           :row-alternation-enabled="true"
@@ -117,6 +117,7 @@ import {
   updateContentHeight,
 } from "../dinamicviewer/dinamicContentHeight";
 var emitter = require("tiny-emitter/instance");
+import icSatinalmaSiparisiListesiMessages from "@/views/Languages/IcSatinalmaSiparisiListesi.js";
 
 export default {
   props: ["url", "comp"],
@@ -310,6 +311,36 @@ export default {
     };
   },
 
+  computed: {
+    localizedColumns() {
+      const captionMap = {
+        ID: "columns.id",
+        EVRAKNO: "columns.requestNo",
+        PROJEACIKLAMA: "columns.project",
+        DURUM: "columns.status",
+        TARIH: "columns.date",
+        NOTE0: "columns.note",
+        CODEDBOLUMAD: "columns.requestingDepartment",
+        KOD: "columns.code",
+        AD: "columns.name",
+        SF_MIKTAR: "columns.requestQuantity",
+        SF_NETKAPANANMIK: "columns.closedQuantity",
+        BAKIYE: "columns.balanceQuantity",
+        SF_SF_UNIT: "columns.unit",
+        ACTION_CARIKART: "columns.action",
+      };
+
+      return (this.columns || []).map((col) => {
+        const key = captionMap[col.dataField];
+        if (!key) return col;
+        return {
+          ...col,
+          caption: this.$t(`icSatinalmaSiparisiListesi.${key}`),
+        };
+      });
+    },
+  },
+
   methods: {
     updateGridHeight() {
       updateContentHeight(this, "gridWrapper", "gridHeight");
@@ -346,8 +377,8 @@ export default {
         widget: "dxButton",
         name: "listeleButton",
         options: {
-          text: "Listele",
-          hint: "Listele",
+          text: this.$t("icSatinalmaSiparisiListesi.buttons.list"),
+          hint: this.$t("icSatinalmaSiparisiListesi.buttons.list"),
           icon: "bulletlist",
           stylingMode: "contained",
           type: "normal",
@@ -369,9 +400,18 @@ export default {
       wrap.className = "ic-satinalma-siparisi-listesi-acikkapali-filter";
 
       [
-        { label: "Açık", value: "A" },
-        { label: "Kapalı", value: "K" },
-        { label: "Tümü", value: "T" },
+        {
+          label: this.$t("icSatinalmaSiparisiListesi.status.open"),
+          value: "A",
+        },
+        {
+          label: this.$t("icSatinalmaSiparisiListesi.status.closed"),
+          value: "K",
+        },
+        {
+          label: this.$t("icSatinalmaSiparisiListesi.status.all"),
+          value: "T",
+        },
       ].forEach(({ label, value }) => {
         const labelEl = document.createElement("label");
         labelEl.className = "ic-satinalma-siparisi-listesi-acikkapali-radio";
@@ -502,12 +542,15 @@ export default {
     },
     async siparisiAc(data) {
       var evrakno = data.data.EVRAKNO;
-      this.$store
-        .dispatch("platformSettingsStore/tabFind", "İçSatınAlmaTalebi")
-        .then((tabIndex) => {
-          emitter.emit("EvragiYukleSTOK47", evrakno);
-          emitter.emit("SayfaDegis", tabIndex);
-        });
+      const tabIndex = await this.$store.dispatch(
+        "platformSettingsStore/tabFind",
+        "IcSatinAlmaTalebi"
+      );
+      if (tabIndex < 0) {
+        return;
+      }
+      emitter.emit("EvragiYukleSTOK47", evrakno);
+      emitter.emit("SayfaDegis", tabIndex);
     },
 
     async ListeleClick() {
@@ -550,6 +593,14 @@ export default {
     },
   },
   created() {
+    if (this.$i18n && icSatinalmaSiparisiListesiMessages) {
+      Object.keys(icSatinalmaSiparisiListesiMessages).forEach((locale) => {
+        this.$i18n.mergeLocaleMessage(
+          locale,
+          icSatinalmaSiparisiListesiMessages[locale]
+        );
+      });
+    }
     //  this.initTable();
   },
   mounted() {

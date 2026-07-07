@@ -67,9 +67,14 @@ export default {
   actions: {
     async tabFind({ state }, compKey) {
       return new Promise(async (resolve) => {
-        var tabIndex = state.tabs.findIndex(
-          (s) => s && s.tabId && s.tabId.slice(0, -1) == compKey
+        let tabIndex = state.tabs.findIndex(
+          (s) => s && s.icon && s.icon === compKey
         );
+        if (tabIndex < 0) {
+          tabIndex = state.tabs.findIndex(
+            (s) => s && s.tabId && s.tabId.slice(0, -1) == compKey
+          );
+        }
         resolve(tabIndex);
       });
     },
