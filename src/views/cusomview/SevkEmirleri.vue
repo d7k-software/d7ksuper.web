@@ -132,6 +132,7 @@
           <div class="vx-col w-full">
             <div ref="cariGridWrapper">
               <DxDataGrid
+                ref="cariGrid"
                 :data-source="cariBazliDataSource"
                 :height="cariGridHeight"
                 :word-wrap-enabled="true"
@@ -142,10 +143,14 @@
                 :allow-column-resizing="true"
                 :column-auto-width="true"
                 :remote-operations="false"
+                :selected-row-keys="cariSelectedRowKeys"
                 column-resizing-mode="widget"
                 :column-min-width="50"
                 @toolbar-preparing="onCariToolbarPreparing"
+                @selection-changed="onCariSelectionChanged"
               >
+                <DxSelection mode="multiple" :allowSelectAll="true" :width="40" />
+
                 <DxPaging :enabled="true" />
 
                 <DxPager
@@ -511,6 +516,294 @@
     </vs-popup>
 
     <vs-popup
+      fullscreen
+      class="holamundo sevk-emirleri-detay-popup sevk-emirleri-secilenler-popup"
+      title="Seçilenler"
+      height="auto"
+      style="z-index: 9 !important"
+      :active.sync="cariSecilenlerPopup"
+    >
+      <div class="sevk-emirleri-kriter-scope">
+        <div class="sevk-secilenler-popup-header">
+          <vs-button
+            color="success"
+            class="sevk-secilenler-toplu-btn"
+            @click="topluSevkEmriOlustur"
+          >
+            Toplu Sevk Emri Oluştur
+          </vs-button>
+          <span class="sevk-secilenler-info">
+            {{ cariSelectedRows.length }} cari satırı seçildi
+          </span>
+        </div>
+        <div class="vx-row mt-2">
+          <div class="vx-col w-full">
+            <div
+              ref="cariSecilenlerGridWrapper"
+              class="sevk-detay-grid-wrapper"
+            >
+              <DxDataGrid
+                ref="cariSecilenlerGrid"
+                :data-source="cariSecilenlerDetaySource"
+                :height="cariSecilenlerGridHeight"
+                :word-wrap-enabled="true"
+                :show-borders="true"
+                :show-row-lines="true"
+                :row-alternation-enabled="false"
+                :allow-column-reordering="true"
+                :allow-column-resizing="true"
+                :column-auto-width="true"
+                :remote-operations="false"
+                column-resizing-mode="widget"
+                :column-min-width="100"
+                @row-updated="sevkEmriOlusturSecilenler"
+                @context-menu-preparing="onContextMenuPreparing"
+              >
+                <DxPaging :enabled="false" />
+
+                <DxPager
+                  :show-page-size-selector="true"
+                  :allowed-page-sizes="pageSizes"
+                  :show-info="true"
+                />
+
+                <DxColumnFixing :enabled="true" />
+                <DxColumnChooser :enabled="true" />
+                <DxGroupPanel :visible="true" />
+                <DxFilterPanel :visible="true" style="z-index: 10 !important" />
+                <DxGrouping :auto-expand-all="false" />
+                <DxExport :enabled="true" :allow-export-selected-data="true" />
+
+                <DxEditing
+                  :allow-updating="true"
+                  :allow-adding="false"
+                  :allow-deleting="false"
+                  mode="cell"
+                />
+
+                <DxColumn
+                  :width="100"
+                  data-field="EVRAKNO"
+                  caption="Sipariş No"
+                  :allow-editing="false"
+                  sort-index="1"
+                />
+
+                <DxColumn
+                  :width="100"
+                  data-field="ARTNO"
+                  caption="Art No"
+                  :allow-editing="false"
+                  :visible="false"
+                />
+
+                <DxColumn
+                  :width="90"
+                  data-field="TARIH"
+                  caption="Tarih"
+                  :allow-editing="false"
+                  data-type="date"
+                  sort-index="2"
+                />
+
+                <DxColumn
+                  data-field="MUSTERIKODU"
+                  caption="Müşteri Kodu"
+                  :allow-editing="false"
+                  :visible="false"
+                />
+
+                <DxColumn
+                  data-field="MUSTERIKODU_AD"
+                  caption="Müşteri Adı"
+                  :allow-editing="false"
+                  sort-index="3"
+                />
+
+                <DxColumn
+                  data-field="LOKASYON"
+                  caption="Lokasyon"
+                  :allow-editing="false"
+                  :group-index="0"
+                  sort-index="0"
+                />
+
+                <DxColumn
+                  data-field="KOD"
+                  caption="Stok Kodu"
+                  :allow-editing="false"
+                  sort-index="4"
+                />
+
+                <DxColumn
+                  :width="250"
+                  data-field="AD"
+                  caption="Stok Adı"
+                  :allow-editing="false"
+                  sort-index="5"
+                />
+
+                <DxColumn
+                  :width="100"
+                  data-field="SF_MIKTAR"
+                  caption="Sipariş Miktarı"
+                  cssClass="ColumnsColor"
+                  alignment="right"
+                  format="#,##0.###"
+                  data-type="number"
+                  :allow-editing="false"
+                  sort-index="6"
+                />
+
+                <DxColumn
+                  :width="100"
+                  data-field="SF_NETKAPANANMIK"
+                  caption="Sevk Miktarı"
+                  cssClass="ColumnsColor"
+                  alignment="right"
+                  format="#,##0.###"
+                  data-type="number"
+                  :allow-editing="false"
+                  sort-index="7"
+                />
+
+                <DxColumn
+                  :width="100"
+                  data-field="BAKIYE_MIKTAR"
+                  caption="Sipariş Bakiye Miktar"
+                  cssClass="ColumnsColor"
+                  alignment="right"
+                  format="#,##0.###"
+                  data-type="number"
+                  :allow-editing="false"
+                  sort-index="8"
+                />
+
+                <DxColumn
+                  :width="100"
+                  data-field="SF_SEVKEMRIMIK"
+                  caption="Sevk Emri Miktarı"
+                  alignment="right"
+                  format="#,##0.###"
+                  data-type="number"
+                  :allow-editing="false"
+                  sort-index="9"
+                />
+
+                <DxColumn
+                  :width="100"
+                  data-field="SEVK_EMRI_BAKIYE_MIKTAR"
+                  caption="Sevk Emri Bakiye Miktarı"
+                  alignment="right"
+                  format="#,##0.###"
+                  data-type="number"
+                  :allow-editing="false"
+                  sort-index="10"
+                />
+
+                <DxColumn
+                  :width="100"
+                  data-field="EDIT_SEVK_MIKTAR"
+                  caption="Sevk Düzenle"
+                  cssClass="ColumnsAutomatic"
+                  alignment="right"
+                  format="#,##0.###"
+                  data-type="number"
+                  :allow-editing="true"
+                  sort-index="11"
+                />
+
+                <DxColumn
+                  data-field="SF_UNIT"
+                  caption="Birim"
+                  :allow-editing="false"
+                  sort-index="12"
+                />
+
+                <DxColumn
+                  :width="120"
+                  data-field="RTESTARIH"
+                  caption="Teslim Tarihi"
+                  :allow-editing="false"
+                  data-type="date"
+                  sort-index="13"
+                />
+
+                <DxColumn
+                  :width="120"
+                  data-field="STOK_MIKTAR"
+                  caption="Stok Miktarı"
+                  alignment="right"
+                  format="#,##0.###"
+                  data-type="number"
+                  :allow-editing="false"
+                  sort-index="14"
+                />
+
+                <DxColumn
+                  :width="120"
+                  data-field="OLUSTURULMUS_SEVKEMRI_MIKTAR"
+                  caption="Oluşturulmuş Sevk.Mik"
+                  alignment="right"
+                  format="#,##0.###"
+                  data-type="number"
+                  :allow-editing="false"
+                  sort-index="15"
+                />
+
+                <DxColumn
+                  data-field="ACIKKAPALI"
+                  caption="Açık Kapalı"
+                  :allow-editing="false"
+                  sort-index="16"
+                />
+              </DxDataGrid>
+              <div class="sevk-detay-footer-overlay sevk-emirleri-kriter-scope">
+                <div class="sevk-detay-footer-fields">
+                  <div
+                    class="sevk-detay-footer-field sevk-detay-footer-field--m3"
+                  >
+                    <div class="kriter-input-wrap kriter-input-wrap--readonly">
+                      <vs-input
+                        id="inputSecilenlerM3Toplam"
+                        class="w-full kriter-input kriter-input--m3"
+                        type="text"
+                        disabled
+                        placeholder="M3 Hesabı"
+                        v-model="secilenlerToplamM3"
+                      />
+                    </div>
+                  </div>
+                  <div
+                    class="sevk-detay-footer-field sevk-detay-footer-field--aciklama"
+                  >
+                    <div class="kriter-input-wrap">
+                      <vs-input
+                        id="inputSecilenlerSevkAciklama"
+                        class="w-full kriter-input"
+                        placeholder="Açıklama Alanı"
+                        v-model="secilenlerSevkaciklama"
+                      />
+                      <button
+                        v-if="hasTextKriter(secilenlerSevkaciklama)"
+                        type="button"
+                        class="kriter-clear-btn"
+                        title="Temizle"
+                        @click="clearKriter('secilenlerSevkaciklama')"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </vs-popup>
+
+    <vs-popup
       class="holamundo"
       title="Uyarı"
       height="auto"
@@ -637,19 +930,27 @@ export default {
       evrakGridHeight: 400,
       cariGridHeight: 400,
       detayGridHeight: 400,
+      cariSecilenlerGridHeight: 400,
 
       evrakBazliDataSource: this.createEmptyDataSource(),
       cariBazliDataSource: this.createEmptyDataSource(),
       detaySource: this.createEmptyDataSource(),
+      cariSecilenlerDetaySource: this.createEmptyDataSource(),
+
+      cariSelectedRowKeys: [],
+      cariSelectedRows: [],
 
       uyariPopup: false,
       detayPopup: false,
+      cariSecilenlerPopup: false,
 
       sevkizni: null,
       sevkelemani: "",
       olusturanEmail: "",
       toplamM3: "",
       sevkaciklama: "",
+      secilenlerToplamM3: "",
+      secilenlerSevkaciklama: "",
     };
   },
 
@@ -659,9 +960,18 @@ export default {
     },
     detayPopup(value) {
       if (value) {
+        this.detayGridHeight = this.getPopupGridInitialHeight(200);
         this.$nextTick(() => this.setupDetayGridHeight());
       } else {
         this.teardownDetayGridHeight();
+      }
+    },
+    cariSecilenlerPopup(value) {
+      if (value) {
+        this.cariSecilenlerGridHeight = this.getPopupGridInitialHeight(250);
+        this.$nextTick(() => this.setupCariSecilenlerGridHeight());
+      } else {
+        this.teardownCariSecilenlerGridHeight();
       }
     },
   },
@@ -685,6 +995,7 @@ export default {
   beforeDestroy() {
     teardownContentAreaHeight(this);
     this.teardownDetayGridHeight();
+    this.teardownCariSecilenlerGridHeight();
   },
 
   methods: {
@@ -700,14 +1011,19 @@ export default {
       if (field === "sevkaciklama") {
         this.sevkaciklama = "";
       }
+      if (field === "secilenlerSevkaciklama") {
+        this.secilenlerSevkaciklama = "";
+      }
+    },
+
+    getPopupGridInitialHeight(offset) {
+      return Math.max(window.innerHeight - (offset || 200), 400);
     },
 
     setupDetayGridHeight() {
       this.teardownDetayGridHeight();
 
-      const handler = () => {
-        this.updateDetayGridHeight();
-      };
+      const handler = () => this.schedulePopupGridHeightUpdate("detay");
       this._detayGridHeightHandler = handler;
       window.addEventListener("resize", handler);
 
@@ -715,17 +1031,22 @@ export default {
         const wrapperEl = this.$refs.detayGridWrapper;
         if (!wrapperEl) return;
 
+        this.updateDetayGridHeight();
+
         const popupContent = wrapperEl.closest(".vs-popup--content");
         if (popupContent && typeof ResizeObserver !== "undefined") {
           this._detayPopupObserver = new ResizeObserver(handler);
           this._detayPopupObserver.observe(popupContent);
         }
-
-        handler();
       });
     },
 
     teardownDetayGridHeight() {
+      if (this._popupGridHeightTimers && this._popupGridHeightTimers.detay) {
+        clearTimeout(this._popupGridHeightTimers.detay);
+        this._popupGridHeightTimers.detay = null;
+      }
+
       if (this._detayGridHeightHandler) {
         window.removeEventListener("resize", this._detayGridHeightHandler);
         this._detayGridHeightHandler = null;
@@ -737,11 +1058,82 @@ export default {
       }
     },
 
+    schedulePopupGridHeightUpdate(popupKey) {
+      if (!this._popupGridHeightTimers) {
+        this._popupGridHeightTimers = {};
+      }
+
+      if (this._popupGridHeightTimers[popupKey]) {
+        clearTimeout(this._popupGridHeightTimers[popupKey]);
+      }
+
+      this._popupGridHeightTimers[popupKey] = setTimeout(() => {
+        if (popupKey === "detay") {
+          this.updateDetayGridHeight();
+        } else if (popupKey === "secilenler") {
+          this.updateCariSecilenlerGridHeight();
+        }
+      }, 120);
+    },
+
+    setupCariSecilenlerGridHeight() {
+      this.teardownCariSecilenlerGridHeight();
+
+      const handler = () => this.schedulePopupGridHeightUpdate("secilenler");
+      this._cariSecilenlerGridHeightHandler = handler;
+      window.addEventListener("resize", handler);
+
+      this.$nextTick(() => {
+        const wrapperEl = this.$refs.cariSecilenlerGridWrapper;
+        if (!wrapperEl) return;
+
+        this.updateCariSecilenlerGridHeight();
+
+        const popupContent = wrapperEl.closest(".vs-popup--content");
+        if (popupContent && typeof ResizeObserver !== "undefined") {
+          this._cariSecilenlerPopupObserver = new ResizeObserver(handler);
+          this._cariSecilenlerPopupObserver.observe(popupContent);
+        }
+      });
+    },
+
+    teardownCariSecilenlerGridHeight() {
+      if (
+        this._popupGridHeightTimers &&
+        this._popupGridHeightTimers.secilenler
+      ) {
+        clearTimeout(this._popupGridHeightTimers.secilenler);
+        this._popupGridHeightTimers.secilenler = null;
+      }
+
+      if (this._cariSecilenlerGridHeightHandler) {
+        window.removeEventListener(
+          "resize",
+          this._cariSecilenlerGridHeightHandler
+        );
+        this._cariSecilenlerGridHeightHandler = null;
+      }
+
+      if (this._cariSecilenlerPopupObserver) {
+        this._cariSecilenlerPopupObserver.disconnect();
+        this._cariSecilenlerPopupObserver = null;
+      }
+    },
+
     updateDetayGridHeight() {
       updateBoundaryHeight(
         this,
         "detayGridWrapper",
         "detayGridHeight",
+        ".vs-popup--content"
+      );
+    },
+
+    updateCariSecilenlerGridHeight() {
+      updateBoundaryHeight(
+        this,
+        "cariSecilenlerGridWrapper",
+        "cariSecilenlerGridHeight",
         ".vs-popup--content"
       );
     },
@@ -779,6 +1171,65 @@ export default {
 
     onCariToolbarPreparing(e) {
       this.prepareListeleToolbar(e, () => this.listeleCariBazli());
+
+      const listeleIndex = e.toolbarOptions.items.findIndex(
+        (item) =>
+          item.widget === "dxButton" &&
+          item.options &&
+          item.options.elementAttr &&
+          item.options.elementAttr.class === "dinamic-table-listele-button"
+      );
+      const insertIndex =
+        listeleIndex >= 0 ? listeleIndex + 1 : e.toolbarOptions.items.length;
+
+      e.toolbarOptions.items.splice(insertIndex, 0, {
+        location: "after",
+        locateInMenu: "never",
+        sortIndex: 27,
+        widget: "dxButton",
+        name: "secilenlerButton",
+        options: {
+          text: this.getCariSecilenlerButtonText(),
+          hint: "Seçilen satırların detaylarını göster",
+          icon: "selectall",
+          stylingMode: "contained",
+          type: "normal",
+          disabled: this.cariSelectedRows.length === 0,
+          elementAttr: {
+            class: "dinamic-table-secilenleri-button",
+          },
+          onInitialized: (args) => {
+            this._cariSecilenlerToolbarButton = args.component;
+          },
+          onClick: () => this.acCariSecilenlerPopup(),
+        },
+      });
+    },
+
+    getCariSecilenlerButtonText() {
+      var count = this.cariSelectedRows.length;
+      return count > 0 ? "Seçilenler (" + count + ")" : "Seçilenler";
+    },
+
+    updateCariSecilenlerToolbarButton() {
+      if (!this._cariSecilenlerToolbarButton) {
+        return;
+      }
+
+      this._cariSecilenlerToolbarButton.option(
+        "text",
+        this.getCariSecilenlerButtonText()
+      );
+      this._cariSecilenlerToolbarButton.option(
+        "disabled",
+        this.cariSelectedRows.length === 0
+      );
+    },
+
+    onCariSelectionChanged(e) {
+      this.cariSelectedRowKeys = e.selectedRowKeys || [];
+      this.cariSelectedRows = e.selectedRowsData || [];
+      this.updateCariSecilenlerToolbarButton();
     },
 
     getHttpErrorMessage(error) {
@@ -900,6 +1351,9 @@ export default {
 
     async listeleCariBazli() {
       this.cariBazliDataSource = this.createEmptyDataSource();
+      this.cariSelectedRowKeys = [];
+      this.cariSelectedRows = [];
+      this.updateCariSecilenlerToolbarButton();
 
       this.$vs.loading();
 
@@ -961,6 +1415,269 @@ export default {
       });
     },
 
+    async acCariSecilenlerPopup() {
+      if (this.cariSelectedRows.length === 0) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Lütfen en az bir satır seçin.",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+
+      this.$vs.loading();
+      this.cariSecilenlerDetaySource = this.createEmptyDataSource();
+      this.secilenlerToplamM3 = "";
+      this.secilenlerSevkaciklama = "";
+
+      try {
+        var responses = await Promise.all(
+          this.cariSelectedRows.map(function (satir) {
+            return this.$http.post("v1/Dynamic/GetQueryReplaceData", {
+              metin1: this.getCariBazliEvrakParam(satir),
+              queryKey: "CariBazliSevkEmriSiparisDetayListele",
+            });
+          }, this)
+        );
+
+        var allRows = [];
+        var idCounter = 0;
+
+        for (var i = 0; i < responses.length; i++) {
+          if (responses[i].status != 200) {
+            continue;
+          }
+
+          var detaySatirlar = JSON.parse(responses[i].data.data.dataJson);
+          var parentRow = this.cariSelectedRows[i];
+
+          for (var j = 0; j < detaySatirlar.length; j++) {
+            var or = detaySatirlar[j];
+
+            if (or.SIPARIS_STOK_MIKTAR == null) {
+              or.SIPARIS_STOK_MIKTAR = or.STOK_MIKTAR || 0;
+            }
+
+            if (!or.LOKASYON && parentRow.LOKASYON) {
+              or.LOKASYON = parentRow.LOKASYON;
+            }
+
+            or.__CARI_MUSTERIKODU = parentRow.MUSTERIKODU;
+            or.ID = "secilen_" + idCounter + "_" + (or.ARTNO || j);
+            idCounter++;
+            allRows.push(or);
+          }
+        }
+
+        await this.loadRowsIntoDataSource(
+          this.cariSecilenlerDetaySource,
+          allRows
+        );
+
+        this.cariSecilenlerPopup = true;
+      } catch (error) {
+        this.$vs.notify({
+          title: "Hata",
+          text: this.getHttpErrorMessage(error),
+          color: "red",
+          position: "top-center",
+        });
+      } finally {
+        this.$vs.loading.close();
+      }
+    },
+
+    buildTopluSevkEmriModel() {
+      var satirlar = this.cariSecilenlerDetaySource.store()._array;
+      var lokasyonGruplari = {};
+
+      for (var i = 0; i < satirlar.length; i++) {
+        var satir = satirlar[i];
+        var lokasyon = satir.LOKASYON || "(Belirtilmemiş)";
+
+        if (!lokasyonGruplari[lokasyon]) {
+          lokasyonGruplari[lokasyon] = [];
+        }
+
+        if (
+          satir.BAKIYE_MIKTAR > 0 &&
+          satir.SF_SEVKEMRIMIK < satir.BAKIYE_MIKTAR
+        ) {
+          var editMiktar = Number(satir.EDIT_SEVK_MIKTAR || 0);
+          var kalanMik = satir.BAKIYE_MIKTAR - satir.SF_SEVKEMRIMIK;
+          var miktar = editMiktar > 0 ? editMiktar : kalanMik;
+
+          if (miktar <= 0) {
+            continue;
+          }
+
+          lokasyonGruplari[lokasyon].push({
+            artNo: satir.ARTNO,
+            evrakNo: satir.EVRAKNO,
+            musteriKodu: satir.MUSTERIKODU,
+            musteriAdi: satir.MUSTERIKODU_AD,
+            stokKodu: satir.KOD,
+            stokAdi: satir.AD,
+            miktar: miktar,
+            editSevkMiktar: editMiktar,
+            birim: satir.SF_UNIT,
+            bakiyeMiktar: satir.BAKIYE_MIKTAR,
+            sevkEmriMiktar: satir.SF_SEVKEMRIMIK,
+            lokasyon: lokasyon,
+            satir: satir,
+          });
+        }
+      }
+
+      var lokasyonlar = Object.keys(lokasyonGruplari).sort();
+      var sevkEmirleri = [];
+
+      for (var k = 0; k < lokasyonlar.length; k++) {
+        var lokasyonKey = lokasyonlar[k];
+        var kayitlar = lokasyonGruplari[lokasyonKey];
+
+        if (kayitlar.length === 0) {
+          continue;
+        }
+
+        sevkEmirleri.push({
+          lokasyon: lokasyonKey,
+          kayitSayisi: kayitlar.length,
+          kayitlar: kayitlar,
+        });
+      }
+
+      return {
+        olusturulacakSevkEmriSayisi: sevkEmirleri.length,
+        secilenCariSatirSayisi: this.cariSelectedRows.length,
+        toplamDetaySatirSayisi: satirlar.length,
+        aciklama: this.secilenlerSevkaciklama,
+        toplamM3: this.secilenlerToplamM3,
+        sevkEmirleri: sevkEmirleri,
+      };
+    },
+
+    topluSevkEmriOlustur() {
+      var model = this.buildTopluSevkEmriModel();
+      var validationMessage = this.validateTopluSevkModel(model);
+
+      if (validationMessage) {
+        this.$vs.notify({
+          title: "Hata",
+          text: validationMessage,
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+
+      if (model.olusturulacakSevkEmriSayisi === 0) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Sevk emri oluşturulacak satır bulunamadı.",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+
+      var count = model.olusturulacakSevkEmriSayisi;
+
+      this.$vs.dialog({
+        type: "confirm",
+        color: "success",
+        title: "Toplu Sevk Emri",
+        text:
+          count +
+          " adet sevk emri oluşturulacak. Toplu sevk emri vermek istediğinize emin misiniz?",
+        acceptText: "Evet",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          await this.executeTopluSevkEmriOlustur(model);
+        },
+      });
+    },
+
+    validateTopluSevkModel(model) {
+      for (var i = 0; i < model.sevkEmirleri.length; i++) {
+        var kayitlar = model.sevkEmirleri[i].kayitlar;
+
+        for (var j = 0; j < kayitlar.length; j++) {
+          var kayit = kayitlar[j];
+          var satir = kayit.satir;
+
+          if (kayit.miktar < 0) {
+            return "Bakiye Miktarı 0 dan Küçük Olamaz";
+          }
+
+          if (kayit.miktar > satir.BAKIYE_MIKTAR) {
+            return "Sevk Emri, Sipariş Miktarından Büyük Olamaz";
+          }
+
+          if (kayit.miktar > satir.SEVK_EMRI_BAKIYE_MIKTAR) {
+            return "Sevk Emri, Sipariş Miktarından Büyük Olamaz";
+          }
+        }
+      }
+
+      return null;
+    },
+
+    async executeTopluSevkEmriOlustur(model) {
+      var createDate = moment(new Date()).format("DD/MM/YYYY - HH:mm");
+      var aciklama = this.secilenlerSevkaciklama || "";
+      var olusturulanSayisi = 0;
+
+      this.$vs.loading();
+
+      try {
+        for (var i = 0; i < model.sevkEmirleri.length; i++) {
+          var grup = model.sevkEmirleri[i];
+          var syc = "SE" + (await this.sayac());
+
+          await Promise.all(
+            grup.kayitlar.map(function (kayit) {
+              return this.postSevkEmriSiparisGir(
+                syc,
+                kayit.artNo,
+                kayit.miktar,
+                createDate
+              );
+            }, this)
+          );
+
+          await this.aciklamaEkle(syc, aciklama);
+          olusturulanSayisi++;
+        }
+
+        this.cariSecilenlerPopup = false;
+        this.secilenlerSevkaciklama = "";
+        this.secilenlerToplamM3 = "";
+        this.cariSelectedRowKeys = [];
+        this.cariSelectedRows = [];
+        this.updateCariSecilenlerToolbarButton();
+
+        await this.listeleCariBazli();
+
+        this.$vs.notify({
+          title: "Başarılı",
+          text: olusturulanSayisi + " adet sevk emri oluşturuldu.",
+          color: "success",
+          position: "top-center",
+        });
+      } catch (error) {
+        this.$vs.notify({
+          title: "Hata",
+          text: this.getHttpErrorMessage(error),
+          color: "danger",
+          position: "top-center",
+        });
+      } finally {
+        this.$vs.loading.close();
+      }
+    },
+
     async detayGetir(satir, listeTipi, kriterler) {
       this.detayListeTipi = listeTipi;
       this.toplamM3 = "";
@@ -1003,9 +1720,6 @@ export default {
           );
 
           this.detayPopup = true;
-          this.$nextTick(() => {
-            this.updateDetayGridHeight();
-          });
         }
       } catch (error) {
         this.$vs.notify({
@@ -1074,6 +1788,61 @@ export default {
       }
     },
 
+    resetEditSevkMiktarSecilenler(artNo) {
+      this.cariSecilenlerDetaySource.store()._array.forEach((a) => {
+        if (a.ARTNO == artNo) {
+          a.EDIT_SEVK_MIKTAR = 0;
+        }
+      });
+    },
+
+    async sevkEmriOlusturSecilenler(e) {
+      var satir = e.data;
+      var hasError = false;
+
+      if (satir.EDIT_SEVK_MIKTAR < 0) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Bakiye Miktarı 0 dan Küçük Olamaz",
+          color: "danger",
+          position: "top-center",
+        });
+        hasError = true;
+      }
+
+      if (satir.EDIT_SEVK_MIKTAR > satir.BAKIYE_MIKTAR) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Sevk Emri, Sipariş Miktarından Büyük Olamaz",
+          color: "danger",
+          position: "top-center",
+        });
+        hasError = true;
+      }
+
+      if (satir.EDIT_SEVK_MIKTAR > satir.SEVK_EMRI_BAKIYE_MIKTAR) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Sevk Emri, Sipariş Miktarından Büyük Olamaz",
+          color: "danger",
+          position: "top-center",
+        });
+        hasError = true;
+      }
+
+      if (hasError) {
+        this.resetEditSevkMiktarSecilenler(satir.ARTNO);
+        await this.cariSecilenlerDetaySource.reload();
+        return;
+      }
+
+      this.m3HesaplaSecilenler();
+
+      if (satir.EDIT_SEVK_MIKTAR == 0) {
+        satir.EDIT_SEVK_MIKTAR = 0;
+      }
+    },
+
     async m3Hesapla() {
       var toplam = 0;
       var satirlar = this.detaySource.store()._array;
@@ -1086,6 +1855,20 @@ export default {
       }
 
       this.toplamM3 = toplam > 0 ? toplam.toFixed(3) : "";
+    },
+
+    m3HesaplaSecilenler() {
+      var toplam = 0;
+      var satirlar = this.cariSecilenlerDetaySource.store()._array;
+
+      for (var i = 0; i < satirlar.length; i++) {
+        var edit_sevk_miktar = Number(satirlar[i]["EDIT_SEVK_MIKTAR"] || 0);
+        var m3_degeri = Number(satirlar[i]["M3"] || 0);
+
+        toplam += edit_sevk_miktar * m3_degeri;
+      }
+
+      this.secilenlerToplamM3 = toplam > 0 ? toplam.toFixed(3) : "";
     },
 
     async postSevkEmriSiparisGir(syc, artNo, miktar, createDate) {
@@ -1296,7 +2079,12 @@ export default {
       });
     },
 
-    async aciklamaEkle(syc) {
+    async aciklamaEkle(syc, aciklama) {
+      var aciklamaText =
+        aciklama != null && aciklama !== undefined
+          ? aciklama
+          : this.sevkaciklama;
+
       try {
         var response = await this.$http.post("v1/Dynamic/GetAllWithParams", {
           queryKey: "SevkEmriSiparisAciklamaGir",
@@ -1307,12 +2095,12 @@ export default {
             },
             {
               key: "@ACIKLAMA",
-              value: this.sevkaciklama,
+              value: aciklamaText,
             },
           ],
         });
 
-        if (response.status == 200) {
+        if (response.status == 200 && aciklama == null) {
           this.sevkaciklama = "";
         }
       } catch (error) {
@@ -1579,5 +2367,43 @@ export default {
 
 .sevk-detay-footer-vsx-btn--tumune:hover {
   background-color: rgba(var(--vs-primary), 0.85) !important;
+}
+
+.dinamic-table-secilenleri-button.dx-button-mode-contained {
+  background-color: #fa9e00 !important;
+  border-color: #fa9e00 !important;
+}
+
+.dinamic-table-secilenleri-button.dx-button-mode-contained .dx-button-text,
+.dinamic-table-secilenleri-button.dx-button-mode-contained .dx-icon {
+  color: #fff !important;
+}
+
+.dinamic-table-secilenleri-button.dx-button-mode-contained.dx-state-hover {
+  background-color: #e08d00 !important;
+  border-color: #e08d00 !important;
+}
+
+.dinamic-table-secilenleri-button.dx-button-mode-contained.dx-state-disabled {
+  opacity: 0.55;
+}
+
+.sevk-secilenler-popup-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  margin-bottom: 8px;
+  padding: 0 4px 8px;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.sevk-secilenler-toplu-btn {
+  flex-shrink: 0;
+}
+
+.sevk-secilenler-info {
+  font-size: 0.9rem;
+  color: #626262;
 }
 </style>
