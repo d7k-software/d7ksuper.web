@@ -33,12 +33,12 @@
             <DxFilterPanel :visible="true" />
             <DxExport :enabled="true" :allow-export-selected-data="true" />
 
-            <DxColumn data-field="EVRAKNO" caption="Evrak No" />
+            <DxColumn data-field="FICHENO" caption="Sipariş No" />
             <DxColumn data-field="SEVKEMRINO" caption="Sevk Emri" />
-            <DxColumn data-field="TARIH" caption="Tarih" />
             <DxColumn data-field="CARIKODU" caption="Cari Kodu" />
-            <DxColumn data-field="CARIAD" caption="Cari" />
-            <DxColumn data-field="SEVKADRESI" caption="Sevk Adresi" />
+            <DxColumn data-field="CARIKODU_AD" caption="Cari Ad" />
+            <DxColumn data-field="AddressCode" caption="Adres Kod" />
+            <DxColumn data-field="SEVKACIKLAMA" caption="Sevk Adresi" />
             <DxColumn
               data-field="HazirlananMiktarToplam"
               caption="Hazırlanan"
@@ -54,27 +54,22 @@
     <vs-popup
       fullscreen
       class="holamundo"
-      title="Sevk Satırları"
+      title="Detay"
       :active.sync="satirPopup"
     >
-      <div class="vx-row mb-2">
-        <div class="vx-col w-full lg:w-3/12">
-          <small>&nbsp;</small>
-          <vs-button class="w-full" color="success" @click="sevkOlusturPopup">
-            Sevk Oluştur
-          </vs-button>
-        </div>
-      </div>
-
       <DxDataGrid
-        :data-source="popupSatirlar"
-        height="60vh"
+        ref="satirGrid"
+        :data-source="filtrelenmisPopupSatirlar"
+        height="70vh"
         :show-borders="true"
         :show-row-lines="true"
+        :word-wrap-enabled="true"
         :column-auto-width="true"
         :allow-column-reordering="true"
         :allow-column-resizing="true"
         :remote-operations="false"
+        :column-min-width="60"
+        @toolbar-preparing="onSatirToolbarPreparing"
       >
         <DxPaging :enabled="true" />
         <DxPager
@@ -82,50 +77,127 @@
           :allowed-page-sizes="pageSizes"
           :show-info="true"
         />
-        <DxFilterRow :visible="true" />
+        <DxColumnFixing :enabled="true" />
         <DxHeaderFilter :visible="true" />
-        <DxColumn data-field="EVRAKNO" caption="Sipariş No" />
-        <DxColumn data-field="CARIAD" caption="Cari Ad" />
-        <DxColumn data-field="KOD" caption="Stok Kod" />
-        <DxColumn data-field="AD" caption="Stok Ad" />
+        <DxFilterRow :visible="true" />
+        <DxFilterPanel :visible="true" />
+        <DxColumnChooser :enabled="true" />
+        <DxExport :enabled="true" />
+
         <DxColumn
-          data-field="BU_SEVK_EMRI_MIKTAR"
-          caption="Sevk Emri Miktarı"
+          :width="120"
+          data-field="SEVKEMRINO"
+          caption="Sevk Emri No"
+        />
+        <DxColumn :width="100" data-field="EVRAKNO" caption="Sipariş No" />
+        <DxColumn
+          :width="100"
+          data-field="ARTNO"
+          caption="Art No"
+          :visible="false"
+        />
+        <DxColumn :width="130" data-field="KOD" caption="Stok Kodu" />
+        <DxColumn :min-width="280" data-field="AD" caption="Stok Adı" />
+        <DxColumn :width="100" data-field="SEVKADRESI" caption="Lokasyon" />
+
+        <DxColumn
+          :width="115"
+          data-field="SIPARIS_MIKTAR"
+          caption="Sipariş Miktarı"
+          cssClass="ColumnsAutomatic3"
           alignment="right"
           format="#,##0.###"
           data-type="number"
         />
         <DxColumn
-          data-field="BU_SEVK_EMRI_SEVK_EDILEN_MIKTAR"
+          :width="115"
+          data-field="SEVK_EDILEN_MIKTAR"
           caption="Sevk Edilen Miktar"
+          cssClass="ColumnsAutomatic3"
           alignment="right"
           format="#,##0.###"
           data-type="number"
         />
         <DxColumn
+          :width="115"
+          data-field="SIPARIS_BAKIYE_MIKTAR"
+          caption="Sipariş Bakiyesi"
+          cssClass="ColumnsAutomatic3"
+          alignment="right"
+          format="#,##0.###"
+          data-type="number"
+        />
+        <DxColumn
+          :width="115"
+          data-field="TOPLAM_SEVK_EMRI_MIKTAR"
+          caption="Toplam SE Miktarı"
+          cssClass="ColumnsAutomatic"
+          alignment="right"
+          format="#,##0.###"
+          data-type="number"
+          :visible="detaySeMiktarKolonlariGoster"
+        />
+        <DxColumn
+          :width="115"
+          data-field="BU_SEVK_EMRI_MIKTAR"
+          caption="Bu SE Miktarı"
+          cssClass="ColumnsAutomatic"
+          alignment="right"
+          format="#,##0.###"
+          data-type="number"
+          :visible="detaySeMiktarKolonlariGoster"
+        />
+        <DxColumn
+          :width="115"
+          data-field="BU_SEVK_EMRI_SEVK_EDILEN_MIKTAR"
+          caption="Bu SE Sevk Edilen"
+          cssClass="ColumnsAutomatic"
+          alignment="right"
+          format="#,##0.###"
+          data-type="number"
+          :visible="detaySeMiktarKolonlariGoster"
+        />
+        <DxColumn
+          :width="115"
+          data-field="BU_SEVK_EMRI_BAKIYE_MIKTAR"
+          caption="Bu SE Bakiyesi"
+          cssClass="ColumnsAutomatic"
+          alignment="right"
+          format="#,##0.###"
+          data-type="number"
+          :visible="detaySeMiktarKolonlariGoster"
+        />
+        <DxColumn
+          :width="130"
           data-field="GONDERILEBILIR_MIKTAR"
-          caption="Gönderilebilir Miktar"
+          caption="Gönderile bilir Miktar"
+          cssClass="ColumnsAutomatic2"
           alignment="right"
           format="#,##0.###"
           data-type="number"
         />
+        <DxColumn :width="60" data-field="SF_SF_UNIT" caption="Birim" />
         <DxColumn
-          data-field="YENI_SEVK_MIKTARI"
+          :width="120"
+          data-field="YENI_SEVK_MIKTAR"
           caption="Yeni Sevk Miktarı"
+          cssClass="ColumnsAutomatic2"
           alignment="right"
           format="#,##0.###"
           data-type="number"
         />
         <DxColumn
-          data-field="BAKIYE_MIKTAR"
-          caption="Bakiye Miktar"
-          alignment="right"
-          format="#,##0.###"
-          data-type="number"
-        />
-        <DxColumn
+          :width="115"
           data-field="ST_MIKTAR"
-          caption="Stok Miktar"
+          caption="ERP Stok Miktarı"
+          alignment="right"
+          format="#,##0.###"
+          data-type="number"
+        />
+        <DxColumn
+          :width="115"
+          data-field="D7K_STOK_MIKTAR"
+          caption="D7k Stok Miktarı"
           alignment="right"
           format="#,##0.###"
           data-type="number"
@@ -181,14 +253,33 @@ export default {
     return {
       pageSizes: [50, 100, 200, 500],
       gridHeight: 400,
-      anaSatirlar: [],
+      hazirlananListesi: [],
       sevkEdilenStoklar: [],
       evraklar: [],
       selectedRowKeys: [],
       seciliSevkEmriNolar: [],
+      seciliEvraklar: [],
       satirPopup: false,
       popupSatirlar: [],
+      satirFiltre: "T",
+      detaySeMiktarKolonlariGoster: false,
+      _detaySeMiktarToggleBtn: null,
+      _satirFiltreContainer: null,
     };
+  },
+  computed: {
+    filtrelenmisPopupSatirlar() {
+      const liste = Array.isArray(this.popupSatirlar) ? this.popupSatirlar : [];
+      if (this.satirFiltre === "B") {
+        return liste.filter(
+          (s) => this.numVal(s.BU_SEVK_EMRI_BAKIYE_MIKTAR, s.GONDERILEBILIR_MIKTAR) > 0
+        );
+      }
+      if (this.satirFiltre === "H") {
+        return liste.filter((s) => this.numVal(s.YENI_SEVK_MIKTAR) > 0);
+      }
+      return liste;
+    },
   },
   mounted() {
     setupContentAreaHeight(this, "gridWrapper", "gridHeight");
@@ -210,6 +301,13 @@ export default {
 
     trimVal(v) {
       return (v == null ? "" : String(v)).trim();
+    },
+
+    toInParam(values) {
+      return (values || [])
+        .map((v) => this.trimVal(v).replace(/'/g, "''"))
+        .filter((v) => v)
+        .join("','");
     },
 
     async queryData(queryKey, metin1, metin2) {
@@ -262,7 +360,7 @@ export default {
     async listele() {
       this.$vs.loading();
       try {
-        await this.satirVeEvrakYukle();
+        await this.evraklariYukle();
         this.selectedRowKeys = [];
         notify(`${this.evraklar.length} evrak listelendi.`, "success", 1500);
       } catch (error) {
@@ -272,177 +370,405 @@ export default {
       }
     },
 
-    async satirVeEvrakYukle() {
-      const satirlar = await this.queryData("SiparisToplama2Evraklar");
-      this.anaSatirlar = Array.isArray(satirlar) ? satirlar : [];
+    async evraklariYukle() {
+      const emriNolariRaw = await this.queryData(
+        "SiparisToplamaSevkEmriNolariGetir"
+      );
+      const emriNolari = (Array.isArray(emriNolariRaw) ? emriNolariRaw : [])
+        .map((r) =>
+          this.trimVal(
+            r.SEVKEMRINO || r.SevkEmriNo || r.SAYAC || r.D7KTEXT01 || r.VRI_VR_R3
+          )
+        )
+        .filter((n) => n);
 
-      const hamStoklar =
-        (await this.queryData("SiparisToplama2SevkEdilenStoklar")) || [];
+      if (!emriNolari.length) {
+        this.evraklar = [];
+        this.hazirlananListesi = [];
+        notify("Sevk emri numarası bulunamadı.", "warning", 2000);
+        return;
+      }
 
-      this.sevkEdilenStoklar = hamStoklar.map((s) => {
-        const sevkEmriId = this.trimVal(s.VriVrR3 || s.VRI_VR_R3);
-        const kod = this.trimVal(s.Code || s.KOD);
-        const satir =
-          this.anaSatirlar.find(
-            (x) =>
-              this.trimVal(x.SEVKEMRIID) === sevkEmriId &&
-              this.trimVal(x.KOD) === kod
-          ) || null;
-        const unit = this.numVal(s.Unit, s.SF_MIKTAR, s.NewUnit);
+      // KRITER1 = T, KRITER2 = sevk emri noları (IN)
+      const inParam = this.toInParam(emriNolari);
+      const evrakListe = await this.queryData(
+        "SiparisToplamaSevkEvraklar",
+        "T",
+        inParam
+      );
+
+      const hazirlananListe = await this.queryData(
+        "SiparisToplamaSevkHazirlananMiktarGetir"
+      );
+
+      this.hazirlananListesi = Array.isArray(hazirlananListe)
+        ? hazirlananListe
+        : [];
+
+      const hazirlananBySevkEmriNo = new Map();
+      this.hazirlananListesi.forEach((h) => {
+        const sevkEmriNo = this.trimVal(
+          h.SEVKEMRINO || h.VRI_VR_R3 || h.SevkEmriNo
+        );
+        if (!sevkEmriNo) return;
+        const onceki = hazirlananBySevkEmriNo.get(sevkEmriNo) || 0;
+        hazirlananBySevkEmriNo.set(
+          sevkEmriNo,
+          onceki + this.numVal(h.TOPLAMMIKTAR)
+        );
+      });
+
+      this.evraklar = (Array.isArray(evrakListe) ? evrakListe : []).map((e) => {
+        const sevkEmriNo = this.trimVal(e.SEVKEMRINO || e.D7KTEXT01);
         return {
-          QrId: this.trimVal(s.QrId || s.QRID || s.STOK03_ID),
-          Code: this.trimVal(s.Code || s.KOD),
-          Name: this.trimVal(s.Name || s.AD),
-          FoCode: this.trimVal(s.FoCode || s.FOKOD),
-          LotNo: this.trimVal(s.LotNo || s.LOTNUMBER),
-          SeriNo: this.trimVal(s.SeriNo || s.SERINO),
-          VriRecipe: this.trimVal(s.VriRecipe || s.VRI_RECETE),
-          VriVrC: this.trimVal(s.VriVrC || s.VRI_VR_C),
-          VriVrR1: this.trimVal(s.VriVrR1 || s.VRI_VR_R1),
-          VriVrR2: this.trimVal(s.VriVrR2 || s.VRI_VR_R2),
-          VriVrR3: this.trimVal(s.VriVrR3 || s.VRI_VR_R3),
-          VriNum1: this.trimVal(s.VriNum1 || s.VRI_NUM1),
-          VriNum2: this.trimVal(s.VriNum2 || s.VRI_NUM2),
-          Loc1: this.trimVal(s.Loc1 || s.LOCATION1),
-          Loc2: this.trimVal(s.Loc2 || s.LOCATION2),
-          Loc3: this.trimVal(s.Loc3 || s.LOCATION3),
-          Loc4: this.trimVal(s.Loc4 || s.LOCATION4),
-          Unit: unit,
-          NewUnit: unit,
-          UnitType: this.trimVal(s.UnitType || s.SF_UNIT || s.BR),
-          WarehouseCode: this.trimVal(
-            s.WarehouseCode || s.AMBCODE || (satir && satir.DEPOKOD) || "1200"
-          ),
-          AllocSysStatus: this.trimVal(s.AllocSysStatus || s.ALLOC_SYSSTATUS),
-          AllocStatus: this.trimVal(s.AllocStatus || s.ALLOC_USTATUS),
-          AllocNon: this.trimVal(s.AllocNon || s.ALLOC_NONMOVABL),
-          AllocOrderType: this.trimVal(s.AllocOrderType || s.ALLOC_SIPTYPE),
-          AllocDocType: this.trimVal(s.AllocDocType || s.ALLOC_EVRAKTYPE),
-          AllocDocNo: this.trimVal(s.AllocDocNo || s.ALLOC_EVRAKNO),
-          AllocOrderNo: this.trimVal(s.AllocOrderNo || s.ALLOC_SIPNO),
-          AllocOrderArtNo: this.trimVal(s.AllocOrderArtNo || s.ALLOC_SIPARTNO),
-          AllocMpNo: this.trimVal(s.AllocMpNo || s.ALLOC_MPSEVNO),
-          AllocMpMustNo: this.trimVal(s.AllocMpMustNo || s.ALLOC_MPSARTNO),
-          ArtNo: this.trimVal(satir && satir.ARTNO),
-          Price: this.numVal(satir && (satir.OR_FIYAT || satir.PRICEUNIT)),
-          VatRate: this.numVal(satir && satir.KDV),
-          SevkEmriId: this.trimVal(
-            (satir && satir.SEVKEMRIID) || s.VriVrR3 || s.VRI_VR_R3
-          ),
-          SevkEmriNo: this.trimVal(
-            (satir && (satir.SEVKEMRINO || satir.SATIR_SEVKEMRINO)) ||
-              s.SevkEmriNo
-          ),
+          ...e,
+          SEVKEMRINO: sevkEmriNo,
+          CARIAD: this.trimVal(e.CARIKODU_AD || e.CARIAD),
+          HazirlananMiktarToplam: hazirlananBySevkEmriNo.get(sevkEmriNo) || 0,
         };
       });
+    },
 
-      this.anaSatirlar.forEach((satir) => {
-        const sevkEmriId = this.trimVal(satir.SEVKEMRIID);
-        const kod = this.trimVal(satir.KOD);
-        const eslesenStoklar = this.sevkEdilenStoklar.filter(
-          (s) =>
-            this.trimVal(s.Code) === kod &&
-            this.trimVal(s.VriVrR3) === sevkEmriId
-        );
-        const hesaplananHazirlanan = eslesenStoklar.reduce(
-          (sum, s) => sum + Number(s.NewUnit || 0),
-          0
-        );
+    async satirlariYukle(sevkEmriNolar, seciliEvraklar) {
+      const inParam = this.toInParam(sevkEmriNolar);
+      const [satirlar, hazirlananListe, hamStoklar] = await Promise.all([
+        this.queryData("SiparisToplamaSevkSatirlar", inParam, "1200"),
+        this.queryData("SiparisToplamaSevkHazirlananMiktarGetir"),
+        this.queryData("SiparisToplama2SevkEdilenStoklar"),
+      ]);
 
-        satir.D7K_STOK_MIKTAR = hesaplananHazirlanan;
-        satir.BU_SEVK_EMRI_MIKTAR = this.numVal(
-          satir.BU_SEVK_EMRI_MIKTAR,
-          satir.SIPARIS_MIKTARI
-        );
-        satir.BU_SEVK_EMRI_SEVK_EDILEN_MIKTAR = this.numVal(
-          satir.BU_SEVK_EMRI_SEVK_EDILEN_MIKTAR,
-          satir.BU_SEVK_EMRI_SEVK_EDILER_MIKTAR,
-          satir.SEVK_MIKTARI
-        );
-        satir.GONDERILEBILIR_MIKTAR = this.numVal(
-          satir.GONDERILEBILIR_MIKTAR,
-          satir.BU_SEVK_EMRI_BAKIYE_MIKTAR
-        );
-        satir.YENI_SEVK_MIKTARI = this.numVal(
-          satir.YENI_SEVK_MIKTARI,
-          satir.D7K_STOK_MIKTAR,
-          hesaplananHazirlanan
-        );
-        satir.BAKIYE_MIKTAR = Math.max(
-          0,
-          satir.GONDERILEBILIR_MIKTAR - satir.YENI_SEVK_MIKTARI
-        );
-        satir.ST_MIKTAR = this.numVal(satir.ST_MIKTAR, satir.STOK_MIKTAR);
+      this.hazirlananListesi = Array.isArray(hazirlananListe)
+        ? hazirlananListe
+        : [];
 
-        // Makroya gönderilecek stok alanları satıra bir kez yazılır
-        const ilkStok = eslesenStoklar[0] || null;
-        satir.QrId = ilkStok ? ilkStok.QrId : "";
-        satir.Code = this.trimVal(satir.KOD);
-        satir.Name = this.trimVal(satir.AD);
-        satir.FoCode = ilkStok ? ilkStok.FoCode : this.trimVal(satir.FOKOD);
-        satir.LotNo = ilkStok ? ilkStok.LotNo : "";
-        satir.SeriNo = ilkStok ? ilkStok.SeriNo : "";
-        satir.VriRecipe = ilkStok ? ilkStok.VriRecipe : "";
-        satir.VriVrC = ilkStok ? ilkStok.VriVrC : "";
-        satir.VriVrR1 = ilkStok ? ilkStok.VriVrR1 : "";
-        satir.VriVrR2 = ilkStok ? ilkStok.VriVrR2 : "";
-        satir.VriVrR3 = ilkStok
-          ? ilkStok.VriVrR3
-          : this.trimVal(satir.SEVKEMRIID);
-        satir.VriNum1 = ilkStok ? ilkStok.VriNum1 : "";
-        satir.VriNum2 = ilkStok ? ilkStok.VriNum2 : "";
-        satir.Loc1 = ilkStok ? ilkStok.Loc1 : "";
-        satir.Loc2 = ilkStok ? ilkStok.Loc2 : "";
-        satir.Loc3 = ilkStok ? ilkStok.Loc3 : "";
-        satir.Loc4 = ilkStok ? ilkStok.Loc4 : "";
-        satir.Unit = hesaplananHazirlanan;
-        satir.NewUnit = hesaplananHazirlanan;
-        satir.UnitType = ilkStok
-          ? ilkStok.UnitType
-          : this.trimVal(satir.SF_SF_UNIT);
-        satir.WarehouseCode = "1200";
-        satir.AllocSysStatus = ilkStok ? ilkStok.AllocSysStatus : "";
-        satir.AllocStatus = ilkStok ? ilkStok.AllocStatus : "";
-        satir.AllocNon = ilkStok ? ilkStok.AllocNon : "";
-        satir.AllocOrderType = ilkStok ? ilkStok.AllocOrderType : "";
-        satir.AllocDocType = ilkStok ? ilkStok.AllocDocType : "";
-        satir.AllocDocNo = ilkStok ? ilkStok.AllocDocNo : "";
-        satir.AllocOrderNo = ilkStok ? ilkStok.AllocOrderNo : "";
-        satir.AllocOrderArtNo = ilkStok ? ilkStok.AllocOrderArtNo : "";
-        satir.AllocMpNo = ilkStok ? ilkStok.AllocMpNo : "";
-        satir.AllocMpMustNo = ilkStok ? ilkStok.AllocMpMustNo : "";
-        satir.ArtNo = this.trimVal(satir.ARTNO);
-        satir.Price = this.numVal(satir.OR_FIYAT, satir.PRICEUNIT);
-        satir.VatRate = this.numVal(satir.KDV);
-        satir.SevkEmriId = this.trimVal(satir.SEVKEMRIID);
-        satir.SevkEmriNo = this.trimVal(
-          satir.SEVKEMRINO || satir.SATIR_SEVKEMRINO
-        );
-        satir.StokSatirlari = eslesenStoklar;
-      });
-
-      const evrakMap = new Map();
-      this.anaSatirlar.forEach((satir) => {
-        const sevkEmriNo = this.trimVal(satir.SEVKEMRINO);
+      const cariAd =
+        this.trimVal(seciliEvraklar[0] && seciliEvraklar[0].CARIKODU_AD) ||
+        this.trimVal(seciliEvraklar[0] && seciliEvraklar[0].CARIAD);
+      const cariKod = this.trimVal(
+        seciliEvraklar[0] && seciliEvraklar[0].CARIKODU
+      );
+      const adresKod = this.trimVal(
+        seciliEvraklar[0] &&
+          (seciliEvraklar[0].AddressCode || seciliEvraklar[0].ADRESKOD)
+      );
+      // Hazırlanan miktar: sadece SEVKEMRINO bazlı (stok eşleşmesine bağlı değil)
+      const hazirlananBySevkEmriNo = new Map();
+      this.hazirlananListesi.forEach((h) => {
+        const sevkEmriNo = this.trimVal(h.SEVKEMRINO || h.SAYAC);
         if (!sevkEmriNo) return;
-
-        if (!evrakMap.has(sevkEmriNo)) {
-          evrakMap.set(sevkEmriNo, {
-            ...satir,
-            HazirlananMiktarToplam: 0,
-          });
-        }
-
-        const evrak = evrakMap.get(sevkEmriNo);
-        evrak.HazirlananMiktarToplam += Number(satir.YENI_SEVK_MIKTARI || 0);
+        const onceki = hazirlananBySevkEmriNo.get(sevkEmriNo) || 0;
+        hazirlananBySevkEmriNo.set(
+          sevkEmriNo,
+          onceki + this.numVal(h.TOPLAMMIKTAR, h.Unit, h.SF_MIKTAR)
+        );
       });
 
-      this.evraklar = Array.from(evrakMap.values()).filter(
-        (e) => Number(e.HazirlananMiktarToplam || 0) > 0
+      this.sevkEdilenStoklar = (Array.isArray(hamStoklar) ? hamStoklar : []).map(
+        (s) => {
+          const sevkEmriId = this.trimVal(s.VriVrR3 || s.VRI_VR_R3);
+          const kod = this.trimVal(s.Code || s.KOD);
+          const satir =
+            (Array.isArray(satirlar) ? satirlar : []).find(
+              (x) =>
+                this.trimVal(x.SEVKEMRIID) === sevkEmriId &&
+                this.trimVal(x.KOD) === kod
+            ) || null;
+          const unit = this.numVal(s.Unit, s.SF_MIKTAR, s.NewUnit);
+          return {
+            QrId: this.trimVal(s.QrId || s.QRID || s.STOK03_ID),
+            Code: this.trimVal(s.Code || s.KOD),
+            Name: this.trimVal(s.Name || s.AD),
+            FoCode: this.trimVal(s.FoCode || s.FOKOD),
+            LotNo: this.trimVal(s.LotNo || s.LOTNUMBER),
+            SeriNo: this.trimVal(s.SeriNo || s.SERINO),
+            VriRecipe: this.trimVal(s.VriRecipe || s.VRI_RECETE),
+            VriVrC: this.trimVal(s.VriVrC || s.VRI_VR_C),
+            VriVrR1: this.trimVal(s.VriVrR1 || s.VRI_VR_R1),
+            VriVrR2: this.trimVal(s.VriVrR2 || s.VRI_VR_R2),
+            VriVrR3: this.trimVal(s.VriVrR3 || s.VRI_VR_R3),
+            VriNum1: this.trimVal(s.VriNum1 || s.VRI_NUM1),
+            VriNum2: this.trimVal(s.VriNum2 || s.VRI_NUM2),
+            Loc1: this.trimVal(s.Loc1 || s.LOCATION1),
+            Loc2: this.trimVal(s.Loc2 || s.LOCATION2),
+            Loc3: this.trimVal(s.Loc3 || s.LOCATION3),
+            Loc4: this.trimVal(s.Loc4 || s.LOCATION4),
+            Unit: unit,
+            NewUnit: unit,
+            UnitType: this.trimVal(s.UnitType || s.SF_UNIT || s.BR),
+            WarehouseCode: this.trimVal(s.WarehouseCode || s.AMBCODE || "1200"),
+            AllocSysStatus: this.trimVal(s.AllocSysStatus || s.ALLOC_SYSSTATUS),
+            AllocStatus: this.trimVal(s.AllocStatus || s.ALLOC_USTATUS),
+            AllocNon: this.trimVal(s.AllocNon || s.ALLOC_NONMOVABL),
+            AllocOrderType: this.trimVal(s.AllocOrderType || s.ALLOC_SIPTYPE),
+            AllocDocType: this.trimVal(s.AllocDocType || s.ALLOC_EVRAKTYPE),
+            AllocDocNo: this.trimVal(s.AllocDocNo || s.ALLOC_EVRAKNO),
+            AllocOrderNo: this.trimVal(s.AllocOrderNo || s.ALLOC_SIPNO),
+            AllocOrderArtNo: this.trimVal(
+              s.AllocOrderArtNo || s.ALLOC_SIPARTNO
+            ),
+            AllocMpNo: this.trimVal(s.AllocMpNo || s.ALLOC_MPSEVNO),
+            AllocMpMustNo: this.trimVal(s.AllocMpMustNo || s.ALLOC_MPSARTNO),
+            ArtNo: this.trimVal(satir && satir.ARTNO),
+            Price: this.numVal(satir && (satir.OR_FIYAT || satir.PRICEUNIT)),
+            VatRate: this.numVal(satir && satir.KDV),
+            SevkEmriId: this.trimVal(satir && satir.SEVKEMRIID),
+            SevkEmriNo: this.trimVal(
+              (satir && satir.SEVKEMRINO) || s.SevkEmriNo
+            ),
+          };
+        }
+      );
+
+      this.popupSatirlar = (Array.isArray(satirlar) ? satirlar : []).map(
+        (satir) => {
+          const sevkEmriNo = this.trimVal(satir.SEVKEMRINO || satir.D7KTEXT01);
+          const kod = this.trimVal(satir.KOD);
+          const eslesenStoklar = this.sevkEdilenStoklar.filter(
+            (s) =>
+              this.trimVal(s.Code) === kod &&
+              this.trimVal(s.VriVrR3) === this.trimVal(satir.SEVKEMRIID)
+          );
+
+          const stokToplam = eslesenStoklar.reduce(
+            (sum, s) => sum + Number(s.NewUnit || 0),
+            0
+          );
+          // Yeni Sevk Miktarı: hazırlanan sorgusundan (SEVKEMRINO bazlı)
+          // StokToplam sadece fallback
+          const hazirlanan = this.numVal(
+            hazirlananBySevkEmriNo.get(sevkEmriNo),
+            stokToplam
+          );
+
+          satir.CARIKODU = cariKod;
+          satir.CARIAD = cariAd;
+          satir.CARIKODU_AD = cariAd;
+          satir.AddressCode = adresKod;
+          satir.ADRESKOD = adresKod;
+
+          satir.SIPARIS_MIKTAR = this.numVal(satir.SIPARIS_MIKTAR);
+          satir.SEVK_EDILEN_MIKTAR = this.numVal(satir.SEVK_EDILEN_MIKTAR);
+          satir.SIPARIS_BAKIYE_MIKTAR = Math.max(
+            0,
+            this.numVal(
+              satir.SIPARIS_BAKIYE_MIKTAR,
+              satir.SIPARIS_MIKTAR - satir.SEVK_EDILEN_MIKTAR
+            )
+          );
+          satir.TOPLAM_SEVK_EMRI_MIKTAR = this.numVal(
+            satir.TOPLAM_SEVK_EMRI_MIKTAR
+          );
+          satir.BU_SEVK_EMRI_MIKTAR = this.numVal(satir.BU_SEVK_EMRI_MIKTAR);
+          satir.BU_SEVK_EMRI_SEVK_EDILEN_MIKTAR = this.numVal(
+            satir.BU_SEVK_EMRI_SEVK_EDILEN_MIKTAR
+          );
+          satir.BU_SEVK_EMRI_BAKIYE_MIKTAR = Math.max(
+            0,
+            satir.BU_SEVK_EMRI_MIKTAR - satir.BU_SEVK_EMRI_SEVK_EDILEN_MIKTAR
+          );
+          satir.GONDERILEBILIR_MIKTAR = Math.max(
+            0,
+            Math.min(
+              satir.SIPARIS_BAKIYE_MIKTAR,
+              satir.BU_SEVK_EMRI_BAKIYE_MIKTAR
+            )
+          );
+
+          // Hazırlanan / stok toplamı = Yeni Sevk Miktarı
+          satir.YENI_SEVK_MIKTAR = hazirlanan;
+          satir.D7K_STOK_MIKTAR = hazirlanan;
+          satir.ST_MIKTAR = this.numVal(satir.ST_MIKTAR);
+
+          const ilkStok = eslesenStoklar[0] || null;
+          satir.QrId = ilkStok ? ilkStok.QrId : "";
+          satir.Code = this.trimVal(satir.KOD);
+          satir.Name = this.trimVal(satir.AD);
+          satir.FoCode = ilkStok ? ilkStok.FoCode : this.trimVal(satir.FOKOD);
+          satir.LotNo = ilkStok ? ilkStok.LotNo : "";
+          satir.SeriNo = ilkStok ? ilkStok.SeriNo : "";
+          satir.VriRecipe = ilkStok ? ilkStok.VriRecipe : "";
+          satir.VriVrC = ilkStok ? ilkStok.VriVrC : "";
+          satir.VriVrR1 = ilkStok ? ilkStok.VriVrR1 : "";
+          satir.VriVrR2 = ilkStok ? ilkStok.VriVrR2 : "";
+          satir.VriVrR3 = this.trimVal(satir.SEVKEMRIID);
+          satir.VriNum1 = ilkStok ? ilkStok.VriNum1 : "";
+          satir.VriNum2 = ilkStok ? ilkStok.VriNum2 : "";
+          satir.Loc1 = ilkStok ? ilkStok.Loc1 : "";
+          satir.Loc2 = ilkStok ? ilkStok.Loc2 : "";
+          satir.Loc3 = ilkStok ? ilkStok.Loc3 : "";
+          satir.Loc4 = ilkStok ? ilkStok.Loc4 : "";
+          satir.Unit = hazirlanan;
+          satir.NewUnit = hazirlanan;
+          satir.UnitType = ilkStok
+            ? ilkStok.UnitType
+            : this.trimVal(satir.SF_SF_UNIT);
+          satir.WarehouseCode = "1200";
+          satir.AllocSysStatus = ilkStok ? ilkStok.AllocSysStatus : "";
+          satir.AllocStatus = ilkStok ? ilkStok.AllocStatus : "";
+          satir.AllocNon = ilkStok ? ilkStok.AllocNon : "";
+          satir.AllocOrderType = ilkStok ? ilkStok.AllocOrderType : "";
+          satir.AllocDocType = ilkStok ? ilkStok.AllocDocType : "";
+          satir.AllocDocNo = ilkStok ? ilkStok.AllocDocNo : "";
+          satir.AllocOrderNo = ilkStok ? ilkStok.AllocOrderNo : "";
+          satir.AllocOrderArtNo = ilkStok ? ilkStok.AllocOrderArtNo : "";
+          satir.AllocMpNo = ilkStok ? ilkStok.AllocMpNo : "";
+          satir.AllocMpMustNo = ilkStok ? ilkStok.AllocMpMustNo : "";
+          satir.ArtNo = this.trimVal(satir.ARTNO);
+          satir.Price = this.numVal(satir.OR_FIYAT, satir.PRICEUNIT);
+          satir.VatRate = this.numVal(satir.KDV);
+          satir.SevkEmriId = this.trimVal(satir.SEVKEMRIID);
+          satir.SevkEmriNo = sevkEmriNo;
+          satir.StokSatirlari = eslesenStoklar;
+          return satir;
+        }
       );
     },
 
-    sevkOlusturAc() {
+    onSatirToolbarPreparing(e) {
+      if (
+        e.toolbarOptions.items.some(
+          (item) => item.name === "detayListeleButton"
+        )
+      ) {
+        return;
+      }
+
+      const exportIndex = e.toolbarOptions.items.findIndex(
+        (item) => item.name === "exportButton"
+      );
+      const insertIndex =
+        exportIndex >= 0 ? exportIndex : e.toolbarOptions.items.length;
+
+      e.toolbarOptions.items.splice(
+        insertIndex,
+        0,
+        {
+          location: "before",
+          locateInMenu: "never",
+          name: "satirFiltreRadio",
+          template: (data, index, element) => {
+            const container =
+              element && element.get
+                ? element.get(0)
+                : element && element[0]
+                ? element[0]
+                : element;
+            if (container) this.renderSatirFiltre(container);
+          },
+        },
+        {
+          location: "after",
+          locateInMenu: "never",
+          widget: "dxButton",
+          name: "sevkOlusturButton",
+          options: {
+            text: "Sevk Oluştur",
+            hint: "Sevk Oluştur",
+            icon: "check",
+            type: "success",
+            onClick: () => this.sevkOlusturPopup(),
+          },
+        },
+        {
+          location: "after",
+          locateInMenu: "never",
+          widget: "dxButton",
+          name: "detaySeMiktarKolonToggleButton",
+          options: {
+            text: this.detaySeMiktarKolonlariGoster ? "Özet" : "Detay",
+            hint: "SE miktar kolonlarını göster/gizle",
+            icon: "columnchooser",
+            onInitialized: (ev) => {
+              this._detaySeMiktarToggleBtn = ev.component;
+            },
+            onClick: () => this.toggleDetaySeMiktarKolonlari(),
+          },
+        },
+        {
+          location: "after",
+          locateInMenu: "never",
+          widget: "dxButton",
+          name: "detayListeleButton",
+          options: {
+            text: "Listele",
+            hint: "Listele",
+            icon: "bulletlist",
+            onClick: () => this.listeleDetaySatirlar(),
+          },
+        }
+      );
+    },
+
+    renderSatirFiltre(container) {
+      container.innerHTML = "";
+      this._satirFiltreContainer = container;
+
+      const wrap = document.createElement("div");
+      wrap.className = "siparis-toplama-sevk-filtre";
+
+      [
+        { label: "Tümü", value: "T" },
+        { label: "Bakiye Verenler", value: "B" },
+        { label: "Hazırlananlar", value: "H" },
+      ].forEach(({ label, value }) => {
+        const labelEl = document.createElement("label");
+        labelEl.className = "siparis-toplama-sevk-filtre-radio";
+
+        const input = document.createElement("input");
+        input.type = "radio";
+        input.name = "siparisToplamaSevkSatirFiltre";
+        input.value = value;
+        input.checked = this.satirFiltre === value;
+        input.addEventListener("change", () => this.setSatirFiltre(value));
+
+        labelEl.appendChild(input);
+        labelEl.append(" " + label);
+        wrap.appendChild(labelEl);
+      });
+
+      container.appendChild(wrap);
+    },
+
+    setSatirFiltre(value) {
+      this.satirFiltre = value;
+      this.syncSatirFiltreRadios();
+    },
+
+    syncSatirFiltreRadios() {
+      const container = this._satirFiltreContainer;
+      if (!container) return;
+      container.querySelectorAll('input[type="radio"]').forEach((input) => {
+        input.checked = input.value === this.satirFiltre;
+      });
+    },
+
+    async listeleDetaySatirlar() {
+      if (!this.seciliSevkEmriNolar.length) {
+        notify("Seçili sevk emri bulunamadı.", "warning", 2000);
+        return;
+      }
+      this.$vs.loading();
+      try {
+        await this.satirlariYukle(this.seciliSevkEmriNolar, this.seciliEvraklar);
+        notify(`${this.popupSatirlar.length} satır listelendi.`, "success", 1500);
+      } catch (error) {
+        this.hataGoster(error);
+      } finally {
+        this.$vs.loading.close();
+      }
+    },
+
+    toggleDetaySeMiktarKolonlari() {
+      this.detaySeMiktarKolonlariGoster = !this.detaySeMiktarKolonlariGoster;
+      if (this._detaySeMiktarToggleBtn) {
+        this._detaySeMiktarToggleBtn.option(
+          "text",
+          this.detaySeMiktarKolonlariGoster ? "Özet" : "Detay"
+        );
+      }
+    },
+
+    async sevkOlusturAc() {
       if (!this.evraklar.length) {
         notify("Önce Listele ile evrakları getiriniz.", "warning", 2000);
         return;
@@ -463,11 +789,13 @@ export default {
       }
 
       const cariKod = this.trimVal(seciliEvraklar[0].CARIKODU);
-      const sevkAdresi = this.trimVal(seciliEvraklar[0].SEVKADRESI);
+      const adresKod = this.trimVal(
+        seciliEvraklar[0].AddressCode || seciliEvraklar[0].ADRESKOD
+      );
       const tumuUyumlu = seciliEvraklar.every(
         (e) =>
           this.trimVal(e.CARIKODU) === cariKod &&
-          this.trimVal(e.SEVKADRESI) === sevkAdresi
+          this.trimVal(e.AddressCode || e.ADRESKOD) === adresKod
       );
 
       if (!tumuUyumlu) {
@@ -482,14 +810,27 @@ export default {
       this.seciliSevkEmriNolar = seciliEvraklar.map((e) =>
         this.trimVal(e.SEVKEMRINO)
       );
-      this.popupSatirlar = this.anaSatirlar.filter((s) =>
-        seciliSet.has(this.trimVal(s.SEVKEMRINO))
-      );
-      this.satirPopup = true;
+      this.seciliEvraklar = seciliEvraklar;
+      this.satirFiltre = "T";
+
+      this.$vs.loading();
+      try {
+        await this.satirlariYukle(this.seciliSevkEmriNolar, this.seciliEvraklar);
+        if (!this.popupSatirlar.length) {
+          notify("Seçilen evraklar için satır bulunamadı.", "warning", 2000);
+          return;
+        }
+        this.satirPopup = true;
+        this.$nextTick(() => this.syncSatirFiltreRadios());
+      } catch (error) {
+        this.hataGoster(error);
+      } finally {
+        this.$vs.loading.close();
+      }
     },
 
     sevkOlusturPopup() {
-      if (!this.popupSatirlar.length) {
+      if (!this.filtrelenmisPopupSatirlar.length) {
         notify("Gönderilecek satır bulunamadı.", "warning", 2000);
         return;
       }
@@ -506,13 +847,14 @@ export default {
     },
 
     async sevkOlusturGonder() {
-      const kaynak = this.popupSatirlar[0];
+      const kaynak = this.filtrelenmisPopupSatirlar[0] || this.popupSatirlar[0];
       if (!kaynak) {
         notify("Evrak bilgisi bulunamadı.", "warning", 2000);
         return;
       }
 
-      const SatirBilgileri = this.popupSatirlar
+      const SatirBilgileri = this.filtrelenmisPopupSatirlar
+        .filter((satir) => this.numVal(satir.YENI_SEVK_MIKTAR) > 0)
         .reduce((acc, satir) => {
           const stoklar = Array.isArray(satir.StokSatirlari)
             ? satir.StokSatirlari
@@ -574,7 +916,7 @@ export default {
         this.popupSatirlar = [];
         this.seciliSevkEmriNolar = [];
         this.selectedRowKeys = [];
-        await this.satirVeEvrakYukle();
+        await this.evraklariYukle();
 
         this.$vs.notify({
           title: "Başarılı",
@@ -611,3 +953,41 @@ export default {
   },
 };
 </script>
+
+<style type="text/css">
+.ColumnsAutomatic {
+  background-color: #b9ceff;
+}
+
+.ColumnsAutomatic2 {
+  background-color: #d7e4ff;
+}
+
+.ColumnsAutomatic3 {
+  background-color: #e6ffb9;
+}
+
+.siparis-toplama-sevk-filtre {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 8px;
+  white-space: nowrap;
+}
+
+.siparis-toplama-sevk-filtre-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.dx-datagrid-headers .dx-header-row > td {
+  white-space: normal !important;
+  word-wrap: break-word;
+  line-height: 1.25;
+  vertical-align: middle;
+}
+</style>
