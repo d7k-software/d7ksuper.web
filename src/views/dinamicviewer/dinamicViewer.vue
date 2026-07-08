@@ -1207,6 +1207,14 @@ export default {
       import(
         /*webpackChunkName:"PlakaPaletYukleme"*/ "../cusomview/PlakaPaletYukleme.vue"
       ),
+    "siparis-toplama2": () =>
+      import(
+        /*webpackChunkName:"SiparisToplama2"*/ "../cusomview/SiparisToplama2.vue"
+      ),
+    "siparis-toplama-sevk": () =>
+      import(
+        /*webpackChunkName:"SiparisToplamaSevk"*/ "../cusomview/SiparisToplamaSevk.vue"
+      ),
   },
   props: {
     type: {
@@ -1725,6 +1733,14 @@ export default {
           },
           StokKartiHiyerarsisi: {
             name: "stok-karti-hiyerarsisi",
+            props: ["comp"],
+          },
+          SiparisToplama2: {
+            name: "siparis-toplama2",
+            props: ["comp"],
+          },
+          SiparisToplamaSevk: {
+            name: "siparis-toplama-sevk",
             props: ["comp"],
           },
           BekleyenGrafikler: { name: "bekleyen-grafikler", props: ["comp"] },
