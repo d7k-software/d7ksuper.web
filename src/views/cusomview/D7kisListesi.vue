@@ -632,8 +632,10 @@
                   >
                 </div>
                 <div
-                  class="w-1/3 mx-1 justify-center align-center flex flex-col"
+                  class="w-1/3 mx-1 justify-center align-center flex flex-col work-detail-card"
                   style="border: 1px solid #8080808c"
+                  @click="openWorkDetail"
+                  title="İlgili günün çalışma detayını göster"
                 >
                   <div class="flex p-3 gap-x-2 justify-center align-center">
                     <span style="color: green" class="material-icons total"
@@ -2438,58 +2440,227 @@
     <vs-popup
       title="Gün İçi Aktif / Pasif Zaman Detayı"
       :active.sync="offlineDetailPopup"
+      class="offline-detail-popup"
     >
-      <div class="offline-detail-header" v-if="offlineDetailSummary">
-        <div>
-          <b>Personel:</b> {{ offlineDetailSummary.personel }}
-        </div>
-        <div>
-          <b>E-posta:</b> {{ offlineDetailSummary.email }}
-        </div>
-        <div>
-          <b>Tarih:</b> {{ offlineDetailSummary.tarih }}
+      <div v-if="offlineDetailLoading" class="offline-detail-loading">
+        Yükleniyor...
+      </div>
+
+      <div v-if="isOfflineDetailAdmin" class="offline-detail-admin-list">
+        <div
+          v-for="group in offlineDetailGroups"
+          :key="group.email || group.discordUserId"
+          class="offline-detail-person-card"
+        >
+          <div class="offline-detail-person-header">
+            <div>
+              <b>{{ group.personel }}</b>
+              <span class="offline-detail-email">{{ group.email }}</span>
+            </div>
+
+            <div class="offline-detail-person-totals">
+              <span>Aktif: {{ formatTime(group.totalActiveSeconds) }}</span>
+              <span>Pasif: {{ formatTime(group.totalPassiveSeconds) }}</span>
+              <span>Toplam: {{ formatTime(group.totalSeconds) }}</span>
+            </div>
+          </div>
+
+          <DxDataGrid
+            :data-source="group.rows"
+            :show-borders="true"
+            :remote-operations="false"
+            :word-wrap-enabled="true"
+            :column-auto-width="true"
+            :allow-column-resizing="true"
+          >
+            <DxLoadPanel :enabled="true" :visible="offlineDetailLoading" />
+            <DxPaging :page-size="50" />
+            <DxFilterRow :visible="true" />
+            <DxHeaderFilter :visible="true" />
+
+            <DxColumn
+              data-field="Durum"
+              caption="Durum"
+              width="90"
+              cell-template="offlineDurumCell"
+            />
+            <DxColumn data-field="BaslangicSaat" caption="Başlangıç" />
+            <DxColumn data-field="BitisSaat" caption="Bitiş" />
+            <DxColumn data-field="SureText" caption="Süre" />
+            <DxColumn data-field="ChannelName" caption="Kanal / Kaynak" />
+            <DxColumn data-field="ChannelType" caption="Tip" />
+            <DxColumn data-field="Aciklama" caption="Açıklama" />
+
+            <template #offlineDurumCell="{ data }">
+              <span
+                class="offline-detail-status"
+                :class="
+                  data.data.Durum === 'AKTIF'
+                    ? 'offline-detail-status--active'
+                    : 'offline-detail-status--passive'
+                "
+              >
+                {{ data.data.Durum }}
+              </span>
+            </template>
+          </DxDataGrid>
         </div>
       </div>
 
-      <DxDataGrid
-        :data-source="offlineDetailRows"
-        :show-borders="true"
-        :remote-operations="false"
-        :word-wrap-enabled="true"
-        :column-auto-width="true"
-        :allow-column-resizing="true"
-      >
-        <DxLoadPanel :enabled="true" :visible="offlineDetailLoading" />
-        <DxPaging :page-size="50" />
-        <DxFilterRow :visible="true" />
-        <DxHeaderFilter :visible="true" />
+      <div v-else>
+        <div class="offline-detail-header" v-if="offlineDetailSummary">
+          <div>
+            <b>Personel:</b> {{ offlineDetailSummary.personel }}
+          </div>
+          <div>
+            <b>E-posta:</b> {{ offlineDetailSummary.email }}
+          </div>
+          <div>
+            <b>Tarih:</b> {{ offlineDetailSummary.tarih }}
+          </div>
+        </div>
 
-        <DxColumn
-          data-field="Durum"
-          caption="Durum"
-          width="90"
-          cell-template="offlineDurumCell"
-        />
-        <DxColumn data-field="BaslangicSaat" caption="Başlangıç" />
-        <DxColumn data-field="BitisSaat" caption="Bitiş" />
-        <DxColumn data-field="SureText" caption="Süre" />
-        <DxColumn data-field="ChannelName" caption="Kanal / Kaynak" />
-        <DxColumn data-field="ChannelType" caption="Tip" />
-        <DxColumn data-field="Aciklama" caption="Açıklama" />
+        <DxDataGrid
+          :data-source="offlineDetailRows"
+          :show-borders="true"
+          :remote-operations="false"
+          :word-wrap-enabled="true"
+          :column-auto-width="true"
+          :allow-column-resizing="true"
+        >
+          <DxLoadPanel :enabled="true" :visible="offlineDetailLoading" />
+          <DxPaging :page-size="50" />
+          <DxFilterRow :visible="true" />
+          <DxHeaderFilter :visible="true" />
 
-        <template #offlineDurumCell="{ data }">
-          <span
-            class="offline-detail-status"
-            :class="
-              data.data.Durum === 'AKTIF'
-                ? 'offline-detail-status--active'
-                : 'offline-detail-status--passive'
-            "
+          <DxColumn
+            data-field="Durum"
+            caption="Durum"
+            width="90"
+            cell-template="offlineDurumCell"
+          />
+          <DxColumn data-field="BaslangicSaat" caption="Başlangıç" />
+          <DxColumn data-field="BitisSaat" caption="Bitiş" />
+          <DxColumn data-field="SureText" caption="Süre" />
+          <DxColumn data-field="ChannelName" caption="Kanal / Kaynak" />
+          <DxColumn data-field="ChannelType" caption="Tip" />
+          <DxColumn data-field="Aciklama" caption="Açıklama" />
+
+          <template #offlineDurumCell="{ data }">
+            <span
+              class="offline-detail-status"
+              :class="
+                data.data.Durum === 'AKTIF'
+                  ? 'offline-detail-status--active'
+                  : 'offline-detail-status--passive'
+              "
+            >
+              {{ data.data.Durum }}
+            </span>
+          </template>
+        </DxDataGrid>
+      </div>
+    </vs-popup>
+    <vs-popup
+      title="Günlük Çalışma Detayı"
+      :active.sync="workDetailPopup"
+      class="offline-detail-popup"
+    >
+      <div v-if="workDetailLoading" class="offline-detail-loading">
+        Yükleniyor...
+      </div>
+
+      <div v-if="isOfflineDetailAdmin" class="offline-detail-admin-list">
+        <div
+          v-for="group in workDetailGroups"
+          :key="group.erpUserName || group.personel"
+          class="offline-detail-person-card"
+        >
+          <div class="offline-detail-person-header">
+            <div>
+              <b>{{ group.personel }}</b>
+              <span class="offline-detail-email">{{ group.erpUserName }}</span>
+            </div>
+
+            <div class="offline-detail-person-totals">
+              <span>Personel: {{ formatHourValue(group.totalPersonelSaat) }}</span>
+              <span>Revize: {{ formatHourValue(group.totalRevizeSaat) }}</span>
+              <span>Masraf: {{ formatHourValue(group.totalMasrafSaat) }}</span>
+            </div>
+          </div>
+
+          <DxDataGrid
+            :data-source="group.rows"
+            :show-borders="true"
+            :remote-operations="false"
+            :word-wrap-enabled="true"
+            :column-auto-width="true"
+            :allow-column-resizing="true"
           >
-            {{ data.data.Durum }}
-          </span>
-        </template>
-      </DxDataGrid>
+            <DxLoadPanel :enabled="true" :visible="workDetailLoading" />
+            <DxPaging :page-size="50" />
+            <DxFilterRow :visible="true" />
+            <DxHeaderFilter :visible="true" />
+
+            <DxColumn data-field="EVRAKNO" caption="Evrak No" />
+            <DxColumn data-field="SAAT" caption="Saat" width="90" />
+            <DxColumn data-field="CH_ADI" caption="Cari Adı" />
+            <DxColumn data-field="SISTEM" caption="Sistem" />
+            <DxColumn data-field="PROJE" caption="Proje" />
+            <DxColumn data-field="ACIKLAMA" caption="Açıklama" />
+            <DxColumn data-field="CALISMA_TIPI" caption="Çalışma Tipi" />
+            <DxColumn data-field="ISTYPE" caption="İş Tipi" />
+            <DxColumn data-field="STATU" caption="Statü" />
+            <DxColumn data-field="PERSONEL_SAAT" caption="Personel Saat" />
+            <DxColumn data-field="REVIZE_SAAT" caption="Revize Saat" />
+            <DxColumn data-field="MASRAF_SAAT" caption="Masraf Saat" />
+            <DxColumn data-field="MASRAF_TUTAR" caption="Masraf Tutar" />
+            <DxColumn data-field="MASRAF_ACIKLAMA" caption="Masraf Açıklama" />
+          </DxDataGrid>
+        </div>
+      </div>
+
+      <div v-else>
+        <div class="offline-detail-header" v-if="workDetailSummary">
+          <div>
+            <b>Personel:</b> {{ workDetailSummary.personel }}
+          </div>
+          <div>
+            <b>ERP User:</b> {{ workDetailSummary.erpUserName }}
+          </div>
+          <div>
+            <b>Tarih:</b> {{ workDetailSummary.tarih }}
+          </div>
+        </div>
+
+        <DxDataGrid
+          :data-source="workDetailRows"
+          :show-borders="true"
+          :remote-operations="false"
+          :word-wrap-enabled="true"
+          :column-auto-width="true"
+          :allow-column-resizing="true"
+        >
+          <DxLoadPanel :enabled="true" :visible="workDetailLoading" />
+          <DxPaging :page-size="50" />
+          <DxFilterRow :visible="true" />
+          <DxHeaderFilter :visible="true" />
+
+          <DxColumn data-field="EVRAKNO" caption="Evrak No" />
+          <DxColumn data-field="SAAT" caption="Saat" width="90" />
+          <DxColumn data-field="CH_ADI" caption="Cari Adı" />
+          <DxColumn data-field="SISTEM" caption="Sistem" />
+          <DxColumn data-field="PROJE" caption="Proje" />
+          <DxColumn data-field="ACIKLAMA" caption="Açıklama" />
+          <DxColumn data-field="CALISMA_TIPI" caption="Çalışma Tipi" />
+          <DxColumn data-field="ISTYPE" caption="İş Tipi" />
+          <DxColumn data-field="STATU" caption="Statü" />
+          <DxColumn data-field="PERSONEL_SAAT" caption="Personel Saat" />
+            <DxColumn data-field="MASRAF_SAAT" caption="Masraf Saat" />
+          <DxColumn data-field="MASRAF_TUTAR" caption="Masraf Tutar" />
+          <DxColumn data-field="MASRAF_ACIKLAMA" caption="Masraf Açıklama" />
+        </DxDataGrid>
+      </div>
     </vs-popup>
   </div>
 </template>
@@ -2640,8 +2811,14 @@ export default {
       pasifZamanRequestId: 0,
       offlineDetailPopup: false,
       offlineDetailRows: [],
+      offlineDetailGroups: [],
       offlineDetailSummary: null,
       offlineDetailLoading: false,
+      workDetailPopup: false,
+      workDetailRows: [],
+      workDetailGroups: [],
+      workDetailSummary: null,
+      workDetailLoading: false,
       faturaPopup: false,
       routeList: [{ name: "Çalışma Listesi", path: "workList" }],
       asamaGoster: true,
@@ -2933,6 +3110,10 @@ export default {
       const m = Math.floor((seconds % 3600) / 60);
       return `${h}s ${m}dk`;
     },
+    formatHourValue(value) {
+      const hour = Number(value) || 0;
+      return `${hour}s`;
+    },
     loadPasifZaman(date) {
       if (!date || !this.myUser || !this.myUser.email) return;
 
@@ -2956,21 +3137,147 @@ export default {
     },
     openOfflineDetail() {
       this.offlineDetailPopup = true;
-      this.loadOfflineDetail();
+      this.listeYetkisi().then(() => {
+        this.loadOfflineDetail();
+      });
+    },
+    openWorkDetail() {
+      this.workDetailPopup = true;
+      this.listeYetkisi().then(() => {
+        this.loadWorkDetail();
+      });
+    },
+    hasUserEmailInSettingValue(value, email) {
+      if (!value || !email) return false;
+
+      const normalizedEmail = String(email).trim().toLowerCase();
+      const matchesEmail = (item) =>
+        String(item).trim().toLowerCase() === normalizedEmail;
+
+      if (typeof value === "string") {
+        const trimmed = value.trim();
+        if (matchesEmail(trimmed)) return true;
+
+        if (trimmed.charAt(0) === "[") {
+          try {
+            const parsed = JSON.parse(trimmed);
+            if (Array.isArray(parsed)) {
+              return parsed.some(matchesEmail);
+            }
+          } catch (e) {
+            // JSON parse edilemezse metin olarak devam et
+          }
+        }
+
+        return trimmed
+          .split(/[,;]/)
+          .map((item) => item.trim())
+          .some(matchesEmail);
+      }
+
+      if (Array.isArray(value)) {
+        return value.some(matchesEmail);
+      }
+
+      return matchesEmail(value);
+    },
+    shouldFetchAllOfflineUsers() {
+      if (this.listVisible) return true;
+
+      const user =
+        this.myUser || JSON.parse(localStorage.getItem("UserData") || "null");
+      if (!user) return false;
+
+      if (user.isAdmin == true) return true;
+
+      return false;
+    },
+    groupOfflineDetailRows(rows) {
+      const map = {};
+
+      rows.forEach((row) => {
+        const key = row.Email || row.DiscordUserId || row.Personel || "UNKNOWN";
+
+        if (!map[key]) {
+          map[key] = {
+            personel: row.Personel || "",
+            email: row.Email || "",
+            discordUserId: row.DiscordUserId || "",
+            rows: [],
+            totalActiveSeconds: 0,
+            totalPassiveSeconds: 0,
+            totalSeconds: 0,
+          };
+        }
+
+        map[key].rows.push(row);
+
+        const seconds = Number(row.SureSn) || 0;
+
+        if (row.Durum === "AKTIF") {
+          map[key].totalActiveSeconds += seconds;
+        } else {
+          map[key].totalPassiveSeconds += seconds;
+        }
+
+        map[key].totalSeconds += seconds;
+      });
+
+      return Object.values(map).sort((a, b) =>
+        String(a.personel).localeCompare(String(b.personel), "tr")
+      );
+    },
+    groupWorkDetailRows(rows) {
+      const map = {};
+
+      rows.forEach((row) => {
+        const key = row.OLUSTURAN || row.Personel || "UNKNOWN";
+
+        if (!map[key]) {
+          map[key] = {
+            personel: row.Personel || row.OLUSTURAN || "",
+            erpUserName: row.OLUSTURAN || "",
+            rows: [],
+            totalPersonelSaat: 0,
+            totalRevizeSaat: 0,
+            totalMasrafSaat: 0,
+          };
+        }
+
+        map[key].rows.push(row);
+        map[key].totalPersonelSaat += Number(row.PERSONEL_SAAT) || 0;
+        map[key].totalRevizeSaat += Number(row.REVIZE_SAAT) || 0;
+        map[key].totalMasrafSaat += Number(row.MASRAF_SAAT) || 0;
+      });
+
+      return Object.values(map).sort((a, b) =>
+        String(a.personel).localeCompare(String(b.personel), "tr")
+      );
     },
     loadOfflineDetail() {
-      if (!this.myUser || !this.myUser.email || !this.selected.date) {
+      if (!this.selected.date) {
         this.offlineDetailRows = [];
+        this.offlineDetailGroups = [];
         this.offlineDetailSummary = null;
         return;
       }
+
+      if (!this.shouldFetchAllOfflineUsers() && (!this.myUser || !this.myUser.email)) {
+        this.offlineDetailRows = [];
+        this.offlineDetailGroups = [];
+        this.offlineDetailSummary = null;
+        return;
+      }
+
+      const fetchAllUsers = this.shouldFetchAllOfflineUsers();
 
       this.offlineDetailLoading = true;
 
       this.$store
         .dispatch("d7kWorkListStore/fetchPasifZamanDetay", {
-          email: this.myUser.email,
+          email: fetchAllUsers ? "" : this.myUser.email,
           tarih: this.selected.date,
+          allUsers: fetchAllUsers,
         })
         .then((response) => {
           const rows = Array.isArray(response)
@@ -2978,24 +3285,31 @@ export default {
             : response.data || response.rows || [];
 
           this.offlineDetailRows = rows;
+          this.offlineDetailGroups = this.groupOfflineDetailRows(rows);
 
-          if (rows.length > 0) {
-            this.offlineDetailSummary = {
-              personel: rows[0].Personel,
-              email: rows[0].Email,
-              tarih: moment(rows[0].Tarih).format("DD.MM.YYYY"),
-            };
+          if (!fetchAllUsers) {
+            if (rows.length > 0) {
+              this.offlineDetailSummary = {
+                personel: rows[0].Personel,
+                email: rows[0].Email,
+                tarih: moment(rows[0].Tarih).format("DD.MM.YYYY"),
+              };
+            } else {
+              this.offlineDetailSummary = {
+                personel: "",
+                email: this.myUser.email,
+                tarih: moment(this.selected.date).format("DD.MM.YYYY"),
+              };
+            }
           } else {
-            this.offlineDetailSummary = {
-              personel: "",
-              email: this.myUser.email,
-              tarih: moment(this.selected.date).format("DD.MM.YYYY"),
-            };
+            this.offlineDetailSummary = null;
           }
         })
         .catch(() => {
           this.offlineDetailRows = [];
+          this.offlineDetailGroups = [];
           this.offlineDetailSummary = null;
+
           this.$vs.notify({
             color: "danger",
             title: "Hata",
@@ -3005,6 +3319,88 @@ export default {
         })
         .finally(() => {
           this.offlineDetailLoading = false;
+        });
+    },
+    loadWorkDetail() {
+      if (!this.selected.date) {
+        this.workDetailRows = [];
+        this.workDetailGroups = [];
+        this.workDetailSummary = null;
+        return;
+      }
+
+      if (
+        !this.shouldFetchAllOfflineUsers() &&
+        (!this.myUser || !this.myUser.erpUserName)
+      ) {
+        this.workDetailRows = [];
+        this.workDetailGroups = [];
+        this.workDetailSummary = null;
+        return;
+      }
+
+      const fetchAllUsers = this.shouldFetchAllOfflineUsers();
+
+      this.workDetailLoading = true;
+      const kriterler = {
+        queryKey: "GirilenCalismaDetayGetir",
+        metin1: moment(this.selected.date).format("YYYY-MM-DD"),
+        metin2: fetchAllUsers
+          ? "ALL_USERS_TOKEN"
+          : this.myUser.erpUserName,
+      };
+
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", kriterler)
+        .then((response) => {
+          const rows =
+            response &&
+            response.data &&
+            response.data.data &&
+            response.data.data.dataJson
+              ? JSON.parse(response.data.data.dataJson)
+              : [];
+
+          this.workDetailRows = Array.isArray(rows) ? rows : [];
+          this.workDetailGroups = this.groupWorkDetailRows(this.workDetailRows);
+
+          if (!fetchAllUsers) {
+            if (this.workDetailRows.length > 0) {
+              this.workDetailSummary = {
+                personel:
+                  this.workDetailRows[0].Personel ||
+                  this.workDetailRows[0].OLUSTURAN ||
+                  "",
+                erpUserName:
+                  this.workDetailRows[0].OLUSTURAN || this.myUser.erpUserName,
+                tarih: moment(
+                  this.workDetailRows[0].TARIH || this.selected.date
+                ).format("DD.MM.YYYY"),
+              };
+            } else {
+              this.workDetailSummary = {
+                personel: "",
+                erpUserName: this.myUser.erpUserName,
+                tarih: moment(this.selected.date).format("DD.MM.YYYY"),
+              };
+            }
+          } else {
+            this.workDetailSummary = null;
+          }
+        })
+        .catch(() => {
+          this.workDetailRows = [];
+          this.workDetailGroups = [];
+          this.workDetailSummary = null;
+          this.$vs.notify({
+            color: "danger",
+            title: "Hata",
+            text: "Çalışma detayı alınamadı.",
+            position: "top-center",
+          });
+        })
+        .finally(() => {
+          this.workDetailLoading = false;
         });
     },
     testMail(evrakNo) {
@@ -3849,10 +4245,7 @@ export default {
         const yetkiKontrol = cevapYetkisi.data.data;
         yetkiKontrol.forEach((or) => {
           if (or.key == "ListeIslemleri") {
-            if (or.value.includes(userData.email)) {
-              this.listVisible = true;
-            }
-            if (or.value == userData.email) {
+            if (this.hasUserEmailInSettingValue(or.value, userData.email)) {
               this.listVisible = true;
             }
           }
@@ -4314,6 +4707,9 @@ export default {
     isAdmin() {
       return this.listVisible;
     },
+    isOfflineDetailAdmin() {
+      return this.shouldFetchAllOfflineUsers();
+    },
     gridDataSource() {
       return this.dataSource;
     },
@@ -4433,6 +4829,10 @@ export default {
 
       if (this.offlineDetailPopup) {
         this.loadOfflineDetail();
+      }
+
+      if (this.workDetailPopup) {
+        this.loadWorkDetail();
       }
     },
     editedWork: {
@@ -5285,10 +5685,21 @@ export default {
   transition: all 0.2s ease-in-out;
 }
 
+.work-detail-card {
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+}
+
 .offline-time-card:hover {
   background-color: #fff4f4;
   border-color: #ea5455 !important;
   box-shadow: 0 2px 8px rgba(234, 84, 85, 0.2);
+}
+
+.work-detail-card:hover {
+  background-color: #f4fff7;
+  border-color: #28a745 !important;
+  box-shadow: 0 2px 8px rgba(40, 167, 69, 0.2);
 }
 
 .offline-detail-header {
@@ -5316,5 +5727,69 @@ export default {
 
 .offline-detail-status--passive {
   background-color: #ea5455;
+}
+
+.offline-detail-popup .vs-popup {
+  width: 90vw !important;
+  max-width: 1400px !important;
+}
+
+.offline-detail-loading {
+  padding: 12px;
+  font-weight: bold;
+  color: #666;
+}
+
+.offline-detail-admin-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-height: 75vh;
+  overflow-y: auto;
+  padding-right: 6px;
+}
+
+.offline-detail-person-card {
+  border: 1px solid #dedede;
+  border-radius: 8px;
+  padding: 10px;
+  background: #fff;
+}
+
+.offline-detail-person-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+  background: #f8f8f8;
+  border-radius: 6px;
+}
+
+.offline-detail-email {
+  margin-left: 8px;
+  color: #777;
+  font-size: 12px;
+}
+
+.offline-detail-person-totals {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-weight: bold;
+}
+
+.offline-detail-person-totals span:nth-child(1) {
+  color: #28a745;
+}
+
+.offline-detail-person-totals span:nth-child(2) {
+  color: #ea5455;
+}
+
+.offline-detail-person-totals span:nth-child(3) {
+  color: #333;
 }
 </style>

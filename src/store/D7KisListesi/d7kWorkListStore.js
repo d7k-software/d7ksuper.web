@@ -1848,9 +1848,10 @@ export default {
       });
     },
     async fetchPasifZamanDetay({}, payload) {
+      const allUsers = payload.allUsers === true;
       const kriterler = {
         queryKey: "CalismaGunKayitlari",
-        metin1: payload.email,
+        metin1: allUsers ? "" : payload.email || "",
         metin2: moment(payload.tarih).format("YYYY-MM-DD"),
       };
 
@@ -1858,14 +1859,67 @@ export default {
         fetchAx
           .post("v1/Dynamic/GetQueryReplaceData", kriterler)
           .then((response) => {
-            const rows = JSON.parse(response.data.data.dataJson);
-            resolve(rows || []);
+            if (response.status !== 200) {
+              reject(new Error("Pasif zaman detay isteği başarısız."));
+              return;
+            }
+
+            if (response.data && response.data.succeeded === false) {
+              reject(
+                new Error(
+                  response.data.message || "Pasif zaman detay sorgusu başarısız."
+                )
+              );
+              return;
+            }
+
+            if (
+              !response.data ||
+              !response.data.data ||
+              !response.data.data.dataJson
+            ) {
+              resolve([]);
+              return;
+            }
+
+            try {
+              const rows = JSON.parse(response.data.data.dataJson);
+              resolve(Array.isArray(rows) ? rows : []);
+            } catch (parseError) {
+              console.error("Pasif zaman detay JSON parse hatası:", parseError);
+              reject(parseError);
+            }
           })
           .catch((error) => {
             console.error("Error fetching pasif zaman detay:", error);
             reject(error);
           });
       });
+    },
+    async fetchCalismaDetay({}, payload) {
+      const kriterler = {
+        queryKey: "GirilenCalismaDetayGetir",
+        metin1: moment(payload.tarih).format("YYYY-MM-DD"),
+        metin2: payload.allUsers ? "ALL_USERS_TOKEN" : payload.erpUser || "",
+      };
+
+      try {
+        const res = await fetchAx.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          kriterler
+        );
+        const rows =
+          res &&
+          res.data &&
+          res.data.data &&
+          res.data.data.dataJson
+            ? JSON.parse(res.data.data.dataJson)
+            : [];
+        return Array.isArray(rows) ? rows : [];
+      } catch (error) {
+        console.error("Error fetching calisma detay:", error);
+        throw error;
+      }
     },
   },
 };
