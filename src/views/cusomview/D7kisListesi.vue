@@ -613,8 +613,10 @@
               </div>
               <div class="w-full flex">
                 <div
-                  class="w-1/3 mx-1 justify-center align-center flex flex-col"
+                  class="w-1/3 mx-1 justify-center align-center flex flex-col offline-time-card"
                   style="border: 1px solid #8080808c"
+                  @click="openOfflineDetail"
+                  title="Gün içi aktif / pasif zaman detayını göster"
                 >
                   <div class="flex p-3 gap-x-2 justify-center align-center">
                     <span class="material-icons offline">schedule</span>
@@ -2433,6 +2435,62 @@
         </p>
       </div>
     </vs-popup>
+    <vs-popup
+      title="Gün İçi Aktif / Pasif Zaman Detayı"
+      :active.sync="offlineDetailPopup"
+    >
+      <div class="offline-detail-header" v-if="offlineDetailSummary">
+        <div>
+          <b>Personel:</b> {{ offlineDetailSummary.personel }}
+        </div>
+        <div>
+          <b>E-posta:</b> {{ offlineDetailSummary.email }}
+        </div>
+        <div>
+          <b>Tarih:</b> {{ offlineDetailSummary.tarih }}
+        </div>
+      </div>
+
+      <DxDataGrid
+        :data-source="offlineDetailRows"
+        :show-borders="true"
+        :remote-operations="false"
+        :word-wrap-enabled="true"
+        :column-auto-width="true"
+        :allow-column-resizing="true"
+      >
+        <DxLoadPanel :enabled="true" :visible="offlineDetailLoading" />
+        <DxPaging :page-size="50" />
+        <DxFilterRow :visible="true" />
+        <DxHeaderFilter :visible="true" />
+
+        <DxColumn
+          data-field="Durum"
+          caption="Durum"
+          width="90"
+          cell-template="offlineDurumCell"
+        />
+        <DxColumn data-field="BaslangicSaat" caption="Başlangıç" />
+        <DxColumn data-field="BitisSaat" caption="Bitiş" />
+        <DxColumn data-field="SureText" caption="Süre" />
+        <DxColumn data-field="ChannelName" caption="Kanal / Kaynak" />
+        <DxColumn data-field="ChannelType" caption="Tip" />
+        <DxColumn data-field="Aciklama" caption="Açıklama" />
+
+        <template #offlineDurumCell="{ data }">
+          <span
+            class="offline-detail-status"
+            :class="
+              data.data.Durum === 'AKTIF'
+                ? 'offline-detail-status--active'
+                : 'offline-detail-status--passive'
+            "
+          >
+            {{ data.data.Durum }}
+          </span>
+        </template>
+      </DxDataGrid>
+    </vs-popup>
   </div>
 </template>
 
@@ -2579,6 +2637,11 @@ export default {
       onlyTotalOfflineTime: 0,
       totalOnlineTime: 0,
       totalTime: 0,
+      pasifZamanRequestId: 0,
+      offlineDetailPopup: false,
+      offlineDetailRows: [],
+      offlineDetailSummary: null,
+      offlineDetailLoading: false,
       faturaPopup: false,
       routeList: [{ name: "Çalışma Listesi", path: "workList" }],
       asamaGoster: true,
@@ -2645,7 +2708,7 @@ export default {
         { strong: "Tümü", span: "" },
       ],
       tr: tr.Turkish,
-      hours: 8,
+      hours: 9,
       selected: {
         user: "",
         customer: null,
@@ -2857,7 +2920,8 @@ export default {
         .map((v) => parseInt(v)) || [0, 0];
       const cevrimdisiToplamDakika = saat * 60 + dakika;
       const kalanDakika =
-        8 * 60 - (cevrimdisiToplamDakika + calismaGirilenSaat * 60);
+        this.hours * 60 -
+        (cevrimdisiToplamDakika + calismaGirilenSaat * 60);
 
       const kalanSaat = Math.floor(kalanDakika / 60);
       const kalanDakikaSon = kalanDakika % 60;
@@ -2868,6 +2932,80 @@ export default {
       const h = Math.floor(seconds / 3600);
       const m = Math.floor((seconds % 3600) / 60);
       return `${h}s ${m}dk`;
+    },
+    loadPasifZaman(date) {
+      if (!date || !this.myUser || !this.myUser.email) return;
+
+      this.pasifZamanRequestId += 1;
+      const currentRequestId = this.pasifZamanRequestId;
+
+      this.$store
+        .dispatch("d7kWorkListStore/fetchPasifZaman", {
+          email: this.myUser.email,
+          tarih: date,
+        })
+        .then((response) => {
+          if (currentRequestId !== this.pasifZamanRequestId) return;
+
+          this.totalOfflineTime = Number(response.totalOfflineTime) || 0;
+          this.onlyTotalOfflineTime =
+            Number(response.onlyTotalOfflineTime) || 0;
+          this.totalOnlineTime = Number(response.totalOnlineTime) || 0;
+          this.totalTime = Number(response.totalTime) || 0;
+        });
+    },
+    openOfflineDetail() {
+      this.offlineDetailPopup = true;
+      this.loadOfflineDetail();
+    },
+    loadOfflineDetail() {
+      if (!this.myUser || !this.myUser.email || !this.selected.date) {
+        this.offlineDetailRows = [];
+        this.offlineDetailSummary = null;
+        return;
+      }
+
+      this.offlineDetailLoading = true;
+
+      this.$store
+        .dispatch("d7kWorkListStore/fetchPasifZamanDetay", {
+          email: this.myUser.email,
+          tarih: this.selected.date,
+        })
+        .then((response) => {
+          const rows = Array.isArray(response)
+            ? response
+            : response.data || response.rows || [];
+
+          this.offlineDetailRows = rows;
+
+          if (rows.length > 0) {
+            this.offlineDetailSummary = {
+              personel: rows[0].Personel,
+              email: rows[0].Email,
+              tarih: moment(rows[0].Tarih).format("DD.MM.YYYY"),
+            };
+          } else {
+            this.offlineDetailSummary = {
+              personel: "",
+              email: this.myUser.email,
+              tarih: moment(this.selected.date).format("DD.MM.YYYY"),
+            };
+          }
+        })
+        .catch(() => {
+          this.offlineDetailRows = [];
+          this.offlineDetailSummary = null;
+          this.$vs.notify({
+            color: "danger",
+            title: "Hata",
+            text: "Çevrimdışı zaman detayı alınamadı.",
+            position: "top-center",
+          });
+        })
+        .finally(() => {
+          this.offlineDetailLoading = false;
+        });
     },
     testMail(evrakNo) {
       this.$vs.loading();
@@ -4255,36 +4393,7 @@ export default {
         this.$nextTick(() => this.updateGridHeight());
       }
       if (value == "addWork") {
-        await this.$store.dispatch(
-          "d7kWorkListStore/fetchDiscordId",
-          this.myUser.email
-        );
-        await this.$store
-          .dispatch("d7kWorkListStore/fetchDiscord", {
-            GetActivities: false,
-            StartDate: moment(this.inputDate)
-              .subtract(1, "day")
-              .format("YYYY-MM-DDT23:59:59"),
-            EndDate: moment(this.inputDate).format("YYYY-MM-DDT23:59:59"),
-            tarih: moment(this.inputDate).format("YYYY/MM/DD"),
-          })
-          .then((response) => {
-            this.totalOfflineTime = response.totalOfflineTime;
-            this.onlyTotalOfflineTime = response.onlyTotalOfflineTime;
-            this.totalOnlineTime = response.totalOnlineTime;
-            this.totalTime = response.totalTime;
-            this.$vs.notify({
-              color: "success",
-              text: "İşlem Başarılı...",
-              position: "bottom-right",
-            });
-          })
-          .catch((e) => {
-            this.totalOfflineTime = 0;
-            this.onlyTotalOfflineTime = 0;
-            this.totalOnlineTime = 0;
-            this.totalTime = 0;
-          });
+        this.loadPasifZaman(this.selected.date);
       }
     },
     fileUploadPopUp(value) {
@@ -4319,33 +4428,12 @@ export default {
         this.selected.isHelp = "Proje";
       }
     },
-    "selected.date": function (newVal, oldVal) {
-      this.$store
-        .dispatch("d7kWorkListStore/fetchDiscord", {
-          GetActivities: false,
-          StartDate: moment(newVal)
-            .subtract(1, "day")
-            .format("YYYY-MM-DDT23:59:59"),
-          EndDate: moment(newVal).format("YYYY-MM-DDT23:59:59"),
-          tarih: moment(newVal).format("YYYY/MM/DD"),
-        })
-        .then((response) => {
-          this.totalOfflineTime = response.totalOfflineTime;
-          this.onlyTotalOfflineTime = response.onlyTotalOfflineTime;
-          this.totalOnlineTime = response.totalOnlineTime;
-          this.totalTime = response.totalTime;
-          this.$vs.notify({
-            color: "success",
-            text: "İşlem Başarılı...",
-            position: "bottom-right",
-          });
-        })
-        .catch((e) => {
-          this.totalOfflineTime = 0;
-          this.onlyTotalOfflineTime = 0;
-          this.totalOnlineTime = 0;
-          this.totalTime = 0;
-        });
+    "selected.date": function (newVal) {
+      this.loadPasifZaman(newVal);
+
+      if (this.offlineDetailPopup) {
+        this.loadOfflineDetail();
+      }
     },
     editedWork: {
       handler(newVal) {
@@ -5190,5 +5278,43 @@ export default {
 
 .isListesi .work-list-toolbar-radios .vs-radio {
   margin: 0;
+}
+
+.offline-time-card {
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+}
+
+.offline-time-card:hover {
+  background-color: #fff4f4;
+  border-color: #ea5455 !important;
+  box-shadow: 0 2px 8px rgba(234, 84, 85, 0.2);
+}
+
+.offline-detail-header {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  padding: 10px;
+  background: #f8f8f8;
+  border-radius: 6px;
+}
+
+.offline-detail-status {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 12px;
+  color: white;
+  font-weight: bold;
+  font-size: 12px;
+}
+
+.offline-detail-status--active {
+  background-color: #28a745;
+}
+
+.offline-detail-status--passive {
+  background-color: #ea5455;
 }
 </style>

@@ -19,6 +19,25 @@ function normalizeGridDate(value) {
   return fallback.isValid() ? fallback.toDate() : null;
 }
 
+const WORK_DAY_HOURS = 9;
+
+function hasPasifZamanData(row) {
+  return row && Number(row.totalTime) > 0;
+}
+
+function buildPasifZamanFallback(calisilanSaat) {
+  const fallbackOfflineHours = Math.max(
+    0,
+    WORK_DAY_HOURS - (Number(calisilanSaat) || 0)
+  );
+  return {
+    totalOfflineTime: fallbackOfflineHours * 3600,
+    onlyTotalOfflineTime: fallbackOfflineHours * 3600,
+    totalOnlineTime: 0,
+    totalTime: WORK_DAY_HOURS * 3600,
+  };
+}
+
 export default {
   namespaced: true,
   state: {
@@ -1793,19 +1812,60 @@ export default {
       await fetchAx
         .post("v1/Dynamic/GetQueryReplaceData", kriterler)
         .then((response) => {
-          if (JSON.parse(response.data.data.dataJson)[0].SAAT !== null) {
-            commit(
-              "setCalisilanSaat",
-              JSON.parse(response.data.data.dataJson)[0].SAAT
-            );
-          }
-          if (response.status == 200) {
-            if (response.data.succeeded == false) {
-            } else {
-            }
-          } else {
-          }
+          const rows = JSON.parse(response.data.data.dataJson);
+          const saat = rows && rows[0] ? rows[0].SAAT : null;
+          commit("setCalisilanSaat", saat !== null ? saat : 0);
         });
+    },
+    async fetchPasifZaman({ dispatch, state }, payload) {
+      await dispatch("fetchWorkHour", {
+        tarih: moment(payload.tarih).format("YYYY/MM/DD"),
+      });
+
+      const kriterler = {
+        queryKey: "PasifZamanGetir",
+        metin1: payload.email,
+        metin2: moment(payload.tarih).format("YYYY-MM-DD"),
+      };
+
+      const calisilanSaat = Number(state.calisilanSaat) || 0;
+
+      return new Promise((resolve) => {
+        fetchAx
+          .post("v1/Dynamic/GetQueryReplaceData", kriterler)
+          .then((response) => {
+            const rows = JSON.parse(response.data.data.dataJson);
+            if (rows && rows.length > 0 && hasPasifZamanData(rows[0])) {
+              resolve(rows[0]);
+            } else {
+              resolve(buildPasifZamanFallback(calisilanSaat));
+            }
+          })
+          .catch((error) => {
+            console.error("Error fetching pasif zaman:", error);
+            resolve(buildPasifZamanFallback(calisilanSaat));
+          });
+      });
+    },
+    async fetchPasifZamanDetay({}, payload) {
+      const kriterler = {
+        queryKey: "CalismaGunKayitlari",
+        metin1: payload.email,
+        metin2: moment(payload.tarih).format("YYYY-MM-DD"),
+      };
+
+      return new Promise((resolve, reject) => {
+        fetchAx
+          .post("v1/Dynamic/GetQueryReplaceData", kriterler)
+          .then((response) => {
+            const rows = JSON.parse(response.data.data.dataJson);
+            resolve(rows || []);
+          })
+          .catch((error) => {
+            console.error("Error fetching pasif zaman detay:", error);
+            reject(error);
+          });
+      });
     },
   },
 };
