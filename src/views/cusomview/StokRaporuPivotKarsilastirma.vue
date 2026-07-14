@@ -4,19 +4,61 @@
 
       <!-- ÜST BAR -->
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
-        <button class="btn btn-primary" type="button" :disabled="loading" @click="loadData">
+        <button
+          class="btn btn-primary"
+          type="button"
+          :disabled="loading"
+          @click="loadData"
+        >
           {{ loading ? "Yükleniyor..." : "Karşılaştırmayı Getir" }}
         </button>
 
         <span v-if="loaded" style="opacity:.8;">
           Kayıt: <b>{{ rows.length }}</b>
         </span>
+
+        <div style="margin-left:auto;display:flex;align-items:center;gap:8px;">
+          <label for="depotView" style="margin:0;font-weight:600;">
+            Depo Gösterimi:
+          </label>
+
+          <select
+            id="depotView"
+            v-model="depotView"
+            class="form-control"
+            style="width:230px;height:34px;"
+            :disabled="!loaded"
+            @change="applyDepotView"
+          >
+            <option value="ALL">Tümü</option>
+            <option value="M">Müşteri Depoları</option>
+            <option value="L">D7K Lokal Depoları</option>
+            <option value="F">Stok Farkı Olan Depolar</option>
+          </select>
+        </div>
       </div>
 
-      <DxDataGrid ref="grid" :data-source="rows" :columns="columns" :show-borders="true" :column-auto-width="false"
-        :row-alternation-enabled="true" :allow-column-resizing="true" :word-wrap-enabled="true" height="65vh"
-        column-resizing-mode="widget" :on-cell-prepared="onCellPrepared"
-        @context-menu-preparing="onContextMenuPreparing">
+      <DxDataGrid
+        ref="grid"
+        key-expr="KOD"
+        :data-source="rows"
+        :columns="columns"
+        :show-borders="true"
+        :column-auto-width="false"
+        :row-alternation-enabled="true"
+        :allow-column-resizing="true"
+        :word-wrap-enabled="true"
+        :hover-state-enabled="true"
+        height="65vh"
+        column-resizing-mode="widget"
+        :on-cell-prepared="onCellPrepared"
+        @context-menu-preparing="onContextMenuPreparing"
+      >
+        <DxSelection
+          mode="single"
+          show-check-boxes-mode="none"
+        />
+
         <DxFilterRow :visible="true" />
         <DxHeaderFilter :visible="true" />
         <DxFilterPanel :visible="true" />
@@ -30,8 +72,12 @@
         <DxStateStoring :enabled="false" />
 
         <template #detailCell="{ data: cell }">
-          <button class="btn btn-sm btn-outline-primary" type="button" :disabled="!cell || !cell.data || !cell.data.KOD"
-            @click.stop="openDetail(String(cell.data.KOD).trim())">
+          <button
+            class="btn btn-sm btn-outline-primary"
+            type="button"
+            :disabled="!cell || !cell.data || !cell.data.KOD"
+            @click.stop="selectAndOpenDetail(String(cell.data.KOD).trim())"
+          >
             Detay
           </button>
         </template>
@@ -79,6 +125,7 @@ import DxDataGrid, {
   DxExport,
   DxStateStoring,
   DxColumnFixing,
+  DxSelection,
 } from "devextreme-vue/data-grid";
 
 import DxPopup from "devextreme-vue/popup";
@@ -96,6 +143,7 @@ export default {
     DxExport,
     DxStateStoring,
     DxColumnFixing,
+    DxSelection,
     DxPopup,
   },
 
@@ -106,6 +154,8 @@ export default {
 
       loading: false, // <-- eklendi
       loaded: false,  // <-- eklendi
+
+      depotView: "ALL",
 
       detailVisible: false,
       detailLoading: false,
@@ -215,6 +265,19 @@ export default {
       if (!a) a = "0";
 
       return e + "|" + a; // örn: E000417534|70 veya S0000132756|90
+    },
+
+    selectAndOpenDetail: function (kod) {
+      var grid =
+        this.$refs.grid && this.$refs.grid.instance
+          ? this.$refs.grid.instance
+          : null;
+
+      if (grid && kod) {
+        grid.selectRows([kod], false);
+      }
+
+      this.openDetail(kod);
     },
 
     openDetail: function (kod) {
@@ -563,31 +626,89 @@ export default {
       var cols = [];
       var i, dk, kod, captionBase;
 
-      var makeCol = function (dataField, prefix, capBase) {
+      var makeCol = function (
+        dataField,
+        prefix,
+        capBase,
+        bandClass,
+        borderClass
+      ) {
         var cap = prefix + " " + capBase;
         var dynWidth = Math.max(cap.length * 8 + 24, 110);
+
         return {
           dataField: dataField,
           caption: cap,
           dataType: "number",
           minWidth: 90,
           width: dynWidth,
-          format: { type: "fixedPoint", precision: 0 },
+          format: {
+            type: "fixedPoint",
+            precision: 0,
+          },
           alignment: "right",
+
+          // Depo blok rengini ve sınırını kolona uygula
+          cssClass:
+            bandClass +
+            (borderClass ? " " + borderClass : ""),
+
           headerCellTemplate: function (container) {
-            container.innerHTML = '<div style="text-align:center;font-weight:bold">' + cap + "</div>";
+            container.innerHTML =
+              '<div class="depot-header-content">' +
+              cap +
+              "</div>";
           },
         };
       };
 
       for (i = 0; i < allDepotKeys.length; i++) {
         dk = allDepotKeys[i];
-        kod = String(dk).slice(1).trim(); // D1 -> 1
-        captionBase = (mapL && mapL[kod]) ? mapL[kod] : ((mapM && mapM[kod]) ? mapM[kod] : kod);
+        kod = String(dk).slice(1).trim();
 
-        cols.push(makeCol("L_D" + kod, "L", captionBase));
-        cols.push(makeCol("M_D" + kod, "M", captionBase));
-        cols.push(makeCol("F_D" + kod, "F", captionBase));
+        captionBase =
+          mapL && mapL[kod]
+            ? mapL[kod]
+            : mapM && mapM[kod]
+              ? mapM[kod]
+              : kod;
+
+        // Depolar sırayla X-Y-X-Y rengini alır.
+        var bandClass =
+          i % 2 === 0
+            ? "depot-band-x"
+            : "depot-band-y";
+
+        // Aynı deponun L-M-F kolonları aynı renkte
+        cols.push(
+          makeCol(
+            "L_D" + kod,
+            "L",
+            captionBase,
+            bandClass,
+            "depot-band-start"
+          )
+        );
+
+        cols.push(
+          makeCol(
+            "M_D" + kod,
+            "M",
+            captionBase,
+            bandClass,
+            ""
+          )
+        );
+
+        cols.push(
+          makeCol(
+            "F_D" + kod,
+            "F",
+            captionBase,
+            bandClass,
+            "depot-band-end"
+          )
+        );
       }
 
       return cols;
@@ -748,10 +869,16 @@ export default {
           cellTemplate: "detailCell",
         };
 
-        this.columns = this.baseColumns.concat(depotCompareCols).concat([actionCol]);
-        this.rows = mergedRows;
+        this.columns = this.baseColumns
+          .concat(depotCompareCols)
+          .concat([actionCol]);
 
+        this.rows = mergedRows;
         this.loaded = true;
+
+        this.$nextTick(function () {
+          this.applyDepotView();
+        });
       } catch (err) {
         console.error("loadData hatası:", err);
         if (this.$notify && this.$notify.error) {
@@ -759,6 +886,202 @@ export default {
         }
       } finally {
         this.loading = false;
+      }
+    },
+
+    applyDepotView: async function () {
+      var grid =
+        this.$refs.grid && this.$refs.grid.instance
+          ? this.$refs.grid.instance
+          : null;
+
+      if (!grid) return;
+
+      var selectedView = this.depotView || "ALL";
+      var filteredRows = this.rows || [];
+      var visibleDepotSet = {};
+      var EPS = 0.0001;
+      var i;
+
+      // -------------------------------------------------------
+      // M, L veya F görünümünde gridde uygulanmış kriterlere
+      // uyan bütün satırları al.
+      // -------------------------------------------------------
+      if (
+        selectedView === "M" ||
+        selectedView === "L" ||
+        selectedView === "F"
+      ) {
+        try {
+          var combinedFilter = grid.getCombinedFilter(true);
+          var store = grid.getDataSource().store();
+
+          if (combinedFilter && store && store.load) {
+            var loadResult = await store.load({
+              filter: combinedFilter,
+            });
+
+            if (Array.isArray(loadResult)) {
+              filteredRows = loadResult;
+            } else if (
+              loadResult &&
+              Array.isArray(loadResult.data)
+            ) {
+              filteredRows = loadResult.data;
+            }
+          }
+        } catch (filterErr) {
+          console.warn(
+            "Grid filtresi okunamadı, tüm satırlar dikkate alınacak:",
+            filterErr
+          );
+
+          filteredRows = this.rows || [];
+        }
+
+        // Hangi alanlara bakılacağını belirle.
+        var searchPrefix = "";
+
+        if (selectedView === "M") {
+          searchPrefix = "M_D";
+        } else if (selectedView === "L") {
+          searchPrefix = "L_D";
+        } else if (selectedView === "F") {
+          searchPrefix = "F_D";
+        }
+
+        // -------------------------------------------------------
+        // Filtrelenmiş satırlar içerisinde stok veya fark bulunan
+        // depoları belirle.
+        //
+        // M seçiliyse: M_D...
+        // L seçiliyse: L_D...
+        // F seçiliyse: F_D...
+        // -------------------------------------------------------
+        for (i = 0; i < filteredRows.length; i++) {
+          var row = filteredRows[i] || {};
+          var field;
+
+          for (field in row) {
+            if (
+              !Object.prototype.hasOwnProperty.call(row, field)
+            ) {
+              continue;
+            }
+
+            if (field.indexOf(searchPrefix) !== 0) {
+              continue;
+            }
+
+            var stockValue = this.num(row[field]);
+
+            // Pozitif veya negatif sıfırdan farklı değerler
+            // stok bulunan depo olarak kabul edilir.
+            if (Math.abs(stockValue) > EPS) {
+              var depotNo = field.slice(searchPrefix.length);
+              visibleDepotSet[depotNo] = 1;
+            }
+          }
+        }
+      }
+
+      var columnCount = grid.columnCount();
+
+      grid.beginUpdate();
+
+      try {
+        for (i = 0; i < columnCount; i++) {
+          var column = grid.columnOption(i);
+          if (!column) continue;
+
+          var dataField = column.dataField;
+
+          // Stok Kodu, Stok Adı, Birim ve Detay kolonlarına dokunma.
+          if (!dataField) continue;
+
+          var isLocalTotal = dataField === "L_TOPLAM";
+          var isCustomerTotal = dataField === "M_TOPLAM";
+          var isDifferenceTotal = dataField === "F_TOPLAM";
+
+          var isTotalColumn =
+            isLocalTotal ||
+            isCustomerTotal ||
+            isDifferenceTotal;
+
+          // Örnek sonuç:
+          // L_D100 => ["L_D100", "L", "100"]
+          // M_D100 => ["M_D100", "M", "100"]
+          // F_D100 => ["F_D100", "F", "100"]
+          var depotMatch = /^([LMF])_D(.+)$/.exec(dataField);
+          var isDepotColumn = !!depotMatch;
+
+          if (!isTotalColumn && !isDepotColumn) {
+            continue;
+          }
+
+          var visible = false;
+
+          // -----------------------------------------------------
+          // TÜMÜ
+          // Bütün L, M ve F depo kolonları gösterilir.
+          // -----------------------------------------------------
+          if (selectedView === "ALL") {
+            visible = true;
+          }
+
+          // -----------------------------------------------------
+          // D7K LOKAL DEPOLARI
+          // Yalnızca filtrelenmiş kayıtlarda L stoku olan depolar.
+          // -----------------------------------------------------
+          else if (selectedView === "L") {
+            if (isLocalTotal) {
+              visible = true;
+            } else if (
+              isDepotColumn &&
+              depotMatch[1] === "L"
+            ) {
+              visible =
+                visibleDepotSet[depotMatch[2]] === 1;
+            }
+          }
+
+          // -----------------------------------------------------
+          // MÜŞTERİ DEPOLARI
+          // Yalnızca filtrelenmiş kayıtlarda M stoku olan depolar.
+          // -----------------------------------------------------
+          else if (selectedView === "M") {
+            if (isCustomerTotal) {
+              visible = true;
+            } else if (
+              isDepotColumn &&
+              depotMatch[1] === "M"
+            ) {
+              visible =
+                visibleDepotSet[depotMatch[2]] === 1;
+            }
+          }
+
+          // -----------------------------------------------------
+          // STOK FARKI OLAN DEPOLAR
+          // Fark bulunan deponun L, M ve F kolonları birlikte gelir.
+          // -----------------------------------------------------
+          else if (selectedView === "F") {
+            if (isTotalColumn) {
+              visible = true;
+            } else if (isDepotColumn) {
+              visible =
+                visibleDepotSet[depotMatch[2]] === 1;
+            }
+          }
+
+          grid.columnOption(
+            dataField,
+            "visible",
+            visible
+          );
+        }
+      } finally {
+        grid.endUpdate();
       }
     },
 
@@ -770,5 +1093,91 @@ export default {
 .dx-datagrid-headers .dx-datagrid-text-content {
   white-space: normal;
   line-height: 1.15;
+}
+
+/* Depo başlık içeriği */
+.depot-header-content {
+  text-align: center;
+  font-weight: bold;
+  white-space: normal;
+  line-height: 1.15;
+}
+
+/* -------------------------------------------------- */
+/* X depo grubu: açık mavi                            */
+/* Başlık, filtre satırı ve veri satırlarına uygulanır */
+/* -------------------------------------------------- */
+
+.dx-datagrid .dx-row > td.depot-band-x {
+  background-color: #eef7ff;
+}
+
+/* -------------------------------------------------- */
+/* Y depo grubu: açık sarı                            */
+/* -------------------------------------------------- */
+
+.dx-datagrid .dx-row > td.depot-band-y {
+  background-color: #fff8e6;
+}
+
+/* Depo grubunun başladığı L kolonuna sol sınır */
+.dx-datagrid .dx-row > td.depot-band-start {
+  border-left: 2px solid #9aa7b2;
+}
+
+/* Depo grubunun bittiği F kolonuna sağ sınır */
+.dx-datagrid .dx-row > td.depot-band-end {
+  border-right: 2px solid #9aa7b2;
+}
+
+/* Başlık kısmında sınırlar daha belirgin olsun */
+.dx-datagrid-headers .dx-row > td.depot-band-start {
+  border-left: 2px solid #7f8c98;
+}
+
+.dx-datagrid-headers .dx-row > td.depot-band-end {
+  border-right: 2px solid #7f8c98;
+}
+
+/* Mouse üzerine gelindiğinde depo rengi tamamen kaybolmasın */
+.dx-datagrid-rowsview
+  .dx-row.dx-state-hover
+  > td.depot-band-x {
+  background-color: #deefff;
+}
+
+.dx-datagrid-rowsview
+  .dx-row.dx-state-hover
+  > td.depot-band-y {
+  background-color: #fff0c7;
+}
+
+/* Seçilen stok satırının üst ve alt çizgisi */
+.dx-datagrid-rowsview
+.dx-row.dx-selection
+> td {
+  box-shadow:
+    inset 0 3px 0 #ff8a00,
+    inset 0 -3px 0 #ff8a00;
+}
+
+/* Satırın başlangıç ve bitiş kenarları */
+.dx-datagrid-rowsview
+.dx-row.dx-selection
+> td:first-child {
+  border-left: 3px solid #ff8a00;
+}
+
+.dx-datagrid-rowsview
+.dx-row.dx-selection
+> td:last-child {
+  border-right: 3px solid #ff8a00;
+}
+
+/* Seçilen satırdaki yazılar biraz daha belirgin */
+.dx-datagrid-rowsview
+.dx-row.dx-selection
+> td {
+  font-weight: 600;
 }
 </style>

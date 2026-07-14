@@ -824,6 +824,10 @@ export default {
       import(
         /*webpackChunkName:"D7kİsListesi"*/ "../cusomview/D7kisListesi.vue"
       ),
+    "calisma-saati-raporu": () =>
+      import(
+        /*webpackChunkName:"CalismaSaatiRaporu"*/ "../cusomview/CalismaSaatiRaporu.vue"
+      ),
 
     // b2b Sayfaları
 
@@ -1911,6 +1915,14 @@ export default {
           },
           GidaSatisSiparisi: { name: "gida-satis-siparisi", props: ["comp"] },
           D7KisListesi: { name: "d7k-is-listesi", props: ["comp"] },
+          CalismaSaatiRaporu: {
+            name: "calisma-saati-raporu",
+            props: ["url", "comp"],
+          },
+          CalismaSaatiBarChar: {
+            name: "calisma-saati-raporu",
+            props: ["url", "comp"],
+          },
           PlastikMaliyetHesaplama: {
             name: "plastik-maliyet-hesaplama",
             props: ["comp"],
