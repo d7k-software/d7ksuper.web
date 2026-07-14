@@ -1213,7 +1213,7 @@ export default {
       ),
     "siparis-toplama2": () =>
       import(
-        /*webpackChunkName:"SiparisToplama2"*/ "../cusomview/SiparisToplama2.vue"
+        /*webpackChunkName:"SiparisToplama2Web"*/ "../cusomview/SiparisToplama2Web.vue"
       ),
     "siparis-toplama-sevk": () =>
       import(
@@ -1739,8 +1739,8 @@ export default {
             name: "stok-karti-hiyerarsisi",
             props: ["comp"],
           },
-          SiparisToplama2: {
-            name: "siparis-toplama2",
+          SiparisToplama2Web: {
+            name: "siparis-toplama2-web",
             props: ["comp"],
           },
           SiparisToplamaSevk: {

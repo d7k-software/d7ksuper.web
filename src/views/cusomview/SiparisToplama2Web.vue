@@ -399,7 +399,7 @@ import {
   setupContentAreaHeight,
   teardownContentAreaHeight,
   updateContentHeight,
-} from "../dinamicviewer/dinamicContentHeight";
+} from "../dinamicviewer/dinamicContentHeight.js";
 
 let okutulanIdCounter = 0;
 

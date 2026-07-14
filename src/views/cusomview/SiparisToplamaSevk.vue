@@ -653,7 +653,38 @@ export default {
                 : element && element[0]
                 ? element[0]
                 : element;
-            if (container) this.renderSatirFiltre(container);
+            if (container) {
+              container.innerHTML = "";
+              this._satirFiltreContainer = container;
+
+              const wrap = document.createElement("div");
+              wrap.className = "siparis-toplama-sevk-filtre";
+
+              [
+                { label: "Tümü", value: "T" },
+                { label: "Bakiye Verenler", value: "B" },
+                { label: "Hazırlananlar", value: "H" },
+              ].forEach(({ label, value }) => {
+                const labelEl = document.createElement("label");
+                labelEl.className = "siparis-toplama-sevk-filtre-radio";
+
+                const input = document.createElement("input");
+                input.type = "radio";
+                input.name = "siparisToplamaSevkSatirFiltre";
+                input.value = value;
+                input.checked = this.satirFiltre === value;
+                input.addEventListener("change", () => {
+                  this.satirFiltre = value;
+                  this.syncSatirFiltreRadios();
+                });
+
+                labelEl.appendChild(input);
+                labelEl.append(" " + label);
+                wrap.appendChild(labelEl);
+              });
+
+              container.appendChild(wrap);
+            }
           },
         },
         {
@@ -697,41 +728,6 @@ export default {
           },
         }
       );
-    },
-
-    renderSatirFiltre(container) {
-      container.innerHTML = "";
-      this._satirFiltreContainer = container;
-
-      const wrap = document.createElement("div");
-      wrap.className = "siparis-toplama-sevk-filtre";
-
-      [
-        { label: "Tümü", value: "T" },
-        { label: "Bakiye Verenler", value: "B" },
-        { label: "Hazırlananlar", value: "H" },
-      ].forEach(({ label, value }) => {
-        const labelEl = document.createElement("label");
-        labelEl.className = "siparis-toplama-sevk-filtre-radio";
-
-        const input = document.createElement("input");
-        input.type = "radio";
-        input.name = "siparisToplamaSevkSatirFiltre";
-        input.value = value;
-        input.checked = this.satirFiltre === value;
-        input.addEventListener("change", () => this.setSatirFiltre(value));
-
-        labelEl.appendChild(input);
-        labelEl.append(" " + label);
-        wrap.appendChild(labelEl);
-      });
-
-      container.appendChild(wrap);
-    },
-
-    setSatirFiltre(value) {
-      this.satirFiltre = value;
-      this.syncSatirFiltreRadios();
     },
 
     syncSatirFiltreRadios() {
