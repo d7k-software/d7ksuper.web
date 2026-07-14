@@ -10,6 +10,20 @@
       </div>
       <div class="csr-actions">
         <select
+          v-model="selectedPersonel"
+          class="csr-select csr-personel-select"
+          :disabled="loading || personelOptions.length === 0"
+        >
+          <option
+            v-for="item in personelOptions"
+            :key="item.value"
+            :value="item.value"
+          >
+            {{ item.text }}
+          </option>
+        </select>
+
+        <select
           v-model="selectedDateRange"
           class="csr-select"
           :disabled="loading"
@@ -67,7 +81,11 @@
         Verileri görmek için <strong>Listele</strong> butonuna tıklayın.
       </div>
 
-      <div v-else class="daily-work-chart-scroll">
+      <div
+        v-else
+        ref="dailyWorkChartScroll"
+        class="daily-work-chart-scroll"
+      >
         <vue-apex-charts
           :key="chartRenderKey"
           type="bar"
@@ -228,7 +246,7 @@ function buildDailyWorkChartData(rows) {
   };
 }
 
-function buildDailyWorkChartOptions(chartData, colors) {
+function buildDailyWorkChartOptions(chartData, colors, onScrollRight) {
   const chartColors = colors || DAILY_WORK_CHART_COLORS;
   const separators = (chartData.separatorIndexes || []).map((index) => {
     const categoryName = chartData.categories[index];
@@ -256,6 +274,15 @@ function buildDailyWorkChartOptions(chartData, colors) {
         enabled: true,
       },
       fontFamily: "inherit",
+      events: {
+        legendClick() {
+          if (typeof onScrollRight === "function") {
+            setTimeout(() => {
+              onScrollRight();
+            }, 300);
+          }
+        },
+      },
     },
 
     colors: chartColors,
@@ -420,6 +447,8 @@ export default {
     return {
       loading: false,
       selectedDateRange: "LAST_30",
+      selectedPersonel: "ALL",
+
       rawRows: [],
       lastLoadedText: "",
       chartRenderKey: 0,
@@ -462,6 +491,49 @@ export default {
 
       return item ? item.text : "Son 30 Gün";
     },
+    personelOptions() {
+      const personels = [
+        ...new Set(
+          this.rawRows
+            .map((x) => String(x.Personel || "").trim())
+            .filter(Boolean)
+        ),
+      ].sort((a, b) => String(a).localeCompare(String(b), "tr"));
+
+      const options = [];
+
+      if (personels.length > 1) {
+        options.push({
+          value: "ALL",
+          text: "Tüm Personeller",
+        });
+      }
+
+      personels.forEach((personel) => {
+        options.push({
+          value: personel,
+          text: personel,
+        });
+      });
+
+      return options;
+    },
+    filteredRows() {
+      if (!Array.isArray(this.rawRows)) return [];
+
+      if (
+        !this.selectedPersonel ||
+        this.selectedPersonel === "ALL"
+      ) {
+        return this.rawRows;
+      }
+
+      return this.rawRows.filter(
+        (row) =>
+          String(row.Personel || "").trim() ===
+          String(this.selectedPersonel || "").trim()
+      );
+    },
     hasData() {
       return (
         this.dailyWorkSeries.length > 0 &&
@@ -484,7 +556,7 @@ export default {
     personSummaries() {
       const map = {};
 
-      this.rawRows.forEach((row) => {
+      this.filteredRows.forEach((row) => {
         const personel = String(row.Personel || "").trim();
         if (!personel) return;
 
@@ -517,21 +589,54 @@ export default {
         );
     },
   },
+  watch: {
+    selectedPersonel() {
+      this.applyChartData(this.filteredRows);
+    },
+  },
   methods: {
     formatHour(value) {
       const num = Number(value) || 0;
       return Number.isInteger(num) ? String(num) : num.toFixed(1);
     },
+    ensureSelectedPersonelIsValid() {
+      const options = this.personelOptions.map((x) => x.value);
+
+      if (options.length === 0) {
+        this.selectedPersonel = "ALL";
+        return;
+      }
+
+      if (!options.includes(this.selectedPersonel)) {
+        this.selectedPersonel = options.includes("ALL") ? "ALL" : options[0];
+      }
+    },
     applyChartData(rows) {
       const chartData = buildDailyWorkChartData(rows);
       const chartColors = resolveDailyWorkChartColors(rows);
+
       this.chartMeta = chartData.meta;
       this.dailyWorkSeries = chartData.series;
       this.dailyWorkChartOptions = buildDailyWorkChartOptions(
         chartData,
-        chartColors
+        chartColors,
+        this.resetChartScrollRight
       );
+
       this.chartRenderKey += 1;
+
+      this.resetChartScrollRight();
+    },
+    resetChartScrollRight() {
+      this.$nextTick(() => {
+        setTimeout(() => {
+          const el = this.$refs.dailyWorkChartScroll;
+
+          if (el) {
+            el.scrollLeft = el.scrollWidth - el.clientWidth;
+          }
+        }, 250);
+      });
     },
     async listele() {
       this.loading = true;
@@ -557,10 +662,19 @@ export default {
         const rows = JSON.parse(dataJson);
 
         this.rawRows = Array.isArray(rows) ? rows : [];
-        this.applyChartData(this.rawRows);
+
+        this.ensureSelectedPersonelIsValid();
+
+        this.applyChartData(this.filteredRows);
+
+        const personelText =
+          this.selectedPersonel === "ALL"
+            ? "Tüm Personeller"
+            : this.selectedPersonel;
+
         this.lastLoadedText = `Son yükleme: ${moment().format(
           "DD.MM.YYYY HH:mm"
-        )} · ${this.selectedDateRangeText}`;
+        )} · ${this.selectedDateRangeText} · ${personelText}`;
       } catch (error) {
         console.error("Calisma saati raporu yuklenemedi:", error);
         this.rawRows = [];
