@@ -424,7 +424,6 @@
             :height="gridHeight"
             @row-updated="editRecord"
             @context-menu-preparing="onContextMenuPreparing"
-            :columns="columns"
             @option-changed="onOptionChanged"
           >
             <DxStateStoring
@@ -445,6 +444,7 @@
             <DxColumnFixing :enabled="true" />
             <DxColumnChooser :enabled="true" />
             <DxColumn
+              name="openClosed"
               :caption="$t('satinalmaSiparisi.columns.openClosed')"
               :fixed="true"
               cell-template="settingTemplate"
@@ -523,6 +523,7 @@
               :allow-editing="false"
             />
             <DxColumn
+              name="KDV_ORANI"
               cssClass="ColumnsColor"
               :width="70"
               data-field="KDV_ORANI"
@@ -531,6 +532,7 @@
               :caption="$t('satinalmaSiparisi.columns.vatRate')"
             />
             <DxColumn
+              name="OR_KDVTUT_EFEKTIF"
               :width="70"
               data-field="OR_KDVTUT_EFEKTIF"
               alignment="right"
@@ -540,6 +542,7 @@
               :caption="$t('satinalmaSiparisi.columns.vatAmount')"
             />
             <DxColumn
+              name="OR_KDVDAHILTUTAR"
               :width="85"
               data-field="OR_KDVDAHILTUTAR"
               alignment="right"
@@ -627,6 +630,7 @@
               />
             </DxColumn>
             <DxColumn
+              name="actions"
               :width="80"
               :fixed="true"
               :caption="$t('satinalmaSiparisi.columns.actions')"
@@ -1297,7 +1301,7 @@ export default {
   data() {
     return {
       gridHeight: 400,
-      columns: null,
+      isLayoutLoading: false,
       pageSizes: [50, 100, 200, 500],
       dataSource: new DataSource({
         store: new ArrayStore({
@@ -1639,7 +1643,28 @@ export default {
       );
       return this.kriterInvalidFields.length === 0;
     },
+    sanitizeGridState(state) {
+      if (!state || !Array.isArray(state.columns)) {
+        return state;
+      }
+      // Kayıtlı caption'lar i18n / kolon eşlemesini bozabiliyor; şablondaki caption geçerli olsun.
+      state.columns = state.columns.map((col) => {
+        if (!col || typeof col !== "object") {
+          return col;
+        }
+        const next = { ...col };
+        delete next.caption;
+        if (next.dataField && !next.name) {
+          next.name = next.dataField;
+        }
+        return next;
+      });
+      return state;
+    },
     async onOptionChanged(e) {
+      if (this.isLayoutLoading) {
+        return;
+      }
       const keysToTrack = [
         "columns",
         "grouping",
@@ -1651,15 +1676,17 @@ export default {
       ];
 
       if (keysToTrack.includes(e.name)) {
-        // DevExtreme grid objesine erişip state al:
         const grid = e.component;
-        const state = grid.state();
+        const state = this.sanitizeGridState(grid.state());
         await this.saveLayout(state);
       }
     },
 
     async saveLayout(state) {
-      const json = JSON.stringify(state);
+      const safeState = this.sanitizeGridState(
+        state && typeof state === "object" ? { ...state } : state
+      );
+      const json = JSON.stringify(safeState);
       var user = JSON.parse(localStorage.getItem("UserData"));
 
       const request = {
@@ -1671,14 +1698,21 @@ export default {
       await this.$http.post("v1/UserSetting/AddSettingByComponent", request);
     },
     async loadLayout() {
-      const response = await this.$http.get(
-        `v1/UserSetting/GetSettingByComponentKey?componentKey=${this.comp.key}`
-      );
-      const json = response.data.data.settingText;
-      if (!json) return null;
+      this.isLayoutLoading = true;
+      try {
+        const response = await this.$http.get(
+          `v1/UserSetting/GetSettingByComponentKey?componentKey=${this.comp.key}`
+        );
+        const json = response.data.data.settingText;
+        if (!json) return null;
 
-      const parsedState = JSON.parse(json);
-      return parsedState;
+        const parsedState = JSON.parse(json);
+        return this.sanitizeGridState(parsedState);
+      } finally {
+        this.$nextTick(() => {
+          this.isLayoutLoading = false;
+        });
+      }
     },
     async getProjeler() {
       this.kriterler1 = {

@@ -59,6 +59,7 @@
                     </th>
                     <th>{{ $t("tezgahPlanlama.tables.main.code") }}</th>
                     <th>{{ $t("tezgahPlanlama.tables.main.name") }}</th>
+                    <th style="width: 120px; text-align: right">Vakum Stok</th>
                     <th style="width: 120px; text-align: right">
                       {{ $t("tezgahPlanlama.tables.main.quantity") }}
                     </th>
@@ -98,6 +99,9 @@
                     <td>{{ item.MPSNO }}</td>
                     <td>{{ item.KOD }}</td>
                     <td>{{ item.AD }}</td>
+                    <td style="text-align: right">
+                      {{ item.VAKUM_STOK == null ? 0 : item.VAKUM_STOK }}
+                    </td>
                     <td style="text-align: right">{{ item.MPSMIK }}</td>
                     <td style="text-align: right">{{ item.URTMIK }}</td>
                     <td style="text-align: right">{{ item.BAK }}</td>
