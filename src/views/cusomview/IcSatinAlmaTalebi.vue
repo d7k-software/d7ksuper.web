@@ -122,7 +122,9 @@
       <div class="vx-col w-full lg:w-9/12 ic-satin-alma-talebi-form-panel">
         <div class="vx-row">
           <div class="vx-col w-full lg:w-3/12">
-            <small class="kriter-label">{{ $t("icSatinAlmaTalebi.labels.requestNo") }}</small>
+            <small class="kriter-label">{{
+              $t("icSatinAlmaTalebi.labels.requestNo")
+            }}</small>
             <div class="kriter-input-wrap kriter-input-wrap--readonly">
               <vs-input
                 disabled
@@ -210,7 +212,9 @@
                 :getOptionLabel="(personeller) => personeller.AD"
                 @search="personelonSearch"
               >
-                <template slot="no-options">{{ $t("icSatinAlmaTalebi.placeholders.searchPerson") }}</template>
+                <template slot="no-options">{{
+                  $t("icSatinAlmaTalebi.placeholders.searchPerson")
+                }}</template>
                 <template slot="option" slot-scope="option">
                   <div class="d-center m-0">
                     {{ option["KOD"] + " - " + option["AD"] }}
@@ -227,7 +231,9 @@
         </div>
         <div class="vx-row ic-satin-alma-talebi-kriter-row">
           <div class="vx-col sm:w-4/12 w-full">
-            <small class="kriter-label">{{ $t("icSatinAlmaTalebi.labels.groupCode1") }}</small>
+            <small class="kriter-label">{{
+              $t("icSatinAlmaTalebi.labels.groupCode1")
+            }}</small>
             <div
               class="kriter-input-wrap kriter-select-wrap kriter-select-wrap--prepend"
             >
@@ -280,7 +286,9 @@
             </div>
           </div>
           <div class="vx-col sm:w-4/12 w-full">
-            <small class="kriter-label">{{ $t("icSatinAlmaTalebi.labels.groupCode2") }}</small>
+            <small class="kriter-label">{{
+              $t("icSatinAlmaTalebi.labels.groupCode2")
+            }}</small>
             <div
               class="kriter-input-wrap kriter-select-wrap kriter-select-wrap--prepend"
             >
@@ -322,7 +330,9 @@
             </div>
           </div>
           <div class="vx-col sm:w-4/12 w-full">
-            <small class="kriter-label">{{ $t("icSatinAlmaTalebi.labels.groupCode3") }}</small>
+            <small class="kriter-label">{{
+              $t("icSatinAlmaTalebi.labels.groupCode3")
+            }}</small>
             <div
               class="kriter-input-wrap kriter-select-wrap kriter-select-wrap--prepend"
             >
@@ -379,7 +389,9 @@
 
     <div class="vx-row mt-0 ic-satin-alma-talebi-kriter-row">
       <div class="vx-col sm:w-6/12 w-full">
-        <label class="kriter-label">{{ $t("icSatinAlmaTalebi.labels.note1") }}</label>
+        <label class="kriter-label">{{
+          $t("icSatinAlmaTalebi.labels.note1")
+        }}</label>
         <div class="kriter-input-wrap">
           <vs-input
             v-model="STOK47E.SIPLEILGILINOTLAR_1"
@@ -399,23 +411,16 @@
         </div>
       </div>
       <div class="vx-col sm:w-6/12 w-full">
-        <label class="kriter-label">{{ $t("icSatinAlmaTalebi.labels.note2") }}</label>
-        <div class="kriter-input-wrap">
+        <label class="kriter-label">{{
+          $t("icSatinAlmaTalebi.labels.approvalStatus")
+        }}</label>
+        <div class="kriter-input-wrap kriter-input-wrap--readonly">
           <vs-input
-            v-model="STOK47E.SIPLEILGILINOTLAR_2"
+            disabled
             label
-            class="w-full kriter-input"
-            autocomplete="nope"
+            class="w-full kriter-input kriter-input--onay-durum"
+            v-model="STOK47E.ONAY_DURUM"
           />
-          <button
-            v-if="hasTextKriter(STOK47E.SIPLEILGILINOTLAR_2)"
-            type="button"
-            class="kriter-clear-btn"
-            :title="$t('icSatinAlmaTalebi.labels.clear')"
-            @click="clearKriter('SIPLEILGILINOTLAR_2')"
-          >
-            ×
-          </button>
         </div>
       </div>
     </div>
@@ -424,6 +429,7 @@
       <div class="vx-col w-full">
         <div ref="gridWrapper" class="w-full">
           <DxDataGrid
+            ref="dataGrid"
             id="gridContainer"
             :data-source="dataSource"
             :show-borders="true"
@@ -454,7 +460,11 @@
               mode="cell"
             />
             <DxPaging :enabled="false" />
-            <DxColumn data-field="ID" :caption="$t('icSatinAlmaTalebi.columns.id')" :visible="false" />
+            <DxColumn
+              data-field="ID"
+              :caption="$t('icSatinAlmaTalebi.columns.id')"
+              :visible="false"
+            />
 
             <DxColumnFixing :enabled="true" />
             <DxColumnChooser :enabled="true" />
@@ -640,7 +650,11 @@
       </div>
       <div class="vx-row mt-3">
         <div class="vx-col w-full">
-          <vs-input class="w-full" :label="$t('icSatinAlmaTalebi.labels.searchProduct')" v-model="urunsearchInput" />
+          <vs-input
+            class="w-full"
+            :label="$t('icSatinAlmaTalebi.labels.searchProduct')"
+            v-model="urunsearchInput"
+          />
         </div>
       </div>
       <div class="vx-row mt-3">
@@ -674,7 +688,11 @@
               :allowed-page-sizes="pageSizes"
               :show-info="true"
             />
-            <DxColumn data-field="ID" :caption="$t('icSatinAlmaTalebi.columns.id')" :visible="false" />
+            <DxColumn
+              data-field="ID"
+              :caption="$t('icSatinAlmaTalebi.columns.id')"
+              :visible="false"
+            />
 
             <DxColumnFixing :enabled="true" />
             <DxColumn
@@ -713,7 +731,11 @@
               :caption="$t('icSatinAlmaTalebi.columns.name')"
               :allow-editing="false"
             />
-            <DxColumn data-field="AD2" :caption="$t('icSatinAlmaTalebi.columns.name2')" :allow-editing="false" />
+            <DxColumn
+              data-field="AD2"
+              :caption="$t('icSatinAlmaTalebi.columns.name2')"
+              :allow-editing="false"
+            />
             <DxColumn
               :width="90"
               data-field="IUNIT"
@@ -924,6 +946,7 @@ export default {
         EVRAKNO: "" /* TALEP NO */,
         SIPLEILGILINOTLAR_1: "",
         SIPLEILGILINOTLAR_2: "",
+        ONAY_DURUM: "",
         CODEDBOLUM: "",
         CODEDKISI: "",
       },
@@ -1410,7 +1433,18 @@ export default {
         return;
       }
 
-      var satirdata = this.dataSource.store()._array;
+      // Hücre düzenlemesi varsa önce store'a yaz
+      const gridInstance =
+        this.$refs.dataGrid &&
+        (this.$refs.dataGrid.instance || this.$refs.dataGrid);
+      if (gridInstance && typeof gridInstance.saveEditData === "function") {
+        await gridInstance.saveEditData();
+      }
+
+      var satirdata =
+        (this.dataSource.store() && this.dataSource.store()._array) ||
+        this.dataSource.items() ||
+        [];
       for (let i = 0; i < satirdata.length; i++) {
         const satir = satirdata[i];
         if (satir.SF_MIKTAR == 0 || satir.SF_MIKTAR < 0) {
@@ -1437,6 +1471,20 @@ export default {
             this.$t("icSatinAlmaTalebi.messages.dateRequired"),
             "error",
             2000
+          );
+          return;
+        }
+        const kod = String(satir.KOD == null ? "" : satir.KOD)
+          .trim()
+          .toUpperCase();
+        const nonStokAd = String(
+          satir.NONSTOK_AD == null ? "" : satir.NONSTOK_AD
+        ).trim();
+        if (kod === "NSTOK" && !nonStokAd) {
+          notify(
+            this.$t("icSatinAlmaTalebi.messages.nonStockNameRequired"),
+            "error",
+            3000
           );
           return;
         }
@@ -1575,7 +1623,9 @@ export default {
               if (response.result == true) {
                 this.$vs.notify({
                   title: this.$t("icSatinAlmaTalebi.messages.success"),
-                  text: this.$t("icSatinAlmaTalebi.messages.operationSuccessDot"),
+                  text: this.$t(
+                    "icSatinAlmaTalebi.messages.operationSuccessDot"
+                  ),
                   color: "success",
                   position: "top-center",
                 });
@@ -1599,8 +1649,9 @@ export default {
               this.$vs.notify({
                 title: this.$t("icSatinAlmaTalebi.messages.error"),
                 text:
-                  this.$t("icSatinAlmaTalebi.messages.operationFailedRetryShort") +
-                  response.message,
+                  this.$t(
+                    "icSatinAlmaTalebi.messages.operationFailedRetryShort"
+                  ) + response.message,
                 color: "danger",
                 position: "top-center",
               });
@@ -1618,6 +1669,7 @@ export default {
       this.STOK47E.CODEDKISI = "";
       this.STOK47E.SIPLEILGILINOTLAR_1 = "";
       this.STOK47E.SIPLEILGILINOTLAR_2 = "";
+      this.STOK47E.ONAY_DURUM = "";
       this.grupKodlar.GK_1 = "";
       this.grupKodlar.GK_2 = "";
       this.grupKodlar.GK_3 = "";
@@ -1754,7 +1806,7 @@ export default {
               this.grupKodlar.GK_3 = degerE[0].GK_3;
               this.STOK47E.SIPLEILGILINOTLAR_1 = degerE[0].SIPLEILGILINOTLAR_1;
               this.STOK47E.SIPLEILGILINOTLAR_2 = degerE[0].SIPLEILGILINOTLAR_2;
-
+              this.STOK47E.ONAY_DURUM = degerE[0].ONAY_DURUM || "";
               this.kriterler1 = {
                 metin1: this.STOK47E.EVRAKNO,
                 queryKey: "Stok47tSatirBilgileriGetir",
@@ -1854,7 +1906,10 @@ export default {
   created() {
     if (this.$i18n && icSatinAlmaTalebiMessages) {
       Object.keys(icSatinAlmaTalebiMessages).forEach((locale) => {
-        this.$i18n.mergeLocaleMessage(locale, icSatinAlmaTalebiMessages[locale]);
+        this.$i18n.mergeLocaleMessage(
+          locale,
+          icSatinAlmaTalebiMessages[locale]
+        );
       });
     }
     this.getGrupkod1(null);
@@ -1948,6 +2003,15 @@ export default {
 
 #ic-satin-alma-talebi-page .vs-input.kriter-input[disabled] .vs-input--input {
   padding-right: 9px !important;
+}
+
+#ic-satin-alma-talebi-page
+  .vs-input.kriter-input--onay-durum
+  .vs-input--input {
+  color: #e53935 !important;
+  font-weight: 600;
+  -webkit-text-fill-color: #e53935 !important;
+  opacity: 1 !important;
 }
 
 #ic-satin-alma-talebi-page .kriter-select-wrap .con-select {

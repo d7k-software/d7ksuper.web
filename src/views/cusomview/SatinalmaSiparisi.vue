@@ -56,7 +56,7 @@
             >
               <feather-icon icon="PlusCircleIcon"></feather-icon>
               <br />
-              <small>{{ $t('satinalmaSiparisi.buttons.newOrder') }}</small>
+              <small>{{ $t("satinalmaSiparisi.buttons.newOrder") }}</small>
             </vs-button>
           </div>
           <div class="vx-col w-full lg:w-2/12 pr-2 pl-1">
@@ -68,7 +68,7 @@
                   style="height: 38px; padding: 0"
                   @click="talepler()"
                 >
-                  <small>{{ $t('satinalmaSiparisi.buttons.requests') }}</small>
+                  <small>{{ $t("satinalmaSiparisi.buttons.requests") }}</small>
                 </vs-button>
               </div>
             </div>
@@ -80,7 +80,7 @@
                   style="height: 38px; padding: 0"
                   @click="teklifler()"
                 >
-                  <small>{{ $t('satinalmaSiparisi.buttons.offers') }}</small>
+                  <small>{{ $t("satinalmaSiparisi.buttons.offers") }}</small>
                 </vs-button>
               </div>
             </div>
@@ -95,7 +95,7 @@
             >
               <feather-icon icon="PlusCircleIcon"></feather-icon>
               <br />
-              {{ $t('satinalmaSiparisi.buttons.addRow') }}
+              {{ $t("satinalmaSiparisi.buttons.addRow") }}
             </vs-button>
           </div>
           <div class="vx-col w-full lg:w-2/12 pr-2 pl-1">
@@ -108,7 +108,7 @@
             >
               <feather-icon icon="SaveIcon"></feather-icon>
               <br />
-              <small>{{ $t('satinalmaSiparisi.buttons.save') }}</small>
+              <small>{{ $t("satinalmaSiparisi.buttons.save") }}</small>
             </vs-button>
           </div>
           <div class="vx-col w-full lg:w-2/12 pr-2 pl-1">
@@ -125,7 +125,7 @@
               "
             >
               <feather-icon icon="Trash2Icon"></feather-icon>
-              <br />{{ $t('satinalmaSiparisi.buttons.delete') }}
+              <br />{{ $t("satinalmaSiparisi.buttons.delete") }}
             </vs-button>
           </div>
         </div>
@@ -135,7 +135,9 @@
           <div class="vx-col w-full lg:w-3/12">
             <div class="vx-row satinalma-siparisi-belge-row">
               <div class="vx-col w-full lg:w-7/12">
-                <small class="kriter-label">{{ $t('satinalmaSiparisi.labels.orderNo') }}</small>
+                <small class="kriter-label">{{
+                  $t("satinalmaSiparisi.labels.orderNo")
+                }}</small>
                 <vs-input
                   disabled
                   class="w-full kriter-input"
@@ -143,7 +145,9 @@
                 />
               </div>
               <div class="vx-col w-full lg:w-5/12">
-                <small class="kriter-label">{{ $t('satinalmaSiparisi.labels.date') }}</small>
+                <small class="kriter-label">{{
+                  $t("satinalmaSiparisi.labels.date")
+                }}</small>
                 <vs-input
                   disabled
                   class="w-full kriter-input"
@@ -158,7 +162,7 @@
               :class="{
                 'kriter-label-error': isKriterLabelError('secilenMusteri'),
               }"
-              >{{ $t('satinalmaSiparisi.labels.selectSupplier') }}</small
+              >{{ $t("satinalmaSiparisi.labels.selectSupplier") }}</small
             >
             <div class="kriter-input-wrap kriter-v-select-wrap">
               <v-select
@@ -170,7 +174,9 @@
                 :getOptionLabel="(musteriler) => musteriler.AD"
                 @search="musterionSearch"
               >
-                <template slot="no-options">{{ $t('satinalmaSiparisi.placeholders.searchCustomer') }}</template>
+                <template slot="no-options">{{
+                  $t("satinalmaSiparisi.placeholders.searchCustomer")
+                }}</template>
                 <template slot="option" slot-scope="option">
                   <div class="d-center">
                     {{ option["KOD"] + " - " + option["AD"] }}
@@ -189,7 +195,7 @@
             <small
               class="kriter-label"
               :class="{ 'kriter-label-error': isKriterLabelError('KUR') }"
-              >{{ $t('satinalmaSiparisi.labels.exchangeRate') }}</small
+              >{{ $t("satinalmaSiparisi.labels.exchangeRate") }}</small
             >
             <div class="kriter-input-wrap">
               <vs-input
@@ -213,7 +219,7 @@
             <small
               class="kriter-label"
               :class="{ 'kriter-label-error': isKriterLabelError('PRICEUNIT') }"
-              >{{ $t('satinalmaSiparisi.labels.currency') }}</small
+              >{{ $t("satinalmaSiparisi.labels.currency") }}</small
             >
             <div class="kriter-input-wrap kriter-select-wrap">
               <vs-select
@@ -243,7 +249,9 @@
         </div>
         <div class="vx-row">
           <div class="vx-col w-full lg:w-3/12">
-            <small class="kriter-label">{{ $t('satinalmaSiparisi.labels.shippingTerms') }}</small>
+            <small class="kriter-label">{{
+              $t("satinalmaSiparisi.labels.shippingTerms")
+            }}</small>
             <div class="kriter-input-wrap">
               <vs-input
                 class="w-full kriter-input"
@@ -261,7 +269,9 @@
             </div>
           </div>
           <div class="vx-col w-full lg:w-3/12">
-            <small class="kriter-label">{{ $t('satinalmaSiparisi.labels.paymentDays') }}</small>
+            <small class="kriter-label">{{
+              $t("satinalmaSiparisi.labels.paymentDays")
+            }}</small>
             <div class="kriter-input-wrap">
               <vs-input class="w-full kriter-input" v-model="STOK46E.VADE" />
               <button
@@ -276,7 +286,9 @@
             </div>
           </div>
           <div class="vx-col w-full lg:w-2/12">
-            <small class="kriter-label">{{ $t('satinalmaSiparisi.labels.paymentType') }}</small>
+            <small class="kriter-label">{{
+              $t("satinalmaSiparisi.labels.paymentType")
+            }}</small>
             <div class="kriter-input-wrap kriter-v-select-wrap">
               <v-select
                 class="w-full kriter-v-select"
@@ -286,7 +298,9 @@
                 :getOptionLabel="(item) => item.AD"
                 @input="odemeTuruDegis"
               >
-                <template slot="no-options">{{ $t('satinalmaSiparisi.placeholders.selectPaymentType') }}</template>
+                <template slot="no-options">{{
+                  $t("satinalmaSiparisi.placeholders.selectPaymentType")
+                }}</template>
                 <template slot="option" slot-scope="option">
                   <div class="d-center">{{ option["AD"] }}</div>
                 </template>
@@ -304,7 +318,7 @@
               size="small"
               @click="fiyatlandir()"
             >
-              <small>{{ $t('satinalmaSiparisi.buttons.price') }}</small>
+              <small>{{ $t("satinalmaSiparisi.buttons.price") }}</small>
             </vs-button>
           </div>
         </div>
@@ -314,7 +328,9 @@
     <div class="vx-row mt-0 satinalma-siparisi-kriter-row">
       <div class="vx-col sm:w-4/12 w-full">
         <div class="w-full">
-          <small class="kriter-label">{{ $t('satinalmaSiparisi.labels.note1') }}</small>
+          <small class="kriter-label">{{
+            $t("satinalmaSiparisi.labels.note1")
+          }}</small>
           <div class="kriter-input-wrap">
             <vs-input
               v-model="STOK46E.SIPLEILGILINOTLAR_1"
@@ -333,30 +349,12 @@
           </div>
         </div>
       </div>
-      <div class="vx-col sm:w-4/12 w-full">
-        <div class="w-full">
-          <small class="kriter-label">{{ $t('satinalmaSiparisi.labels.note2') }}</small>
-          <div class="kriter-input-wrap">
-            <vs-input
-              v-model="STOK46E.SIPLEILGILINOTLAR_2"
-              class="w-full kriter-input"
-              autocomplete="nope"
-            />
-            <button
-              v-if="hasTextKriter(STOK46E.SIPLEILGILINOTLAR_2)"
-              type="button"
-              class="kriter-clear-btn"
-              :title="$t('satinalmaSiparisi.labels.clear')"
-              @click="clearKriter('SIPLEILGILINOTLAR_2')"
-            >
-              ×
-            </button>
-          </div>
-        </div>
-      </div>
+
       <div class="vx-col sm:w-2/12 w-full">
         <div class="w-full">
-          <small class="kriter-label">{{ $t('satinalmaSiparisi.labels.orderTaker') }}</small>
+          <small class="kriter-label">{{
+            $t("satinalmaSiparisi.labels.orderTaker")
+          }}</small>
           <div class="kriter-input-wrap">
             <vs-input
               v-model="STOK46E.SIPIALAN"
@@ -379,7 +377,7 @@
         <small
           class="kriter-label"
           :class="{ 'kriter-label-error': isKriterLabelError('SIPIVEREN') }"
-          >{{ $t('satinalmaSiparisi.labels.orderPlacer') }}</small
+          >{{ $t("satinalmaSiparisi.labels.orderPlacer") }}</small
         >
         <div class="kriter-input-wrap kriter-select-wrap">
           <vs-select
@@ -405,12 +403,27 @@
           </button>
         </div>
       </div>
+      <div class="vx-col sm:w-4/12 w-full">
+        <div class="w-full">
+          <small class="kriter-label">{{
+            $t("satinalmaSiparisi.labels.approvalStatus")
+          }}</small>
+          <div class="kriter-input-wrap kriter-input-wrap--readonly">
+            <vs-input
+              disabled
+              class="w-full kriter-input kriter-input--onay-durum"
+              v-model="STOK46E.ONAY_DURUM"
+            />
+          </div>
+        </div>
+      </div>
     </div>
 
     <div class="vx-row mt-2 mb-0">
       <div class="vx-col w-full">
         <div ref="gridWrapper">
           <DxDataGrid
+            ref="dataGrid"
             id="gridContainer"
             :data-source="dataSource"
             :show-borders="true"
@@ -439,7 +452,11 @@
               mode="cell"
             />
             <DxPaging :enabled="false" />
-            <DxColumn data-field="ID" :caption="$t('satinalmaSiparisi.columns.id')" :visible="false" />
+            <DxColumn
+              data-field="ID"
+              :caption="$t('satinalmaSiparisi.columns.id')"
+              :visible="false"
+            />
 
             <DxColumnFixing :enabled="true" />
             <DxColumnChooser :enabled="true" />
@@ -486,6 +503,13 @@
               cssClass="ColumnsColor"
               data-field="NOTE0"
               :caption="$t('satinalmaSiparisi.columns.description')"
+              :allow-editing="true"
+            />
+            <DxColumn
+              cssClass="ColumnsColor"
+              :width="200"
+              data-field="NONSTOK_AD"
+              :caption="$t('satinalmaSiparisi.columns.nonStockProductName')"
               :allow-editing="true"
             />
             <DxColumn
@@ -707,13 +731,17 @@
             icon-pack="feather"
             class="w-full"
             @click="popupUrunGoster"
-            >{{ $t('satinalmaSiparisi.buttons.add') }}</vs-button
+            >{{ $t("satinalmaSiparisi.buttons.add") }}</vs-button
           >
         </div>
       </div>
       <div class="vx-row mt-3">
         <div class="vx-col w-full">
-          <vs-input class="w-full" :label="$t('satinalmaSiparisi.labels.searchProduct')" v-model="urunsearchInput" />
+          <vs-input
+            class="w-full"
+            :label="$t('satinalmaSiparisi.labels.searchProduct')"
+            v-model="urunsearchInput"
+          />
         </div>
       </div>
       <div class="vx-row mt-3">
@@ -747,7 +775,11 @@
               :allowed-page-sizes="pageSizes"
               :show-info="true"
             />
-            <DxColumn data-field="ID" :caption="$t('satinalmaSiparisi.columns.id')" :visible="false" />
+            <DxColumn
+              data-field="ID"
+              :caption="$t('satinalmaSiparisi.columns.id')"
+              :visible="false"
+            />
 
             <DxColumnFixing :enabled="true" />
             <DxColumn
@@ -780,8 +812,16 @@
               alignment="right"
             ></DxColumn>
 
-            <DxColumn data-field="AD" :caption="$t('satinalmaSiparisi.columns.name')" :allow-editing="false" />
-            <DxColumn data-field="AD2" :caption="$t('satinalmaSiparisi.columns.name2')" :allow-editing="false" />
+            <DxColumn
+              data-field="AD"
+              :caption="$t('satinalmaSiparisi.columns.name')"
+              :allow-editing="false"
+            />
+            <DxColumn
+              data-field="AD2"
+              :caption="$t('satinalmaSiparisi.columns.name2')"
+              :allow-editing="false"
+            />
             <DxColumn
               :width="90"
               data-field="IUNIT"
@@ -833,7 +873,9 @@
             class="w-full"
             style="height: 100%; float: right !important"
             @click="secilenleriEkle()"
-            >{{ $t('satinalmaSiparisi.buttons.addSelectedRequests') }}</vs-button
+            >{{
+              $t("satinalmaSiparisi.buttons.addSelectedRequests")
+            }}</vs-button
           >
         </div>
       </div>
@@ -917,8 +959,16 @@
               :allow-editing="false"
             />
 
-            <DxColumn data-field="KOD" :caption="$t('satinalmaSiparisi.columns.code')" :allow-editing="false" />
-            <DxColumn data-field="AD" :caption="$t('satinalmaSiparisi.columns.name')" :allow-editing="false" />
+            <DxColumn
+              data-field="KOD"
+              :caption="$t('satinalmaSiparisi.columns.code')"
+              :allow-editing="false"
+            />
+            <DxColumn
+              data-field="AD"
+              :caption="$t('satinalmaSiparisi.columns.name')"
+              :allow-editing="false"
+            />
             <DxColumn
               :width="90"
               data-field="MIKTAR"
@@ -996,7 +1046,7 @@
     >
       <div class="text" style="margin: 5% !important">
         <p style="text-align: center !important">
-          <b>{{ $t('satinalmaSiparisi.messages.confirmDeleteDocument') }}</b>
+          <b>{{ $t("satinalmaSiparisi.messages.confirmDeleteDocument") }}</b>
         </p>
       </div>
 
@@ -1007,7 +1057,7 @@
             type="border"
             class="w-full"
             @click="EvrakSil()"
-            >{{ $t('satinalmaSiparisi.buttons.yes') }}</vs-button
+            >{{ $t("satinalmaSiparisi.buttons.yes") }}</vs-button
           >
         </div>
         <div class="vx-col sm:w-1/2 w-full">
@@ -1016,7 +1066,7 @@
             color="danger"
             type="border"
             @click="closePopup()"
-            >{{ $t('satinalmaSiparisi.buttons.no') }}</vs-button
+            >{{ $t("satinalmaSiparisi.buttons.no") }}</vs-button
           >
         </div>
       </div>
@@ -1056,7 +1106,7 @@
             class="w-full"
             style="height: 100%; float: right !important"
             @click="secilenTeklifleriEkle()"
-            >{{ $t('satinalmaSiparisi.buttons.addSelectedOffers') }}
+            >{{ $t("satinalmaSiparisi.buttons.addSelectedOffers") }}
           </vs-button>
         </div>
       </div>
@@ -1099,7 +1149,11 @@
               :allow-grouping="true"
             />
 
-            <DxColumn :width="120" data-field="CHPROJEAD" :caption="$t('satinalmaSiparisi.columns.project')" />
+            <DxColumn
+              :width="120"
+              data-field="CHPROJEAD"
+              :caption="$t('satinalmaSiparisi.columns.project')"
+            />
             <DxColumn
               :width="120"
               data-field="KOD"
@@ -1119,7 +1173,11 @@
               :caption="$t('satinalmaSiparisi.columns.supplierCode')"
             />
 
-            <DxColumn :width="250" data-field="CH_AD" :caption="$t('satinalmaSiparisi.columns.supplierName')" />
+            <DxColumn
+              :width="250"
+              data-field="CH_AD"
+              :caption="$t('satinalmaSiparisi.columns.supplierName')"
+            />
             <DxColumn
               :width="100"
               data-field="SF_MIKTAR"
@@ -1137,7 +1195,11 @@
               data-type="number"
             />
 
-            <DxColumn :width="90" data-field="PRICEUNIT" :caption="$t('satinalmaSiparisi.columns.unit')" />
+            <DxColumn
+              :width="90"
+              data-field="PRICEUNIT"
+              :caption="$t('satinalmaSiparisi.columns.unit')"
+            />
             <DxColumn
               :width="140"
               data-field="RTESTARIH"
@@ -1148,7 +1210,11 @@
               :visible="true"
             />
 
-            <DxColumn :width="200" data-field="ACIKLAMA" :caption="$t('satinalmaSiparisi.columns.description')" />
+            <DxColumn
+              :width="200"
+              data-field="ACIKLAMA"
+              :caption="$t('satinalmaSiparisi.columns.description')"
+            />
 
             <DxColumn
               :width="120"
@@ -1334,6 +1400,7 @@ export default {
         CH_KODU_AD: "",
         SIPLEILGILINOTLAR_1: "",
         SIPLEILGILINOTLAR_2: "",
+        ONAY_DURUM: "",
         SIPIALAN: "",
         SIPIVEREN: "",
         PRICEUNIT: "TL",
@@ -1359,6 +1426,7 @@ export default {
           ACIKKAPALI: "",
           RTESTARIH: "",
           NOTE0: "",
+          NONSTOK_AD: "",
           TALEPARTNO: "",
         },
       ],
@@ -1417,13 +1485,21 @@ export default {
         !this.hasMusteriKriter(this.secilenMusteri) ||
         !this.hasTextKriter(this.STOK46E.CH_KODU)
       ) {
-        notify(this.$t("satinalmaSiparisi.messages.supplierRequired"), "error", 2222);
+        notify(
+          this.$t("satinalmaSiparisi.messages.supplierRequired"),
+          "error",
+          2222
+        );
         return;
       }
 
       var satirlar = this.dataSource.store()._array;
       if (!satirlar || satirlar.length === 0) {
-        notify(this.$t("satinalmaSiparisi.messages.noRowsToPrice"), "error", 2222);
+        notify(
+          this.$t("satinalmaSiparisi.messages.noRowsToPrice"),
+          "error",
+          2222
+        );
         return;
       }
 
@@ -1854,6 +1930,7 @@ export default {
           OR_TUTAR: tutar,
           TL_TUTAR: tutar * kur.KUR,
           NOTE0: "",
+          NONSTOK_AD: or.NONSTOK_AD || "",
           TRNUM: "",
           SRNUM: "",
           KAPANAN: 0,
@@ -2034,7 +2111,11 @@ export default {
     async removeTip(e) {
       var silinecek = e.data;
       if (silinecek.KAPANAN > 0) {
-        notify(this.$t("satinalmaSiparisi.messages.deliveryNoteExists"), "error", 2222);
+        notify(
+          this.$t("satinalmaSiparisi.messages.deliveryNoteExists"),
+          "error",
+          2222
+        );
         return;
       } else {
         this.dataSource.store()._array.forEach((key) => {
@@ -2088,6 +2169,7 @@ export default {
           OR_TUTAR: 0,
           TL_TUTAR: 0,
           NOTE0: "",
+          NONSTOK_AD: s.NONSTOK_AD || "",
           TRNUM: "",
           SRNUM: "",
           KAPANAN: 0,
@@ -2258,7 +2340,11 @@ export default {
         this.STOK46E.CH_KODU == null ||
         this.STOK46E.CH_KODU_AD == null
       ) {
-        notify(this.$t("satinalmaSiparisi.messages.supplierRequired"), "error", 2222);
+        notify(
+          this.$t("satinalmaSiparisi.messages.supplierRequired"),
+          "error",
+          2222
+        );
         return;
       }
       /* if (
@@ -2281,7 +2367,11 @@ export default {
         }
       }*/
       if (this.STOK46E.PRICEUNIT == "" || this.STOK46E.PRICEUNIT == null) {
-        notify(this.$t("satinalmaSiparisi.messages.selectCurrency"), "error", 2222);
+        notify(
+          this.$t("satinalmaSiparisi.messages.selectCurrency"),
+          "error",
+          2222
+        );
         return;
       }
       if (this.STOK46E.SIPIVEREN == "" || this.STOK46E.SIPIVEREN == null) {
@@ -2299,19 +2389,55 @@ export default {
         this.STOK46E.NAKLIYEKOSULLARI = "";
       }
 
-      var satirdata = this.dataSource.store()._array;
+      const gridInstance =
+        this.$refs.dataGrid &&
+        (this.$refs.dataGrid.instance || this.$refs.dataGrid);
+      if (gridInstance && typeof gridInstance.saveEditData === "function") {
+        await gridInstance.saveEditData();
+      }
+
+      var satirdata =
+        (this.dataSource.store() && this.dataSource.store()._array) ||
+        this.dataSource.items() ||
+        [];
       for (let i = 0; i < satirdata.length; i++) {
         const satir = satirdata[i];
         if (satir.SF_MIKTAR == 0 || satir.SF_MIKTAR < 0) {
-          notify(this.$t("satinalmaSiparisi.messages.orderQtyCannotBeZero"), "error", 2000);
+          notify(
+            this.$t("satinalmaSiparisi.messages.orderQtyCannotBeZero"),
+            "error",
+            2000
+          );
           return;
         }
         if (satir.OR_FIYAT == 0 || satir.OR_FIYAT < 0) {
-          notify(this.$t("satinalmaSiparisi.messages.unitPriceCannotBeZero"), "error", 2000);
+          notify(
+            this.$t("satinalmaSiparisi.messages.unitPriceCannotBeZero"),
+            "error",
+            2000
+          );
           return;
         }
         if (satir.RTESTARIH == "" || satir.RTESTARIH == null) {
-          notify(this.$t("satinalmaSiparisi.messages.dateRequired"), "error", 2000);
+          notify(
+            this.$t("satinalmaSiparisi.messages.dateRequired"),
+            "error",
+            2000
+          );
+          return;
+        }
+        const kod = String(satir.KOD == null ? "" : satir.KOD)
+          .trim()
+          .toUpperCase();
+        const nonStokAd = String(
+          satir.NONSTOK_AD == null ? "" : satir.NONSTOK_AD
+        ).trim();
+        if (kod === "NSTOK" && !nonStokAd) {
+          notify(
+            this.$t("satinalmaSiparisi.messages.nonStockNameRequired"),
+            "error",
+            3000
+          );
           return;
         }
       }
@@ -2336,6 +2462,7 @@ export default {
           TRNUM: or.TRNUM,
           SRNUM: or.SRNUM,
           NOTE0: or.NOTE0,
+          NONSTOK_AD: or.NONSTOK_AD,
           OR_KDVDAHILTUTAR: or.OR_KDVDAHILTUTAR,
           KDV_ORANI: or.KDV_ORANI,
           OR_KDVTUT_EFEKTIF: or.OR_KDVTUT_EFEKTIF,
@@ -2436,7 +2563,9 @@ export default {
           this.$vs.dialog({
             color: "danger",
             title: this.$t("satinalmaSiparisi.messages.error"),
-            text: this.$t("satinalmaSiparisi.messages.deliveryNoteBlocksDelete"),
+            text: this.$t(
+              "satinalmaSiparisi.messages.deliveryNoteBlocksDelete"
+            ),
             acceptText: this.$t("satinalmaSiparisi.buttons.close"),
             accept: async () => {
               this.closePopup();
@@ -2483,6 +2612,7 @@ export default {
       };
       this.STOK46E.SIPLEILGILINOTLAR_1 = "";
       this.STOK46E.SIPLEILGILINOTLAR_2 = "";
+      this.STOK46E.ONAY_DURUM = "";
       this.secilenSipiVeren = {
         AD: "",
         KOD: "",
@@ -2642,6 +2772,7 @@ export default {
               this.STOK46E.KUR = evrak[0].KUR;
               this.STOK46E.SIPLEILGILINOTLAR_1 = evrak[0].SIPLEILGILINOTLAR_1;
               this.STOK46E.SIPLEILGILINOTLAR_2 = evrak[0].SIPLEILGILINOTLAR_2;
+              this.STOK46E.ONAY_DURUM = evrak[0].ONAY_DURUM || "";
               this.STOK46E.CH_KODU = evrak[0].CH_KODU;
               this.STOK46E.CH_KODU_AD = evrak[0].CH_KODU_AD;
 
@@ -2720,6 +2851,7 @@ export default {
           OR_TUTAR: 0,
           TL_TUTAR: 0,
           NOTE0: "",
+          NONSTOK_AD: "",
           TRNUM: "",
           SRNUM: "",
           KAPANAN: 0,
@@ -2757,7 +2889,10 @@ export default {
   created() {
     if (this.$i18n && satinalmaSiparisiMessages) {
       Object.keys(satinalmaSiparisiMessages).forEach((locale) => {
-        this.$i18n.mergeLocaleMessage(locale, satinalmaSiparisiMessages[locale]);
+        this.$i18n.mergeLocaleMessage(
+          locale,
+          satinalmaSiparisiMessages[locale]
+        );
       });
     }
     this.getOdemeTurleri();
@@ -2863,6 +2998,13 @@ export default {
 
 #satinalma-siparisi-page .vs-input.kriter-input[disabled] .vs-input--input {
   padding-right: 9px !important;
+}
+
+#satinalma-siparisi-page .vs-input.kriter-input--onay-durum .vs-input--input {
+  color: #e53935 !important;
+  font-weight: 600;
+  -webkit-text-fill-color: #e53935 !important;
+  opacity: 1 !important;
 }
 
 #satinalma-siparisi-page .kriter-select-wrap .con-select {
