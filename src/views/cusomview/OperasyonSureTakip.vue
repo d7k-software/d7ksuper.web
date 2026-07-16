@@ -21,7 +21,7 @@
               <div class="vx-col w-full">
                 <DxDataGrid
                   :data-source="dataSource"
-                  height="650px"
+                  height="65vh"
                   :word-wrap-enabled="true"
                   :show-borders="true"
                   :show-row-lines="true"
@@ -90,9 +90,11 @@
                     data-field="BASLANGICTARIH"
                     caption="Başlangıç Tarihi"
                     data-type="datetime"
-                    format="dd/MM/yyyy HH:MM"
+                    sort-order="asc"
+                    format="dd/MM/yyyy HH:mm"
                     :width="180"
                     :allow-editing="false"
+                    :calculate-sort-value="baslangicTarihSortValue"
                   />
 
                   <DxColumn
@@ -152,15 +154,6 @@
                 />
               </div>
               <div class="vx-col w-full lg:w-2/12 mt-6">
-                <!-- <vs-button
-                  color="warning"
-                  icon="icon-user"
-                  icon-pack="feather"
-                  class="w-full"
-                  @click="duruslariGir()"
-                >Durus gönder</vs-button>-->
-              </div>
-              <div class="vx-col w-full lg:w-2/12 mt-6">
                 <vs-button
                   color="warning"
                   icon="icon-user"
@@ -172,13 +165,24 @@
               </div>
               <div class="vx-col w-full lg:w-2/12 mt-6">
                 <vs-button
+                  color="danger"
+                  icon="icon-send"
+                  icon-pack="feather"
+                  class="w-full"
+                  @click="tumSureleriHesaplaTezgahIsEmri()"
+                  >Tezgah/İş Emri Özeti
+                </vs-button>
+              </div>
+
+              <div class="vx-col w-full lg:w-2/12 mt-6">
+                <vs-button
                   color="black"
                   icon="icon-send"
                   icon-pack="feather"
                   class="w-full"
                   @click="tumSureleriHesapla()"
-                  >Logoya Aktarım Özeti</vs-button
-                >
+                  >Personel/Tezgah Özeti
+                </vs-button>
               </div>
               <div class="vx-col w-full lg:w-2/12" style="margin-top: 7px">
                 <vs-button
@@ -288,6 +292,17 @@
                           >Başlangıç Zamanını Değiştir</vs-button
                         >
                       </div>
+                      <div class="vx-col w-full lg:w-2/12">
+                        <vs-button
+                          color="primary"
+                          icon="icon-calendar"
+                          icon-pack="feather"
+                          class="w-full"
+                          style="float: right !important; padding: 3px"
+                          @click="sonUretimTarihiGetir()"
+                          >Son Üretim Tarihi Getir</vs-button
+                        >
+                      </div>
                       <div class="vx-col w-full lg:w-1/12">
                         <vs-button
                           color="danger"
@@ -299,8 +314,6 @@
                           >Kaydet</vs-button
                         >
                       </div>
-
-                      <div class="vx-col w-full lg:w-2/12"></div>
                     </div>
                   </template>
                   <DxColumn
@@ -1063,6 +1076,130 @@
         </div>
       </div>
     </vs-popup>
+
+    <!-- Sadece Tezgah ve İş Emri Aktarım Özeti -->
+    <vs-popup
+      class="holamundo"
+      title="Tezgah / İş Emri Aktarım Özeti"
+      height="auto"
+      :active.sync="ozetPopupTezgahIsEmri"
+      style="z-index: 90 !important"
+    >
+      <div class="vx-row">
+        <div class="vx-col sm:w-1/2 w-full mt-3">
+          <b-card>
+            <h5 class="mb-3">İş Emri Bilgileri</h5>
+            <div class="vx-row mb-2">
+              <div class="vx-col sm:w-5/12 w-full"><h6>İş Emri:</h6></div>
+              <div class="vx-col sm:w-7/12 w-full">
+                <h6>
+                  <b>{{ selectedRow.JOBNO }}</b>
+                </h6>
+              </div>
+            </div>
+            <div class="vx-row mb-2">
+              <div class="vx-col sm:w-5/12 w-full">
+                <h6>Tarih Baş-Bitiş:</h6>
+              </div>
+              <div class="vx-col sm:w-7/12 w-full">
+                <h6>
+                  <b>{{ isEmriBaslangicBitisModel.ilkTarih }}</b> -
+                  <b>{{ isEmriBaslangicBitisModel.sonTarih }}</b>
+                </h6>
+              </div>
+            </div>
+            <div class="vx-row mb-2">
+              <div class="vx-col sm:w-5/12 w-full">
+                <h6>Toplam Çalışma Süre (dk):</h6>
+              </div>
+              <div class="vx-col sm:w-7/12 w-full">
+                <h6>
+                  <b>{{ isEmriBaslangicBitisModel.toplamDk | formatter }}</b>
+                </h6>
+              </div>
+            </div>
+            <div class="vx-row">
+              <div class="vx-col sm:w-5/12 w-full">
+                <h6>Toplam Duruş Süre (dk):</h6>
+              </div>
+              <div class="vx-col sm:w-7/12 w-full">
+                <h6>
+                  <b>{{
+                    isEmriBaslangicBitisModel.toplamDurusDk | formatter
+                  }}</b>
+                </h6>
+              </div>
+            </div>
+          </b-card>
+        </div>
+        <div class="vx-col sm:w-1/2 w-full mt-3">
+          <b-card>
+            <h5 class="mb-3">Tezgah Aktarım Bilgileri</h5>
+            <div class="vx-row mb-2">
+              <div class="vx-col sm:w-5/12 w-full">
+                <h6>Tarih Baş-Bitiş:</h6>
+              </div>
+              <div class="vx-col sm:w-7/12 w-full">
+                <h6>
+                  <b>{{ tezgahAktarim.ilkTarih }}</b> -
+                  <b>{{ tezgahAktarim.sonTarih }}</b>
+                </h6>
+              </div>
+            </div>
+            <div class="vx-row">
+              <div class="vx-col sm:w-5/12 w-full">
+                <h6>Toplam Süre (dk):</h6>
+              </div>
+              <div class="vx-col sm:w-7/12 w-full">
+                <h6>
+                  <b>{{ tezgahAktarim.toplamDk | formatter }}</b>
+                </h6>
+              </div>
+            </div>
+          </b-card>
+        </div>
+      </div>
+
+      <div class="vx-row mt-3" v-if="notes && notes.length">
+        <div class="vx-col w-full">
+          <h5 class="mb-2">Aktarım Notları</h5>
+        </div>
+        <div
+          class="vx-col sm:w-1/2 w-full mb-2"
+          v-for="item in notes"
+          :key="item.id"
+        >
+          <b-card>
+            <h6 :style="{ color: item.color }">{{ item.note }}</h6>
+          </b-card>
+        </div>
+      </div>
+
+      <div class="vx-row mt-4">
+        <div class="vx-col sm:w-1/2 w-full"></div>
+        <div class="vx-col sm:w-1/4 w-full mb-2">
+          <vs-button
+            color="dark"
+            type="border"
+            icon="icon-x"
+            icon-pack="feather"
+            class="w-full"
+            @click="ozetPopupTezgahIsEmri = false"
+            >Vazgeç</vs-button
+          >
+        </div>
+        <div class="vx-col sm:w-1/4 w-full mb-2">
+          <vs-button
+            color="success"
+            icon="icon-send"
+            icon-pack="feather"
+            class="w-full"
+            @click="logoyaAktarTezgahIsEmri()"
+            >Logoya Aktar</vs-button
+          >
+        </div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -1169,7 +1306,7 @@ export default {
       detaySource: [],
       dataSource: new DataSource({
         store: new ArrayStore({
-          data: null,
+          data: [],
           key: "ID",
         }),
       }),
@@ -1250,6 +1387,7 @@ export default {
         opref: 0,
       },
       ozetPopup: false,
+      ozetPopupTezgahIsEmri: false,
       notes: [],
       yeniPersonelHesabı: {
         toplamUretimSuresi: 0,
@@ -1470,8 +1608,23 @@ export default {
         }
       }
       //console.log(this.isEmriBaslangicBitisModel);
-      this.$vs.loading.close();
-      this.ozetPopup = true;
+
+      const ilkTarih = new Date(this.isEmriBaslangicBitisModel.ilkTarih);
+      const sonTarih = new Date(this.isEmriBaslangicBitisModel.sonTarih);
+
+      if (
+        ilkTarih.getMonth() !== sonTarih.getMonth() ||
+        ilkTarih.getFullYear() !== sonTarih.getFullYear()
+      ) {
+        this.$vs.loading.close();
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Başlangıç ve Bitiş Tarihleri Farklı Aylarda... Lütfen Düzeltiniz..",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
 
       // burada 10 dk fark limiti var öyle konuştuk toplantıda
       // console.log(this.toplamUretimSuresi);
@@ -1505,23 +1658,33 @@ export default {
       };
       this.notes.push(note);
 
-      const ilkTarih = new Date(this.isEmriBaslangicBitisModel.ilkTarih);
-      const sonTarih = new Date(this.isEmriBaslangicBitisModel.sonTarih);
-
-      if (
-        ilkTarih.getMonth() !== sonTarih.getMonth() ||
-        ilkTarih.getFullYear() !== sonTarih.getFullYear()
-      ) {
-        alert(
-          "Başlangıç ve Bitiş Tarihleri Farklı Aylarda... Lütfen Düzeltiniz.."
-        );
-      }
-
       let isOutOfRange = false; // Bu alan takip için ....
 
       this.personeller.forEach((personel) => {
+        if (!personel.BASLANGICTARIH || !personel.BITISTARIH) {
+          isOutOfRange = true;
+          this.$vs.notify({
+            title: "Uyarı",
+            text: "Personel kaydında başlangıç/bitiş tarihi eksik!",
+            color: "danger",
+            position: "top-center",
+          });
+          return;
+        }
+
         // BASLANGICTARIH ve BITISTARIH değerlerini parçala ve Date nesnesine çevir
         const baslangicParcalari = personel.BASLANGICTARIH.split(" - ");
+        if (!baslangicParcalari[0] || !baslangicParcalari[1]) {
+          isOutOfRange = true;
+          this.$vs.notify({
+            title: "Uyarı",
+            text: `Personel başlangıç tarihi formatı hatalı: ${personel.BASLANGICTARIH}`,
+            color: "danger",
+            position: "top-center",
+          });
+          return;
+        }
+
         const PerbaslangicTarih = new Date(
           baslangicParcalari[0].split("/")[2], // Yıl
           baslangicParcalari[0].split("/")[1] - 1, // Ay (0 bazlı)
@@ -1530,6 +1693,17 @@ export default {
         );
 
         const bitisParcalari = personel.BITISTARIH.split(" - ");
+        if (!bitisParcalari[0] || !bitisParcalari[1]) {
+          isOutOfRange = true;
+          this.$vs.notify({
+            title: "Uyarı",
+            text: `Personel bitiş tarihi formatı hatalı: ${personel.BITISTARIH}`,
+            color: "danger",
+            position: "top-center",
+          });
+          return;
+        }
+
         const perbitisTarih = new Date(
           bitisParcalari[0].split("/")[2], // Yıl
           bitisParcalari[0].split("/")[1] - 1, // Ay (0 bazlı)
@@ -1540,9 +1714,12 @@ export default {
         // Tarih aralığı kontrolü
         if (PerbaslangicTarih < ilkTarih) {
           isOutOfRange = true;
-          alert(
-            `EVRAKNO: ${personel.BASLANGICTARIH}, JOBNO: ${personel.BITISTARIH} belirtilen tarih aralığında değil!`
-          );
+          this.$vs.notify({
+            title: "Uyarı",
+            text: `EVRAKNO: ${personel.BASLANGICTARIH}, JOBNO: ${personel.BITISTARIH} belirtilen tarih aralığında değil!`,
+            color: "danger",
+            position: "top-center",
+          });
         }
       });
       if (isOutOfRange == true) {
@@ -1553,6 +1730,161 @@ export default {
         };
         this.notes.push(note);
         this.aktarabilirmi = "YOK";
+      }
+
+      this.$vs.loading.close();
+      this.ozetPopup = true;
+      this.$nextTick(() => {
+        this.$vs.loading.close();
+      });
+    },
+    // Sadece Tezgah ve İş Emri sürelerini hesaplıyorum (personel yok)
+    async tumSureleriHesaplaTezgahIsEmri() {
+      if (!this.detaySource || this.detaySource.length === 0) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Hesaplanacak detay kaydı bulunamadı...",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+
+      this.$vs.loading();
+      this.notes = [];
+      this.personelSendList = [];
+      this.toplamPersonelUretimSuresi = 0;
+      this.toplamUretimSuresi = 0;
+
+      try {
+        this.tezgahAktarim.ilkTarih = "";
+        this.tezgahAktarim.sonTarih = "";
+        this.tezgahAktarim.toplamDk = 0;
+        this.tezgahAktarim.toplamMik = 0;
+
+        var veriler = this.detaySource;
+        this.tezgahAktarim.ilkTarih = veriler[0].BTARIH;
+        this.tezgahAktarim.sonTarih = veriler[0].BITTARIH;
+        this.tezgahAktarim.toplamDk = 0;
+        this.tezgahAktarim.toplamMik = 0;
+
+        for (let i = 0; i < veriler.length; i++) {
+          if (veriler[i].STATU == "U") {
+            this.tezgahAktarim.toplamMik =
+              veriler[i].URETIM_MIKTARI + this.tezgahAktarim.toplamMik;
+          }
+          if (
+            new Date(veriler[i].BTARIH) < new Date(this.tezgahAktarim.ilkTarih)
+          ) {
+            this.tezgahAktarim.ilkTarih = veriler[i].BTARIH;
+          }
+          if (
+            new Date(veriler[i].BITTARIH) >
+            new Date(this.tezgahAktarim.sonTarih)
+          ) {
+            this.tezgahAktarim.sonTarih = veriler[i].BITTARIH;
+          }
+          if (veriler[i].STATU != "D") {
+            this.tezgahAktarim.toplamDk =
+              Number(veriler[i].FARK) + this.tezgahAktarim.toplamDk;
+          }
+        }
+
+        this.duruslarSendModel = [];
+        var durusVeriler = this.detaySource.filter((s) => s.STATU == "D");
+        if (durusVeriler != null) {
+          for (var i = 0; i < durusVeriler.length; i++) {
+            var stopRef = await this.stopCodeGetir(durusVeriler[i].DURSEBEPKOD);
+            var sendModel = {
+              prodordRef: this.isEmriBaslangicBitisModel.prodordRef,
+              displineRef: this.isEmriBaslangicBitisModel.displineRef,
+              opref: this.isEmriBaslangicBitisModel.opref,
+              wsref: this.isEmriBaslangicBitisModel.wsref,
+              stopRef: stopRef,
+              stopBegin: moment(durusVeriler[i].BTARIH).format(
+                "YYYY-MM-DDTHH:mm:ss"
+              ),
+              stopEnd: moment(durusVeriler[i].BITTARIH).format(
+                "YYYY-MM-DDTHH:mm:ss"
+              ),
+              stopDuration: durusVeriler[i].SURE,
+            };
+            this.duruslarSendModel.push(sendModel);
+          }
+        }
+
+        this.isEmriBaslangicBitisModel.ilkTarih = this.detaySource[0].BTARIH;
+        this.isEmriBaslangicBitisModel.sonTarih = this.detaySource[0].BITTARIH;
+        this.isEmriBaslangicBitisModel.toplamDk = 0;
+        this.isEmriBaslangicBitisModel.toplamDurusDk = 0;
+
+        for (let i = 0; i < this.detaySource.length; i++) {
+          if (
+            new Date(this.detaySource[i].BTARIH) <
+            new Date(this.detaySource[0].BTARIH)
+          ) {
+            this.isEmriBaslangicBitisModel.ilkTarih =
+              this.detaySource[i].BTARIH;
+          }
+          if (
+            new Date(this.detaySource[i].BITTARIH) >
+            new Date(this.detaySource[0].BITTARIH)
+          ) {
+            this.isEmriBaslangicBitisModel.sonTarih =
+              this.detaySource[i].BITTARIH;
+          }
+          if (this.detaySource[i].STATU != "D") {
+            this.isEmriBaslangicBitisModel.toplamDk =
+              Number(this.detaySource[i].FARK) +
+              this.isEmriBaslangicBitisModel.toplamDk;
+          }
+          if (this.detaySource[i].STATU == "D") {
+            this.isEmriBaslangicBitisModel.toplamDurusDk =
+              Number(this.detaySource[i].FARK) +
+              this.isEmriBaslangicBitisModel.toplamDurusDk;
+          }
+        }
+
+        const ilkTarih = new Date(this.isEmriBaslangicBitisModel.ilkTarih);
+        const sonTarih = new Date(this.isEmriBaslangicBitisModel.sonTarih);
+
+        if (
+          ilkTarih.getMonth() !== sonTarih.getMonth() ||
+          ilkTarih.getFullYear() !== sonTarih.getFullYear()
+        ) {
+          this.$vs.notify({
+            title: "Uyarı",
+            text: "Başlangıç ve Bitiş Tarihleri Farklı Aylarda... Lütfen Düzeltiniz..",
+            color: "danger",
+            position: "top-center",
+          });
+          return;
+        }
+
+        this.aktarabilirmi = "OK";
+        this.notes.push({
+          id: this.notes.length + 1,
+          note: "Sadece Tezgah ve İş Emri süreleri aktarılacak (Personel yok)..",
+          color: "green",
+        });
+        this.ozetPopupTezgahIsEmri = true;
+      } catch (error) {
+        this.$vs.notify({
+          title: "Hata",
+          text:
+            (error &&
+              error.response &&
+              error.response.data &&
+              error.response.data.Message) ||
+            "Hesaplama sırasında hata oluştu...",
+          color: "danger",
+          position: "top-center",
+        });
+      } finally {
+        this.$vs.loading.close();
+        this.$nextTick(() => {
+          this.$vs.loading.close();
+        });
       }
     },
     // Tüm süreleri hesaplıyorum...
@@ -1723,8 +2055,12 @@ export default {
         accept: async () => {
           this.$vs.loading();
           this.kriterler1 = {
-            metin1: this.isEmriBaslangicBitisModel.ilkTarih,
-            metin2: this.isEmriBaslangicBitisModel.sonTarih,
+            metin1: this.formatLogoTarih(
+              this.isEmriBaslangicBitisModel.ilkTarih
+            ),
+            metin2: this.formatLogoTarih(
+              this.isEmriBaslangicBitisModel.sonTarih
+            ),
             metin3: this.isEmriBaslangicBitisModel.toplamDurusDk.toString(),
             metin4: this.detaySource[0].JOBNO,
             metin5: this.isEmriBaslangicBitisModel.toplamDk.toString(),
@@ -1753,6 +2089,66 @@ export default {
                 this.$vs.notify({
                   title: "Başarılı",
                   text: "Süreler aktarıldı...",
+                  color: "success",
+                  position: "top-center",
+                });
+                this.$vs.loading.close();
+              }
+            })
+            .catch((error) => {
+              this.$vs.loading.close();
+              this.$vs.notify({
+                title: "Hata",
+                text: error.response.data.Message,
+                color: "red",
+                position: "top-center",
+              });
+            });
+        },
+      });
+    },
+    // Sadece Tezgah ve İş Emri sürelerini Logoya aktar (personel yok)
+    async logoyaAktarTezgahIsEmri() {
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: `Aktarım`,
+        text: "Sadece Tezgah ve İş Emri süreleri Logoya aktarılacak. Onaylıyor musunuz?",
+        acceptText: "Aktar",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          this.$vs.loading();
+          this.kriterler1 = {
+            metin1: this.formatLogoTarih(
+              this.isEmriBaslangicBitisModel.ilkTarih
+            ),
+            metin2: this.formatLogoTarih(
+              this.isEmriBaslangicBitisModel.sonTarih
+            ),
+            metin3: this.isEmriBaslangicBitisModel.toplamDurusDk.toString(),
+            metin4: this.detaySource[0].JOBNO,
+            metin5: this.isEmriBaslangicBitisModel.toplamDk.toString(),
+            metin6: this.isEmriBaslangicBitisModel.prodordRef.toString(),
+            queryKey: "LogoIsEmriBaslangıcBitisTarihGuncelle",
+          };
+
+          await this.$http
+            .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+            .then(async (response) => {
+              if (response.status == 200) {
+                await this.tezgahSureAktar();
+
+                if (this.duruslarSendModel.length > 0) {
+                  await this.duruslariGir();
+                }
+
+                await this.isEmriBitir();
+
+                await this.isEmriAktarildiSil();
+
+                this.$vs.notify({
+                  title: "Başarılı",
+                  text: "Tezgah ve İş Emri süreleri aktarıldı...",
                   color: "success",
                   position: "top-center",
                 });
@@ -1801,9 +2197,58 @@ export default {
         opref: 0,
       };
       this.ozetPopup = false;
+      this.ozetPopupTezgahIsEmri = false;
       this.tabIndex = 0;
     },
     // Aktar deyince burası çalışacak...
+    parseGridTarih(tarih) {
+      if (!tarih) return null;
+      if (tarih instanceof Date) {
+        return isNaN(tarih.getTime()) ? null : tarih;
+      }
+      var m = moment(
+        tarih,
+        [
+          "DD/MM/YYYY - HH:mm:ss",
+          "DD/MM/YYYY HH:mm:ss",
+          "DD/MM/YYYY HH:mm",
+          "DD/MM/YYYY",
+          "YYYY-MM-DD HH:mm:ss",
+          "YYYY-MM-DDTHH:mm:ss",
+          "YYYY/MM/DD HH:mm:ss",
+          "YYYY-MM-DD",
+        ],
+        true
+      );
+      if (!m.isValid()) {
+        m = moment(tarih);
+      }
+      return m.isValid() ? m.toDate() : null;
+    },
+    baslangicTarihSortValue(rowData) {
+      var d = this.parseGridTarih(rowData.BASLANGICTARIH);
+      return d ? d.getTime() : 0;
+    },
+    formatLogoTarih(tarih) {
+      if (!tarih) return "";
+      var m = moment(
+        tarih,
+        [
+          "DD/MM/YYYY - HH:mm:ss",
+          "DD/MM/YYYY HH:mm:ss",
+          "DD/MM/YYYY HH:mm",
+          "YYYY-MM-DD HH:mm:ss",
+          "YYYY-MM-DDTHH:mm:ss",
+          "YYYY/MM/DD HH:mm:ss",
+        ],
+        true
+      );
+      if (!m.isValid()) {
+        m = moment(tarih);
+      }
+      // SQL Server'ın her dilde/bölgesel ayarda sorunsuz kabul ettiği format:
+      return m.format("YYYY-MM-DD HH:mm:ss");
+    },
     async tezgahSureAktar() {
       var request = {
         queryKey: "OperasyonTezgahSureAktar",
@@ -1822,11 +2267,11 @@ export default {
           },
           {
             key: "@BASLANGICTARIH",
-            value: this.tezgahAktarim.ilkTarih,
+            value: this.formatLogoTarih(this.tezgahAktarim.ilkTarih),
           },
           {
-            key: "@BITISTARIH", // Burada yanlışlıkla yine @BASLANGICTARIH yazılmış
-            value: this.tezgahAktarim.sonTarih,
+            key: "@BITISTARIH",
+            value: this.formatLogoTarih(this.tezgahAktarim.sonTarih),
           },
           {
             key: "@SURE",
@@ -1896,16 +2341,11 @@ export default {
               },
               {
                 key: "@BASLANGICTARIH",
-                value: moment(
-                  satir.BASLANGICTARIH,
-                  "DD/MM/YYYY - HH:mm:ss"
-                ).format("YYYY-MM-DD HH:mm:ss"),
+                value: this.formatLogoTarih(satir.BASLANGICTARIH),
               },
               {
-                key: "@BITISTARIH", // Burada yanlışlıkla yine @BASLANGICTARIH yazılmış
-                value: moment(satir.BITISTARIH, "DD/MM/YYYY - HH:mm:ss").format(
-                  "YYYY-MM-DD HH:mm:ss"
-                ),
+                key: "@BITISTARIH",
+                value: this.formatLogoTarih(satir.BITISTARIH),
               },
               {
                 key: "@SURE",
@@ -2016,11 +2456,11 @@ export default {
             },
             {
               key: "@STOPDATE",
-              value: this.duruslarSendModel[i].stopBegin,
+              value: this.formatLogoTarih(this.duruslarSendModel[i].stopBegin),
             },
             {
               key: "@STARTDATE",
-              value: this.duruslarSendModel[i].stopEnd,
+              value: this.formatLogoTarih(this.duruslarSendModel[i].stopEnd),
             },
             {
               key: "@STOPDURATION",
@@ -2094,7 +2534,7 @@ export default {
       this.$vs.loading();
       this.dataSource = new DataSource({
         store: new ArrayStore({
-          data: null,
+          data: [],
           key: "ID",
         }),
       });
@@ -2113,15 +2553,22 @@ export default {
               color: "success",
               position: "top-center",
             });
-            var satirlar = JSON.parse(response.data.data.dataJson);
+            var satirlar = JSON.parse(response.data.data.dataJson) || [];
             this.zamanDilimiBaslangic = "";
             this.zamanDilimiBitis = "";
 
-            satirlar.forEach((or) => {
-              this.dataSource
-                .store()
-                .insert(or)
-                .then(() => this.dataSource.reload());
+            satirlar.forEach((or, index) => {
+              or.BASLANGICTARIH = this.parseGridTarih(or.BASLANGICTARIH);
+              if (or.ID === null || or.ID === undefined || or.ID === "") {
+                or.ID = or.JOBNO ? `${or.JOBNO}_${index}` : `ROW_${index}`;
+              }
+            });
+
+            this.dataSource = new DataSource({
+              store: new ArrayStore({
+                data: satirlar,
+                key: "ID",
+              }),
             });
           }
         })
@@ -2361,6 +2808,99 @@ export default {
       this.yeniSatir.duruskod = "";
       this.yeniSatir.fark = 0;
       this.yeniSatir.statu = "";
+    },
+    async sonUretimTarihiGetir() {
+      var isEmri =
+        (this.selectedRow && this.selectedRow.JOBNO) || this.selectedJobNo;
+      if (!isEmri) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "İş Emri bilgisi bulunamadı...",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+
+      if (!this.detaySource || this.detaySource.length === 0) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Güncellenecek satır bulunamadı...",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+
+      this.$vs.loading();
+      this.kriterler1 = {
+        metin1: isEmri,
+        queryKey: "SonUretimTarihiGetir",
+      };
+
+      try {
+        var response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
+        );
+        var satirlar = JSON.parse(response.data.data.dataJson);
+        console.log("SonUretimTarihiGetir:", satirlar);
+
+        if (!satirlar || satirlar.length === 0 || !satirlar[0].BitisTarihi) {
+          this.$vs.notify({
+            title: "Uyarı",
+            text: "Son üretim tarihi bulunamadı...",
+            color: "warning",
+            position: "top-center",
+          });
+          return;
+        }
+
+        var bitisTarihi = moment(satirlar[0].BitisTarihi).format(
+          "YYYY-MM-DD HH:mm:ss"
+        );
+        var newTasks = [...this.detaySource];
+        var sonSatirIndex = newTasks.length - 1;
+        var sonSatir = { ...newTasks[sonSatirIndex] };
+
+        if (new Date(bitisTarihi) < new Date(sonSatir.BTARIH)) {
+          this.$vs.notify({
+            title: "Hata",
+            text: "Bitiş Süresi Başlangıç Süresinden Önce Olamaz !",
+            color: "danger",
+            position: "top-center",
+          });
+          return;
+        }
+
+        var sure_farki =
+          new Date(bitisTarihi).getTime() - new Date(sonSatir.BTARIH).getTime();
+        sonSatir.BITTARIH = bitisTarihi;
+        sonSatir.FARK = (sure_farki / 1000 / 60).toFixed(2);
+        newTasks[sonSatirIndex] = sonSatir;
+        this.detaySource = newTasks;
+
+        this.$vs.notify({
+          title: "Başarılı",
+          text: "Son satır bitiş tarihi güncellendi...",
+          color: "success",
+          position: "top-center",
+        });
+      } catch (error) {
+        this.$vs.notify({
+          title: "Hata",
+          text:
+            (error &&
+              error.response &&
+              error.response.data &&
+              error.response.data.Message) ||
+            "Son üretim tarihi getirilemedi...",
+          color: "danger",
+          position: "top-center",
+        });
+      } finally {
+        this.$vs.loading.close();
+      }
     },
     async satirEkle() {
       var bosKontrol = this.seciliGroup.items.filter((q) => q.BITISTARIH == "");
@@ -3071,7 +3611,7 @@ export default {
 </script>
 <style scoped>
 .table-wrapper {
-  max-height: 400px; /* Sabit yükseklik */
-  overflow-y: auto; /* Dikey kaydırma */
+  max-height: 400px;
+  overflow-y: auto;
 }
 </style>
