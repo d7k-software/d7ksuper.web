@@ -144,6 +144,10 @@ export default {
       import(
         /*webpackChunkName:"StokRaporuPivotKarsilastirma"*/ "../cusomview/StokRaporuPivotKarsilastirma.vue"
       ),
+    "uretim-sarf-evrak-karsilastirma": () =>
+      import(
+        /*webpackChunkName:"UretimSarfEvrakKarsilastirma"*/ "../cusomview/UretimSarfEvrakKarsilastirma.vue"
+      ),
     "scada-aktarim": () =>
       import(
         /*webpackChunkName:"ScadaAktarim"*/ "../cusomview/ScadaAktarim.vue"
@@ -2024,6 +2028,10 @@ export default {
           StokRaporuPivot: { name: "stok-raporu-pivot", props: ["comp"] },
           StokRaporuPivotKarsilastirma: {
             name: "stok-raporu-pivot-karsilastirma",
+            props: ["comp"],
+          },
+          UretimSarfEvrakKarsilastirma: {
+            name: "uretim-sarf-evrak-karsilastirma",
             props: ["comp"],
           },
           VakumIsEmriOlusturma: { name: "vakum-is-emri", props: ["comp"] },
