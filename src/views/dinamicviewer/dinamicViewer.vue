@@ -784,6 +784,11 @@ export default {
         /*webpackChunkName:"OperasyonSureTakip"*/
         "../cusomview/OperasyonSureTakip.vue"
       ),
+    "uretim-fisi-takip": () =>
+      import(
+        /*webpackChunkName:"UretimFisiTakip"*/
+        "../cusomview/UretimFisiTakip.vue"
+      ),
     "avans-formu-logo": () =>
       import(
         /*webpackChunkName:"AvansFormuLogo"*/
@@ -1645,6 +1650,7 @@ export default {
             props: ["comp"],
           },
           OperasyonSureTakip: { name: "operasyon-sure-takip", props: ["comp"] },
+          UretimFisiTakip: { name: "uretim-fisi-takip", props: ["comp"] },
           UretimProgrami: { name: "uretim-programi", props: ["comp"] },
           CalismaBildirimi10: { name: "calisma-bildirimi", props: ["comp"] },
           SevkEmirleri: { name: "sevk-emirleri", props: ["comp"] },

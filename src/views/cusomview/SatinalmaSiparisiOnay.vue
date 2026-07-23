@@ -1,339 +1,220 @@
 <template>
-  <div id="profile-page">
-    <!-- COL AREA -->
-
-    <div class="vx-row">
-      <!-- COL 2 -->
-      <div class="vx-col w-full">
-        <vs-radio
-          color="success"
-          v-model="acikkapali"
-          vs-value="A"
-          style="width: 190px"
-          >Onay Bekleyenler</vs-radio
-        >
-        <vs-radio
-          color="danger"
-          v-model="acikkapali"
-          vs-value="K"
-          style="width: 180px"
-          >Onaylananlar</vs-radio
-        >
-        <vs-radio
-          color="danger"
-          v-model="acikkapali"
-          vs-value="R"
-          style="width: 180px"
-          >Red Verilenler</vs-radio
-        >
-
-        <vs-button
-          style="
-            width: 220px;
-            margin-left: 5px;
-            float: right;
-            margin-top: -12px !important;
-          "
-          width="100%"
-          @click="ListeleClick()"
-          >LİSTELE & YENİLE</vs-button
-        >
+  <div id="profile-page" class="siparis-onay-page">
+    <div class="liste-toolbar">
+      <div class="liste-toolbar__filters">
+        <vs-radio color="success" v-model="acikkapali" vs-value="A">
+          Onay Bekleyenler
+        </vs-radio>
+        <vs-radio color="danger" v-model="acikkapali" vs-value="K">
+          Onaylananlar
+        </vs-radio>
+        <vs-radio color="danger" v-model="acikkapali" vs-value="R">
+          Red Verilenler
+        </vs-radio>
       </div>
+      <vs-button class="liste-toolbar__btn" @click="ListeleClick()">
+        LİSTELE &amp; YENİLE
+      </vs-button>
     </div>
-    <!-- COL 2 -->
-    <div class="vx-row" style="margin-top: 10px">
-      <div class="vx-col w-full">
-        <DxDataGrid
-          :data-source="dataSource"
-          width="100%"
-          :word-wrap-enabled="false"
-          :columns="columns"
-          :remote-operations="false"
-          column-resizing-mode="widget"
-          :column-min-width="50"
-          :show-borders="true"
-          :show-row-lines="true"
-          :row-alternation-enabled="true"
-          :allow-column-reordering="true"
-          :allow-column-resizing="true"
-          :column-auto-width="true"
-        >
-          <DxPaging :page-size="10" />
-          <!-- <DxPaging :enabled="false" /> -->
-          <DxScrolling column-rendering-mode="virtual" />
-          <DxPager
-            :show-page-size-selector="true"
-            :allowed-page-sizes="pageSizes"
-            :show-info="true"
-          />
-          <DxColumnFixing :enabled="true" />
-          <DxStateStoring
-            :enabled="true"
-            type="custom"
-            storage-key="storage"
-            :customSave="saveLayout"
-          />
-          <DxColumnChooser :enabled="true" />
-          <DxGroupPanel :visible="true" />
-          <DxHeaderFilter :visible="true" />
-          <DxFilterRow :visible="true" />
-          <DxFilterPanel :visible="true" />
-          <DxGrouping :auto-expand-all="true" />
-          <DxExport :enabled="true" :allow-export-selected-data="true" />
 
-          <template #template1="{ data }">
-            <div class="flex flex-wrap" style="float: left">
-              <vs-button
-                color="warning"
-                style="
-                  padding: 0.2rem 2rem !important;
-                  padding-left: 0px !important;
-                  width: 90px;
-                "
-                @click="detay(data), (popupAdd = true)"
-              >
-                <vs-avatar
-                  style="height: 100%"
-                  icon-pack="feather"
-                  icon="icon-edit"
-                />Detay
-              </vs-button>
-            </div>
-          </template>
-        </DxDataGrid>
-      </div>
+    <div class="liste-grid-wrap">
+      <DxDataGrid
+        :data-source="dataSource"
+        width="100%"
+        height="67vh"
+        :word-wrap-enabled="false"
+        :columns="columns"
+        :remote-operations="false"
+        column-resizing-mode="widget"
+        :column-min-width="50"
+        :show-borders="true"
+        :show-row-lines="true"
+        :row-alternation-enabled="true"
+        :allow-column-reordering="true"
+        :allow-column-resizing="true"
+        :column-auto-width="true"
+      >
+        <DxPaging :page-size="50" />
+        <DxScrolling mode="standard" />
+        <DxPager
+          :show-page-size-selector="true"
+          :allowed-page-sizes="pageSizes"
+          :show-info="true"
+        />
+        <DxColumnFixing :enabled="true" />
+        <DxStateStoring
+          :enabled="true"
+          type="custom"
+          storage-key="storage"
+          :customSave="saveLayout"
+        />
+        <DxColumnChooser :enabled="true" />
+        <DxGroupPanel :visible="true" />
+        <DxHeaderFilter :visible="true" />
+        <DxFilterRow :visible="true" />
+        <DxFilterPanel :visible="true" />
+        <DxGrouping :auto-expand-all="true" />
+        <DxExport :enabled="true" :allow-export-selected-data="true" />
+
+        <template #template1="{ data }">
+          <div class="liste-action-cell">
+            <vs-button
+              color="warning"
+              @click="detay(data), (popupAdd = true)"
+              size="small"
+            >
+              Detay
+            </vs-button>
+          </div>
+        </template>
+      </DxDataGrid>
     </div>
 
     <vs-popup
       fullscreen
-      class="holamundo"
+      class="holamundo siparis-onay-popup"
       title="Satınalma sipariş detayları"
       :active.sync="popupAdd"
       style="z-index: 10 !important"
+      :min-height="800"
     >
       <div class="vx-row">
-        <!-- COL 2 -->
-        <div class="vx-col w-full" style="margin: 0px">
-          <div class="vx-row" style="width: 100%; margin: 0px; padding: 0px">
-            <div class="vx-col w-full sm:w-8/12">
-              <div class="vx-row">
-                <div
-                  class="vx-col sm:w-1/12 w-full"
-                  style="margin: 0px; padding: 0"
-                >
-                  <div class="w-full">
-                    <span>Sip. No</span>
-                  </div>
-                  <div class="w-full">
-                    <vs-input
-                      v-model="STOK46E.EVRAKNO"
-                      label
-                      class="w-full"
-                      autocomplete="nope"
-                      disabled="true"
-                    />
-                  </div>
-                </div>
-                <div
-                  class="vx-col sm:w-1/12 w-full"
-                  style="margin: 0px; padding: 0; padding-left: 3px"
-                >
-                  <div class="w-full">
-                    <span>Tarih</span>
-                  </div>
-                  <div class="w-full">
-                    <vs-input
-                      v-model="STOK46E.TARIH"
-                      label
-                      class="w-full"
-                      autocomplete="nope"
-                      disabled="true"
-                    />
-                  </div>
-                </div>
-                <div
-                  class="vx-col sm:w-1/12 w-full"
-                  style="margin: 0px; padding: 0; padding-left: 3px"
-                >
-                  <div class="w-full">
-                    <span>Öde. Gn.</span>
-                  </div>
-                  <div class="w-full">
-                    <vs-input
-                      v-model="STOK46E.ODEMEGUNU"
-                      label
-                      class="w-full"
-                      autocomplete="nope"
-                      disabled="true"
-                    />
-                  </div>
-                </div>
-                <div
-                  class="vx-col sm:w-4/12 w-full"
-                  style="margin: 0px; padding: 0; padding-left: 3px"
-                >
-                  <div class="w-full">
-                    <span>Tedarikçi</span>
-                  </div>
-                  <div class="w-full">
-                    <vs-input
-                      v-model="STOK46E.TEDARIKCI"
-                      label
-                      class="w-full"
-                      autocomplete="nope"
-                      disabled="true"
-                    />
-                  </div>
-                </div>
-
-                <div
-                  class="vx-col sm:w-2/12 w-full"
-                  style="margin: 0px; padding: 0; padding-left: 3px"
-                >
-                  <div class="w-full">
-                    <span>Siparişi Veren</span>
-                  </div>
-                  <div class="w-full">
-                    <vs-input
-                      v-model="STOK46E.SIPIVEREN"
-                      label
-                      class="w-full"
-                      autocomplete="nope"
-                      disabled="true"
-                    />
-                  </div>
-                </div>
-                <div
-                  class="vx-col sm:w-3/12 w-full"
-                  style="margin: 0px; padding: 0; padding-left: 3px"
-                >
-                  <div class="w-full">
-                    <span>Onay Geçmişi</span>
-                  </div>
-                  <div class="w-full">
-                    <vs-input
-                      v-model="STOK46E.ONAY_GECMISI"
-                      label
-                      class="w-full"
-                      autocomplete="nope"
-                      disabled="true"
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="vx-col sm:w-4/12 w-full">
-              <div class="vx-row">
-                <div
-                  class="vx-col sm:w-3/12 w-full"
-                  style="margin: 0px; padding: 0; padding-left: 3px"
-                >
-                  <div class="w-full">
-                    <span>Tutar</span>
-                  </div>
-                  <div class="w-full">
-                    <vs-input
-                      v-model="STOK46E.TUTAR"
-                      type="string"
-                      value-format="#,##0.###"
-                      label
-                      class="w-full"
-                      autocomplete="nope"
-                      disabled="true"
-                    />
-                  </div>
-                </div>
-
-                <div
-                  class="vx-col sm:w-2/12 w-full"
-                  style="margin: 0px; padding: 0; padding-left: 3px"
-                >
-                  <div class="w-full">
-                    <span>Para Br.</span>
-                  </div>
-                  <div class="w-full">
-                    <vs-input
-                      v-model="STOK46E.PRICEUNIT"
-                      label
-                      class="w-full"
-                      autocomplete="nope"
-                      disabled="true"
-                    />
-                  </div>
-                </div>
-                <div class="vx-col sm:w-5/12 w-full">
-                  <vs-button
-                    class="w-full"
-                    color="warning"
-                    @click="RedHariciTumunuOnayla()"
-                    v-if="butonyetkiBilgisi == 'var'"
-                  >
-                    <span>Red Seçilen Harici Tümünü</span>
-                    <br />
-                    <span>Onayla & Kaydet</span>
-                  </vs-button>
-                </div>
-
-                <div class="vx-col sm:w-2/12 w-full">
-                  <vs-button
-                    class="w-full"
-                    color="success"
-                    type="filled"
-                    icon-pack="feather"
-                    icon="icon-save"
-                    @click="ErpKaydet()"
-                    v-if="butonyetkiBilgisi == 'var'"
-                  >
-                    <span>Kaydet</span>
-                  </vs-button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="vx-row">
-        <div class="vx-col w-full lg:w-8/12" style="margin: 0px">
+        <div class="vx-col w-1/2 sm:w-1/12">
+          <small>Sip. No</small>
           <vs-input
+            v-model="STOK46E.EVRAKNO"
             class="w-full"
-            label="Açıklama"
-            placeholder="Açıklama"
-            v-model="STOK46E.REFTEXT02"
+            autocomplete="nope"
+            disabled
           />
         </div>
-        <div class="vx-col w-full lg:w-4/12" style="margin: 0px">
+        <div class="vx-col w-1/2 sm:w-1/12">
+          <small>Tarih</small>
+          <vs-input
+            v-model="STOK46E.TARIH"
+            class="w-full"
+            autocomplete="nope"
+            disabled
+          />
+        </div>
+        <div class="vx-col w-1/2 sm:w-1/12">
+          <small>Öde. Gn.</small>
+          <vs-input
+            v-model="STOK46E.ODEMEGUNU"
+            class="w-full"
+            autocomplete="nope"
+            disabled
+          />
+        </div>
+        <div class="vx-col w-full sm:w-3/12">
+          <small>Tedarikçi</small>
+          <vs-input
+            v-model="STOK46E.TEDARIKCI"
+            class="w-full"
+            autocomplete="nope"
+            disabled
+          />
+        </div>
+        <div class="vx-col w-1/2 sm:w-2/12">
+          <small>Siparişi Veren</small>
+          <vs-input
+            v-model="STOK46E.SIPIVEREN"
+            class="w-full"
+            autocomplete="nope"
+            disabled
+          />
+        </div>
+        <div class="vx-col w-1/2 sm:w-2/12">
+          <small>Onay Geçmişi</small>
+          <vs-input
+            v-model="STOK46E.ONAY_GECMISI"
+            class="w-full"
+            autocomplete="nope"
+            disabled
+          />
+        </div>
+        <div class="vx-col w-1/2 sm:w-1/12">
+          <small>Tutar</small>
+          <vs-input
+            v-model="STOK46E.TUTAR"
+            class="w-full"
+            autocomplete="nope"
+            disabled
+          />
+        </div>
+        <div class="vx-col w-1/2 sm:w-1/12">
+          <small>Para Br.</small>
+          <vs-input
+            v-model="STOK46E.PRICEUNIT"
+            class="w-full"
+            autocomplete="nope"
+            disabled
+          />
+        </div>
+      </div>
+
+      <div class="vx-row">
+        <div class="vx-col w-full sm:w-5/12">
+          <small>Açıklama</small>
+          <vs-input class="w-full" v-model="STOK46E.REFTEXT02" />
+        </div>
+        <div class="vx-col w-full sm:w-3/12">
+          <small>Ödeme Koşulları</small>
           <vs-input
             class="w-full"
-            label="Ödeme Koşulları"
             placeholder="Ödeme Koşulları"
             disabled
             v-model="ODEMEKOSULLARI_1"
           />
         </div>
-      </div>
-      <div class="vx-row mt-6">
-        <div class="vx-col w-full">
-          <hr />
+        <div
+          class="vx-col w-full sm:w-2/12 mt-5"
+          v-if="butonyetkiBilgisi == 'var'"
+        >
+          <vs-button
+            class="w-full"
+            color="warning"
+            size="small"
+            @click="RedHariciTumunuOnayla()"
+          >
+            RED Hariç Onayla &amp; Kaydet
+          </vs-button>
+        </div>
+        <div
+          class="vx-col w-full sm:w-2/12 mt-5"
+          v-if="butonyetkiBilgisi == 'var'"
+        >
+          <vs-button
+            color="success"
+            type="filled"
+            size="small"
+            class="w-full"
+            icon-pack="feather"
+            icon="icon-save"
+            @click="ErpKaydet()"
+          >
+            Kaydet
+          </vs-button>
         </div>
       </div>
-      <div class="vx-row mt-6">
+
+      <div class="vx-row" style="min-height: 70vh">
         <div class="vx-col w-full">
           <DxDataGrid
             :data-source="dataSourceDetay"
-            width="100%"
-            :word-wrap-enabled="false"
+            height="70vh"
+            :word-wrap-enabled="true"
             ref="detayGridi"
             :columns="columnsDetay"
             :remote-operations="false"
             column-resizing-mode="widget"
-            :column-min-width="50"
+            :column-min-width="70"
             :show-borders="true"
             :show-row-lines="true"
             :row-alternation-enabled="true"
             :allow-column-reordering="true"
             :allow-column-resizing="true"
-            :column-auto-width="true"
+            :column-auto-width="false"
             key-expr="ID"
             @selection-changed="selectionChanged"
             @content-ready="contentReady"
@@ -341,20 +222,13 @@
             <DxSelection mode="single" />
             <DxMasterDetail :enabled="true" template="detailTemplate" />
             <DxPaging :page-size="10" />
-            <!-- <DxPaging :enabled="false" /> -->
-            <DxScrolling column-rendering-mode="virtual" />
+            <DxScrolling mode="standard" />
             <DxPager
               :show-page-size-selector="true"
               :allowed-page-sizes="pageSizes"
               :show-info="true"
             />
             <DxColumnFixing :enabled="true" />
-            <!-- <DxStateStoring
-              :enabled="true"
-              type="custom"
-              storage-key="storage"
-              :customSave="saveLayoutDetay"
-            />-->
             <DxColumnChooser :enabled="true" />
             <DxGroupPanel :visible="true" />
             <DxHeaderFilter :visible="true" />
@@ -467,55 +341,53 @@
                 :note0="data.data.NOTE0"
                 :note1="data.data.NOTE1"
                 :note2="data.data.NOTE2"
+                :strnot1="data.data.STRNOT1 || data.data.NOTE0"
+                :strnot2="data.data.STRNOT2 || data.data.NOTE1"
+                :strnot3="data.data.STRNOT3 || data.data.NOTE2"
+                :strnot4="data.data.STRNOT4 || data.data.NOTE3"
                 :talepmiktari="data.data.TALEP_MIKTAR"
               ></satinalmaonay-detail-view>
             </template>
           </DxDataGrid>
         </div>
       </div>
-    </vs-popup>
-    <vs-popup
-      class="holamundo"
-      title="Satınalma sipariş detayları Açıklama"
-      :active.sync="aciklamaPopup"
-      style="z-index: 11 !important"
-    >
-      <div class="vx-row">
-        <div class="vx-col w-full">
-          <vs-textarea
-            label="Satır Notlar 1"
-            v-model="notAlanlari.STRNOT1"
-            disabled
-          />
-        </div>
-      </div>
-      <div class="vx-row">
-        <div class="vx-col w-full">
-          <vs-textarea
-            label="Satır Notlar 2"
-            v-model="notAlanlari.STRNOT2"
-            disabled
-          />
-        </div>
-      </div>
-      <div class="vx-row">
-        <div class="vx-col w-full">
-          <vs-textarea
-            label="Satır Notlar 3"
-            v-model="notAlanlari.STRNOT3"
-            disabled
-          />
-        </div>
-      </div>
-      <div class="vx-row">
-        <div class="vx-col w-full">
-          <vs-textarea
-            label="Satır Notlar 4"
-            v-model="notAlanlari.STRNOT4"
-            disabled
-          />
-        </div>
-      </div>
+
+      <DxPopup
+        :visible="aciklamaPopup"
+        title="Satır Notları"
+        :show-title="true"
+        :width="620"
+        height="auto"
+        :max-height="500"
+        :drag-enabled="true"
+        :close-on-outside-click="true"
+        :show-close-button="true"
+        :shading="true"
+        :z-index="20000"
+        content-template="notContent"
+        @hiding="aciklamaPopup = false"
+      >
+        <template #notContent>
+          <div class="satir-notlari-popup">
+            <div class="satir-not-item">
+              <label>Satır Notlar 1</label>
+              <vs-textarea v-model="notAlanlari.STRNOT1" disabled />
+            </div>
+            <div class="satir-not-item">
+              <label>Satır Notlar 2</label>
+              <vs-textarea v-model="notAlanlari.STRNOT2" disabled />
+            </div>
+            <div class="satir-not-item">
+              <label>Satır Notlar 3</label>
+              <vs-textarea v-model="notAlanlari.STRNOT3" disabled />
+            </div>
+            <div class="satir-not-item">
+              <label>Satır Notlar 4</label>
+              <vs-textarea v-model="notAlanlari.STRNOT4" disabled />
+            </div>
+          </div>
+        </template>
+      </DxPopup>
     </vs-popup>
     <vs-prompt
       @cancel="clearValMultiple"
@@ -751,14 +623,14 @@ export default {
           format: "#,##0.###",
           dataType: "number",
           visible: true,
-          width: "150px",
+          width: "85px",
         },
         {
           caption: "Birim",
           dataField: "SF_SF_UNIT",
           dataType: "string",
           visible: true,
-          width: "80px",
+          width: "55px",
         },
         {
           caption: "Birim Fiyat",
@@ -766,7 +638,7 @@ export default {
           format: "#,##0.###0",
           dataType: "number",
           visible: true,
-          width: "150px",
+          width: "90px",
         },
 
         {
@@ -775,7 +647,7 @@ export default {
           format: "#,##0.###0",
           dataType: "number",
           visible: true,
-          width: "150px",
+          width: "100px",
         },
 
         {
@@ -783,7 +655,7 @@ export default {
           dataField: "PRICEUNIT",
           dataType: "string",
           visible: true,
-          width: "60px",
+          width: "55px",
         },
         {
           caption: "Depo Adet",
@@ -791,7 +663,7 @@ export default {
           format: "#,##0.##",
           dataType: "number",
           visible: true,
-          width: "100px",
+          width: "80px",
         },
         {
           caption: "Ödeme Günü",
@@ -806,7 +678,7 @@ export default {
           dataField: "RTESTARIH",
           dataType: "date",
           format: "dd/MM/yyyy",
-          width: "120px",
+          width: "100px",
           visible: true,
         },
         {
@@ -814,7 +686,8 @@ export default {
           dataField: "REFTEXT02",
           dataType: "string",
           visible: true,
-          width: "150px",
+          width: "260px",
+          minWidth: 180,
         },
         {
           dataField: "ACTION_CARIKART",
@@ -873,16 +746,36 @@ export default {
       odaklansatirdataid: "",
       detayId: [],
       aciklamaPopup: false,
-      notAlanlari: "",
+      notAlanlari: {
+        STRNOT1: "",
+        STRNOT2: "",
+        STRNOT3: "",
+        STRNOT4: "",
+      },
       butonyetkiBilgisi: "yok",
     };
   },
   methods: {
+    pickNot(row, keys) {
+      for (let i = 0; i < keys.length; i++) {
+        const val = row[keys[i]];
+        if (val !== undefined && val !== null && String(val).trim() !== "") {
+          return String(val).trim();
+        }
+      }
+      return "";
+    },
     async soru(data) {
-      this.notAlanlari = "";
-      this.notAlanlari = data.data;
-      this.aciklamaPopup = true;
-      console.log(data);
+      const row = (data && data.data) || data || {};
+      this.notAlanlari = {
+        STRNOT1: this.pickNot(row, ["STRNOT1", "STRNOTE1", "NOTE0", "NOTE_0"]),
+        STRNOT2: this.pickNot(row, ["STRNOT2", "STRNOTE2", "NOTE1", "NOTE_1"]),
+        STRNOT3: this.pickNot(row, ["STRNOT3", "STRNOTE3", "NOTE2", "NOTE_2"]),
+        STRNOT4: this.pickNot(row, ["STRNOT4", "STRNOTE4", "NOTE3", "NOTE_3"]),
+      };
+      this.$nextTick(() => {
+        this.aciklamaPopup = true;
+      });
     },
     formatDate(newDate) {
       return moment(newDate).format("DD/MM/YYYY");
@@ -1273,9 +1166,182 @@ export default {
 }
 </style>
 <style scoped>
-.vs-input {
-  color: brown;
-  font-size: 1.5rem !important;
-  background-color: white !important;
+.siparis-onay-page {
+  width: 100%;
+}
+
+.liste-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 10px;
+}
+
+.liste-toolbar__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+}
+
+.liste-toolbar__filters ::v-deep .vs-radio {
+  margin: 0 !important;
+  white-space: nowrap;
+}
+
+.liste-toolbar__btn {
+  min-width: 180px;
+  flex: 0 0 auto;
+}
+
+.liste-grid-wrap {
+  width: 100%;
+  min-height: 67vh;
+}
+
+.liste-action-cell {
+  display: flex;
+  align-items: center;
+}
+
+.liste-detay-btn {
+  padding: 0.2rem 0.75rem !important;
+  width: 90px;
+}
+
+.siparis-detay-grid {
+  width: 100%;
+}
+
+.siparis-popup-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.siparis-header {
+  flex: 0 0 auto;
+  padding-bottom: 6px;
+}
+
+.siparis-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: #666;
+  line-height: 1.2;
+  margin-bottom: 2px;
+  white-space: nowrap;
+}
+
+.siparis-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  align-items: center;
+  width: 100%;
+}
+
+.siparis-btn {
+  min-height: 36px;
+  height: 36px;
+  line-height: 1.1;
+  padding: 6px 10px !important;
+  white-space: nowrap;
+}
+
+.siparis-btn--warn {
+  flex: 1 1 auto;
+}
+
+.siparis-btn--save {
+  flex: 0 0 auto;
+}
+
+.siparis-header ::v-deep .vs-inputx,
+.siparis-header ::v-deep input {
+  height: 34px !important;
+  min-height: 34px !important;
+  font-size: 13px !important;
+  background-color: #fff !important;
+}
+
+.satir-notlari-popup {
+  padding: 8px 4px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.satir-not-item label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #555;
+  margin-bottom: 4px;
+}
+
+.satir-not-item ::v-deep textarea {
+  min-height: 64px !important;
+  font-size: 13px !important;
+  background: #fafafa !important;
+}
+
+.siparis-onay-popup ::v-deep .vs-popup--content {
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  max-height: calc(100vh - 60px);
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .siparis-popup-body {
+    height: calc(100vh - 48px);
+    max-height: calc(100vh - 48px);
+  }
+
+  .siparis-label {
+    font-size: 10px;
+  }
+
+  .siparis-header ::v-deep .vs-inputx,
+  .siparis-header ::v-deep input {
+    height: 28px !important;
+    min-height: 28px !important;
+    font-size: 12px !important;
+  }
+
+  .siparis-btn {
+    min-height: 28px;
+    height: 28px;
+    padding: 4px 8px !important;
+    font-size: 11px !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .liste-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .liste-toolbar__btn {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .liste-grid-wrap,
+  .liste-grid-wrap ::v-deep .dx-datagrid {
+    min-height: 60vh;
+  }
+
+  .siparis-actions {
+    flex-wrap: wrap;
+  }
+
+  .siparis-btn--warn,
+  .siparis-btn--save {
+    flex: 1 1 auto;
+  }
 }
 </style>

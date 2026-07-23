@@ -1,106 +1,114 @@
 <template>
-  <div class="vx-row">
-    <!-- <span
-      >{{ bolum }} - {{ kisi }} - {{ note0 }} - {{ note1 }} - {{ note2 }}</span
-    > -->
-    <!-- <span v-for="(alim, i) in alimListesi" :key="i">
-        {{ alim.KOD }}
-      </span> -->
-
-    <div class="vx-col sm:w-4/12 w-full" title="Basic" code-toggler>
-      <div
-        class="vx-row w-full demo-alignment"
-        style="margin: 0; background-color: wheat"
-      >
-        <vs-list class="vx-col sm:w-4/12 w-full" style="margin: 0">
-          <vs-list-item title="Talep Eden Bölüm"></vs-list-item>
-          <vs-list-item :subtitle="bolum"></vs-list-item>
-          <vs-list-item title="Talep Eden Personel"></vs-list-item>
-          <vs-list-item :subtitle="kisi"></vs-list-item>
-        </vs-list>
-        <vs-list class="vx-col sm:w-7/12 w-full" style="margin: 0">
-          <vs-list-item title="Notlar"></vs-list-item>
-          <vs-list-item :subtitle="note0"></vs-list-item>
-          <vs-list-item :subtitle="note1"></vs-list-item>
-          <vs-list-item :subtitle="note2"></vs-list-item>
-        </vs-list>
+  <div class="onay-detail">
+    <div class="onay-detail__grid">
+      <!-- Talep Eden -->
+      <div class="onay-detail__card">
+        <div class="onay-detail__title">Talep Bilgisi</div>
+        <div class="onay-detail__row">
+          <span class="onay-detail__label">Talep Eden Bölüm</span>
+          <span class="onay-detail__value">{{ bolum || "-" }}</span>
+        </div>
+        <div class="onay-detail__row">
+          <span class="onay-detail__label">Talep Eden Personel</span>
+          <span class="onay-detail__value">{{ kisi || "-" }}</span>
+        </div>
+        <div class="onay-detail__row" v-if="talepmiktari">
+          <span class="onay-detail__label">Talep Miktarı</span>
+          <span class="onay-detail__value">{{ talepmiktari }}</span>
+        </div>
       </div>
-    </div>
-    <div class="vx-col sm:w-4/12 w-full" title="Basic" code-toggler>
-      <div
-        class="vx-row w-full demo-alignment"
-        style="margin: 0; background-color: wheat"
-      >
-        <vs-list class="vx-col sm:w-4/12 w-full" style="margin: 0">
-          <vs-list-item title="Son Alım 1"></vs-list-item>
-          <vs-list-item :subtitle="SonAlimTarih1"></vs-list-item>
-          <vs-list-item :subtitle="SonAlimMiktar1"></vs-list-item>
-          <vs-list-item :subtitle="SonAlimFiyat1"></vs-list-item>
-        </vs-list>
-        <vs-list class="vx-col sm:w-4/12 w-full" style="margin: 0">
-          <vs-list-item title="Son Alım 2"></vs-list-item>
-          <vs-list-item :subtitle="SonAlimTarih2"></vs-list-item>
-          <vs-list-item :subtitle="SonAlimMiktar2"></vs-list-item>
-          <vs-list-item :subtitle="SonAlimFiyat2"></vs-list-item>
-        </vs-list>
-        <vs-list class="vx-col sm:w-3/12 w-full" style="margin: 0">
-          <vs-list-item title="Son Alım 3"></vs-list-item>
-          <vs-list-item :subtitle="SonAlimTarih3"></vs-list-item>
-          <vs-list-item :subtitle="SonAlimMiktar3"></vs-list-item>
-          <vs-list-item :subtitle="SonAlimFiyat3"></vs-list-item>
-        </vs-list>
-      </div>
-    </div>
 
-    <div class="vx-col sm:w-4/12 w-full" title="Basic" code-toggler>
-      <div
-        class="vx-row w-full demo-alignment"
-        style="margin: 0; background-color: wheat"
-      >
-        <vs-list class="vx-col sm:w-4/12 w-full" style="margin: 0">
-          <vs-list-item title="Alınan Teklif 1"></vs-list-item>
-          <vs-list-item :subtitle="TeklifTedarikci1"></vs-list-item>
-          <vs-list-item :subtitle="TeklifFiyat1"></vs-list-item>
-        </vs-list>
-        <vs-list class="vx-col sm:w-4/12 w-full" style="margin: 0">
-          <vs-list-item title="Alınan Teklif 2"></vs-list-item>
-          <vs-list-item :subtitle="TeklifTedarikci2"></vs-list-item>
-          <vs-list-item :subtitle="TeklifFiyat2"></vs-list-item>
-        </vs-list>
-        <vs-list class="vx-col sm:w-3/12 w-full" style="margin: 0">
-          <vs-list-item title="Alınan Teklif 3"></vs-list-item>
-          <vs-list-item :subtitle="TeklifTedarikci3"></vs-list-item>
-          <vs-list-item :subtitle="TeklifFiyat3"></vs-list-item>
-        </vs-list>
+      <!-- Satır Notları -->
+      <div class="onay-detail__card">
+        <div class="onay-detail__title">Satır Notları</div>
+        <div class="onay-detail__row">
+          <span class="onay-detail__label">Satır Notlar 1</span>
+          <span class="onay-detail__value">{{ not1 || "-" }}</span>
+        </div>
+        <div class="onay-detail__row">
+          <span class="onay-detail__label">Satır Notlar 2</span>
+          <span class="onay-detail__value">{{ not2 || "-" }}</span>
+        </div>
+        <div class="onay-detail__row">
+          <span class="onay-detail__label">Satır Notlar 3</span>
+          <span class="onay-detail__value">{{ not3 || "-" }}</span>
+        </div>
+        <div class="onay-detail__row">
+          <span class="onay-detail__label">Satır Notlar 4</span>
+          <span class="onay-detail__value">{{ not4 || "-" }}</span>
+        </div>
+      </div>
+
+      <!-- Son Alımlar -->
+      <div class="onay-detail__card onay-detail__card--compact">
+        <div class="onay-detail__title">Son Alımlar</div>
+        <div class="onay-detail__mini-grid">
+          <div
+            class="onay-detail__mini"
+            v-for="(item, i) in alimOzet"
+            :key="'alim-' + i"
+          >
+            <div class="onay-detail__mini-head">Alım {{ i + 1 }}</div>
+            <div class="onay-detail__mini-line">{{ item.tarih || "-" }}</div>
+            <div class="onay-detail__mini-line">{{ item.miktar || "-" }}</div>
+            <div class="onay-detail__mini-line onay-detail__mini-price">
+              {{ item.fiyat || "-" }}
+            </div>
+          </div>
+          <div
+            class="onay-detail__empty"
+            v-if="!alimOzet.some((x) => x.tarih || x.miktar || x.fiyat)"
+          >
+            Kayıt yok
+          </div>
+        </div>
+      </div>
+
+      <!-- Alınan Teklifler -->
+      <div class="onay-detail__card onay-detail__card--compact">
+        <div class="onay-detail__title">Alınan Teklifler</div>
+        <div class="onay-detail__mini-grid">
+          <div
+            class="onay-detail__mini"
+            v-for="(item, i) in teklifOzet"
+            :key="'teklif-' + i"
+          >
+            <div class="onay-detail__mini-head">Teklif {{ i + 1 }}</div>
+            <div class="onay-detail__firm">{{ item.tedarikci || "-" }}</div>
+            <div class="onay-detail__mini-line onay-detail__mini-price">
+              {{ item.fiyat || "-" }}
+            </div>
+          </div>
+          <div
+            class="onay-detail__empty"
+            v-if="!teklifOzet.some((x) => x.tedarikci || x.fiyat)"
+          >
+            Kayıt yok
+          </div>
+        </div>
       </div>
     </div>
   </div>
 </template>
 
 <script>
-import { DxDataGrid, DxColumn } from "devextreme-vue/data-grid";
 import moment from "moment";
-
-import ArrayStore from "devextreme/data/array_store";
-import DataSource from "devextreme/data/data_source";
 
 export default {
   name: "satinalmaonayDetailView",
-  components: { DxDataGrid, DxColumn },
   props: {
     alimlar: {
       type: Array,
-      default: [],
+      default: () => [],
     },
     teklifler: {
       type: Array,
-      default: [],
+      default: () => [],
     },
     artNo: {
       type: String,
       default: "",
     },
-
     bolum: {
       type: String,
       default: "",
@@ -121,8 +129,24 @@ export default {
       type: String,
       default: "",
     },
-    talepmiktari: {
+    strnot1: {
       type: String,
+      default: "",
+    },
+    strnot2: {
+      type: String,
+      default: "",
+    },
+    strnot3: {
+      type: String,
+      default: "",
+    },
+    strnot4: {
+      type: String,
+      default: "",
+    },
+    talepmiktari: {
+      type: [String, Number],
       default: "",
     },
     kod: {
@@ -130,86 +154,175 @@ export default {
       default: "",
     },
   },
-  data() {
-    return {
-      alimListesi: this.getAlimlar(this.kod),
-      teklifListesi: this.getTeklfiler(this.artNo),
-      SonAlimTarih1: "",
-      SonAlimTarih2: "",
-      SonAlimTarih3: "",
-      SonAlimMiktar1: "",
-      SonAlimMiktar2: "",
-      SonAlimMiktar3: "",
-      SonAlimFiyat1: "",
-      SonAlimFiyat2: "",
-      SonAlimFiyat3: "",
-
-      TeklifTedarikci1: "",
-      TeklifFiyat1: "",
-
-      TeklifTedarikci2: "",
-      TeklifFiyat2: "",
-
-      TeklifTedarikci3: "",
-      TeklifFiyat3: "",
-    };
+  computed: {
+    not1() {
+      return this.clean(this.strnot1 || this.note0);
+    },
+    not2() {
+      return this.clean(this.strnot2 || this.note1);
+    },
+    not3() {
+      return this.clean(this.strnot3 || this.note2);
+    },
+    not4() {
+      return this.clean(this.strnot4);
+    },
+    alimOzet() {
+      const list = (this.alimlar || [])
+        .filter((s) => s.KOD == this.kod)
+        .slice(0, 3);
+      return [0, 1, 2].map((i) => {
+        const or = list[i];
+        if (!or) return { tarih: "", miktar: "", fiyat: "" };
+        return {
+          tarih: this.formatDate(or.TARIH),
+          miktar: `${or.SF_MIKTAR || ""} ${or.SF_UNIT || ""}`.trim(),
+          fiyat: `${or.OR_FIYAT || ""} ${or.PRICEUNIT || ""}`.trim(),
+        };
+      });
+    },
+    teklifOzet() {
+      const list = (this.teklifler || [])
+        .filter((s) => s.ARTNO == this.artNo)
+        .slice(0, 3);
+      return [0, 1, 2].map((i) => {
+        const or = list[i];
+        if (!or) return { tedarikci: "", fiyat: "" };
+        return {
+          tedarikci: or.AD || "",
+          fiyat: `${or.OR_FIYAT || ""} ${or.PRICEUNIT || ""}`.trim(),
+        };
+      });
+    },
   },
   methods: {
-    getAlimlar(key) {
-      var list = this.alimlar.filter((s) => s.KOD == key);
-      var say = 0;
-      list.forEach((or) => {
-        say = say + 1;
-        if (say == 1) {
-          this.SonAlimTarih1 = this.formatDate(or.TARIH);
-          this.SonAlimMiktar1 = or.SF_MIKTAR + " " + or.SF_UNIT;
-          this.SonAlimFiyat1 = or.OR_FIYAT + " " + or.PRICEUNIT;
-        }
-        if (say == 2) {
-          this.SonAlimTarih2 = this.formatDate(or.TARIH);
-          this.SonAlimMiktar2 = or.SF_MIKTAR + " " + or.SF_UNIT;
-          this.SonAlimFiyat2 = or.OR_FIYAT + " " + or.PRICEUNIT;
-        }
-        if (say == 3) {
-          this.SonAlimTarih3 = this.formatDate(or.TARIH);
-          this.SonAlimMiktar3 = or.SF_MIKTAR + " " + or.SF_UNIT;
-          this.SonAlimFiyat3 = or.OR_FIYAT + " " + or.PRICEUNIT;
-        }
-      });
-      return list;
-    },
-    getTeklfiler(key) {
-      var list = this.teklifler.filter((s) => s.ARTNO == key);
-
-      var say = 0;
-      list.forEach((or) => {
-        say = say + 1;
-        if (say == 1) {
-          this.TeklifTedarikci1 = or.AD;
-          this.TeklifFiyat1 = or.OR_FIYAT + " " + or.PRICEUNIT;
-        }
-        if (say == 2) {
-          this.TeklifTedarikci2 = or.AD;
-          this.TeklifFiyat2 = or.OR_FIYAT + " " + or.PRICEUNIT;
-        }
-        if (say == 3) {
-          this.TeklifTedarikci3 = or.AD;
-          this.TeklifFiyat3 = or.OR_FIYAT + " " + or.PRICEUNIT;
-        }
-      });
-
-      return list;
+    clean(val) {
+      if (val === undefined || val === null) return "";
+      return String(val).trim();
     },
     formatDate(newDate) {
+      if (!newDate) return "";
       return moment(newDate).format("DD/MM/YYYY");
     },
-  },
-  created() {
-    this.getAlimlar(this.kod);
-    this.getTeklfiler(this.artNo);
   },
 };
 </script>
 
-<style>
+<style scoped>
+.onay-detail {
+  font-size: 11px;
+  line-height: 1.35;
+  padding: 6px 4px;
+  width: 100%;
+}
+
+.onay-detail__grid {
+  display: grid;
+  grid-template-columns: 0.55fr 1.55fr 1.1fr 1.3fr;
+  gap: 8px;
+}
+
+.onay-detail__card {
+  background: #f7f4ea;
+  border: 1px solid #e6dfc8;
+  border-radius: 6px;
+  padding: 8px 10px;
+  min-width: 0;
+}
+
+.onay-detail__card--compact {
+  background: #f3f6f1;
+  border-color: #d5e0d2;
+}
+
+.onay-detail__title {
+  font-size: 11px;
+  font-weight: 700;
+  color: #5a4a2f;
+  margin-bottom: 6px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.onay-detail__row {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 6px;
+}
+
+.onay-detail__label {
+  font-size: 10px;
+  color: #8a7a5a;
+  font-weight: 600;
+}
+
+.onay-detail__value {
+  font-size: 12px;
+  color: #2d2d2d;
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.onay-detail__mini-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.onay-detail__mini {
+  background: rgba(255, 255, 255, 0.65);
+  border-radius: 4px;
+  padding: 4px 6px;
+  min-width: 0;
+}
+
+.onay-detail__mini-head {
+  font-size: 10px;
+  font-weight: 700;
+  color: #6b5a3c;
+  margin-bottom: 2px;
+}
+
+.onay-detail__mini-line {
+  font-size: 10px;
+  color: #333;
+}
+
+.onay-detail__firm {
+  font-size: 11px;
+  color: #222;
+  font-weight: 600;
+  word-break: break-word;
+  white-space: normal;
+  line-height: 1.3;
+  margin-bottom: 2px;
+}
+
+.onay-detail__mini-price {
+  font-weight: 700;
+  color: #1f6b3a;
+}
+
+.onay-detail__empty {
+  grid-column: 1 / -1;
+  font-size: 10px;
+  color: #999;
+  padding: 4px 0;
+}
+
+@media (max-width: 1200px) {
+  .onay-detail__grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .onay-detail__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .onay-detail__mini-grid {
+    grid-template-columns: 1fr;
+  }
+}
 </style>

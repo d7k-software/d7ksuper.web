@@ -211,6 +211,7 @@
                   column-resizing-mode="widget"
                   :column-min-width="50"
                   @selection-changed="onSelectionChanged"
+                  @row-updating="sureGuncelleniyor"
                   @row-updated="sureDegisti"
                   key-expr="ID"
                 >
@@ -399,7 +400,7 @@
                     :width="170"
                     data-field="FARK"
                     caption="Süre (dk)"
-                    :allow-editing="false"
+                    :allow-editing="true"
                     data-type="number"
                     :visible="true"
                   />
@@ -1343,6 +1344,7 @@ export default {
       deletePopup: false,
       aktarPopup: false,
       tarihPopup: false,
+      sonDuzenlenenAlanlar: [],
       baslangicZamani: {
         ID: 0,
         BASID: 0,
@@ -2978,8 +2980,32 @@ export default {
       this.groupSureHesapla(this.seciliGroup.key);
       this.yeniSatirPopup = false;
     },
+    sureGuncelleniyor(e) {
+      this.sonDuzenlenenAlanlar = Object.keys(e.newData || {});
+    },
     async sureDegisti(e) {
       var satir = e.data;
+      var duzenlenen = this.sonDuzenlenenAlanlar || [];
+      this.sonDuzenlenenAlanlar = [];
+
+      // Süre (dk) kolonuna yazıldıysa bitiş tarihlerini buna göre yeniden hesapla
+      if (duzenlenen.includes("FARK")) {
+        var fark = Number(satir.FARK);
+        if (isNaN(fark) || fark < 0) {
+          this.$vs.notify({
+            title: "Hata",
+            text: "Süre negatif veya geçersiz olamaz !",
+            color: "danger",
+            position: "top-center",
+          });
+          return;
+        }
+        satir.FARK = fark.toFixed(2);
+        e.data = satir;
+        this.groupSureHesapla(satir.BASID);
+        return;
+      }
+
       var sure_farki = 0;
       var firstTime = 0;
       sure_farki = new Date(satir.BITTARIH) - new Date(satir.BTARIH);
