@@ -1337,6 +1337,20 @@ export default {
 
       // Comp.key based components (type == 0)
       if (type == 0 && comp.key) {
+        const compKey = String(comp.key || "").trim();
+
+        // Üretim Fişi Takip — explicit (menü key: UretimFisiTakip)
+        if (
+          compKey === "UretimFisiTakip" ||
+          compKey === "uretim-fisi-takip" ||
+          compKey === "UretimFisiTakibi"
+        ) {
+          addComponent("uretim-fisi-takip", {
+            url: this.url,
+            comp: this.comp,
+          });
+        }
+
         // Special work components
         if (comp.key == "SpecialCreate") {
           addComponent("special-work-added", {
@@ -1650,7 +1664,14 @@ export default {
             props: ["comp"],
           },
           OperasyonSureTakip: { name: "operasyon-sure-takip", props: ["comp"] },
-          UretimFisiTakip: { name: "uretim-fisi-takip", props: ["comp"] },
+          UretimFisiTakip: {
+            name: "uretim-fisi-takip",
+            props: ["url", "comp"],
+          },
+          "uretim-fisi-takip": {
+            name: "uretim-fisi-takip",
+            props: ["url", "comp"],
+          },
           UretimProgrami: { name: "uretim-programi", props: ["comp"] },
           CalismaBildirimi10: { name: "calisma-bildirimi", props: ["comp"] },
           SevkEmirleri: { name: "sevk-emirleri", props: ["comp"] },
@@ -2106,7 +2127,8 @@ export default {
         };
 
         // Check component map
-        const mapped = componentMap[comp.key];
+        const mapped =
+          componentMap[compKey] || componentMap[comp.key];
         if (mapped) {
           const propsObj = {};
           mapped.props.forEach((prop) => {

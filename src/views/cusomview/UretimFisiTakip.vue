@@ -1,9 +1,27 @@
 <template>
   <div id="uretim-fisi-takip-page">
-    <div class="vx-row">
-      <div class="vx-col w-full lg:w-6/12">
-        <h3>Üretim Fişi Takip</h3>
+    <div class="vx-row" style="align-items: flex-end">
+      <div class="vx-col w-full sm:w-1/2 lg:w-2/12">
+        <label class="tarih-label">Başlangıç Tarihi</label>
+        <DxDateBox
+          v-model="baslangicTarih"
+          type="date"
+          display-format="dd/MM/yyyy"
+          :show-clear-button="false"
+          width="100%"
+        />
       </div>
+      <div class="vx-col w-full sm:w-1/2 lg:w-2/12">
+        <label class="tarih-label">Bitiş Tarihi</label>
+        <DxDateBox
+          v-model="bitisTarih"
+          type="date"
+          display-format="dd/MM/yyyy"
+          :show-clear-button="false"
+          width="100%"
+        />
+      </div>
+      <div class="vx-col w-full lg:w-2/12"></div>
       <div
         class="vx-col w-full lg:w-4/12"
         style="
@@ -27,7 +45,7 @@
           >Tümü</vs-radio
         >
       </div>
-      <div class="vx-col w-full lg:w-2/12" style="margin-top: 8px">
+      <div class="vx-col w-full lg:w-2/12">
         <vs-button class="w-full" @click="listele()">Listele</vs-button>
       </div>
     </div>
@@ -222,18 +240,10 @@
         :remote-operations="false"
       >
         <DxColumn data-field="FisTipi" caption="Fiş Tipi" />
-        <DxColumn
-          data-field="Tarih"
-          caption="Tarih"
-          data-type="date"
-        />
+        <DxColumn data-field="Tarih" caption="Tarih" data-type="date" />
         <DxColumn data-field="FisNo" caption="Fiş No" />
         <DxColumn data-field="DOCTRACKINGNR" caption="Doc Tracking No" />
-        <DxColumn
-          data-field="FisRef"
-          caption="Fiş Ref"
-          data-type="number"
-        />
+        <DxColumn data-field="FisRef" caption="Fiş Ref" data-type="number" />
         <DxColumn
           data-field="LOGICALREF"
           caption="Logical Ref"
@@ -273,10 +283,21 @@ import {
   DxPager,
   DxPaging,
 } from "devextreme-vue/data-grid";
+import DxDateBox from "devextreme-vue/date-box";
 import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
+import moment from "moment";
+
+function ayBaslangicBitis() {
+  const now = new Date();
+  return {
+    baslangic: new Date(now.getFullYear(), now.getMonth(), 1),
+    bitis: new Date(now.getFullYear(), now.getMonth() + 1, 0),
+  };
+}
 
 export default {
+  name: "UretimFisiTakip",
   props: ["url", "comp"],
   components: {
     DxDataGrid,
@@ -291,10 +312,14 @@ export default {
     DxColumnChooser,
     DxPager,
     DxPaging,
+    DxDateBox,
   },
   data() {
+    const ay = ayBaslangicBitis();
     return {
       pageSizes: [50, 100, 200, 500],
+      baslangicTarih: ay.baslangic,
+      bitisTarih: ay.bitis,
       tumSatirlar: [],
       grupFiltre: "Hatali",
       grupPopup: false,
@@ -320,6 +345,9 @@ export default {
     this.listele();
   },
   methods: {
+    formatSqlTarih(deger) {
+      return moment(deger).format("YYYY-MM-DD");
+    },
     emptyDataSource() {
       return new DataSource({
         store: new ArrayStore({
@@ -367,14 +395,10 @@ export default {
       } else if (this.grupFiltre === "FisNoBos") {
         const fisNoBosGruplar = new Set(
           satirlar
-            .filter(
-              (r) => r.FisNo == null || String(r.FisNo).trim() === ""
-            )
+            .filter((r) => r.FisNo == null || String(r.FisNo).trim() === "")
             .map((r) => String(r.Grup))
         );
-        satirlar = satirlar.filter((r) =>
-          fisNoBosGruplar.has(String(r.Grup))
-        );
+        satirlar = satirlar.filter((r) => fisNoBosGruplar.has(String(r.Grup)));
       }
       this.setDataSource(satirlar);
     },
@@ -503,8 +527,7 @@ export default {
             {
               metin1: logoLogicalRef,
               metin2: porderFicheNo,
-              metin3:
-                satir.LOGICALREF != null ? String(satir.LOGICALREF) : "",
+              metin3: satir.LOGICALREF != null ? String(satir.LOGICALREF) : "",
               metin4: String(satir.DOCTRACKINGNR || "").trim(),
               queryKey: "UretimveSarfFisiGuncelle",
             }
@@ -549,31 +572,56 @@ export default {
     toInParam(values) {
       // IN (@KRITER1) → 'E0001','E0002',...
       return (values || [])
-        .map((v) => String(v == null ? "" : v).trim().replace(/'/g, "''"))
+        .map((v) =>
+          String(v == null ? "" : v)
+            .trim()
+            .replace(/'/g, "''")
+        )
         .filter((v) => v)
         .map((v) => `'${v}'`)
         .join(",");
     },
     async uretimFisleriniGetirLocal(docNrs) {
       if (!docNrs || !docNrs.length) return [];
-      const response = await this.$http.post(
-        "v1/Dynamic/GetQueryReplaceData",
-        {
-          metin1: this.toInParam(docNrs),
-          queryKey: "UretimFisleriniGetirLocal",
-        }
-      );
+      const response = await this.$http.post("v1/Dynamic/GetQueryReplaceData", {
+        metin1: this.toInParam(docNrs),
+        queryKey: "UretimFisleriniGetirLocal",
+      });
       if (response.status != 200) return [];
       return JSON.parse(response.data.data.dataJson) || [];
     },
     async listele() {
+      if (!this.baslangicTarih || !this.bitisTarih) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Başlangıç ve bitiş tarihlerini seçiniz",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+      if (moment(this.baslangicTarih).isAfter(moment(this.bitisTarih), "day")) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Başlangıç tarihi bitiş tarihinden büyük olamaz",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+
       this.$vs.loading();
       this.tumSatirlar = [];
       this.dataSource = this.emptyDataSource();
       try {
+        // SQL: DATE_ >= @KRITER1 AND DATE_ < @KRITER2 → bitiş günü dahil için +1 gün
         const response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
           {
+            metin1: this.formatSqlTarih(this.baslangicTarih),
+            metin2: this.formatSqlTarih(
+              moment(this.bitisTarih).add(1, "day").toDate()
+            ),
             queryKey: "UretimveSarfFisleriGetir",
           }
         );
@@ -594,7 +642,9 @@ export default {
           ),
         ];
 
-        const lokalSatirlar = await this.uretimFisleriniGetirLocal(uniqueDocNrs);
+        const lokalSatirlar = await this.uretimFisleriniGetirLocal(
+          uniqueDocNrs
+        );
         console.log("UretimFisleriniGetirLocal", lokalSatirlar);
 
         // Üretim DOCNO ve Sarf DOCNO üzerinden aynı gruba bağla
@@ -654,5 +704,13 @@ export default {
 <style scoped>
 #uretim-fisi-takip-page {
   padding: 10px;
+}
+
+.tarih-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #666;
+  margin-bottom: 4px;
 }
 </style>
