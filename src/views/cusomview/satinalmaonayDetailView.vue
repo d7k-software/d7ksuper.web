@@ -4,13 +4,15 @@
       <!-- Talep Eden -->
       <div class="onay-detail__card">
         <div class="onay-detail__title">Talep Bilgisi</div>
-        <div class="onay-detail__row">
-          <span class="onay-detail__label">Talep Eden Bölüm</span>
-          <span class="onay-detail__value">{{ bolum || "-" }}</span>
-        </div>
-        <div class="onay-detail__row">
-          <span class="onay-detail__label">Talep Eden Personel</span>
-          <span class="onay-detail__value">{{ kisi || "-" }}</span>
+        <div class="onay-detail__row onay-detail__row--2col">
+          <div>
+            <span class="onay-detail__label">Talep Eden Bölüm</span>
+            <span class="onay-detail__value">{{ bolum || "-" }}</span>
+          </div>
+          <div>
+            <span class="onay-detail__label">Talep Eden Personel</span>
+            <span class="onay-detail__value">{{ kisi || "-" }}</span>
+          </div>
         </div>
         <div class="onay-detail__row" v-if="talepmiktari">
           <span class="onay-detail__label">Talep Miktarı</span>
@@ -258,6 +260,18 @@ export default {
   display: flex;
   flex-direction: column;
   margin-bottom: 6px;
+}
+
+.onay-detail__row--2col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.onay-detail__row--2col > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .onay-detail__label {
