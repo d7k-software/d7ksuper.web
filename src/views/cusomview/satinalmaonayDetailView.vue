@@ -16,6 +16,10 @@
           <span class="onay-detail__label">Talep Miktarı</span>
           <span class="onay-detail__value">{{ talepmiktari }}</span>
         </div>
+        <div class="onay-detail__row">
+          <span class="onay-detail__label">Talep Notu</span>
+          <span class="onay-detail__value">{{ talepNotu || "-" }}</span>
+        </div>
       </div>
 
       <!-- Satır Notları -->
@@ -155,14 +159,20 @@ export default {
     },
   },
   computed: {
+    talepNotu() {
+      return [this.note0, this.note1, this.note2]
+        .map((n) => this.clean(n))
+        .filter(Boolean)
+        .join(", ");
+    },
     not1() {
-      return this.clean(this.strnot1 || this.note0);
+      return this.clean(this.strnot1);
     },
     not2() {
-      return this.clean(this.strnot2 || this.note1);
+      return this.clean(this.strnot2);
     },
     not3() {
-      return this.clean(this.strnot3 || this.note2);
+      return this.clean(this.strnot3);
     },
     not4() {
       return this.clean(this.strnot4);
@@ -218,7 +228,7 @@ export default {
 
 .onay-detail__grid {
   display: grid;
-  grid-template-columns: 0.55fr 1.55fr 1.1fr 1.3fr;
+  grid-template-columns: 1.15fr 0.95fr 1.1fr 1.3fr;
   gap: 8px;
 }
 

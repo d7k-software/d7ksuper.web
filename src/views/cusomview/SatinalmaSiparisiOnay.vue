@@ -307,27 +307,6 @@
                     />
                   </vs-button>
                 </vx-tooltip>
-                <vx-tooltip
-                  text="Açıklama"
-                  style="text-align: center; margin: auto"
-                >
-                  <vs-button
-                    color="warning"
-                    @click="soru(data)"
-                    style="
-                      padding: 0.15rem 2rem !important;
-                      margin-left: 10px;
-                      padding-left: 0px !important;
-                      width: 40px;
-                    "
-                  >
-                    <vs-avatar
-                      style="height: 100%"
-                      icon-pack="feather"
-                      icon="icon-search"
-                    />
-                  </vs-button>
-                </vx-tooltip>
               </div>
             </template>
             <template #detailTemplate="{ data }">
@@ -341,53 +320,16 @@
                 :note0="data.data.NOTE0"
                 :note1="data.data.NOTE1"
                 :note2="data.data.NOTE2"
-                :strnot1="data.data.STRNOT1 || data.data.NOTE0"
-                :strnot2="data.data.STRNOT2 || data.data.NOTE1"
-                :strnot3="data.data.STRNOT3 || data.data.NOTE2"
-                :strnot4="data.data.STRNOT4 || data.data.NOTE3"
+                :strnot1="data.data.STRNOT1"
+                :strnot2="data.data.STRNOT2"
+                :strnot3="data.data.STRNOT3"
+                :strnot4="data.data.STRNOT4"
                 :talepmiktari="data.data.TALEP_MIKTAR"
               ></satinalmaonay-detail-view>
             </template>
           </DxDataGrid>
         </div>
       </div>
-
-      <DxPopup
-        :visible="aciklamaPopup"
-        title="Satır Notları"
-        :show-title="true"
-        :width="620"
-        height="auto"
-        :max-height="500"
-        :drag-enabled="true"
-        :close-on-outside-click="true"
-        :show-close-button="true"
-        :shading="true"
-        :z-index="20000"
-        content-template="notContent"
-        @hiding="aciklamaPopup = false"
-      >
-        <template #notContent>
-          <div class="satir-notlari-popup">
-            <div class="satir-not-item">
-              <label>Satır Notlar 1</label>
-              <vs-textarea v-model="notAlanlari.STRNOT1" disabled />
-            </div>
-            <div class="satir-not-item">
-              <label>Satır Notlar 2</label>
-              <vs-textarea v-model="notAlanlari.STRNOT2" disabled />
-            </div>
-            <div class="satir-not-item">
-              <label>Satır Notlar 3</label>
-              <vs-textarea v-model="notAlanlari.STRNOT3" disabled />
-            </div>
-            <div class="satir-not-item">
-              <label>Satır Notlar 4</label>
-              <vs-textarea v-model="notAlanlari.STRNOT4" disabled />
-            </div>
-          </div>
-        </template>
-      </DxPopup>
     </vs-popup>
     <vs-prompt
       @cancel="clearValMultiple"
@@ -446,7 +388,6 @@ import {
   DxScrolling,
 } from "devextreme-vue/data-grid";
 import notify from "devextreme/ui/notify";
-import { DxPopup } from "devextreme-vue/popup";
 import { DxScrollView } from "devextreme-vue/scroll-view";
 import { exportDataGrid } from "devextreme/excel_exporter";
 import ExcelJS from "exceljs";
@@ -467,7 +408,6 @@ export default {
   props: ["comp"],
   components: {
     DxCheckBox,
-    DxPopup,
     DxScrollView,
     DxButton,
     DxDataGrid,
@@ -693,7 +633,7 @@ export default {
           dataField: "ACTION_CARIKART",
           caption: "İşlem",
           dataType: "string",
-          width: 157,
+          width: 110,
           visible: true,
           fixed: true,
           fixedPosition: "right",
@@ -745,38 +685,10 @@ export default {
       },
       odaklansatirdataid: "",
       detayId: [],
-      aciklamaPopup: false,
-      notAlanlari: {
-        STRNOT1: "",
-        STRNOT2: "",
-        STRNOT3: "",
-        STRNOT4: "",
-      },
       butonyetkiBilgisi: "yok",
     };
   },
   methods: {
-    pickNot(row, keys) {
-      for (let i = 0; i < keys.length; i++) {
-        const val = row[keys[i]];
-        if (val !== undefined && val !== null && String(val).trim() !== "") {
-          return String(val).trim();
-        }
-      }
-      return "";
-    },
-    async soru(data) {
-      const row = (data && data.data) || data || {};
-      this.notAlanlari = {
-        STRNOT1: this.pickNot(row, ["STRNOT1", "STRNOTE1", "NOTE0", "NOTE_0"]),
-        STRNOT2: this.pickNot(row, ["STRNOT2", "STRNOTE2", "NOTE1", "NOTE_1"]),
-        STRNOT3: this.pickNot(row, ["STRNOT3", "STRNOTE3", "NOTE2", "NOTE_2"]),
-        STRNOT4: this.pickNot(row, ["STRNOT4", "STRNOTE4", "NOTE3", "NOTE_3"]),
-      };
-      this.$nextTick(() => {
-        this.aciklamaPopup = true;
-      });
-    },
     formatDate(newDate) {
       return moment(newDate).format("DD/MM/YYYY");
     },
@@ -1265,27 +1177,6 @@ export default {
   min-height: 34px !important;
   font-size: 13px !important;
   background-color: #fff !important;
-}
-
-.satir-notlari-popup {
-  padding: 8px 4px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.satir-not-item label {
-  display: block;
-  font-size: 12px;
-  font-weight: 600;
-  color: #555;
-  margin-bottom: 4px;
-}
-
-.satir-not-item ::v-deep textarea {
-  min-height: 64px !important;
-  font-size: 13px !important;
-  background: #fafafa !important;
 }
 
 .siparis-onay-popup ::v-deep .vs-popup--content {
