@@ -66,7 +66,7 @@
         <div class="cardAndUnit">
           <div class="w-full">
             <vs-select autocomplete v-model="selectedCustomer" color="primary w-50" class="w-full">
-              <vs-select-item :key="index" :value="unit" :text="unit.KOD + ' - ' + unit.AD"
+              <vs-select-item :key="index" :value="String(unit.KOD)" :text="unit.KOD + ' - ' + unit.AD"
                 v-for="(unit, index) in customerList" />
             </vs-select>
           </div>
@@ -371,18 +371,23 @@ export default {
     async saveData() {
       this.buttonIsDisabled = true;
       this.$vs.loading();
-      this.selectedCustomer = {
-        kod: this.selectedCustomer.KOD,
-        ad: this.selectedCustomer.AD,
-        kodAlanNo: this.selectedCustomer.GRUPKODU_TABLO_ALAN,
-        kodEvrakNo: this.selectedCustomer.GRUPKODU_EVRAKNO,
-      };
+      const customer = this.customerList.find(
+        (c) => String(c.KOD) === String(this.selectedCustomer)
+      );
+      const selectedCustomerPayload = customer
+        ? {
+            kod: String(customer.KOD),
+            ad: customer.AD,
+            kodAlanNo: customer.GRUPKODU_TABLO_ALAN,
+            kodEvrakNo: customer.GRUPKODU_EVRAKNO,
+          }
+        : null;
       await this.$store.dispatch("topluStokKartTanimlari/pushSaveData", {
         selectedCardType: this.selectedCardType,
         selectedUnitType: this.selectedUnitType,
         howMany: this.howMany,
         codeList: this.localeCodeList,
-        selectedCustomer: this.selectedCustomer,
+        selectedCustomer: selectedCustomerPayload,
         checkAuth: this.checkAuth,
         selectedKdv: this.selectedKdv,
         L1: this.L1,

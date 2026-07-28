@@ -320,7 +320,12 @@ export default {
         GRUPKODLARI: context.state.groupList,
         STOKKODLARI: codeList,
       };
-      checkAuth ? jsonValue.GRUPKODLARI.push(selectedCustomer) : "";
+      if (checkAuth && selectedCustomer) {
+        jsonValue.GRUPKODLARI.push({
+          ...selectedCustomer,
+          kod: String(selectedCustomer.kod),
+        });
+      }
 
       let request = {
         FunctionName: "d7kRun",
