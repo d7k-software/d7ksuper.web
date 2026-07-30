@@ -498,6 +498,7 @@
               data-field="AD"
               :caption="$t('satinalmaSiparisi.columns.stockName')"
               :allow-editing="false"
+              :min-width="opsanOzelTemplateGozuksun ? 350 : 50"
             />
             <DxColumn
               cssClass="ColumnsColor"
@@ -554,6 +555,7 @@
               alignment="right"
               data-type="number"
               :caption="$t('satinalmaSiparisi.columns.vatRate')"
+              :visible="!opsanOzelTemplateGozuksun"
             />
             <DxColumn
               name="OR_KDVTUT_EFEKTIF"
@@ -564,6 +566,7 @@
               format="#,##0.####"
               :allow-editing="false"
               :caption="$t('satinalmaSiparisi.columns.vatAmount')"
+              :visible="!opsanOzelTemplateGozuksun"
             />
             <DxColumn
               name="OR_KDVDAHILTUTAR"
@@ -574,6 +577,7 @@
               format="#,##0.####"
               :allow-editing="false"
               :caption="$t('satinalmaSiparisi.columns.vatInclusiveAmount')"
+              :visible="!opsanOzelTemplateGozuksun"
             />
 
             <DxColumn
@@ -584,6 +588,7 @@
               data-type="number"
               :caption="$t('satinalmaSiparisi.columns.tlAmount')"
               :allow-editing="false"
+              :visible="!opsanOzelTemplateGozuksun"
             />
 
             <DxColumn
@@ -594,6 +599,7 @@
               data-type="number"
               :caption="$t('satinalmaSiparisi.columns.exchangeRate')"
               :allow-editing="false"
+              :visible="!opsanOzelTemplateGozuksun"
             />
 
             <DxColumn
@@ -627,6 +633,7 @@
               format="#,##0.###"
               data-type="number"
               :allow-editing="false"
+              :visible="!opsanOzelTemplateGozuksun"
             ></DxColumn>
             <DxColumn
               :width="140"
@@ -646,6 +653,7 @@
               :caption="$t('satinalmaSiparisi.columns.project')"
               :width="200"
               cssClass="ColumnsAutomatic"
+              :visible="!opsanOzelTemplateGozuksun"
             >
               <DxLookup
                 :data-source="projeler"
@@ -702,6 +710,7 @@
                 summary-type="sum"
                 display-format="{0}"
                 alignment="right"
+                :visible="!opsanOzelTemplateGozuksun"
               />
               <DxTotalItem
                 column="OR_KDVDAHILTUTAR"
@@ -709,6 +718,7 @@
                 summary-type="sum"
                 display-format="{0}"
                 alignment="right"
+                :visible="!opsanOzelTemplateGozuksun"
               />
             </DxSummary>
           </DxDataGrid>
@@ -967,6 +977,11 @@
             <DxColumn
               data-field="AD"
               :caption="$t('satinalmaSiparisi.columns.name')"
+              :allow-editing="false"
+            />
+            <DxColumn
+              data-field="NONSTOK_AD"
+              :caption="$t('satinalmaSiparisi.columns.nonStockProductName')"
               :allow-editing="false"
             />
             <DxColumn
@@ -1392,6 +1407,7 @@ export default {
       odemeTurleri: [],
       kriterShowErrors: false,
       kriterInvalidFields: [],
+      opsanOzelTemplateGozuksun: false,
       STOK46E: {
         EVRAKNO: "",
         TARIH: "",
@@ -1559,7 +1575,7 @@ export default {
                 satir.PRICEUNIT = String(fiyatKaydi.PRICEUNIT).trim();
               }
 
-              if (satir.PRICEUNIT.trim() === "TL") {
+              if (this.isYerelParaBirimi(satir.PRICEUNIT)) {
                 satir.KUR = 1;
               } else {
                 var kurTarih =
@@ -1635,6 +1651,64 @@ export default {
     hasKurKriter(value) {
       return value != null && value !== "" && Number(value) !== 0;
     },
+    getDefaultParaBirimi() {
+      return this.opsanOzelTemplateGozuksun ? "RON" : "TL";
+    },
+    isYerelParaBirimi(priceunit) {
+      const birim = String(priceunit || "")
+        .trim()
+        .toUpperCase();
+      return birim === "TL" || birim === this.getDefaultParaBirimi();
+    },
+    async getComponentSettings() {
+      try {
+        var userData = JSON.parse(localStorage.getItem("UserData"));
+        var customerIdCode = userData.companies[0].customerId;
+        const cevapYetkisi = await this.$http.get(
+          "v1/User/GetComponentSettings?Id=" + customerIdCode
+        );
+        var yetkiKontrol = cevapYetkisi.data.data || [];
+        yetkiKontrol.forEach((or) => {
+          if (or.key == "OpsanOzelTemplateGozuksun") {
+            if (or.value != null && String(or.value).trim() !== "") {
+              this.opsanOzelTemplateGozuksun = true;
+            }
+          }
+        });
+        if (!this.hasTextKriter(this.STOK46E.EVRAKNO)) {
+          this.STOK46E.PRICEUNIT = this.getDefaultParaBirimi();
+          this.STOK46E.KUR = 1;
+        }
+        this.applyOpsanGridVisibility();
+      } catch (e) {
+        // ayar yoksa mevcut davranış (TL + tüm kolonlar) devam eder
+      }
+    },
+    applyOpsanGridVisibility() {
+      if (!this.opsanOzelTemplateGozuksun) return;
+      this.$nextTick(() => {
+        const grid =
+          this.$refs.dataGrid &&
+          (this.$refs.dataGrid.instance || this.$refs.dataGrid);
+        if (!grid || typeof grid.columnOption !== "function") return;
+        [
+          "KDV_ORANI",
+          "OR_KDVTUT_EFEKTIF",
+          "OR_KDVDAHILTUTAR",
+          "TL_TUTAR",
+          "KUR",
+          "SF_IADEALINANMIKTAR",
+          "CHPROJENO",
+        ].forEach((field) => {
+          grid.columnOption(field, "visible", false);
+        });
+        // Boşalan alan stok adına kalsın
+        grid.columnOption("AD", {
+          width: undefined,
+          minWidth: 350,
+        });
+      });
+    },
     setOdemeTuruByKod(kod) {
       if (!this.hasTextKriter(kod) || !Array.isArray(this.odemeTurleri)) {
         this.secilenOdemeTuru = null;
@@ -1690,7 +1764,7 @@ export default {
         }
         return (
           this.hasDepoKriter(this.STOK46E.PRICEUNIT) &&
-          this.STOK46E.PRICEUNIT.trim() !== "TL" &&
+          !this.isYerelParaBirimi(this.STOK46E.PRICEUNIT) &&
           Number(this.STOK46E.KUR) === 1
         );
       }
@@ -1723,6 +1797,17 @@ export default {
       if (!state || !Array.isArray(state.columns)) {
         return state;
       }
+      const opsanGizliAlanlar = this.opsanOzelTemplateGozuksun
+        ? new Set([
+            "KDV_ORANI",
+            "OR_KDVTUT_EFEKTIF",
+            "OR_KDVDAHILTUTAR",
+            "TL_TUTAR",
+            "KUR",
+            "SF_IADEALINANMIKTAR",
+            "CHPROJENO",
+          ])
+        : null;
       // Kayıtlı caption'lar i18n / kolon eşlemesini bozabiliyor; şablondaki caption geçerli olsun.
       state.columns = state.columns.map((col) => {
         if (!col || typeof col !== "object") {
@@ -1732,6 +1817,20 @@ export default {
         delete next.caption;
         if (next.dataField && !next.name) {
           next.name = next.dataField;
+        }
+        if (
+          opsanGizliAlanlar &&
+          (opsanGizliAlanlar.has(next.dataField) ||
+            opsanGizliAlanlar.has(next.name))
+        ) {
+          next.visible = false;
+        }
+        if (
+          this.opsanOzelTemplateGozuksun &&
+          (next.dataField === "AD" || next.name === "AD")
+        ) {
+          delete next.width;
+          next.minWidth = 350;
         }
         return next;
       });
@@ -1787,6 +1886,7 @@ export default {
       } finally {
         this.$nextTick(() => {
           this.isLayoutLoading = false;
+          this.applyOpsanGridVisibility();
         });
       }
     },
@@ -1900,14 +2000,14 @@ export default {
 
       for (var i = 0; i < satirlar.length; i++) {
         var or = satirlar[i];
-        if (or.PRICEUNIT.trim() != "TL") {
+        if (!this.isYerelParaBirimi(or.PRICEUNIT)) {
           var kur = this.talepKurlari.find(
             (x) => x.PRICEUNIT.trim() === or.PRICEUNIT.trim()
           );
         } else {
           var kur = {
             KUR: 1,
-            PRICEUNIT: "TL",
+            PRICEUNIT: this.getDefaultParaBirimi(),
           };
         }
 
@@ -2275,7 +2375,7 @@ export default {
         this.STOK46E.TARIH == ""
           ? moment(new Date()).format("YYYY/MM/DD")
           : this.STOK46E.TARIH;
-      if (parabirimi == "TL") {
+      if (this.isYerelParaBirimi(parabirimi)) {
         this.STOK46E.KUR = 1;
       } else {
         if (this.STOK46E.KUR == 1 || this.STOK46E.KUR == 0) {
@@ -2626,7 +2726,7 @@ export default {
       this.STOK46E.TARIH = "";
       this.STOK46E.TARIHG = "";
       this.STOK46E.KUR = 1;
-      this.STOK46E.PRICEUNIT = "TL";
+      this.STOK46E.PRICEUNIT = this.getDefaultParaBirimi();
       this.STOK46E.CH_KODU = "";
       this.STOK46E.CH_KODU_AD = "";
       this.STOK46E.SIPIALAN = "";
@@ -2900,6 +3000,7 @@ export default {
     this.getPersoneller();
     this.gunlukKurlariGetir();
     this.getProjeler();
+    this.getComponentSettings();
     var self = this;
     emitter.on("EvragiYukleSTOK46", function (evrakno) {
       self.EvrakYukle(evrakno, "");
