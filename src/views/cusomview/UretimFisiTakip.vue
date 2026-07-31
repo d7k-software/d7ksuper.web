@@ -41,6 +41,9 @@
         <vs-radio color="warning" v-model="grupFiltre" vs-value="FisNoBos"
           >Fiş No Boş</vs-radio
         >
+        <vs-radio color="dark" v-model="grupFiltre" vs-value="PolnrefBos"
+          >POLNREF Boş</vs-radio
+        >
         <vs-radio color="primary" v-model="grupFiltre" vs-value="Tumu"
           >Tümü</vs-radio
         >
@@ -178,6 +181,18 @@
             :allow-editing="false"
           />
           <DxColumn
+            data-field="SOURCEWSREF"
+            caption="Source WS Ref"
+            data-type="number"
+            :allow-editing="false"
+          />
+          <DxColumn
+            data-field="SOURCEPOLNREF"
+            caption="Source Poln Ref"
+            data-type="number"
+            :allow-editing="false"
+          />
+          <DxColumn
             data-field="Ambar"
             caption="Ambar"
             data-type="number"
@@ -224,6 +239,16 @@
           caption="Logical Ref"
           data-type="number"
         />
+        <DxColumn
+          data-field="SOURCEWSREF"
+          caption="Source WS Ref"
+          data-type="number"
+        />
+        <DxColumn
+          data-field="SOURCEPOLNREF"
+          caption="Source Poln Ref"
+          data-type="number"
+        />
         <DxColumn data-field="FICHENO" caption="Fiche No" />
         <DxColumn data-field="PORDERFICHENO" caption="POrder Fiche No" />
       </DxDataGrid>
@@ -247,6 +272,16 @@
         <DxColumn
           data-field="LOGICALREF"
           caption="Logical Ref"
+          data-type="number"
+        />
+        <DxColumn
+          data-field="SOURCEWSREF"
+          caption="Source WS Ref"
+          data-type="number"
+        />
+        <DxColumn
+          data-field="SOURCEPOLNREF"
+          caption="Source Poln Ref"
           data-type="number"
         />
         <DxColumn data-field="Ambar" caption="Ambar" data-type="number" />
@@ -386,6 +421,11 @@ export default {
         };
       });
     },
+    isBosRef(deger) {
+      if (deger == null) return true;
+      const s = String(deger).trim();
+      return s === "" || s === "0";
+    },
     filtreUygula() {
       let satirlar = this.tumSatirlar || [];
       if (this.grupFiltre === "Hatali") {
@@ -399,6 +439,18 @@ export default {
             .map((r) => String(r.Grup))
         );
         satirlar = satirlar.filter((r) => fisNoBosGruplar.has(String(r.Grup)));
+      } else if (this.grupFiltre === "PolnrefBos") {
+        const polnrefBosGruplar = new Set(
+          satirlar
+            .filter(
+              (r) =>
+                this.isBosRef(r.SOURCEWSREF) || this.isBosRef(r.SOURCEPOLNREF)
+            )
+            .map((r) => String(r.Grup))
+        );
+        satirlar = satirlar.filter((r) =>
+          polnrefBosGruplar.has(String(r.Grup))
+        );
       }
       this.setDataSource(satirlar);
     },
@@ -507,11 +559,24 @@ export default {
           ? logo.PORDERFICHENO
           : logo.FICHENO || ""
       ).trim();
+      const sourceWsRef =
+        logo.SOURCEWSREF != null ? String(logo.SOURCEWSREF) : "";
+      const sourcePolnRef =
+        logo.SOURCEPOLNREF != null ? String(logo.SOURCEPOLNREF) : "";
 
       if (!logoLogicalRef || !porderFicheNo) {
         this.$vs.notify({
           title: "Uyarı",
           text: "Logo LOGICALREF veya PORDERFICHENO eksik",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+      if (this.isBosRef(sourceWsRef) || this.isBosRef(sourcePolnRef)) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Logo SOURCEWSREF veya SOURCEPOLNREF eksik",
           color: "warning",
           position: "top-center",
         });
@@ -529,6 +594,8 @@ export default {
               metin2: porderFicheNo,
               metin3: satir.LOGICALREF != null ? String(satir.LOGICALREF) : "",
               metin4: String(satir.DOCTRACKINGNR || "").trim(),
+              metin5: sourceWsRef,
+              metin6: sourcePolnRef,
               queryKey: "UretimveSarfFisiGuncelle",
             }
           );
@@ -539,6 +606,8 @@ export default {
               metin2: porderFicheNo,
               metin3: satir.LOGICALREF,
               metin4: satir.DOCTRACKINGNR,
+              metin5: sourceWsRef,
+              metin6: sourcePolnRef,
             },
             response && response.data
           );
