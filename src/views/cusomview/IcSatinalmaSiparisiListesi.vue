@@ -204,6 +204,12 @@ export default {
           visible: true,
         },
         {
+          caption: "Stoksuz Ürün Adı",
+          dataField: "NONSTOK_AD",
+          dataType: "string",
+          visible: true,
+        },
+        {
           caption: "Talep Miktar",
           dataField: "SF_MIKTAR",
           format: "#,##0.###",
@@ -323,6 +329,7 @@ export default {
         CODEDBOLUMAD: "columns.requestingDepartment",
         KOD: "columns.code",
         AD: "columns.name",
+        NONSTOK_AD: "columns.nonStockProductName",
         SF_MIKTAR: "columns.requestQuantity",
         SF_NETKAPANANMIK: "columns.closedQuantity",
         BAKIYE: "columns.balanceQuantity",
@@ -564,8 +571,14 @@ export default {
       if (this.acikkapali == "K") {
         orgu = orgu + `AND ACIKKAPALI = 'K'`;
       }
+      const language =
+        localStorage.getItem("appLanguage") ||
+        (this.$i18n && this.$i18n.locale) ||
+        "tr";
+
       this.kriterler1 = {
         metin1: orgu,
+        metin2: language,
         queryKey: "Stok47EicsatinalmaGetirListele",
       };
       var response = await this.$http.post(

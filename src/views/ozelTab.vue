@@ -50,39 +50,39 @@
 
                   <vs-dropdown-menu style="width: 220px">
                     <vs-dropdown-item @click="dokumanYukle(tab.icon)">
-                      Dökümanlar
+                      {{ $t("ozelTab.menu.documents") }}
                     </vs-dropdown-item>
                     <vs-dropdown-item @click="EvrakGoruntule('')">
-                      Önceki Evrakları Görüntüle
+                      {{ $t("ozelTab.menu.viewPreviousDocuments") }}
                     </vs-dropdown-item>
                     <vs-divider style="margin: 0; padding: 0" />
                     <vs-dropdown-item @click="EvrakYazdir(tab.icon)">
-                      Form ve Komutlar
+                      {{ $t("ozelTab.menu.formsAndCommands") }}
                     </vs-dropdown-item>
                     <vs-divider style="margin: 0; padding: 0" />
 
                     <vs-dropdown-item @click="pdfYazdir(tab)">
-                      Pdf Yazdır
+                      {{ $t("ozelTab.menu.printPdf") }}
                     </vs-dropdown-item>
 
                     <vs-divider style="margin: 0; padding: 0" />
 
                     <vs-dropdown-item @click="GridAyarlariniTemizle(tab.icon)">
-                      Grid Ayarlarını Temizle
+                      {{ $t("ozelTab.menu.clearGridSettings") }}
                     </vs-dropdown-item>
 
                     <vs-dropdown-item
                       @click="DinamikTabloDuzenle(tab.icon)"
                       v-if="oturumSahibi.isDemo == true"
                     >
-                      Tablo Ayarları Düzenle
+                      {{ $t("ozelTab.menu.editTableSettings") }}
                     </vs-dropdown-item>
                   </vs-dropdown-menu>
                 </vs-dropdown>
 
                 <etiket-secme-popup
                   class="holamundo"
-                  title="Yazıcı Formları"
+                  :title="$t('ozelTab.popups.printerForms')"
                   :compKey="tab.icon"
                   :veriler="etiketler"
                   :active.sync="aktifPopupAc"
@@ -90,7 +90,7 @@
 
                 <onceki-evrak-popup
                   class="holamundo"
-                  title="Önceki Evrakları Görüntüle"
+                  :title="$t('ozelTab.popups.viewPreviousDocuments')"
                   :compKey="tab.icon"
                   :veriler="evraklar"
                   :active.sync="oncekiEvrakPopup"
@@ -161,18 +161,20 @@
         </transition>
         <vs-popup
           class="fullscreen"
-          title="Evrak Satırları"
+          :title="$t('ozelTab.popups.documentLines')"
           :active.sync="detayPopup"
         >
           <div class="vx-row" style="margin-top: 20px">
             <div class="vx-col w-full lg:w-3/12">
-              <vs-button @click="TumTabloAyarlariniSil()" color="danger"
-                >Müşteri Tüm Ayarlarını Sıfırla</vs-button
-              >
+              <vs-button @click="TumTabloAyarlariniSil()" color="danger">{{
+                $t("ozelTab.buttons.resetAllCustomerSettings")
+              }}</vs-button>
             </div>
             <div class="vx-col w-full lg:w-7/12"></div>
             <div class="vx-col w-full lg:w-2/12">
-              <vs-button @click="DinamikTabloKaydet()">Kaydet</vs-button>
+              <vs-button @click="DinamikTabloKaydet()">{{
+                $t("ozelTab.buttons.save")
+              }}</vs-button>
             </div>
           </div>
           <div class="vx-row">
@@ -206,7 +208,7 @@
         </vs-popup>
         <vs-popup
           fullscreen
-          title="Evrak Dökümanları"
+          :title="$t('ozelTab.popups.documentFiles')"
           style="background-color: #626262"
           :active.sync="documentPopup"
         >
@@ -256,6 +258,7 @@ import "brace/theme/monokai";
 import "brace/mode/html";
 import EvrakDocument from "./cusomview/pageComponent/EvrakDocument.vue";
 import { exportActiveTabToPdf } from "../utils/dynamicPagePdfExport";
+import ozelTabMessages from "@/views/Languages/OzelTab.js";
 // Bu satırı ekleyin
 var emitter = require("tiny-emitter/instance");
 export default {
@@ -317,6 +320,12 @@ export default {
   }),
 
   created() {
+    if (this.$i18n && ozelTabMessages) {
+      Object.keys(ozelTabMessages).forEach((locale) => {
+        this.$i18n.mergeLocaleMessage(locale, ozelTabMessages[locale]);
+      });
+    }
+
     var self = this;
     emitter.on("EvrakGoruntuleAc", function (data) {
       self.EvrakGoruntuleKontrollu(data);
@@ -379,8 +388,8 @@ export default {
       //  emitter.emit("EvrakDocumentNo", this.STOK46E.EVRAKNO);
       if (!this.documentEvrak) {
         this.$vs.notify({
-          title: "Uyarı",
-          text: "Evrak Seçimi Boş Olamaz..! ",
+          title: this.$t("ozelTab.titles.warning"),
+          text: this.$t("ozelTab.messages.documentRequired"),
           color: "warning",
           position: "top-center",
         });
@@ -396,8 +405,8 @@ export default {
       ]; // hangi component'ler açılsın?
       if (!componentList.includes(component)) {
         this.$vs.notify({
-          title: "Uyarı",
-          text: "Bu Sayfada Dokuman Yetkisi Bulunamıyor..!",
+          title: this.$t("ozelTab.titles.warning"),
+          text: this.$t("ozelTab.messages.documentPermissionMissing"),
           color: "warning",
           position: "top-center",
         });
@@ -425,7 +434,7 @@ export default {
         .catch((error) => {
           this.$vs.loading.close();
           this.$vs.notify({
-            title: "Hata",
+            title: this.$t("ozelTab.titles.error"),
             text: error.response.data,
             color: "danger",
             position: "top-center",
@@ -438,10 +447,10 @@ export default {
       this.$vs.dialog({
         type: "confirm",
         color: "danger",
-        title: `Ayarları Sil`,
-        text: "Tüm kullanıcı grid ayarlarını silmek istediğinize emin misiniz ?",
-        acceptText: "Sil",
-        cancelText: "Vazgeç",
+        title: this.$t("ozelTab.titles.deleteSettings"),
+        text: this.$t("ozelTab.messages.confirmDeleteAllGridSettings"),
+        acceptText: this.$t("ozelTab.buttons.delete"),
+        cancelText: this.$t("ozelTab.buttons.cancel"),
         accept: async () => {
           const uData = JSON.parse(localStorage.getItem("UserData"));
 
@@ -452,8 +461,8 @@ export default {
           );
 
           this.$vs.notify({
-            title: "Başarılı",
-            text: "Tüm Kullanıcı Grid Ayarları Temizlendi.",
+            title: this.$t("ozelTab.titles.success"),
+            text: this.$t("ozelTab.messages.allUserGridSettingsCleared"),
             color: "success",
             position: "top-center",
           });
@@ -484,8 +493,8 @@ export default {
           this.$vs.loading.close();
           if (response.status == 200) {
             this.$vs.notify({
-              title: "Başarılı",
-              text: "İşlem Başarılı.",
+              title: this.$t("ozelTab.titles.success"),
+              text: this.$t("ozelTab.messages.operationSuccess"),
               color: "success",
               position: "top-center",
             });
@@ -503,8 +512,8 @@ export default {
                 if (response.status == 200) {
                   this.$vs.notify({
                     color: "success",
-                    title: "Başarılı",
-                    text: "İşlem Başarılı",
+                    title: this.$t("ozelTab.titles.success"),
+                    text: this.$t("ozelTab.messages.operationSuccessShort"),
                   });
 
                   var rows = JSON.parse(response.data.data.dataJson);
@@ -517,7 +526,7 @@ export default {
               .catch((error) => {
                 this.$vs.loading.close();
                 this.$vs.notify({
-                  title: "Hata",
+                  title: this.$t("ozelTab.titles.error"),
                   text: error.response.data.Message,
                   color: "red",
                   position: "top-center",
@@ -528,7 +537,7 @@ export default {
         .catch((error) => {
           this.$vs.loading.close();
           this.$vs.notify({
-            title: "Hata",
+            title: this.$t("ozelTab.titles.error"),
             text: error.response.data.Message,
             color: "red",
             position: "top-center",
@@ -540,7 +549,7 @@ export default {
     async EvrakGoruntule(data) {
       var dataModel = etiketServisi.bilgiGetir();
       if (dataModel.evrakSorgu == undefined) {
-        notify("Önce Evrak Seçiniz !4", "Error", 2000);
+        notify(this.$t("ozelTab.messages.selectDocumentFirst"), "Error", 2000);
         return;
       }
       if (dataModel.kriter1 == "") {
@@ -562,7 +571,7 @@ export default {
       if (this.evraklar.length > 0) {
         this.oncekiEvrakPopup = true;
       } else {
-        notify("Önce Evrak Seçiniz !3", "Error", 2000);
+        notify(this.$t("ozelTab.messages.selectDocumentFirst"), "Error", 2000);
         return;
       }
     },
@@ -570,7 +579,7 @@ export default {
     async EvrakGoruntuleKontrollu(data) {
       var dataModel = etiketServisi.bilgiGetir();
       if (dataModel.evrakSorgu == undefined) {
-        notify("Önce Evrak Seçiniz !2", "Error", 2000);
+        notify(this.$t("ozelTab.messages.selectDocumentFirst"), "Error", 2000);
         return;
       }
       if (dataModel.kriter1 == "") {
@@ -617,7 +626,7 @@ export default {
         } else {
           //Not: Son 50 evraka bakılıyor
           notify(
-            "Önce Evrak Seçiniz ! Evrak Sorguda BUlunamadı..",
+            this.$t("ozelTab.messages.documentNotFoundInQuery"),
             "Error",
             2000
           );
@@ -627,7 +636,7 @@ export default {
         if (this.evraklar.length > 0) {
           this.oncekiEvrakPopup = true;
         } else {
-          notify("Önce Evrak Seçiniz !1", "Error", 2000);
+          notify(this.$t("ozelTab.messages.selectDocumentFirst"), "Error", 2000);
           return;
         }
       }
@@ -640,12 +649,12 @@ export default {
         this
       );
       this.$vs.loading.close();
-      notify("Kullanıcı Grid Ayarları Temizlendi.", "success", 1500);
+      notify(this.$t("ozelTab.messages.gridSettingsCleared"), "success", 1500);
     },
     async pdfYazdir(tab) {
       if (!tab || !tab.active) return;
 
-      this.$vs.loading({ text: "PDF oluşturuluyor..." });
+      this.$vs.loading({ text: this.$t("ozelTab.messages.pdfCreating") });
       try {
         const safeTitle = (tab.title || tab.icon || "sayfa").trim();
         await exportActiveTabToPdf(this.$refs.satirim, {
@@ -653,15 +662,15 @@ export default {
           fileName: `${safeTitle}.pdf`,
         });
         this.$vs.notify({
-          title: "Başarılı",
-          text: "PDF oluşturuldu.",
+          title: this.$t("ozelTab.titles.success"),
+          text: this.$t("ozelTab.messages.pdfCreated"),
           color: "success",
           position: "top-center",
         });
       } catch (error) {
         this.$vs.notify({
-          title: "Uyarı",
-          text: error.message || "PDF oluşturulamadı.",
+          title: this.$t("ozelTab.titles.warning"),
+          text: error.message || this.$t("ozelTab.messages.pdfCreateFailed"),
           color: "warning",
           position: "top-center",
         });
