@@ -5810,26 +5810,26 @@ export default {
     async fireDetayGir() {
       var uetarihkontrol = moment(this.seciliSatir.UE_TARIH).format("MM");
       var bildirimtarihkontrol = moment(new Date()).format("MM");
-      // if (bildirimtarihkontrol > uetarihkontrol) {
-      //   this.$vs.dialog({
-      //     color: "danger",
-      //     title: "Hata",
-      //     text: "Üretim Emri Bu Ay'a Ait Değil Bildirim Yapamaz sınız !",
-      //     acceptText: "Kapat",
-      //     accept: null,
-      //   });
-      //   return;
-      // }
-      // if (uetarihkontrol > bildirimtarihkontrol) {
-      //   this.$vs.dialog({
-      //     color: "danger",
-      //     title: "Hata",
-      //     text: "Üretim Emri Bu Ay'a Ait Değil Bildirim Yapamaz sınız !",
-      //     acceptText: "Kapat",
-      //     accept: null,
-      //   });
-      //   return;
-      // }
+      if (bildirimtarihkontrol > uetarihkontrol) {
+        this.$vs.dialog({
+          color: "danger",
+          title: "Hata",
+          text: "Üretim Emri Bu Ay'a Ait Değil Bildirim Yapamaz sınız !",
+          acceptText: "Kapat",
+          accept: null,
+        });
+        return;
+      }
+      if (uetarihkontrol > bildirimtarihkontrol) {
+        this.$vs.dialog({
+          color: "danger",
+          title: "Hata",
+          text: "Üretim Emri Bu Ay'a Ait Değil Bildirim Yapamaz sınız !",
+          acceptText: "Kapat",
+          accept: null,
+        });
+        return;
+      }
       if (this.tabIndex == 1) {
         this.tabIndex = 6;
         this.firedataSource = new DataSource({
@@ -5897,26 +5897,26 @@ export default {
       this.kazanMiktar = 0;
       var uetarihkontrol = moment(this.seciliSatir.UE_TARIH).format("MM");
       var bildirimtarihkontrol = moment(new Date()).format("MM");
-      // if (bildirimtarihkontrol > uetarihkontrol) {
-      //   this.$vs.dialog({
-      //     color: "danger",
-      //     title: "Hata",
-      //     text: "Üretim Emri Bu Ay'a Ait Değil Bildirim Yapamaz sınız !",
-      //     acceptText: "Kapat",
-      //     accept: null,
-      //   });
-      //   return;
-      // }
-      // if (uetarihkontrol > bildirimtarihkontrol) {
-      //   this.$vs.dialog({
-      //     color: "danger",
-      //     title: "Hata",
-      //     text: "Üretim Emri Bu Ay'a Ait Değil Bildirim Yapamaz sınız !",
-      //     acceptText: "Kapat",
-      //     accept: null,
-      //   });
-      //   return;
-      // }
+      if (bildirimtarihkontrol > uetarihkontrol) {
+        this.$vs.dialog({
+          color: "danger",
+          title: "Hata",
+          text: "Üretim Emri Bu Ay'a Ait Değil Bildirim Yapamaz sınız !",
+          acceptText: "Kapat",
+          accept: null,
+        });
+        return;
+      }
+      if (uetarihkontrol > bildirimtarihkontrol) {
+        this.$vs.dialog({
+          color: "danger",
+          title: "Hata",
+          text: "Üretim Emri Bu Ay'a Ait Değil Bildirim Yapamaz sınız !",
+          acceptText: "Kapat",
+          accept: null,
+        });
+        return;
+      }
       this.kriterler1 = {
         metin1: this.seciliSatir.ISEMRI_NO,
         queryKey: "OperasyonBildirimiIsEmrininIskartaKodu",
