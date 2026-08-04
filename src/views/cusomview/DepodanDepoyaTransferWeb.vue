@@ -153,10 +153,119 @@
           />
 
           <DxColumn data-field="SF_UNIT" caption="Birim" :allow-editing="false" />
+
+          <DxColumn
+            caption="İşlemler"
+            :width="100"
+            :allow-editing="false"
+            :allow-sorting="false"
+            :allow-filtering="false"
+            cell-template="islemlerTemplate"
+          />
+
+          <template #islemlerTemplate="{ data }">
+            <vx-tooltip text="Birim Dönüşüm">
+              <vs-button
+                radius
+                size="small"
+                color="primary"
+                type="filled"
+                icon-pack="feather"
+                icon="icon-refresh-cw"
+                @click="openBirimDonusum(data.data)"
+              />
+            </vx-tooltip>
+          </template>
         </DxDataGrid>
         </div>
       </div>
     </div>
+
+    <!-- Birim Dönüşüm Popup -->
+    <vs-popup
+      title="Birim Dönüşüm"
+      :active.sync="birimDonusumPopup"
+    >
+      <div style="min-width: 520px; max-width: 90vw">
+        <div
+          v-if="birimDonusumRow"
+          style="margin-bottom: 12px; font-weight: 600; color: #1e293b"
+        >
+          {{ birimDonusumRow.KOD }} - {{ birimDonusumRow.AD }}
+        </div>
+
+        <div
+          v-if="birimDonusumList.length === 0"
+          style="color: #64748b; padding: 12px 0"
+        >
+          Tanımlı birim dönüşüm bulunamadı.
+        </div>
+
+        <div
+          v-for="(birim, index) in birimDonusumList"
+          :key="index"
+          style="
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            background: #fafafa;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+          "
+        >
+          <div style="flex: 1; min-width: 0">
+            <div style="font-size: 12px; color: #64748b">Birim Adı</div>
+            <div style="font-weight: 600">{{ birim.BIRIMAD || "-" }}</div>
+            <div style="font-size: 12px; color: #64748b; margin-top: 6px">
+              Dönüşüm
+            </div>
+            <div style="font-weight: 600; color: #475569">
+              {{ birim.DONUSUMACIKLAMA || "-" }}
+            </div>
+          </div>
+          <div style="width: 140px">
+            <vs-input
+              v-model.number="birim.NEWMIKTAR"
+              class="w-full"
+              type="number"
+              @input="hesaplaToplamAnaBirim"
+            />
+          </div>
+        </div>
+
+        <div
+          style="
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fff;
+          "
+        >
+          <span style="font-weight: 600">Toplam Miktar</span>
+          <span style="font-weight: 700; color: #ea5455">
+            {{ formatMiktar(toplamAnaBirim) }} {{ anaBirimKod }}
+          </span>
+        </div>
+
+        <div
+          style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px"
+        >
+          <vs-button color="danger" type="border" @click="birimDonusumPopup = false">
+            Vazgeç
+          </vs-button>
+          <vs-button color="primary" @click="birimDonusumKaydet">
+            Kaydet
+          </vs-button>
+        </div>
+      </div>
+    </vs-popup>
+
     <vs-popup
       class="holamundo"
       title="Depodan Depoya Gönderilecekler"
@@ -370,7 +479,12 @@ export default {
       barkodOkumaAcik: "Evet",
       yazdirYetkisiAcik: "Evet",
       kriterShowErrors: false,
-      kriterInvalidFields: []
+      kriterInvalidFields: [],
+      birimDonusumPopup: false,
+      birimDonusumRow: null,
+      birimDonusumList: [],
+      anaBirimKod: "",
+      toplamAnaBirim: 0,
     };
   },
   created() {
@@ -602,6 +716,120 @@ export default {
         satir.NW_MIKTAR = satir.SF_MIKTAR;
         return;
       }
+    },
+
+    formatMiktar(value) {
+      const num = Number(value) || 0;
+      return num.toLocaleString("tr-TR", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 6,
+      });
+    },
+
+    hesaplaToplamAnaBirim() {
+      let toplam = 0;
+      (this.birimDonusumList || []).forEach((birim) => {
+        const miktar = Number(birim.NEWMIKTAR) || 0;
+        if (miktar <= 0) return;
+        const katsayi =
+          !birim.DONUSUMKATSAYI || Number(birim.DONUSUMKATSAYI) <= 0
+            ? 1
+            : Number(birim.DONUSUMKATSAYI);
+        toplam += miktar / katsayi;
+      });
+      this.toplamAnaBirim = toplam;
+    },
+
+    async openBirimDonusum(row) {
+      if (!row || !row.KOD) {
+        notify("Lütfen önce bir stok seçiniz.", "error", 2000);
+        return;
+      }
+
+      this.$vs.loading();
+      try {
+        const response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          {
+            metin1: row.KOD,
+            queryKey: "LogoBirimDonusumBirimler",
+          }
+        );
+
+        const list = JSON.parse(response.data.data.dataJson || "[]");
+        if (!list.length) {
+          notify("Tanımlı birim donusum bulunamadı", "error", 2500);
+          return;
+        }
+
+        const anaBirim = list.find((x) => Number(x.ANABIRIM) === 1);
+        this.anaBirimKod = (anaBirim && (anaBirim.BIRIMKOD || anaBirim.BIRIMAD)) || "";
+        this.birimDonusumList = list
+          .filter((x) => Number(x.ANABIRIM) !== 1)
+          .map((x) => ({
+            ...x,
+            NEWMIKTAR: Number(x.NEWMIKTAR) || 0,
+          }));
+
+        if (!this.birimDonusumList.length) {
+          notify("Tanımlı birim donusum bulunamadı", "error", 2500);
+          return;
+        }
+
+        this.birimDonusumRow = row;
+        this.hesaplaToplamAnaBirim();
+        this.birimDonusumPopup = true;
+      } catch (error) {
+        notify("Birim dönüşüm listesi alınamadı", "error", 2500);
+        console.log(error);
+      } finally {
+        this.$vs.loading.close();
+      }
+    },
+
+    birimDonusumKaydet() {
+      this.hesaplaToplamAnaBirim();
+
+      const girilenVar = (this.birimDonusumList || []).some(
+        (x) => Number(x.NEWMIKTAR) > 0
+      );
+      if (!girilenVar) {
+        notify("Lütfen miktar giriniz.", "error", 2000);
+        return;
+      }
+
+      if (this.toplamAnaBirim <= 0) {
+        notify("Toplam miktar hesaplanamadı.", "error", 2000);
+        return;
+      }
+
+      if (!this.birimDonusumRow) return;
+
+      let miktar = this.toplamAnaBirim;
+      if (this.birimDonusumRow.SF_MIKTAR != null && miktar > this.birimDonusumRow.SF_MIKTAR) {
+        notify(
+          "Stok Miktarından Büyük Olamaz, Yetersiz Stok Miktarı",
+          "error",
+          2000
+        );
+        miktar = this.birimDonusumRow.SF_MIKTAR;
+      }
+
+      this.birimDonusumRow.NW_MIKTAR = miktar;
+
+      const sendItem = (this.sendSource.store()._array || []).find(
+        (x) =>
+          x.ID === this.birimDonusumRow.ID &&
+          x.SIRANO === this.birimDonusumRow.SIRANO
+      );
+      if (sendItem) {
+        sendItem.NW_MIKTAR = miktar;
+        this.sendSource.reload();
+      }
+
+      this.dataSource.reload();
+      this.birimDonusumPopup = false;
+      notify("Birim dönüşüm uygulandı.", "success", 1500);
     },
     async sendData() {
       if (this.alanDepo == "" || this.alanDepo == null) {
