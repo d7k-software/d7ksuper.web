@@ -629,6 +629,27 @@
                 />
 
                 <DxColumn
+                  :width="90"
+                  data-field="DEPO_NO"
+                  caption="Depo No"
+                  :allow-editing="false"
+                />
+
+                <DxColumn
+                  :width="110"
+                  data-field="SEVK_ADRES_KODU"
+                  caption="Sevk Adres Kodu"
+                  :allow-editing="false"
+                />
+
+                <DxColumn
+                  :width="200"
+                  data-field="SEVK_ADRESI"
+                  caption="Sevk Adresi"
+                  :allow-editing="false"
+                />
+
+                <DxColumn
                   data-field="KOD"
                   caption="Stok Kodu"
                   :allow-editing="false"
@@ -821,6 +842,64 @@
         </p>
       </div>
     </vs-popup>
+
+    <vs-popup
+      class="holamundo sevk-toplu-onay-popup"
+      title="Toplu Sevk Emri Onayı"
+      height="auto"
+      :active.sync="topluSevkOnayPopup"
+    >
+      <div class="sevk-toplu-onay-body" v-if="topluSevkOnayModel">
+        <p class="sevk-toplu-onay-ozet">
+          Aynı
+          <b>Depo</b>
+          ve
+          <b>Sevk Adresi</b>
+          olan siparişler birleştirildi.
+          <br />
+          <span class="sevk-toplu-onay-ozet-sayi">
+            {{ topluSevkOnayModel.olusturulacakSevkEmriSayisi }}
+          </span>
+          adet farklı sevk emri oluşturulacak.
+        </p>
+
+        <div class="sevk-toplu-onay-liste">
+          <div
+            v-for="(grup, index) in topluSevkOnayModel.sevkEmirleri"
+            :key="grup.grupAnahtari || index"
+            class="sevk-toplu-onay-item"
+          >
+            <div class="sevk-toplu-onay-item-baslik">
+              <span>Sevk Emri {{ index + 1 }}</span>
+              <span class="sevk-toplu-onay-badge">
+                {{ grup.siparisSayisi }} sipariş / {{ grup.kayitSayisi }} satır
+              </span>
+            </div>
+            <div class="sevk-toplu-onay-item-row">
+              <span class="sevk-toplu-onay-label">Depo No</span>
+              <span class="sevk-toplu-onay-value">{{ grup.depoNo }}</span>
+            </div>
+            <div class="sevk-toplu-onay-item-row">
+              <span class="sevk-toplu-onay-label">Sevk Adres Kodu</span>
+              <span class="sevk-toplu-onay-value">{{ grup.sevkAdresKodu }}</span>
+            </div>
+            <div class="sevk-toplu-onay-item-row">
+              <span class="sevk-toplu-onay-label">Sevk Adresi</span>
+              <span class="sevk-toplu-onay-value">{{ grup.sevkAdresi }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sevk-toplu-onay-actions">
+          <vs-button color="dark" type="border" @click="kapatTopluSevkOnayPopup">
+            Vazgeç
+          </vs-button>
+          <vs-button color="success" @click="onaylaTopluSevkEmriOlustur">
+            Evet, Oluştur
+          </vs-button>
+        </div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -943,6 +1022,8 @@ export default {
       uyariPopup: false,
       detayPopup: false,
       cariSecilenlerPopup: false,
+      topluSevkOnayPopup: false,
+      topluSevkOnayModel: null,
 
       sevkizni: null,
       sevkelemani: "",
@@ -972,6 +1053,11 @@ export default {
         this.$nextTick(() => this.setupCariSecilenlerGridHeight());
       } else {
         this.teardownCariSecilenlerGridHeight();
+      }
+    },
+    topluSevkOnayPopup(value) {
+      if (!value) {
+        this.topluSevkOnayModel = null;
       }
     },
   },
@@ -1488,16 +1574,33 @@ export default {
       }
     },
 
+    getTopluSevkGrupDegeri(value) {
+      if (value === null || value === undefined || value === "") {
+        return "(Belirtilmemiş)";
+      }
+
+      return String(value);
+    },
+
     buildTopluSevkEmriModel() {
       var satirlar = this.cariSecilenlerDetaySource.store()._array;
-      var lokasyonGruplari = {};
+      var grupMap = {};
 
       for (var i = 0; i < satirlar.length; i++) {
         var satir = satirlar[i];
-        var lokasyon = satir.LOKASYON || "(Belirtilmemiş)";
+        var depoNo = this.getTopluSevkGrupDegeri(satir.DEPO_NO);
+        var sevkAdresKodu = this.getTopluSevkGrupDegeri(satir.SEVK_ADRES_KODU);
+        var sevkAdresi = this.getTopluSevkGrupDegeri(satir.SEVK_ADRESI);
+        var grupAnahtari = depoNo + "||" + sevkAdresKodu;
 
-        if (!lokasyonGruplari[lokasyon]) {
-          lokasyonGruplari[lokasyon] = [];
+        if (!grupMap[grupAnahtari]) {
+          grupMap[grupAnahtari] = {
+            grupAnahtari: grupAnahtari,
+            depoNo: depoNo,
+            sevkAdresKodu: sevkAdresKodu,
+            sevkAdresi: sevkAdresi,
+            kayitlar: [],
+          };
         }
 
         if (
@@ -1512,7 +1615,7 @@ export default {
             continue;
           }
 
-          lokasyonGruplari[lokasyon].push({
+          grupMap[grupAnahtari].kayitlar.push({
             artNo: satir.ARTNO,
             evrakNo: satir.EVRAKNO,
             musteriKodu: satir.MUSTERIKODU,
@@ -1524,27 +1627,38 @@ export default {
             birim: satir.SF_UNIT,
             bakiyeMiktar: satir.BAKIYE_MIKTAR,
             sevkEmriMiktar: satir.SF_SEVKEMRIMIK,
-            lokasyon: lokasyon,
+            depoNo: depoNo,
+            sevkAdresKodu: sevkAdresKodu,
+            sevkAdresi: sevkAdresi,
+            lokasyon: satir.LOKASYON || "(Belirtilmemiş)",
             satir: satir,
           });
         }
       }
 
-      var lokasyonlar = Object.keys(lokasyonGruplari).sort();
+      var grupAnahtarlari = Object.keys(grupMap).sort();
       var sevkEmirleri = [];
 
-      for (var k = 0; k < lokasyonlar.length; k++) {
-        var lokasyonKey = lokasyonlar[k];
-        var kayitlar = lokasyonGruplari[lokasyonKey];
+      for (var k = 0; k < grupAnahtarlari.length; k++) {
+        var grup = grupMap[grupAnahtarlari[k]];
 
-        if (kayitlar.length === 0) {
+        if (grup.kayitlar.length === 0) {
           continue;
         }
 
+        var siparisNoMap = {};
+        for (var s = 0; s < grup.kayitlar.length; s++) {
+          siparisNoMap[grup.kayitlar[s].evrakNo] = true;
+        }
+
         sevkEmirleri.push({
-          lokasyon: lokasyonKey,
-          kayitSayisi: kayitlar.length,
-          kayitlar: kayitlar,
+          grupAnahtari: grup.grupAnahtari,
+          depoNo: grup.depoNo,
+          sevkAdresKodu: grup.sevkAdresKodu,
+          sevkAdresi: grup.sevkAdresi,
+          kayitSayisi: grup.kayitlar.length,
+          siparisSayisi: Object.keys(siparisNoMap).length,
+          kayitlar: grup.kayitlar,
         });
       }
 
@@ -1582,21 +1696,28 @@ export default {
         return;
       }
 
-      var count = model.olusturulacakSevkEmriSayisi;
+      this.topluSevkOnayModel = model;
+      this.topluSevkOnayPopup = true;
+    },
 
-      this.$vs.dialog({
-        type: "confirm",
-        color: "success",
-        title: "Toplu Sevk Emri",
-        text:
-          count +
-          " adet sevk emri oluşturulacak. Toplu sevk emri vermek istediğinize emin misiniz?",
-        acceptText: "Evet",
-        cancelText: "Vazgeç",
-        accept: async () => {
-          await this.executeTopluSevkEmriOlustur(model);
-        },
-      });
+    kapatTopluSevkOnayPopup() {
+      this.topluSevkOnayPopup = false;
+      this.topluSevkOnayModel = null;
+    },
+
+    async onaylaTopluSevkEmriOlustur() {
+      var model = this.topluSevkOnayModel;
+
+      if (!model) {
+        this.kapatTopluSevkOnayPopup();
+        return;
+      }
+
+      this.topluSevkOnayPopup = false;
+      this.topluSevkOnayModel = null;
+
+      await this.$nextTick();
+      await this.executeTopluSevkEmriOlustur(model);
     },
 
     validateTopluSevkModel(model) {
@@ -1652,6 +1773,8 @@ export default {
         }
 
         this.cariSecilenlerPopup = false;
+        this.topluSevkOnayPopup = false;
+        this.topluSevkOnayModel = null;
         this.secilenlerSevkaciklama = "";
         this.secilenlerToplamM3 = "";
         this.cariSelectedRowKeys = [];
@@ -2405,5 +2528,144 @@ export default {
 .sevk-secilenler-info {
   font-size: 0.9rem;
   color: #626262;
+}
+
+.sevk-toplu-onay-popup.con-vs-popup {
+  align-items: center !important;
+  justify-content: center !important;
+  z-index: 54000 !important;
+}
+
+.sevk-toplu-onay-popup.con-vs-popup .vs-popup {
+  width: 720px !important;
+  max-width: calc(100vw - 32px) !important;
+  margin: 0 auto !important;
+  position: relative !important;
+  left: auto !important;
+  right: auto !important;
+  transform: none !important;
+}
+
+.sevk-toplu-onay-popup.con-vs-popup .vs-popup--header {
+  text-align: center;
+}
+
+.sevk-toplu-onay-popup.con-vs-popup .vs-popup--header h3 {
+  width: 100%;
+  text-align: center;
+}
+
+.sevk-toplu-onay-popup.con-vs-popup .vs-popup--content {
+  overflow: hidden !important;
+  padding: 0 !important;
+  display: flex !important;
+  justify-content: center !important;
+}
+
+.sevk-toplu-onay-body {
+  padding: 20px 28px 24px;
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.sevk-toplu-onay-ozet {
+  margin: 0 0 18px;
+  line-height: 1.55;
+  text-align: center;
+  font-size: 15px;
+  color: #444;
+  width: 100%;
+}
+
+.sevk-toplu-onay-ozet-sayi {
+  display: inline-block;
+  margin: 6px 4px 0 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: #28c76f;
+  line-height: 1.2;
+}
+
+.sevk-toplu-onay-liste {
+  max-height: min(52vh, 420px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  margin: 0 0 20px;
+  width: 100%;
+  padding-right: 4px;
+}
+
+.sevk-toplu-onay-item {
+  border: 1px solid #e4e4e4;
+  border-radius: 8px;
+  padding: 14px 16px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  text-align: center;
+}
+
+.sevk-toplu-onay-item-baslik {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 15px;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.sevk-toplu-onay-badge {
+  font-weight: 500;
+  font-size: 12px;
+  color: #555;
+  background: #f1f1f1;
+  border-radius: 999px;
+  padding: 4px 10px;
+  white-space: nowrap;
+}
+
+.sevk-toplu-onay-item-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+
+.sevk-toplu-onay-item-row:last-child {
+  margin-bottom: 0;
+}
+
+.sevk-toplu-onay-label {
+  color: #777;
+  font-size: 12px;
+}
+
+.sevk-toplu-onay-value {
+  color: #2a2a2a;
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.sevk-toplu-onay-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
 }
 </style>
