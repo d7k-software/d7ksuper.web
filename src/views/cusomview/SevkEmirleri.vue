@@ -149,7 +149,11 @@
                 @toolbar-preparing="onCariToolbarPreparing"
                 @selection-changed="onCariSelectionChanged"
               >
-                <DxSelection mode="multiple" :allowSelectAll="true" :width="40" />
+                <DxSelection
+                  mode="multiple"
+                  :allowSelectAll="true"
+                  :width="40"
+                />
 
                 <DxPaging :enabled="true" />
 
@@ -881,7 +885,9 @@
             </div>
             <div class="sevk-toplu-onay-item-row">
               <span class="sevk-toplu-onay-label">Sevk Adres Kodu</span>
-              <span class="sevk-toplu-onay-value">{{ grup.sevkAdresKodu }}</span>
+              <span class="sevk-toplu-onay-value">{{
+                grup.sevkAdresKodu
+              }}</span>
             </div>
             <div class="sevk-toplu-onay-item-row">
               <span class="sevk-toplu-onay-label">Sevk Adresi</span>
@@ -891,7 +897,11 @@
         </div>
 
         <div class="sevk-toplu-onay-actions">
-          <vs-button color="dark" type="border" @click="kapatTopluSevkOnayPopup">
+          <vs-button
+            color="dark"
+            type="border"
+            @click="kapatTopluSevkOnayPopup"
+          >
             Vazgeç
           </vs-button>
           <vs-button color="success" @click="onaylaTopluSevkEmriOlustur">

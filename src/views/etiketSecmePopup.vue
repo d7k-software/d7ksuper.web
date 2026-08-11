@@ -399,7 +399,7 @@ export default {
 
         const config = {
           method: "post",
-          url: "https://docsee.shaesk.com/api/DocSee",
+          url: "https://docsee.d7ksuper.com/api/DocSee",
           responseType: "blob",
           headers: {
             "Content-Type": "application/json",
