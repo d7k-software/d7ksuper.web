@@ -3611,76 +3611,107 @@ export default {
         }),
       });
       var dataArray = this.operasyondataSource.store()._array;
-      //this.operasyondataSource.store()._array
       if (!dataArray || dataArray.length === 0) {
         notify("Stok Listesi Boş..!", "error", 1500);
         return;
-      } else {
-        var karsiAmbarSet = new Set();
-        var kodlar = [];
-
-        dataArray.forEach((item) => {
-          karsiAmbarSet.add(item.KARSILAMA_AMBARI);
-          kodlar.push(item.KOD);
-        });
-
-        if (karsiAmbarSet.size === 1) {
-          var karsiAmbar = [...karsiAmbarSet][0]; // Tek değer olduğu için alıyoruz
-
-          var request = {
-            queryKey: "OperasyonBildirimTopluStokYukleIndir",
-            args: [
-              {
-                key: "@KRITER1",
-                value: karsiAmbar.toString(),
-              },
-              {
-                key: "@KRITER2",
-                value: "'" + kodlar.join("', '") + "'",
-              },
-              {
-                key: "@KRITER3",
-                value: this.seciliSatir.IS_ISTASYONU,
-              },
-              {
-                key: "@KRITER4",
-                value: this.seciliSatir.OPERASYON,
-              },
-            ],
-          };
-          this.$vs.loading();
-          this.$http
-            .post("v1/Dynamic/GetAllWithParams", request)
-            .then((response) => {
-              this.$vs.loading.close();
-              if (response.status == 200) {
-                notify("Listeleme Başarılı", "success", 1500);
-                var satirlar = JSON.parse(response.data.data.dataJson);
-
-                satirlar.forEach((or) => {
-                  this.topluStokDataSource
-                    .store()
-                    .insert(or)
-                    .then(() => this.topluStokDataSource.reload());
-                });
-                this.$vs.loading.close();
-                this.topluStokPopup = true;
-              }
-            })
-            .catch((error) => {
-              this.$vs.notify({
-                title: "Hata",
-                text: error.response.data,
-                color: "danger",
-                position: "top-center",
-              });
-              this.$vs.loading.close();
-            });
-        } else {
-          console.error("Hata: KARSILAMA_AMBARI değerleri farklı!");
-        }
       }
-      return;
+
+      var karsiAmbarSet = new Set();
+      var kodlar = [];
+      var bosAmbarVar = false;
+
+      dataArray.forEach((item) => {
+        // 0 geçerli ambar kodu; sadece tip farkını (0 vs "0") normalize et
+        var ambar = item.KARSILAMA_AMBARI;
+        if (ambar == null || ambar === "") {
+          bosAmbarVar = true;
+          return;
+        }
+        karsiAmbarSet.add(String(ambar));
+        kodlar.push(item.KOD);
+      });
+
+      if (bosAmbarVar) {
+        notify(
+          "Hammadde satırında karşılama ambarı boş. Toplu stok indir yapılamaz.",
+          "error",
+          2500
+        );
+        return;
+      }
+
+      if (karsiAmbarSet.size !== 1) {
+        notify(
+          "Hammadde satırlarında farklı karşılama ambarı var. Toplu stok indir yapılamaz.",
+          "error",
+          2500
+        );
+        return;
+      }
+
+      var karsiAmbar = [...karsiAmbarSet][0];
+
+      var request = {
+        queryKey: "OperasyonBildirimTopluStokYukleIndir",
+        args: [
+          {
+            key: "@KRITER1",
+            value: karsiAmbar,
+          },
+          {
+            key: "@KRITER2",
+            value: "'" + kodlar.join("', '") + "'",
+          },
+          {
+            key: "@KRITER3",
+            value: this.seciliSatir.IS_ISTASYONU,
+          },
+          {
+            key: "@KRITER4",
+            value: this.seciliSatir.OPERASYON,
+          },
+        ],
+      };
+      this.$vs.loading();
+      this.$http
+        .post("v1/Dynamic/GetAllWithParams", request)
+        .then((response) => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            var dataJson = response.data && response.data.data && response.data.data.dataJson;
+            var satirlar = [];
+            try {
+              satirlar = dataJson ? JSON.parse(dataJson) : [];
+            } catch (e) {
+              notify("Stok listesi okunamadı.", "error", 2000);
+              return;
+            }
+            if (!Array.isArray(satirlar) || satirlar.length === 0) {
+              notify("İndirilecek stok bulunamadı.", "error", 2000);
+              return;
+            }
+            notify("Listeleme Başarılı", "success", 1500);
+            satirlar.forEach((or) => {
+              this.topluStokDataSource
+                .store()
+                .insert(or)
+                .then(() => this.topluStokDataSource.reload());
+            });
+            this.topluStokPopup = true;
+          }
+        })
+        .catch((error) => {
+          this.$vs.notify({
+            title: "Hata",
+            text:
+              (error.response && error.response.data) ||
+              error.message ||
+              "İstek başarısız",
+            color: "danger",
+            position: "top-center",
+          });
+          this.$vs.loading.close();
+        });
     },
     async vardiyaBitirKontrol() {
       this.popupVardiyaBitir = true;
