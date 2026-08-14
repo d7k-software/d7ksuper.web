@@ -69,7 +69,10 @@
         <div
           v-if="showHorizontalNavSpacer"
           class="horizontal-nav-spacer"
-          :style="{ height: `${horizontalNavSpacerHeight}px`, minHeight: 'var(--horizontal-nav-spacer-height, 0px)' }"
+          :style="{
+            height: `${horizontalNavSpacerHeight}px`,
+            minHeight: 'var(--horizontal-nav-spacer-height, 0px)',
+          }"
           aria-hidden="true"
         />
       </template>
@@ -215,9 +218,7 @@ import B2bCustomerSupport from "@/layouts/components/CustomerSupport/CustomerSup
 import BubleWidget from "../components/BubleWidget/BubleWidget.vue";
 import axios from "axios";
 import { applyUserTheme } from "@/utils/applyUserTheme";
-import {
-  updateHorizontalNavLayout,
-} from "@/utils/horizontalNavLayout";
+import { updateHorizontalNavLayout } from "@/utils/horizontalNavLayout";
 export default {
   components: {
     BubleWidget,
@@ -500,7 +501,7 @@ export default {
         returnedMenu.push(menu_added);
       });
     }
- 
+
     if (user.isAdmin == true) {
       var menu_addedLocalAdminUser = {
         header: "SİSTEM",

@@ -379,7 +379,6 @@ import {
   DxGroupItem
 } from "devextreme-vue/data-grid";
 import moment from "moment";
-import notify from "devextreme/ui/notify";
 import { BTabs, BTab } from "bootstrap-vue";
 import DxButton from "devextreme-vue/button";
 import DxCheckBox from "devextreme-vue/check-box";
@@ -435,7 +434,6 @@ export default {
     DataSource,
     DxItem,
     DxButton,
-    notify,
     moment,
     DxCheckBox,
     DxScrollView,
@@ -663,7 +661,12 @@ export default {
 
     async okutulanlarAc() {
       if (this.alanDepo == "" || this.alanDepo == null) {
-        notify("Alan Depo Seçimi Boş Olamaz..", "error", 1000);
+        this.$vs.notify({
+          title: "Hata",
+          text: "Alan Depo Seçimi Boş Olamaz..",
+          color: "danger",
+          position: "top-center",
+        });
         return;
       } else {
         if (this.rowCount > 0) {
@@ -682,7 +685,12 @@ export default {
           this.sendSource.reload();
           this.popupDetail = true;
         } else {
-          notify("Okutulan Ürün Mevcut Değil..", "error", 2000);
+          this.$vs.notify({
+            title: "Hata",
+            text: "Okutulan Ürün Mevcut Değil..",
+            color: "danger",
+            position: "top-center",
+          });
           return;
         }
       }
@@ -708,11 +716,12 @@ export default {
       var satir = e.data;
 
       if (satir.SF_MIKTAR < satir.NW_MIKTAR) {
-        notify(
-          "Stok Miktarından Büyük Olamaz, Yetersiz Stok Miktarı",
-          "error",
-          2000
-        );
+        this.$vs.notify({
+          title: "Hata",
+          text: "Stok Miktarından Büyük Olamaz, Yetersiz Stok Miktarı",
+          color: "danger",
+          position: "top-center",
+        });
         satir.NW_MIKTAR = satir.SF_MIKTAR;
         return;
       }
@@ -742,7 +751,12 @@ export default {
 
     async openBirimDonusum(row) {
       if (!row || !row.KOD) {
-        notify("Lütfen önce bir stok seçiniz.", "error", 2000);
+        this.$vs.notify({
+          title: "Hata",
+          text: "Lütfen önce bir stok seçiniz.",
+          color: "danger",
+          position: "top-center",
+        });
         return;
       }
 
@@ -758,7 +772,12 @@ export default {
 
         const list = JSON.parse(response.data.data.dataJson || "[]");
         if (!list.length) {
-          notify("Tanımlı birim donusum bulunamadı", "error", 2500);
+          this.$vs.notify({
+            title: "Hata",
+            text: "Tanımlı birim donusum bulunamadı",
+            color: "danger",
+            position: "top-center",
+          });
           return;
         }
 
@@ -772,7 +791,12 @@ export default {
           }));
 
         if (!this.birimDonusumList.length) {
-          notify("Tanımlı birim donusum bulunamadı", "error", 2500);
+          this.$vs.notify({
+            title: "Hata",
+            text: "Tanımlı birim donusum bulunamadı",
+            color: "danger",
+            position: "top-center",
+          });
           return;
         }
 
@@ -780,7 +804,12 @@ export default {
         this.hesaplaToplamAnaBirim();
         this.birimDonusumPopup = true;
       } catch (error) {
-        notify("Birim dönüşüm listesi alınamadı", "error", 2500);
+        this.$vs.notify({
+          title: "Hata",
+          text: "Birim dönüşüm listesi alınamadı",
+          color: "danger",
+          position: "top-center",
+        });
         console.log(error);
       } finally {
         this.$vs.loading.close();
@@ -794,12 +823,22 @@ export default {
         (x) => Number(x.NEWMIKTAR) > 0
       );
       if (!girilenVar) {
-        notify("Lütfen miktar giriniz.", "error", 2000);
+        this.$vs.notify({
+          title: "Hata",
+          text: "Lütfen miktar giriniz.",
+          color: "danger",
+          position: "top-center",
+        });
         return;
       }
 
       if (this.toplamAnaBirim <= 0) {
-        notify("Toplam miktar hesaplanamadı.", "error", 2000);
+        this.$vs.notify({
+          title: "Hata",
+          text: "Toplam miktar hesaplanamadı.",
+          color: "danger",
+          position: "top-center",
+        });
         return;
       }
 
@@ -807,11 +846,12 @@ export default {
 
       let miktar = this.toplamAnaBirim;
       if (this.birimDonusumRow.SF_MIKTAR != null && miktar > this.birimDonusumRow.SF_MIKTAR) {
-        notify(
-          "Stok Miktarından Büyük Olamaz, Yetersiz Stok Miktarı",
-          "error",
-          2000
-        );
+        this.$vs.notify({
+          title: "Hata",
+          text: "Stok Miktarından Büyük Olamaz, Yetersiz Stok Miktarı",
+          color: "danger",
+          position: "top-center",
+        });
         miktar = this.birimDonusumRow.SF_MIKTAR;
       }
 
@@ -829,15 +869,24 @@ export default {
 
       this.dataSource.reload();
       this.birimDonusumPopup = false;
-      notify("Birim dönüşüm uygulandı.", "success", 1500);
     },
     async sendData() {
       if (this.alanDepo == "" || this.alanDepo == null) {
-        notify("Alan Depo Seçimi Boş Olamaz..", "error", 1000);
+        this.$vs.notify({
+          title: "Hata",
+          text: "Alan Depo Seçimi Boş Olamaz..",
+          color: "danger",
+          position: "top-center",
+        });
         return;
       }
       if (this.verenDepo == "" || this.verenDepo == null) {
-        notify("Veren Depo Seçimi Boş Olamaz..", "error", 1000);
+        this.$vs.notify({
+          title: "Hata",
+          text: "Veren Depo Seçimi Boş Olamaz..",
+          color: "danger",
+          position: "top-center",
+        });
         return;
       }
 
@@ -930,10 +979,20 @@ export default {
       if (!this.validateListeleKriterler(tip)) {
         if (tip === "BARKOD") {
           if (!this.hasDepoKriter(this.verenDepo) || !this.hasDepoKriter(this.alanDepo)) {
-            notify("Depo Seçimi Zorunludur", "error", 1000);
+            this.$vs.notify({
+              title: "Hata",
+              text: "Depo Seçimi Zorunludur",
+              color: "danger",
+              position: "top-center",
+            });
           }
         } else if (!this.hasDepoKriter(this.verenDepo)) {
-          notify("Veren Depo Seçimi Boş Olamaz", "error", 1000);
+          this.$vs.notify({
+            title: "Hata",
+            text: "Veren Depo Seçimi Boş Olamaz",
+            color: "danger",
+            position: "top-center",
+          });
         }
         return;
       }
