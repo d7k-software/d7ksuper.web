@@ -161,6 +161,32 @@ export default {
     DxPaging,
     DxDateBox,
   },
+  computed: {
+    workDate: {
+      get() {
+        return this.$store.getters["sayimShared/workDate"];
+      },
+      set(value) {
+        this.$store.commit("sayimShared/setWorkDate", value);
+      },
+    },
+    selectedSayim: {
+      get() {
+        return this.$store.getters["sayimShared/selectedSayim"];
+      },
+      set(value) {
+        this.$store.commit("sayimShared/setSelectedSayim", value);
+      },
+    },
+    depoKapsam: {
+      get() {
+        return this.$store.getters["sayimShared/depoKapsam"];
+      },
+      set(value) {
+        this.$store.commit("sayimShared/setDepoKapsam", value);
+      },
+    },
+  },
   data() {
     return {
       pageSizes: [50, 100, 200, 500],
@@ -170,14 +196,24 @@ export default {
           key: "ID",
         }),
       }),
-      workDate: null,
       sayimlar: [],
-      selectedSayim: "",
-      depoKapsam: "SAYIMDEPO",
       gridHeight: 400,
       kriterShowErrors: false,
       kriterInvalidFields: [],
     };
+  },
+  watch: {
+    workDate(newVal, oldVal) {
+      this.onSharedWorkDateChanged(newVal, oldVal);
+    },
+    depoKapsam(val) {
+      if (this._depoKapsamSelectBox) {
+        const current = this._depoKapsamSelectBox.option("value");
+        if (current !== val) {
+          this._depoKapsamSelectBox.option("value", val);
+        }
+      }
+    },
   },
   mounted() {
     this.sayimlariGetir();
@@ -188,6 +224,26 @@ export default {
     teardownContentAreaHeight(this);
   },
   methods: {
+    dateKey(value) {
+      if (!value) return null;
+      const date = value instanceof Date ? value : new Date(value);
+      if (Number.isNaN(date.getTime())) return null;
+      return date.toISOString().slice(0, 10);
+    },
+    onSharedWorkDateChanged(newVal, oldVal) {
+      if (this.dateKey(newVal) === this.dateKey(oldVal)) {
+        return;
+      }
+      this.clearGridData();
+    },
+    clearGridData() {
+      this.dataSource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      });
+    },
     updateGridHeight() {
       updateContentHeight(this, "gridWrapper", "gridHeight");
     },
@@ -220,7 +276,13 @@ export default {
           displayExpr: "text",
           valueExpr: "value",
           value: this.depoKapsam,
+          onInitialized: (e) => {
+            this._depoKapsamSelectBox = e.component;
+          },
           onValueChanged: (args) => {
+            if (args.value === this.depoKapsam) {
+              return;
+            }
             this.depoKapsam = args.value;
           },
         },
@@ -281,16 +343,18 @@ export default {
       );
       return this.kriterInvalidFields.length === 0;
     },
-    async listele() {
+    async listele(isAuto = false) {
       if (!this.validateListeleKriterler()) {
-        if (this.isKriterEmpty("workDate")) {
-          notify(
-            "Hangi Tarihteki Stokla Karşılaştırma yapmak istiyorsanız Seçiniz !",
-            "error",
-            2000
-          );
-        } else if (this.isKriterEmpty("selectedSayim")) {
-          notify("Sayım Boş Olamaz", "error", 2000);
+        if (!isAuto) {
+          if (this.isKriterEmpty("workDate")) {
+            notify(
+              "Hangi Tarihteki Stokla Karşılaştırma yapmak istiyorsanız Seçiniz !",
+              "error",
+              2000
+            );
+          } else if (this.isKriterEmpty("selectedSayim")) {
+            notify("Sayım Boş Olamaz", "error", 2000);
+          }
         }
         return;
       }
@@ -313,12 +377,14 @@ export default {
         .then((response) => {
           this.$vs.loading.close();
           if (response.status == 200) {
-            this.$vs.notify({
-              title: "Başarılı",
-              text: "İşlem Başarılı.",
-              color: "success",
-              position: "top-center",
-            });
+            if (!isAuto) {
+              this.$vs.notify({
+                title: "Başarılı",
+                text: "İşlem Başarılı.",
+                color: "success",
+                position: "top-center",
+              });
+            }
             var satirlar = JSON.parse(response.data.data.dataJson);
             satirlar.forEach((or) => {
               this.dataSource

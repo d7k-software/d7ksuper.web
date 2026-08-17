@@ -30,6 +30,7 @@ import teklifToplamaStore from "./TeklifToplama/teklifToplamaStore";
 import d7kWorkListStore from "./D7KisListesi/d7kWorkListStore";
 import fileUploadStore from "./FileUploadStore/fileUploadStore";
 import scadaRaporStore from "./ScadaRapor/scadaRaporStore";
+import sayimSharedStore from "./Sayim/sayimSharedStore";
 
 Vue.use(Vuex);
 if (process.env.NODE_ENV === "production") {
@@ -71,6 +72,7 @@ export default new Vuex.Store({
     d7kWorkListStore,
     fileUploadStore,
     scadaRaporStore,
+    sayimShared: sayimSharedStore,
   },
   strict: process.env.NODE_ENV !== "production",
 });
