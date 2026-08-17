@@ -1,36 +1,52 @@
 <template>
   <div id="sayim-genel-listesi-page">
-    <div class="vx-row w-full mb-0">
+    <div class="vx-row w-full mb-0 sayim-list-kriter-row">
       <div class="vx-col w-full sayim-list-kriter-col">
-        <div class="sayim-list-kriter-field">
-          <label
-            class="kriter-label"
-            :class="{ 'kriter-label-error': isKriterLabelError('selectedSayim') }"
-            >Sayım</label
-          >
-          <div class="kriter-input-wrap kriter-select-wrap">
-            <vs-select
-              autocomplete
-              class="w-full kriter-select"
-              v-model="selectedSayim"
-              width="100%"
+        <div class="sayim-list-kriter-grid">
+          <div class="sayim-list-kriter-field">
+            <label
+              class="kriter-label"
+              :class="{ 'kriter-label-error': isKriterLabelError('workDate') }"
+              >Karşılaştırma Tarihi</label
             >
-              <vs-select-item
-                :key="index"
-                :value="item.ID"
-                :text="item.ID.trim() + ' - ' + item.AD.trim()"
-                v-for="(item, index) in sayimlar"
-              />
-            </vs-select>
-            <button
-              v-if="hasDepoKriter(selectedSayim)"
-              type="button"
-              class="kriter-clear-btn"
-              title="Temizle"
-              @click="clearKriter('selectedSayim')"
+            <DxDateBox
+              class="kriter-date-box"
+              v-model="workDate"
+              type="date"
+              display-format="yyyy/MM/dd"
+              :show-clear-button="true"
+            />
+          </div>
+          <div class="sayim-list-kriter-field">
+            <label
+              class="kriter-label"
+              :class="{ 'kriter-label-error': isKriterLabelError('selectedSayim') }"
+              >Sayım</label
             >
-              ×
-            </button>
+            <div class="kriter-input-wrap kriter-select-wrap">
+              <vs-select
+                autocomplete
+                class="w-full kriter-select"
+                v-model="selectedSayim"
+                width="100%"
+              >
+                <vs-select-item
+                  :key="index"
+                  :value="item.ID"
+                  :text="item.ID.trim() + ' - ' + item.AD.trim()"
+                  v-for="(item, index) in sayimlar"
+                />
+              </vs-select>
+              <button
+                v-if="hasDepoKriter(selectedSayim)"
+                type="button"
+                class="kriter-clear-btn"
+                title="Temizle"
+                @click="clearKriter('selectedSayim')"
+              >
+                ×
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -117,9 +133,11 @@ import {
   DxEditing,
   DxPaging,
 } from "devextreme-vue/data-grid";
+import moment from "moment";
 import notify from "devextreme/ui/notify";
 import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
+import DxDateBox from "devextreme-vue/date-box";
 import {
   setupContentAreaHeight,
   teardownContentAreaHeight,
@@ -141,6 +159,7 @@ export default {
     DxPager,
     DxEditing,
     DxPaging,
+    DxDateBox,
   },
   data() {
     return {
@@ -151,8 +170,10 @@ export default {
           key: "ID",
         }),
       }),
+      workDate: null,
       sayimlar: [],
       selectedSayim: "",
+      depoKapsam: "SAYIMDEPO",
       gridHeight: 400,
       kriterShowErrors: false,
       kriterInvalidFields: [],
@@ -171,7 +192,12 @@ export default {
       updateContentHeight(this, "gridWrapper", "gridHeight");
     },
     onToolbarPreparing(e) {
-      if (e.toolbarOptions.items.some((item) => item.name === "listeleButton")) {
+      if (
+        e.toolbarOptions.items.some(
+          (item) =>
+            item.name === "listeleButton" || item.name === "depoKapsamSelect"
+        )
+      ) {
         return;
       }
       const exportIndex = e.toolbarOptions.items.findIndex(
@@ -179,7 +205,28 @@ export default {
       );
       const insertIndex =
         exportIndex >= 0 ? exportIndex : e.toolbarOptions.items.length;
-      e.toolbarOptions.items.splice(insertIndex, 0, {
+
+      const depoKapsamItem = {
+        location: "after",
+        locateInMenu: "never",
+        widget: "dxSelectBox",
+        name: "depoKapsamSelect",
+        options: {
+          width: 220,
+          items: [
+            { value: "SAYIMDEPO", text: "Sayımda Sayılan Depolar" },
+            { value: "TUMU", text: "Tümü" },
+          ],
+          displayExpr: "text",
+          valueExpr: "value",
+          value: this.depoKapsam,
+          onValueChanged: (args) => {
+            this.depoKapsam = args.value;
+          },
+        },
+      };
+
+      const listeleItem = {
         location: "after",
         locateInMenu: "never",
         widget: "dxButton",
@@ -192,17 +239,27 @@ export default {
           elementAttr: { class: "dinamic-table-listele-button" },
           onClick: () => this.listele(),
         },
-      });
+      };
+
+      e.toolbarOptions.items.splice(insertIndex, 0, depoKapsamItem, listeleItem);
     },
     hasDepoKriter(value) {
+      return value != null && value !== "";
+    },
+    hasDateKriter(value) {
       return value != null && value !== "";
     },
     clearKriter(field) {
       if (field === "selectedSayim") {
         this.selectedSayim = "";
+      } else if (field === "workDate") {
+        this.workDate = null;
       }
     },
     isKriterEmpty(field) {
+      if (field === "workDate") {
+        return !this.hasDateKriter(this.workDate);
+      }
       if (field === "selectedSayim") {
         return !this.hasDepoKriter(this.selectedSayim);
       }
@@ -215,7 +272,7 @@ export default {
       return this.isKriterEmpty(field);
     },
     getListeleRequiredKriterler() {
-      return ["selectedSayim"];
+      return ["workDate", "selectedSayim"];
     },
     validateListeleKriterler() {
       this.kriterShowErrors = true;
@@ -226,7 +283,15 @@ export default {
     },
     async listele() {
       if (!this.validateListeleKriterler()) {
-        notify("Sayım Boş Olamaz", "error", 1000);
+        if (this.isKriterEmpty("workDate")) {
+          notify(
+            "Hangi Tarihteki Stokla Karşılaştırma yapmak istiyorsanız Seçiniz !",
+            "error",
+            2000
+          );
+        } else if (this.isKriterEmpty("selectedSayim")) {
+          notify("Sayım Boş Olamaz", "error", 2000);
+        }
         return;
       }
       this.$vs.loading();
@@ -239,6 +304,8 @@ export default {
 
       this.kriterler1 = {
         metin1: this.selectedSayim,
+        metin3: moment(this.workDate).format("YYYY/MM/DD"),
+        metin4: this.depoKapsam,
         queryKey: "Saym11GenelSonucRaporu",
       };
       await this.$http
@@ -300,7 +367,13 @@ export default {
 
 #sayim-genel-listesi-page .sayim-list-kriter-col {
   min-width: 0;
-  max-width: 480px;
+}
+
+#sayim-genel-listesi-page .sayim-list-kriter-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 12px;
+  max-width: 720px;
 }
 
 #sayim-genel-listesi-page .sayim-list-kriter-field {
@@ -321,6 +394,11 @@ export default {
 
 #sayim-genel-listesi-page .kriter-input-wrap {
   position: relative;
+  min-height: var(--kriter-field-height);
+}
+
+#sayim-genel-listesi-page .kriter-date-box.dx-datebox.dx-texteditor {
+  height: var(--kriter-field-height);
   min-height: var(--kriter-field-height);
 }
 

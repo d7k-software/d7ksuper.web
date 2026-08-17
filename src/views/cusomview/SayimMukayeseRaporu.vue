@@ -53,8 +53,9 @@
     </div>
     <div class="vx-row w-full mb-0">
       <div class="vx-col w-full">
-        <div ref="gridWrapper" class="w-full">
+        <div ref="gridWrapper" class="w-full sayim-mukayese-grid-wrap">
           <DxDataGrid
+            ref="dataGrid"
             :data-source="dataSource"
             width="100%"
             :height="gridHeight"
@@ -69,6 +70,8 @@
             column-resizing-mode="widget"
             :column-min-width="50"
             @toolbar-preparing="onToolbarPreparing"
+            @content-ready="onGridContentReady"
+            @option-changed="onGridOptionChanged"
           >
             <DxPaging :enabled="true" />
             <DxPager
@@ -123,6 +126,20 @@
             />
             <DxColumn data-field="AKSIYON" caption="Aksiyon" :allow-editing="false" />
           </DxDataGrid>
+          <div class="sayim-mukayese-summary-bar">
+            <div class="sayim-mukayese-summary-item">
+              <label>Fark Tutar</label>
+              <input type="text" readonly v-model="farkTutarText" />
+            </div>
+            <div class="sayim-mukayese-summary-item fazla">
+              <label>Fazla Tutar</label>
+              <input type="text" readonly v-model="fazlaTutarText" />
+            </div>
+            <div class="sayim-mukayese-summary-item eksik">
+              <label>Eksik Tutar</label>
+              <input type="text" readonly v-model="eksikTutarText" />
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -195,17 +212,22 @@ export default {
       pageSizes: [50, 100, 200, 500],
       dataSource: new DataSource({
         store: new ArrayStore({
-          data: null,
-          key: "ID",
+          key: "__RID",
+          data: [],
         }),
       }),
       workDate: null,
       sayimlar: [],
       selectedSayim: "",
+      depoKapsam: "SAYIMDEPO",
       popupUpdate: false,
       gridHeight: 400,
       kriterShowErrors: false,
       kriterInvalidFields: [],
+      farkTutarText: "0,000",
+      fazlaTutarText: "0,000",
+      eksikTutarText: "0,000",
+      gridRows: [],
     };
   },
   mounted() {
@@ -214,14 +236,149 @@ export default {
     this.$nextTick(() => this.updateGridHeight());
   },
   beforeDestroy() {
+    clearTimeout(this._summaryTimer);
     teardownContentAreaHeight(this);
   },
   methods: {
     updateGridHeight() {
       updateContentHeight(this, "gridWrapper", "gridHeight");
     },
+    formatTutar(value) {
+      const num = Number(value) || 0;
+      return num.toLocaleString("tr-TR", {
+        minimumFractionDigits: 3,
+        maximumFractionDigits: 3,
+      });
+    },
+    parseNumber(value) {
+      if (value == null || value === "") {
+        return 0;
+      }
+      if (typeof value === "number") {
+        return Number.isFinite(value) ? value : 0;
+      }
+      const raw = String(value).trim().replace(/\s/g, "");
+      if (!raw) {
+        return 0;
+      }
+      let normalized = raw;
+      if (raw.indexOf(",") >= 0 && raw.indexOf(".") >= 0) {
+        normalized = raw.replace(/\./g, "").replace(",", ".");
+      } else if (raw.indexOf(",") >= 0) {
+        normalized = raw.replace(",", ".");
+      }
+      const num = Number(normalized);
+      return Number.isFinite(num) ? num : 0;
+    },
+    resolveSignedTutar(row) {
+      if (!row || typeof row !== "object") {
+        return 0;
+      }
+      const fark = this.parseNumber(row.FARK);
+      let tutar = this.parseNumber(row.TOPLAM_TUTAR);
+      if (!tutar) {
+        tutar = fark * this.parseNumber(row.BIRIM_FIYAT);
+      }
+      if (!tutar && fark) {
+        tutar = fark;
+      }
+      if (tutar && fark !== 0) {
+        return Math.sign(fark) * Math.abs(tutar);
+      }
+      return tutar;
+    },
+    resetFilteredSummaries() {
+      this.farkTutarText = this.formatTutar(0);
+      this.fazlaTutarText = this.formatTutar(0);
+      this.eksikTutarText = this.formatTutar(0);
+    },
+    applySummaryRows(rows) {
+      let fazla = 0;
+      let eksik = 0;
+      let fark = 0;
+
+      (rows || []).forEach((row) => {
+        if (!row) return;
+        const signed = this.resolveSignedTutar(row);
+        fark += signed;
+        if (signed > 0) fazla += signed;
+        else if (signed < 0) eksik += Math.abs(signed);
+      });
+
+      this.farkTutarText = this.formatTutar(fark);
+      this.fazlaTutarText = this.formatTutar(fazla);
+      this.eksikTutarText = this.formatTutar(eksik);
+    },
+    syncSummariesFromGrid(grid) {
+      if (!grid) return;
+
+      const visibleRows = (grid.getVisibleRows() || [])
+        .filter((r) => r.rowType === "data" && r.data)
+        .map((r) => r.data);
+
+      if (Array.isArray(this.gridRows) && this.gridRows.length) {
+        const filter =
+          typeof grid.getCombinedFilter === "function"
+            ? grid.getCombinedFilter(true)
+            : null;
+
+        const tempDs = new DataSource({
+          store: new ArrayStore({
+            key: "__RID",
+            data: this.gridRows,
+          }),
+          filter: filter || null,
+          paginate: false,
+        });
+
+        const result = tempDs.load();
+        const handle = (data) => {
+          const rows = Array.isArray(data) ? data : data && data.data ? data.data : [];
+          this.applySummaryRows(rows.length ? rows : visibleRows);
+        };
+
+        if (result && typeof result.then === "function") {
+          result.then(handle).catch(() => this.applySummaryRows(visibleRows));
+          return;
+        }
+        if (result && typeof result.done === "function") {
+          result.done(handle).fail(() => this.applySummaryRows(visibleRows));
+          return;
+        }
+        handle(result);
+        return;
+      }
+
+      this.applySummaryRows(visibleRows);
+    },
+    onGridContentReady(e) {
+      clearTimeout(this._summaryTimer);
+      this._summaryTimer = setTimeout(() => {
+        this.syncSummariesFromGrid(e.component);
+      }, 50);
+    },
+    onGridOptionChanged(e) {
+      const name = e.fullName || e.name || "";
+      if (
+        name.indexOf("filterValue") >= 0 ||
+        name.indexOf("filterValues") >= 0 ||
+        name.indexOf("selectedFilterOperation") >= 0 ||
+        name === "filterValue" ||
+        name === "searchPanel.text"
+      ) {
+        clearTimeout(this._summaryTimer);
+        this._summaryTimer = setTimeout(() => {
+          this.syncSummariesFromGrid(e.component);
+        }, 80);
+      }
+    },
     onToolbarPreparing(e) {
-      if (e.toolbarOptions.items.some((item) => item.name === "listeleButton")) {
+      if (
+        e.toolbarOptions.items.some(
+          (item) =>
+            item.name === "listeleButton" || item.name === "depoKapsamSelect"
+        )
+      ) {
         return;
       }
       const exportIndex = e.toolbarOptions.items.findIndex(
@@ -229,7 +386,28 @@ export default {
       );
       const insertIndex =
         exportIndex >= 0 ? exportIndex : e.toolbarOptions.items.length;
-      e.toolbarOptions.items.splice(insertIndex, 0, {
+
+      const depoKapsamItem = {
+        location: "after",
+        locateInMenu: "never",
+        widget: "dxSelectBox",
+        name: "depoKapsamSelect",
+        options: {
+          width: 220,
+          items: [
+            { value: "SAYIMDEPO", text: "Sayımda Sayılan Depolar" },
+            { value: "TUMU", text: "Tümü" },
+          ],
+          displayExpr: "text",
+          valueExpr: "value",
+          value: this.depoKapsam,
+          onValueChanged: (args) => {
+            this.depoKapsam = args.value;
+          },
+        },
+      };
+
+      const listeleItem = {
         location: "after",
         locateInMenu: "never",
         widget: "dxButton",
@@ -242,7 +420,9 @@ export default {
           elementAttr: { class: "dinamic-table-listele-button" },
           onClick: () => this.listele(),
         },
-      });
+      };
+
+      e.toolbarOptions.items.splice(insertIndex, 0, depoKapsamItem, listeleItem);
     },
     hasDepoKriter(value) {
       return value != null && value !== "";
@@ -296,16 +476,13 @@ export default {
         return;
       }
       this.$vs.loading();
-      this.dataSource = new DataSource({
-        store: new ArrayStore({
-          data: null,
-          key: "ID",
-        }),
-      });
+      this.resetFilteredSummaries();
+      this.gridRows = [];
 
       this.kriterler1 = {
         metin1: this.selectedSayim,
         metin2: moment(this.workDate).format("YYYY/MM/DD"),
+        metin4: this.depoKapsam,
         queryKey: "SayimListesiMukayeseRaporu",
       };
 
@@ -320,14 +497,32 @@ export default {
               color: "success",
               position: "top-center",
             });
-            var satirlar = JSON.parse(response.data.data.dataJson);
-            satirlar.forEach((or) => {
-              this.dataSource
-                .store()
-                .insert(or)
-                .then(() => this.dataSource.reload());
+            var satirlar = JSON.parse(response.data.data.dataJson) || [];
+            this.gridRows = satirlar.map((row, index) =>
+              Object.assign({}, row, {
+                __RID:
+                  row.ID != null && row.ID !== ""
+                    ? row.ID
+                    : [row.AMBCODE, row.KOD, index].join("_"),
+              })
+            );
+            this.dataSource = new DataSource({
+              store: new ArrayStore({
+                key: "__RID",
+                data: this.gridRows,
+              }),
             });
-            this.$nextTick(() => this.updateGridHeight());
+            this.$nextTick(() => {
+              this.updateGridHeight();
+              const grid =
+                this.$refs.dataGrid &&
+                (this.$refs.dataGrid.instance || this.$refs.dataGrid);
+              if (grid) {
+                this.syncSummariesFromGrid(grid);
+              } else {
+                this.applySummaryRows(this.gridRows);
+              }
+            });
           }
         })
         .catch((error) => {
@@ -437,5 +632,69 @@ export default {
 
 #sayim-mukayese-raporu-page .kriter-input-wrap .kriter-clear-btn:hover {
   color: #ea5455;
+}
+
+#sayim-mukayese-raporu-page .sayim-mukayese-grid-wrap {
+  position: relative;
+}
+
+#sayim-mukayese-raporu-page .sayim-mukayese-summary-bar {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 8px;
+  pointer-events: none;
+}
+
+#sayim-mukayese-raporu-page .sayim-mukayese-summary-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #fff;
+  border: 1px solid #d0d4dc;
+  border-radius: 4px;
+  padding: 2px 8px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  pointer-events: auto;
+}
+
+#sayim-mukayese-raporu-page .sayim-mukayese-summary-item label {
+  margin: 0;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 600;
+  color: #5a5a5a;
+}
+
+#sayim-mukayese-raporu-page .sayim-mukayese-summary-item input {
+  width: 180px;
+  height: 28px;
+  border: 1px solid #c9ced6;
+  border-radius: 3px;
+  padding: 0 8px;
+  text-align: right;
+  font-size: 13px;
+  font-weight: 600;
+  background: #f7f8fa;
+  color: #2f2f2f;
+}
+
+#sayim-mukayese-raporu-page .sayim-mukayese-summary-item.fazla input {
+  color: #28c76f;
+}
+
+#sayim-mukayese-raporu-page .sayim-mukayese-summary-item.eksik input {
+  color: #ea5455;
+}
+
+/* Pager ortasındaki info ile çakışmayı azalt */
+#sayim-mukayese-raporu-page .dx-datagrid-pager .dx-info {
+  visibility: hidden;
 }
 </style>
