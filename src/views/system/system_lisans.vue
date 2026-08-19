@@ -80,6 +80,7 @@
                   <vs-select-item value="" text="Tümü" />
                   <vs-select-item value="D7K" text="D7K" />
                   <vs-select-item value="Diji" text="Diji" />
+                  <vs-select-item value="D7KTR" text="D7KTR" />
                 </vs-select>
               </div>
               <div class="vx-col w-full md:w-1/5">
@@ -550,6 +551,7 @@
             <vs-select-item value="" text="Seçiniz" />
             <vs-select-item value="D7K" text="D7K" />
             <vs-select-item value="Diji" text="Diji" />
+            <vs-select-item value="D7KTR" text="D7KTR" />
           </vs-select>
         </div>
         <div class="vx-col w-full lg:w-3/12 pr-3">
@@ -795,6 +797,7 @@
             <vs-select-item value="" text="Seçiniz" />
             <vs-select-item value="D7K" text="D7K" />
             <vs-select-item value="Diji" text="Diji" />
+            <vs-select-item value="D7KTR" text="D7KTR" />
           </vs-select>
         </div>
         <div class="vx-col w-full lg:w-3/12 pr-3">
@@ -976,7 +979,8 @@ export default {
       }).format(price);
     },
     /**
-     * API çoğu kayıtta `platform` göndermiyor; brandType ile türetilir (0 → D7K, 1 → Diji).
+     * API çoğu kayıtta `platform` göndermiyor; brandType ile türetilir
+     * (0 → D7K, 1 → Diji, 2 → D7KTR).
      */
     resolvePlatform(license) {
       if (!license) return "D7K";
@@ -984,6 +988,7 @@ export default {
       if (raw) {
         const lower = raw.toLowerCase();
         if (lower === "diji") return "Diji";
+        if (lower === "d7ktr") return "D7KTR";
         if (lower === "d7k") return "D7K";
       }
       const bt =
@@ -995,16 +1000,22 @@ export default {
           ? Number(license.customer.brandType)
           : null;
       if (bt === 1) return "Diji";
+      if (bt === 2) return "D7KTR";
       return "D7K";
     },
     getPlatformText(platform) {
       const value = (platform || "").toString();
       if (!value) return "N/A";
-      return value === "Diji" || value === "diji" ? "Diji" : value;
+      const lower = value.toLowerCase();
+      if (lower === "diji") return "Diji";
+      if (lower === "d7ktr") return "D7KTR";
+      if (lower === "d7k") return "D7K";
+      return value;
     },
     getPlatformLogo(platform) {
       const value = (platform || "").toString().toLowerCase();
-      if (value === "d7k") return "https://link.d7ksuper.com/logo/d7k.png";
+      if (value === "d7k" || value === "d7ktr")
+        return "https://link.d7ksuper.com/logo/d7k.png";
       if (value === "diji") return "https://link.d7ksuper.com/logo/diji.png";
       return "";
     },

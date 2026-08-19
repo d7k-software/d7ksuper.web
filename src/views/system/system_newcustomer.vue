@@ -17,6 +17,7 @@
                 <vs-select-item :value="null" text="Tüm Markalar" />
                 <vs-select-item :value="0" text="D7K" />
                 <vs-select-item :value="1" text="Diji" />
+                <vs-select-item :value="2" text="D7KTR" />
               </vs-select>
             </div>
             <div class="vx-col w-full md:w-5/12 d-flex justify-content-center">
@@ -78,6 +79,7 @@
                   <td>{{ row.id }}</td>
                   <td>
                     <span v-if="row.brandType === 1" class="badge bg-primary text-white" style="font-size: 14px; padding: 6px 12px;">Diji</span>
+                    <span v-else-if="row.brandType === 2" class="badge bg-dark text-white" style="font-size: 14px; padding: 6px 12px; background-color: #343a40;">D7KTR</span>
                     <span v-else class="badge bg-danger text-white" style="font-size: 14px; padding: 6px 12px;">D7K</span>
                   </td>
                   <td>
@@ -281,6 +283,7 @@
                 >
                   <vs-select-item :value="0" text="D7K" />
                   <vs-select-item :value="1" text="Diji" />
+                  <vs-select-item :value="2" text="D7KTR" />
                 </vs-select>
               </div>
               <div class="vx-col w-full md:w-1/5">
@@ -779,8 +782,12 @@ export default {
       if (!this.newCustomer.FamilyCustomerId) {
         errors.push("Taslak Firma seçilmelidir");
       }
-      if (this.newCustomer.BrandType !== 0 && this.newCustomer.BrandType !== 1) {
-        errors.push("Marka seçilmelidir (D7K veya Diji)");
+      if (
+        this.newCustomer.BrandType !== 0 &&
+        this.newCustomer.BrandType !== 1 &&
+        this.newCustomer.BrandType !== 2
+      ) {
+        errors.push("Marka seçilmelidir (D7K, Diji veya D7KTR)");
       }
       if (this.newCustomer.Corporate === null || this.newCustomer.Corporate === undefined) {
         errors.push("Kurumsal mı? seçilmelidir");
@@ -1023,7 +1030,9 @@ export default {
       return (
         this.newCustomer.FamilyCustomerId &&
         this.newCustomer.FamilyCustomerId > 0 &&
-        (this.newCustomer.BrandType === 0 || this.newCustomer.BrandType === 1) &&
+        (this.newCustomer.BrandType === 0 ||
+          this.newCustomer.BrandType === 1 ||
+          this.newCustomer.BrandType === 2) &&
         (this.newCustomer.Corporate === true || this.newCustomer.Corporate === false) &&
         this.newCustomer.Caption &&
         this.newCustomer.Caption.trim() !== "" &&

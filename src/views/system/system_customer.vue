@@ -55,16 +55,23 @@
                 <vs-chip
                   v-if="data.data.brandType === 0"
                   color="danger"
-                  style="background-color: #db4747; color: white;"
+                  style="background-color: #db4747; color: white"
                 >
                   D7K
                 </vs-chip>
                 <vs-chip
                   v-else-if="data.data.brandType === 1"
                   color="primary"
-                  style="background-color: #007bff; color: white;"
+                  style="background-color: #007bff; color: white"
                 >
                   Diji
+                </vs-chip>
+                <vs-chip
+                  v-else-if="data.data.brandType === 2"
+                  color="dark"
+                  style="background-color: #343a40; color: white"
+                >
+                  D7KTR
                 </vs-chip>
                 <span v-else class="text-muted">-</span>
               </div>
@@ -80,14 +87,15 @@
               <div>
                 <vs-chip
                   v-if="data.data.corporate"
-                  style="background-color: white; color: black; border: 1px solid black;"
+                  style="
+                    background-color: white;
+                    color: black;
+                    border: 1px solid black;
+                  "
                 >
                   Kurumsal
                 </vs-chip>
-                <vs-chip
-                  v-else
-                  style="background-color: #6c757d; color: white;"
-                >
+                <vs-chip v-else style="background-color: #6c757d; color: white">
                   Bireysel
                 </vs-chip>
               </div>
@@ -101,12 +109,12 @@
 
             <template #urlTemp="{ data }">
               <div class="text-center">
-                <img 
-                  :src="data.data.logoUrl" 
-                  alt="Logo" 
-                  class="h-8" 
+                <img
+                  :src="data.data.logoUrl"
+                  alt="Logo"
+                  class="h-8"
                   loading="lazy"
-                  @error="$event.target.style.display='none'"
+                  @error="$event.target.style.display = 'none'"
                 />
               </div>
             </template>
@@ -149,8 +157,6 @@
                 <span v-else class="text-danger">✗ Kapalı</span>
               </div>
             </template>
-
-          
 
             <DxColumn
               caption="İşlem"
@@ -216,7 +222,6 @@
                     @click="duzenle(data.data)"
                   ></vs-button>
                 </vx-tooltip>
-                 
               </div>
             </template>
           </DxDataGrid>
@@ -229,7 +234,7 @@
       :active.sync="popupActivo"
       fullscreen
     >
-      <div style="max-width: 1400px; margin: 0 auto; padding: 20px;">
+      <div style="max-width: 1400px; margin: 0 auto; padding: 20px">
         <!-- Temel Bilgiler -->
         <h4 class="mb-4 mt-6">Temel Bilgiler</h4>
         <div class="vx-row">
@@ -323,6 +328,7 @@
               <vs-select-item :value="null" text="Seçiniz" />
               <vs-select-item :value="0" text="D7K" />
               <vs-select-item :value="1" text="Diji" />
+              <vs-select-item :value="2" text="D7KTR" />
             </vs-select>
           </div>
         </div>
@@ -416,7 +422,14 @@
               <vs-select-item :value="false" text="Hayır" />
             </vs-select>
           </div>
-          <div class="vx-col w-full md:w-1/2" v-if="selectedCustomer && (selectedCustomer.familyCustemer === true || selectedCustomer.familyCustemer === false)">
+          <div
+            class="vx-col w-full md:w-1/2"
+            v-if="
+              selectedCustomer &&
+              (selectedCustomer.familyCustemer === true ||
+                selectedCustomer.familyCustemer === false)
+            "
+          >
             <vs-input
               class="w-full"
               label="Aile Müşterisi ID"
@@ -557,9 +570,13 @@ export default {
         taxNumber: satir.taxNumber || null,
         taxOffice: satir.taxOffice || null,
         webSiteAddress: satir.webSiteAddress || null,
-        familyCustemer: satir.familyCustemer !== undefined ? satir.familyCustemer : null,
+        familyCustemer:
+          satir.familyCustemer !== undefined ? satir.familyCustemer : null,
         familyCustemerId: satir.familyCustemerId || null,
-        brandType: satir.brandType !== undefined && satir.brandType !== null ? satir.brandType : null,
+        brandType:
+          satir.brandType !== undefined && satir.brandType !== null
+            ? satir.brandType
+            : null,
       };
       this.popupActivo = true;
     },
@@ -641,21 +658,23 @@ export default {
         });
         return;
       }
-      // BrandType enum kontrolü
+      // BrandType enum kontrolü (0: D7K, 1: Diji, 2: D7KTR)
+      const brandTypeValue = this.selectedCustomer.brandType;
       if (
-        this.selectedCustomer.brandType !== null &&
-        this.selectedCustomer.brandType !== undefined &&
-        this.selectedCustomer.brandType !== "" &&
-        this.selectedCustomer.brandType !== 0 &&
-        this.selectedCustomer.brandType !== 1
+        brandTypeValue !== null &&
+        brandTypeValue !== undefined &&
+        brandTypeValue !== ""
       ) {
-        this.$vs.notify({
-          title: "Uyarı",
-          text: "Geçersiz BrandType değeri.",
-          color: "warning",
-          position: "top-center",
-        });
-        return;
+        const brandTypeNum = Number(brandTypeValue);
+        if (brandTypeNum !== 0 && brandTypeNum !== 1 && brandTypeNum !== 2) {
+          this.$vs.notify({
+            title: "Uyarı",
+            text: "Geçersiz BrandType değeri.",
+            color: "warning",
+            position: "top-center",
+          });
+          return;
+        }
       }
 
       // API request modelini hazırla
@@ -675,9 +694,17 @@ export default {
         taxNumber: this.selectedCustomer.taxNumber || null,
         taxOffice: this.selectedCustomer.taxOffice || null,
         webSiteAddress: this.selectedCustomer.webSiteAddress || null,
-        familyCustemer: this.selectedCustomer.familyCustemer !== undefined ? this.selectedCustomer.familyCustemer : null,
+        familyCustemer:
+          this.selectedCustomer.familyCustemer !== undefined
+            ? this.selectedCustomer.familyCustemer
+            : null,
         familyCustemerId: this.selectedCustomer.familyCustemerId || null,
-        brandType: this.selectedCustomer.brandType !== undefined && this.selectedCustomer.brandType !== null ? this.selectedCustomer.brandType : null,
+        brandType:
+          this.selectedCustomer.brandType !== undefined &&
+          this.selectedCustomer.brandType !== null &&
+          this.selectedCustomer.brandType !== ""
+            ? Number(this.selectedCustomer.brandType)
+            : null,
       };
 
       this.$vs.loading();
@@ -707,7 +734,9 @@ export default {
           } else {
             this.$vs.notify({
               title: "Hata",
-              text: (response.data && response.data.message) || "Güncelleme başarısız oldu.",
+              text:
+                (response.data && response.data.message) ||
+                "Güncelleme başarısız oldu.",
               color: "red",
               position: "top-center",
             });
@@ -717,7 +746,10 @@ export default {
           this.$vs.loading.close();
           let errorMessage = "Bir hata oluştu.";
           if (error.response && error.response.data) {
-            errorMessage = error.response.data.message || error.response.data.Message || errorMessage;
+            errorMessage =
+              error.response.data.message ||
+              error.response.data.Message ||
+              errorMessage;
           }
           this.$vs.notify({
             title: "Hata",
