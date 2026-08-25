@@ -418,11 +418,7 @@ export default {
           this.cariCode = data.data.data.b2BCariCode || null;
           this.kanal = data.data.data.kanal || null;
           this.cariName = data.data.data.b2BCariName || null;
-          if (
-            (data.data.data.smsVerification === true ||
-              data.data.data.isAdmin === true) &&
-            !this.email.endsWith("@d7ksuper.com")
-          ) {
+          if (data.data.data.smsVerification === true) {
             this.$vs.loading.close();
             this.popupActiveSms = true;
             this.countDown = 120;
@@ -430,52 +426,20 @@ export default {
             this.tempEmail = this.email;
             this.tempPassword = this.password;
           } else {
-            if (this.email == "becoca_25@hotmail.com") {
-              localStorage.setItem("UserToken", data.data.data.jwToken);
-              localStorage.removeItem("UserMenu");
-              var userData = {
-                email: data.data.data.email,
-                roleId: data.data.data.roleId,
-                fullName: data.data.data.fullName,
-                id: data.data.data.id,
-                profileImgUrl: data.data.data.profileImgUrl,
-                title: data.data.data.title,
-                erpStaffNo: data.data.data.erpStaffNo,
-                erpUserName: data.data.data.erpUserName,
-                firmSelected: 0 + " - " + "Sistem Firması",
-                firstToken: this.token,
-                companies: this.companies,
-                isAdmin: data.data.data.isAdmin,
-                isDemo: data.data.data.isDemo,
-                isUser: data.data.data.isUser,
-                b2BCariName: data.data.data.b2BCariCode || null,
-                b2BCariCode: data.data.data.b2BCariName || null,
-                kanal: data.data.data.kanal || null,
-              };
-
-              localStorage.setItem("UserData", JSON.stringify(userData));
-
+            if (data.data.data.companies.length > 1) {
+              this.companies = data.data.data.companies;
               this.$vs.loading.close();
-
-              this.$router.push({
-                name: "home",
-              });
+              this.token = data.data.data.jwToken;
+              this.popupActive = true;
             } else {
-              if (data.data.data.companies.length > 1) {
-                this.companies = data.data.data.companies;
-                this.$vs.loading.close();
-                this.token = data.data.data.jwToken;
-                this.popupActive = true;
-              } else {
-                this.$vs.loading.close();
-                this.companies = data.data.data.companies;
-                this.token = data.data.data.jwToken;
+              this.$vs.loading.close();
+              this.companies = data.data.data.companies;
+              this.token = data.data.data.jwToken;
 
-                this.selectedFirm(
-                  data.data.data.companies[0].id,
-                  data.data.data.companies[0].caption
-                );
-              }
+              this.selectedFirm(
+                data.data.data.companies[0].id,
+                data.data.data.companies[0].caption
+              );
             }
           }
         })
@@ -510,43 +474,10 @@ export default {
               this.cancelSms();
               this.$vs.loading.close();
 
-              if (data.data.data.email == "becoca_25@hotmail.com") {
-                localStorage.setItem("UserToken", data.data.data.jwToken);
-                localStorage.removeItem("UserMenu");
-                var userData = {
-                  email: data.data.data.email,
-                  fullName: data.data.data.fullName,
-                  id: data.data.data.id,
-                  roleId: data.data.data.roleId,
-                  profileImgUrl: data.data.data.profileImgUrl,
-                  title: data.data.data.title,
-                  erpStaffNo: data.data.data.erpStaffNo,
-                  erpUserName: data.data.data.erpUserName,
-                  firmSelected: 0 + " - " + "Sistem Firması",
-                  selectedFirmKey: "",
-                  firstToken: this.token,
-                  companies: this.companies,
-                  isAdmin: data.data.data.isAdmin,
-                  isDemo: data.data.data.isDemo,
-                  isUser: data.data.data.isUser,
-                  b2BCariName: data.data.data.b2BCariCode || null,
-                  b2BCariCode: data.data.data.b2BCariName || null,
-                  kanal: data.data.data.kanal || null,
-                };
-
-                localStorage.setItem("UserData", JSON.stringify(userData));
-
-                this.$vs.loading.close();
-                window.location.href = "/";
-                // this.$router.push({
-                //   name: "finans",
-                // });
-              } else {
-                this.companies = data.data.data.companies;
-                this.$vs.loading.close();
-                this.popupActive = true;
-                this.token = data.data.data.jwToken;
-              }
+              this.companies = data.data.data.companies;
+              this.$vs.loading.close();
+              this.popupActive = true;
+              this.token = data.data.data.jwToken;
             } else {
               notify(
                 "Sms doğrulama kodunuz hatalı lütfen tekrar deneyiniz.",

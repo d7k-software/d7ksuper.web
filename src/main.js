@@ -101,6 +101,9 @@ function LoadingRemoving() {
   }
 }
 axios.interceptors.response.use(null, async (error) => {
+  if (!error || !error.response) {
+    return Promise.reject(error);
+  }
   if (error.response.status == 401) {
     localStorage.removeItem("UserToken");
     localStorage.removeItem("SignalRToken");

@@ -246,7 +246,6 @@ import StokHareketleriDetayli from "../views/ui-elements/StokHareketleriDetayli.
 import StokKartiDuzenlePopup from "../views/ui-elements/StokKartiDuzenlePopup.vue";
 import IhtiyacPlanlama from "../views/ui-elements/IhtiyacPlanlama.vue";
 import OncekiEvrakPopup from "../views/oncekiEvrakGoruntule.vue";
-import services from "../adminServices";
 import notify from "devextreme/ui/notify";
 import etiketServisi from "../etiketServisi";
 import GrupKodlariDuzenle from "./cusomview/customSelect/DinamikGrupKodlariDuzenle.vue";
@@ -452,12 +451,8 @@ export default {
         acceptText: this.$t("ozelTab.buttons.delete"),
         cancelText: this.$t("ozelTab.buttons.cancel"),
         accept: async () => {
-          const uData = JSON.parse(localStorage.getItem("UserData"));
-
-          await services.get(
-            `Component/AllUserSettingsRemove?componentKey=${this.sendComponentKey}&customerId=` +
-              uData.companies[0].customerId,
-            this
+          await this.$http.get(
+            `v1/UserSetting/AllUserSettingsRemove?componentKey=${this.sendComponentKey}`
           );
 
           this.$vs.notify({
@@ -643,13 +638,14 @@ export default {
     },
     async GridAyarlariniTemizle(componentKey) {
       this.$vs.loading();
-      const uData = JSON.parse(localStorage.getItem("UserData"));
-      await services.get(
-        `Component/UserSettingsRemove?componentKey=${componentKey}&id=${uData.id}`,
-        this
-      );
-      this.$vs.loading.close();
-      notify(this.$t("ozelTab.messages.gridSettingsCleared"), "success", 1500);
+      try {
+        await this.$http.get(
+          `v1/UserSetting/UserSettingsRemove?componentKey=${componentKey}`
+        );
+        notify(this.$t("ozelTab.messages.gridSettingsCleared"), "success", 1500);
+      } finally {
+        this.$vs.loading.close();
+      }
     },
     async pdfYazdir(tab) {
       if (!tab || !tab.active) return;

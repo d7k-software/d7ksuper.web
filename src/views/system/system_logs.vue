@@ -103,7 +103,6 @@ export default {
         .get("https://adminapi.d7ksuper.com/api/Log/GetLogs", {
           headers: {
             Authorization: `Bearer ${token}`,
-            ApiKey: "2120C63E-E82C-42C6-B222-820601C50647",
           },
         })
         .then((response) => {

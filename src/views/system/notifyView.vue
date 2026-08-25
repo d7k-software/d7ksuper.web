@@ -306,9 +306,7 @@ export default {
       selectedId: 0,
       eklemeCevap: "",
       duzenlemeCevap: "",
-      headers: {
-        ApiKey: "2120C63E-E82C-42C6-B222-820601C50647",
-      },
+      headers: {},
     };
   },
   components: {
@@ -361,8 +359,7 @@ export default {
         this
       );
       notify("Bildirim Eklendi", "success", 1500);
-      this.uploadUrl = `https://adminapi.d7ksuper.com/api/Notify/AddNoticeImage?noticeId=${this.eklemeCevap.id}`;
-      //this.uploadUrl = `https://admin.api.d7ksuper.com/api/Notify/AddNoticeImage?noticeId=${this.eklemeCevap.id}`;
+      this.uploadUrl = "";
       this.addNoticePopup = false;
       this.addNoticeImagePopup = true;
     },
@@ -397,7 +394,7 @@ export default {
     openAddImagePopup(item) {
       // Kart üzerinden direkt resim ekleme
       this.eklemeCevap = { id: item.id };
-      this.uploadUrl = `https://adminapi.d7ksuper.com/api/Notify/AddNoticeImage?noticeId=${item.id}`;
+      this.uploadUrl = "";
       this.addNoticeImagePopup = true;
     },
     confirmDelete(item) {

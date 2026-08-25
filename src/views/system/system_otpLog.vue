@@ -103,7 +103,6 @@ export default {
         .get(`${baseURL}v1/Account/GetOtpLogs`, {
           headers: {
             Authorization: `Bearer ${token}`,
-            ApiKey: "2120C63E-E82C-42C6-B222-820601C50647",
           },
         })
         .then((response) => {

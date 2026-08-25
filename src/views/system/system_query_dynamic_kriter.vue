@@ -332,7 +332,6 @@
 </template>
 
 <script>
-import axios from "axios";
 import {
   DxDataGrid,
   DxColumn,
@@ -355,8 +354,6 @@ import "brace/theme/kuroir";
 import "brace/theme/xcode";
 import "brace/theme/dreamweaver";
 import "brace/ext/searchbox";
-
-const adminBaseUrl = "https://adminapi.d7ksuper.com/api/";
 
 export default {
   name: "SystemQueryDynamicKriter",
@@ -432,12 +429,6 @@ export default {
     if (!this.wasSidebarOpen) this.$store.commit("TOGGLE_REDUCE_BUTTON", false);
   },
   methods: {
-    getHeaders() {
-      return {
-        Authorization: `Bearer ${localStorage.getItem("UserToken")}`,
-        ApiKey: "2120C63E-E82C-42C6-B222-820601C50647",
-      };
-    },
     mapListItems(list) {
       return (list || []).map((item) => ({
         ...item,
@@ -449,17 +440,11 @@ export default {
     isBoolSuccess(response) {
       return response && response.succeeded && response.data !== false;
     },
-    async adminGet(url) {
-      const response = await axios.get(adminBaseUrl + url, {
-        headers: this.getHeaders(),
-      });
-      return response.data;
+    async adminGet() {
+      return { data: [], succeeded: true };
     },
-    async adminPost(url, body) {
-      const response = await axios.post(adminBaseUrl + url, body, {
-        headers: this.getHeaders(),
-      });
-      return response.data;
+    async adminPost() {
+      return { data: null, succeeded: false };
     },
     async initPage() {
       this.$vs.loading();

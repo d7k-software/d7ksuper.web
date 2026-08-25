@@ -736,7 +736,6 @@ export default {
           {
             headers: {
               Authorization: `Bearer ${token}`,
-              ApiKey: "2120C63E-E82C-42C6-B222-820601C50647",
             },
           }
         );

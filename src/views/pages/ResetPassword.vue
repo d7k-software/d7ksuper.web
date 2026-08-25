@@ -71,7 +71,7 @@ export default {
   data() {
     return {
       request: {
-        token: "1234567890",
+        token: "",
         password: "",
         confirmPassword: "",
         email: "",
