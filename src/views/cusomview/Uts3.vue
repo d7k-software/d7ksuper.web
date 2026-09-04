@@ -854,7 +854,10 @@
             </div>
           </div>
         </b-tab>
-        <b-tab title="Enjeksiyon Hammadde Düzelt" title-link-class="disabled-tab">
+        <b-tab
+          title="Enjeksiyon Hammadde Düzelt"
+          title-link-class="disabled-tab"
+        >
           <div class="vx-row mt-3" v-if="enjeksiyonHammaddeDuzeltEvrak">
             <div class="vx-col w-full md:w-2/12">
               <vs-button
@@ -1503,16 +1506,16 @@
       </div>
     </vs-popup>
 
-    <vs-popup 
+    <vs-popup
       fullscreen
       class="holamundo"
       title="HATA"
-      :active="tekHataModalActive"  
+      :active="tekHataModalActive"
       button-close-hidden
     >
-      <div 
-        class="bg-danger text-white text-center font-weight-bold" 
-        style="padding: 20px;"
+      <div
+        class="bg-danger text-white text-center font-weight-bold"
+        style="padding: 20px"
         @click.stop
       >
         <p class="h4 mb-4" v-if="hata">{{ hata.Hata }}</p>
@@ -1775,7 +1778,7 @@ export default {
       // otonom kontrol
       otonomPopup: false,
       otonomDegerler: "",
-      otonomMetin:""
+      otonomMetin: "",
     };
   },
   async created() {
@@ -1786,14 +1789,14 @@ export default {
       this.admin = admKontrol[0].ISADMIN;
       this.urtAdmin = admKontrol[0].URTADMIN;
     }
-     console.log(this.admin);
+    console.log(this.admin);
     //this.admin = 1;
     this.tezgahlariGetir();
     this.operatorleriGetir();
     await this.EkranVerileriniGetir();
     this.hatalariGetir();
     this.femBilgisiGetir();
-    this.tezgahDegistirYetki();  
+    this.tezgahDegistirYetki();
   },
   beforeDestroy() {
     // Zamanlayıcıyı iptal et
@@ -1818,13 +1821,13 @@ export default {
     this.startTimer();
   },
   methods: {
-    async otonomKontrolMethod() { 
-      if(this.otonomPopup){
+    async otonomKontrolMethod() {
+      if (this.otonomPopup) {
         return;
       }
       if (this.EVRAK.TEZGAH != "" && this.EVRAK.TEZGAH != null) {
         if (this.EVRAK.VRDDEVAM != "1") {
-          return;  
+          return;
         }
         if (this.MPS1.MPSNO != "" && this.MPS1.MPSNO != null) {
           this.kriterler1 = {
@@ -1843,21 +1846,21 @@ export default {
         } else {
           return;
         }
-      } else { 
+      } else {
         return;
       }
-      
+
       this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then(async (response) => {
           this.$vs.loading.close();
 
           var satirlar = JSON.parse(response.data.data.dataJson);
-          if (satirlar.length > 0) { 
-            if (satirlar[0].otonomBakimKnt == 0) { 
+          if (satirlar.length > 0) {
+            if (satirlar[0].otonomBakimKnt == 0) {
               this.otonomDegerler = satirlar[0].degerler;
               this.otonomMetin = satirlar[0].mtn;
-              this.otonomPopup = true;   
+              this.otonomPopup = true;
             } else {
               this.otonomDegerler = "";
               this.otonomMetin = "";
@@ -1989,11 +1992,11 @@ export default {
         if (secondsSinceLastInteraction >= 25) {
           if (this.EVRAK.TEZGAH != "" && this.EVRAK.TEZGAH != null) {
             if (this.activeTabIndex == 0) {
-              if(!this.otonomPopup){
+              if (!this.otonomPopup) {
                 this.EkranVerileriniGetir();
                 this.hatalariGetir();
                 this.femBilgisiGetir();
-              } 
+              }
             }
           }
         }
@@ -2041,7 +2044,7 @@ export default {
           });
         });
     },
-   
+
     handleHataOnayla() {
       this.tekHataModalActive = false;
       this.kriterler1 = {
@@ -5171,7 +5174,8 @@ export default {
 
     //Diger Butonlar Methodları
     async cagriAndon() {
-      let url = "http://appsrv:8080/Cagri/CagriIn";
+      //let url = "http://appsrv:8080/Cagri/CagriIn";
+      let url = "https://cagri.faraero.com/Cagri/CagriIn";
 
       // Şimdi yeni sekmede aç
       window.open(url, "_blank");
@@ -5657,8 +5661,7 @@ export default {
       return null;
     },
     enjeksiyonHammaddeDuzeltAc() {
-      if (!this.EVRAK.TEZGAH.startsWith("EN"))
-      {
+      if (!this.EVRAK.TEZGAH.startsWith("EN")) {
         this.$vs.dialog({
           title: "Uyarı",
           text: `${this.EVRAK.TEZGAH} tezgahı için bu özellik çalışmıyor.`,
@@ -5678,8 +5681,7 @@ export default {
         this.butonlarPopup = false;
         return;
       }
-      if(this.EVRAK.VRDDEVAM != "1")
-      {
+      if (this.EVRAK.VRDDEVAM != "1") {
         this.$vs.dialog({
           title: "Uyarı",
           text: "İş aktif değil.",
@@ -5689,8 +5691,7 @@ export default {
         this.butonlarPopup = false;
         return;
       }
-      if (this.urtAdmin == 0 && this.admin == 0)
-      {
+      if (this.urtAdmin == 0 && this.admin == 0) {
         this.$vs.dialog({
           title: "Uyarı",
           text: "Bu özellik sadece Admin ve URT Admin'ler için çalışır.",
