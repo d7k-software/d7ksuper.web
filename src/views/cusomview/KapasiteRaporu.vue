@@ -86,7 +86,7 @@
         </div>
       </div>
 
-      <!-- İkinci Satır: Tezgah Grubu -->
+      <!-- İkinci Satır: Tezgah Grubu / Tezgah -->
       <div class="vx-row mt-3">
         <div class="vx-col sm:w-2/12 w-full">
           <label
@@ -113,7 +113,27 @@
             />
           </vs-select>
         </div>
-        <div class="vx-col sm:w-4/12 w-full">
+        <div class="vx-col sm:w-2/12 w-full">
+          <label style="display: block; margin-bottom: 5px; font-size: 13px"
+            >Tezgah</label
+          >
+          <vs-select
+            autocomplete
+            class="selectExample w-full"
+            v-model="selectedTezgah"
+            placeholder="Tezgah Seçiniz"
+            :clearable="true"
+            :filter="filterTezgah"
+          >
+            <vs-select-item
+              :key="index"
+              :value="item.KOD"
+              :text="item.AD ? item.KOD + ' - ' + item.AD : item.KOD"
+              v-for="(item, index) in tezgahlar"
+            />
+          </vs-select>
+        </div>
+        <div class="vx-col sm:w-2/12 w-full">
           <label style="display: block; margin-bottom: 5px; font-size: 13px"
             >Müşteri</label
           >
@@ -139,6 +159,7 @@
             type="number"
             class="w-full"
             v-model.number="tezgahSayisi"
+            :disabled="tezgahSecili"
           />
         </div>
         <div class="vx-col sm:w-2/12 w-full">
@@ -259,7 +280,8 @@
                     >
                       <div><b>Sip. Tarih:</b> {{ siparisTarihAralikText }}</div>
                       <div><b>Dönem:</b> {{ donemText }}</div>
-                      <div><b>Tezgah Grubu:</b> {{ seciliTezgahText || "-" }}</div>
+                      <div><b>Tezgah Grubu:</b> {{ seciliTezgahGrupText || "-" }}</div>
+                      <div><b>Tezgah:</b> {{ seciliTezgahText || "-" }}</div>
                       <div><b>Müşteri:</b> {{ selectedMusteri || "-" }}</div>
                       <div><b>Tezgah Sayısı:</b> {{ tezgahSayisi }}</div>
                       <div><b>Günlük Kapasite:</b> {{ gunlukKapasite }} saat</div>
@@ -299,7 +321,11 @@
                         color: #555;
                       "
                     >
-                      {{ seciliTezgahText }}
+                      {{
+                        seciliTezgahText
+                          ? seciliTezgahGrupText + " / " + seciliTezgahText
+                          : seciliTezgahGrupText
+                      }}
                     </div>
                     <vue-apex-charts
                       type="bar"
@@ -477,8 +503,10 @@ export default {
       siparisTarihiBitis: null,
       donem: "H",
       selectedTezgahGrup: null,
+      selectedTezgah: null,
       selectedMusteri: null,
       tezgahGruplari: [],
+      tezgahlar: [],
       musteriler: [],
       tezgahSayisi: 6,
       gunlukKapasite: 21,
@@ -648,13 +676,17 @@ export default {
   },
   mounted() {
     this.getTezgahGruplari();
+    this.getTezgahList();
     this.getMusteriler();
   },
   computed: {
     exportCreatedAtText() {
       return moment().format("DD.MM.YYYY HH:mm");
     },
-    seciliTezgahText() {
+    tezgahSecili() {
+      return !!(this.selectedTezgah && String(this.selectedTezgah).trim());
+    },
+    seciliTezgahGrupText() {
       const item = this.tezgahGruplari.find(
         (x) => x.KOD === this.selectedTezgahGrup
       );
@@ -665,6 +697,16 @@ export default {
         return item.KOD;
       }
       return this.selectedTezgahGrup || "";
+    },
+    seciliTezgahText() {
+      const item = this.tezgahlar.find((x) => x.KOD === this.selectedTezgah);
+      if (item) {
+        if (item.AD) {
+          return item.KOD + " - " + item.AD;
+        }
+        return item.KOD;
+      }
+      return this.selectedTezgah || "";
     },
     siparisTarihAralikText() {
       const b = this.siparisTarihiBaslangic
@@ -678,6 +720,13 @@ export default {
     },
     donemText() {
       return this.donem === "A" ? "Aylık" : "Haftalık";
+    },
+  },
+  watch: {
+    selectedTezgah(val) {
+      if (val && String(val).trim()) {
+        this.tezgahSayisi = 1;
+      }
     },
   },
   methods: {
@@ -796,6 +845,35 @@ export default {
       const ad = (item.AD || item.NAME || "").toString().toLowerCase();
       return kod.includes(search) || ad.includes(search);
     },
+    filterTezgah(item, searchText) {
+      if (!searchText) return true;
+      const search = searchText.toLowerCase();
+      const kod = (item.KOD || item.ID || "").toString().toLowerCase();
+      const ad = (item.AD || item.NAME || "").toString().toLowerCase();
+      return kod.includes(search) || ad.includes(search);
+    },
+    async getTezgahList() {
+      const kriterler = {
+        queryKey: "Uts2TumTezgahList",
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", kriterler)
+        .then((response) => {
+          if (response.status == 200) {
+            this.tezgahlar = JSON.parse(response.data.data.dataJson || "[]");
+          }
+        })
+        .catch((error) => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response
+              ? error.response.data.Message || error.response.data
+              : "Tezgah listesi alınamadı",
+            color: "red",
+            position: "top-center",
+          });
+        });
+    },
     async getMusteriler() {
       const kriterler = {
         queryKey: "KapasiteRaporuCariList",
@@ -838,8 +916,12 @@ export default {
 
       this.$vs.loading();
 
+      const tzgKod = (this.selectedTezgah || "").toString().trim();
+      if (tzgKod) this.tezgahSayisi = 1;
+
       var json = {
         TEZGAHGRUP: this.selectedTezgahGrup,
+        TZGKOD: tzgKod,
         TARIH1: this.siparisTarihiBaslangic
           ? moment(this.siparisTarihiBaslangic).format("YYYY/MM/DD")
           : "",
@@ -851,7 +933,11 @@ export default {
         GUNLUK_KAPASITE: this.gunlukKapasite
           ? parseInt(this.gunlukKapasite)
           : 0,
-        TEZGAHSAYISI: this.tezgahSayisi ? parseInt(this.tezgahSayisi) : 0,
+        TEZGAHSAYISI: tzgKod
+          ? 1
+          : this.tezgahSayisi
+            ? parseInt(this.tezgahSayisi)
+            : 0,
         OEE: this.oee ? parseInt(this.oee) : 0,
         STOK: this.mamulStoklariniDikkateAl ? 1 : 0,
       };
